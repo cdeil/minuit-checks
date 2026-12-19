@@ -1,14 +1,14 @@
 # Open pull requests and issues
 
-State of 2026-12-19, 23:40 CET, against `develop` at [`5444127`](https://github.com/scikit-hep/iminuit/commit/5444127).
+State of 2026-12-20, 00:05 CET, against `develop` at [`5444127`](https://github.com/scikit-hep/iminuit/commit/5444127).
 
 How this was checked: `develop` was built and passes 904 tests (macOS, Python 3.14). Every open pull request was merged into a scratch copy of it and tested
 there, alone and all together (926 passing tests with all of them). New reviews and comments were read, and the suggestions in them were tried out.
 
-## Pull requests: 13 open
+## Pull requests: 12 open
 
 Merged on 2026-12-17 and 2026-12-18: 21, among them [#1175](https://github.com/scikit-hep/iminuit/pull/1175) (no sorting before the sum in `UnbinnedNLL`, [large fits 5 to 6 times faster](benchmarks.md#unbinned-fits-became-slower), details in [summation.md](summation.md)).
-Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), [#1273](https://github.com/scikit-hep/iminuit/pull/1273), [#1274](https://github.com/scikit-hep/iminuit/pull/1274), [#1275](https://github.com/scikit-hep/iminuit/pull/1275), [#1277](https://github.com/scikit-hep/iminuit/pull/1277), [#1278](https://github.com/scikit-hep/iminuit/pull/1278), [#1279](https://github.com/scikit-hep/iminuit/pull/1279), [#1280](https://github.com/scikit-hep/iminuit/pull/1280), [#1281](https://github.com/scikit-hep/iminuit/pull/1281), [#1282](https://github.com/scikit-hep/iminuit/pull/1282), [#1284](https://github.com/scikit-hep/iminuit/pull/1284), [#1285](https://github.com/scikit-hep/iminuit/pull/1285), [#1287](https://github.com/scikit-hep/iminuit/pull/1287), [#1289](https://github.com/scikit-hep/iminuit/pull/1289), [#1290](https://github.com/scikit-hep/iminuit/pull/1290), [#1291](https://github.com/scikit-hep/iminuit/pull/1291), [#1294](https://github.com/scikit-hep/iminuit/pull/1294) and [#1295](https://github.com/scikit-hep/iminuit/pull/1295). That is 18, and 39 since 2026-12-17.
+Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), [#1273](https://github.com/scikit-hep/iminuit/pull/1273), [#1274](https://github.com/scikit-hep/iminuit/pull/1274), [#1275](https://github.com/scikit-hep/iminuit/pull/1275), [#1277](https://github.com/scikit-hep/iminuit/pull/1277), [#1278](https://github.com/scikit-hep/iminuit/pull/1278), [#1279](https://github.com/scikit-hep/iminuit/pull/1279), [#1280](https://github.com/scikit-hep/iminuit/pull/1280), [#1281](https://github.com/scikit-hep/iminuit/pull/1281), [#1282](https://github.com/scikit-hep/iminuit/pull/1282), [#1284](https://github.com/scikit-hep/iminuit/pull/1284), [#1285](https://github.com/scikit-hep/iminuit/pull/1285), [#1287](https://github.com/scikit-hep/iminuit/pull/1287), [#1289](https://github.com/scikit-hep/iminuit/pull/1289), [#1290](https://github.com/scikit-hep/iminuit/pull/1290), [#1291](https://github.com/scikit-hep/iminuit/pull/1291), [#1293](https://github.com/scikit-hep/iminuit/pull/1293), [#1294](https://github.com/scikit-hep/iminuit/pull/1294) and [#1295](https://github.com/scikit-hep/iminuit/pull/1295). That is 19, and 40 since 2026-12-17.
 
 ### From contributors
 
@@ -24,8 +24,7 @@ Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), 
 
 | PR | Lines | What it does | State on 2026-12-19 | Next step |
 |---|---|---|---|---|
-| [#1286](https://github.com/scikit-hep/iminuit/pull/1286) | +15 | `**kwargs` in a docstring signature is no parameter (item 27) | Approved, CI green, 905 tests pass on today's `develop`. A contributor found one more case of the same kind that is older than this change: `f(x, *vals)` gives `['x', '*vals']`, because only the literal `*args` is recognised | Merge. The extra case as a follow-up by the contributor |
-| [#1293](https://github.com/scikit-hep/iminuit/pull/1293) | +14 −3 | `pdg_format` rounds the error once (item 31) | Approved, CI green. A contributor confirmed the thresholds 354/355 and 949/950. The side note in that review (`1.0 ± 0.1` and not `1.00 ± 0.10`) describes intended behaviour: trailing zeros that value and error share are removed | Merge |
+| [#1286](https://github.com/scikit-hep/iminuit/pull/1286) | +36 −5 | `**kwargs` in a docstring signature is no parameter (item 27), and any starred name ends the positional parameters | Approved. In the review a contributor found a second, older case: `f(x, *vals)` gave `['x', '*vals']`, because only the literal `*args` was recognised, while the signature path already stops at any such parameter. The suggested fix was added on 2026-12-19 as a second commit with a test that fails without it. 906 tests pass merged into `develop`; the approval is still in place | Merge when CI is green |
 | [#1288](https://github.com/scikit-hep/iminuit/pull/1288) | +22 | Four cost functions lose their instance `__dict__` (item 78), [checked against 245 repositories](slots-downstream.md) | A maintainer wrote that it is fine as it is and a warning period is not needed, but did not click approve. CI green, 913 tests pass | Ask for the approval, then merge |
 | [#1276](https://github.com/scikit-hep/iminuit/pull/1276) | +10 −2 | Masked unbinned data keeps the memory layout of the input | A maintainer suggested a shorter form with one `np.asarray(..., order=...)` call; a contributor confirmed the fix. Checked here: the suggestion gives the same layout in all 10 cases tried (C and Fortran order; no mask, boolean, index, all, none), 904 tests pass, ruff is clean | Accept the suggestion, then ask for the approval |
 | [#1292](https://github.com/scikit-hep/iminuit/pull/1292) | +108 −125 | The module hiding helper leaves the package and becomes a pytest fixture (item 54), [background](module-hiding.md) | A conflict in `tests/test_util.py` (an import line next to the removed one) was resolved on 2026-12-19 by merging `develop` at `5444127` into the branch (commit `3cfda8e`): 904 tests pass, ruff is clean. The coverage check fails by 0.003 points only because 37 covered lines leave the package; no line loses coverage. A maintainer asked to make that check more stable | Answer the question on coverage, ask for the approval |
@@ -75,10 +74,11 @@ Four older branches need a rebase before they can be judged (`partial-signature`
 
 Asserts in the library are handled separately and later. Details are in [ideas](ideas.md#3-no-assert-in-library-code).
 
-## Issues: 13 open
+## Issues: 14 open
 
 | Issue | Opened | Topic | Assessment | Next step |
 |---|---|---|---|---|
+| [#1297](https://github.com/scikit-hep/iminuit/issues/1297) | 2026-12-19 | Improve test coverage | Opened as a reminder after the review of [#1292](https://github.com/scikit-hep/iminuit/pull/1292): reach 100 % and exclude what cannot be covered, so that the check stays stable. 13 lines are not covered today, see [above](#from-this-review) | A test-only pull request |
 | [#1296](https://github.com/scikit-hep/iminuit/issues/1296) | 2026-12-18 | Licence header in `pdg_format.py` and its test file | Two files carry a BSD 2-Clause text from 2020, all others fall under the MIT licence of the repository. No answer yet | Wait for the answer of the author of the header; not needed for the release |
 | [#1257](https://github.com/scikit-hep/iminuit/issues/1257) | 2026-12-15 | Release planning | Active. Open point: a change of `pyproject.toml` starts the full wheel build with more than 50 jobs | [#1175](https://github.com/scikit-hep/iminuit/issues/1175) is merged. Left before the release: the approved pull requests, then one pull request that raises the version and fills the changelog (47 commits since 2.33.0). Plan: keep merging and fixing for a few days, release around Monday, 2026-12-21 |
 | [#1243](https://github.com/scikit-hep/iminuit/issues/1243) | 2026-12-06 | Analytic gradient for `cost.Template` | Good proposal with derivation and numbers (up to 5 times fewer calls). `Template` is the only cost function without a gradient | Invite a pull request |
@@ -103,7 +103,7 @@ Checked again on `develop`. The last 19 items were checked on 2026-12-18.
 
 **Where the 91 items stand on 2026-12-19, 23:40 CET:** 39 are marked as done in the issue. Of the other 52, 8 were done
 before 2026-12-18 and 13 more were merged on 2026-12-19 (19, 23, 25, 26, 29, 30, 32, 34, 35, 46, 53, 55, 59, and the first half of 45).
-Five are covered by open pull requests: 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)), 31 ([#1293](https://github.com/scikit-hep/iminuit/pull/1293)), 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)) and 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261), after the release).
+Item 31 followed with [#1293](https://github.com/scikit-hep/iminuit/pull/1293). Four are covered by open pull requests: 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)), 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)) and 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261), after the release).
 7 are partly done and 19 are not started.
 
 The 19 that are not started:
@@ -120,7 +120,7 @@ So every item with wrong behaviour is merged or in an open pull request, except 
 
 - **Done:** 14 ([#1231](https://github.com/scikit-hep/iminuit/issues/1231)), 36 ([#1223](https://github.com/scikit-hep/iminuit/issues/1223)), 49–51 ([#1247](https://github.com/scikit-hep/iminuit/issues/1247)), 52 ([#1254](https://github.com/scikit-hep/iminuit/issues/1254)), 69 ([#1175](https://github.com/scikit-hep/iminuit/issues/1175)). Partly: 39 (static methods), 66 and 89 ([#1264](https://github.com/scikit-hep/iminuit/issues/1264)), 80 ([#1266](https://github.com/scikit-hep/iminuit/issues/1266)), 85 and 87 ([#1263](https://github.com/scikit-hep/iminuit/issues/1263), [#1264](https://github.com/scikit-hep/iminuit/issues/1264)), 86 (`super` and `yield from`).
 - **Merged on 2026-12-19:** 19 ([#1289](https://github.com/scikit-hep/iminuit/pull/1289)), 23 ([#1291](https://github.com/scikit-hep/iminuit/pull/1291)), 25 ([#1284](https://github.com/scikit-hep/iminuit/pull/1284)), 26 ([#1285](https://github.com/scikit-hep/iminuit/pull/1285)), 29 and 32 ([#1273](https://github.com/scikit-hep/iminuit/pull/1273)), 30 and 34 ([#1274](https://github.com/scikit-hep/iminuit/pull/1274)), 35 ([#1287](https://github.com/scikit-hep/iminuit/pull/1287)), 45 first half ([#1290](https://github.com/scikit-hep/iminuit/pull/1290)), 46 ([#1275](https://github.com/scikit-hep/iminuit/pull/1275)), 53 ([#1281](https://github.com/scikit-hep/iminuit/pull/1281)), 55 ([#1278](https://github.com/scikit-hep/iminuit/pull/1278)), 59 ([#1294](https://github.com/scikit-hep/iminuit/pull/1294)).
-- **Covered by open pull requests:** 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)), 31 ([#1293](https://github.com/scikit-hep/iminuit/pull/1293)), 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)), 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261)).
+- **Covered by open pull requests:** 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)), 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)), 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261)). 31 was merged with [#1293](https://github.com/scikit-hep/iminuit/pull/1293).
 - **No longer happen:** 33, and from 40 the name mismatch and the short mask.
 - **Performance, duplication or tidiness, no wrong result:** 71–76, 79, 82–84, 86, 89–91. Worth a pull request only where it is a few lines: unused names in the tests (83), the typo "covage" in the noxfile (84), four dict comprehensions (86), `minversion` of pytest and the stale `.gitignore` (91).
 - **Still happen:**
@@ -129,7 +129,6 @@ So every item with wrong behaviour is merged or in an open pull request, except 
 |---|---|---|
 | 27 | The docstring parser returns `**kwargs` as a parameter | open pull request [#1286](https://github.com/scikit-hep/iminuit/pull/1286) |
 | 28 | A deprecated keyword silently overrides the new one | goes away with the [deprecated API](ideas.md#1-remove-old-api) |
-| 31 | `pdg_format(1, 0.3549)` gives `1.0 ± 0.4`, not `1.00 ± 0.35`. The same double rounding gives a wrong last digit in 3 % of all cases | open pull request [#1293](https://github.com/scikit-hep/iminuit/pull/1293) |
 | 37, 40 | Assertion errors that users can trigger, see [ideas](ideas.md#3-no-assert-in-library-code) | medium |
 | 39 | `print_level` is per thread: set in the main thread, a worker thread reads 0 and prints nothing | docstring, or a design decision |
 | 45 | The step of the interactive widgets ignores the value | The step is merged ([#1290](https://github.com/scikit-hep/iminuit/pull/1290)). The rounded min/max boxes of the notebook widget are left for after [#1198](https://github.com/scikit-hep/iminuit/pull/1198) |
