@@ -1,11 +1,11 @@
 # Open pull requests and issues
 
-State of 2026-12-20, 01:45 CET, against `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f).
+State of 2026-12-20, 02:30 CET, against `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f).
 
 How this was checked: `develop` was built and passes 915 tests (macOS, Python 3.14). Every open pull request was merged into a scratch copy of it and tested
 there, alone and all together (956 passing tests with all of them, including the eight branches of the night to 2026-12-20). New reviews and comments were read, and the suggestions in them were tried out.
 
-## Pull requests: 13 open
+## Pull requests: 15 open
 
 Merged on 2026-12-17 and 2026-12-18: 21, among them [#1175](https://github.com/scikit-hep/iminuit/pull/1175) (no sorting before the sum in `UnbinnedNLL`, [large fits 5 to 6 times faster](benchmarks.md#unbinned-fits-became-slower), details in [summation.md](summation.md)).
 Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), [#1273](https://github.com/scikit-hep/iminuit/pull/1273), [#1274](https://github.com/scikit-hep/iminuit/pull/1274), [#1275](https://github.com/scikit-hep/iminuit/pull/1275), [#1277](https://github.com/scikit-hep/iminuit/pull/1277), [#1278](https://github.com/scikit-hep/iminuit/pull/1278), [#1279](https://github.com/scikit-hep/iminuit/pull/1279), [#1280](https://github.com/scikit-hep/iminuit/pull/1280), [#1281](https://github.com/scikit-hep/iminuit/pull/1281), [#1282](https://github.com/scikit-hep/iminuit/pull/1282), [#1284](https://github.com/scikit-hep/iminuit/pull/1284), [#1285](https://github.com/scikit-hep/iminuit/pull/1285), [#1287](https://github.com/scikit-hep/iminuit/pull/1287), [#1289](https://github.com/scikit-hep/iminuit/pull/1289), [#1290](https://github.com/scikit-hep/iminuit/pull/1290), [#1291](https://github.com/scikit-hep/iminuit/pull/1291), [#1293](https://github.com/scikit-hep/iminuit/pull/1293), [#1294](https://github.com/scikit-hep/iminuit/pull/1294) and [#1295](https://github.com/scikit-hep/iminuit/pull/1295). That is 19, and 40 since 2026-12-17.
@@ -34,23 +34,28 @@ Merged in the night to 2026-12-20: [#1286](https://github.com/scikit-hep/iminuit
 | [#1301](https://github.com/scikit-hep/iminuit/pull/1301) | +61 −4 | Weighted histogram without filled bins, `visualize` with a mask, scalar model output, attribute error of `iminuit.cost` (item 40) | Opened on 2026-12-20. Five test cases fail without it, 920 pass | Same |
 | [#1302](https://github.com/scikit-hep/iminuit/pull/1302) | +65 −1 | `minos()` with all parameters fixed, counters for g2 and Hessian calls after `minos()`, start value that is not a number (item 40) | Opened on 2026-12-20. Nine test cases fail without it, 924 pass | Same |
 
-Prepared and pushed to the fork, forms not submitted yet (2026-12-20, 01:45 CET):
+Also opened on 2026-12-20, both waiting for an approval: [#1303](https://github.com/scikit-hep/iminuit/pull/1303) (Qt widget: the pyplot figure is closed with the widget, `_block_signals` restores the previous
+state; items 47 and 48; three tests fail without it) and [#1304](https://github.com/scikit-hep/iminuit/pull/1304) (notebook widget: the commit of [#1198](https://github.com/scikit-hep/iminuit/pull/1198) with its author unchanged, then min/max boxes
+rounded outwards and the figure cleared before each draw; items 45 and 47; eight test cases fail without it).
+
+Prepared and pushed to the fork, form not submitted yet (2026-12-20, 02:30 CET):
 
 | Branch | Lines | What it does | Checked |
 |---|---|---|---|
-| `qtwidget-small-fixes` | +51 −5 | Qt widget: the pyplot figure is closed with the widget; `_block_signals` restores the previous state (items 47, 48) | Three tests fail without it, 917 pass |
-| `ipywidget-fixes` | +66 −28 | Notebook widget: the commit of [#1198](https://github.com/scikit-hep/iminuit/pull/1198) with its author unchanged, then min/max boxes rounded outwards and the figure cleared before each draw (items 45, 47) | Eight test cases fail without it, 922 pass |
-| `deprecated-keyword-conflict` | +41 −1 | A deprecated keyword together with its replacement is a `TypeError`; `deprecated` keeps the docstring (item 28) | Two tests fail without it, 917 pass. On hold: a smaller alternative is to remove the one keyword alias that uses the helper, see below |
+| `remove-deprecated-api` | +11 −306 | Removes `util.propagate` (deprecated since v2.11.1, March 2022), `util.make_func_code` and the keyword `nbins` of `UnbinnedCost.visualize` (both since v2.22.0, June 2023), and with them the helper module `_deprecated.py`. Settles item 28 by deletion | 906 tests pass. Merges cleanly with every open pull request of this review; 933 tests pass with all of them together |
 
 Two points of item 48 are left unchanged in both widgets. The `warnings.catch_warnings()` block without a filter is not a no-op: it makes a warning
 of the plot function come out on every redraw, which fits the notebook widget, whose output is cleared on every redraw. And `raise_on_exception=True`
 raises from the first draw and under pytest; later redraws run in Qt slots or in an output widget, which catch the exception.
 
-**Deprecation helper.** `src/iminuit/_deprecated.py` has 53 lines and three users. `deprecated_parameter` is used once, for `nbins` → `bins` in
-`UnbinnedCost.visualize` (since v2.22.0, April 2023; no use in the [245 downstream repositories](slots-downstream.md)). `deprecated` is used for
-`util.propagate` (since v2.11.1, March 2022; still used in 3 of the 245) and `util.make_func_code` (since v2.22.0, June 2023; still used in 13).
-The standard library has `warnings.deprecated` from Python 3.13 on, for functions and classes only; iminuit supports 3.10. The renamed names of
-item 81 (`BarlowBeestonLite`, `barlow_beeston_lite_chi2_*`, `multinominal_chi2`, `method="hpd"`, since v2.17.0, September 2022) are not used in any of the 245.
+**Deprecation helper.** `src/iminuit/_deprecated.py` had 53 lines and three users. `deprecated_parameter` was used once, for `nbins` → `bins` in
+`UnbinnedCost.visualize`; `deprecated` for `util.propagate` and `util.make_func_code`. Decided on 2026-12-20: remove all three and the helper.
+Use on GitHub, from a code search: `from iminuit.util import make_func_code` is in about 80 files of 63 repositories, mostly course material and
+analysis scripts; two have more than 20 stars, with last commits in 2019 and 2020. `from iminuit.util import propagate` is in 6 files. No call of
+`visualize` with `nbins` in the [245 downstream repositories](slots-downstream.md). For future deprecations the standard library has
+`warnings.deprecated` from Python 3.13 on (backport: `typing_extensions.deprecated`); [pyDeprecate](https://borda.github.io/pyDeprecate/) also handles
+renamed arguments. The renamed names of item 81 (`BarlowBeestonLite`, `barlow_beeston_lite_chi2_*`, `multinominal_chi2`, `method="hpd"`, since
+v2.17.0, September 2022) are still there; they are not used in any of the 245.
 
 **Coverage.** Tracked in [#1297](https://github.com/scikit-hep/iminuit/issues/1297), for later. CI reports 13 of 4048 lines as not covered (99.68 %). Ten are in `Minuit.__init__` (`g2` and `hessian` given as `True`, `False` or with a wrong
 type), one each in the text output (`Ng2`), the soft L1 cost for an infinite residual, and `MaskedCostWithPulls._ndata`. A handful of tests would bring
@@ -124,7 +129,7 @@ Checked again on `develop`. The last 19 items were checked on 2026-12-18.
 **Where the 91 items stand on 2026-12-20, 01:45 CET:** 39 are marked as done in the issue. Since then merged: 8 before 2026-12-18, 13 on
 2026-12-19 (19, 23, 25, 26, 29, 30, 32, 34, 35, 46, 53, 55, 59, and the first half of 45), then 31 ([#1293](https://github.com/scikit-hep/iminuit/pull/1293)), 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)) and 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)).
 In open pull requests: 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261)), 37 ([#1299](https://github.com/scikit-hep/iminuit/pull/1299)) and 40 ([#1300](https://github.com/scikit-hep/iminuit/pull/1300), [#1301](https://github.com/scikit-hep/iminuit/pull/1301), [#1302](https://github.com/scikit-hep/iminuit/pull/1302)).
-Prepared, not submitted: 28, the rest of 45, 47 and 48 (see [above](#from-this-review)).
+Also in open pull requests: the rest of 45, 47 and 48 ([#1303](https://github.com/scikit-hep/iminuit/pull/1303), [#1304](https://github.com/scikit-hep/iminuit/pull/1304)). Prepared, not submitted: 28, by removing the helper it is about (see [above](#from-this-review)).
 Left: 81 (old names) and the optional ones (71–77, 79, 82–84, 90, 91); 7 are partly done.
 
 The table below is the state of 2026-12-18; 28, 37, 40, 47, 48 and the rest of 45 have fixes now.
