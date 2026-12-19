@@ -18,7 +18,7 @@ These are working notes, not an official document of the project. Nothing in her
 
 ## In short
 
-- **12 pull requests are open, 5 of them from contributors.** 40 were merged since 2026-12-17, 19 of them on 2026-12-19. One is approved and can be merged, four need one more step, the rest waits or is for after the release: [overview](overview.md#from-contributors).
+- **13 pull requests are open, 5 of them from contributors.** 43 were merged since 2026-12-17. Five small fixes for the last items of the review were opened on 2026-12-20, three more are prepared: [overview](overview.md#from-this-review).
 - **[#1175](https://github.com/scikit-hep/iminuit/pull/1175) is merged.** `UnbinnedNLL` fits with many points were 5–6 times slower than in 2022. The sum without the sort is as precise as before: [summation.md](summation.md).
 - **The start value that moves near a limit comes from Minuit2.** The fix submitted there as [root-project/root#24707](https://github.com/root-project/root/pull/24707) fails tests of ROOT and is a draft; a narrower fix is evaluated in [minuit2-limits.md](minuit2-limits.md). State: [overview](overview.md#the-moved-start-value-1106-and-1260).
 - **7 of 14 issues can be closed soon**, most by merging something or with a short answer. Two were closed on 2026-12-18 and two on 2026-12-19.
@@ -33,4 +33,4 @@ These are working notes, not an official document of the project. Nothing in her
 4. [Pyrefly or ty](ideas.md#type-checking) instead of mypy?
 5. Close the old feature requests that nobody works on ([#309](https://github.com/scikit-hep/iminuit/issues/309), [#660](https://github.com/scikit-hep/iminuit/issues/660), [#661](https://github.com/scikit-hep/iminuit/issues/661), [#695](https://github.com/scikit-hep/iminuit/issues/695))?
 
-State: 2026-12-19, `develop` at [`5444127`](https://github.com/scikit-hep/iminuit/commit/5444127). The review was done with the help of AI (Claude Code).
+State: 2026-12-20, `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f). The review was done with the help of AI (Claude Code).

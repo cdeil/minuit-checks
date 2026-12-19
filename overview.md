@@ -1,14 +1,15 @@
 # Open pull requests and issues
 
-State of 2026-12-20, 00:05 CET, against `develop` at [`5444127`](https://github.com/scikit-hep/iminuit/commit/5444127).
+State of 2026-12-20, 01:45 CET, against `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f).
 
-How this was checked: `develop` was built and passes 904 tests (macOS, Python 3.14). Every open pull request was merged into a scratch copy of it and tested
-there, alone and all together (926 passing tests with all of them). New reviews and comments were read, and the suggestions in them were tried out.
+How this was checked: `develop` was built and passes 915 tests (macOS, Python 3.14). Every open pull request was merged into a scratch copy of it and tested
+there, alone and all together (956 passing tests with all of them, including the eight branches of the night to 2026-12-20). New reviews and comments were read, and the suggestions in them were tried out.
 
-## Pull requests: 12 open
+## Pull requests: 13 open
 
 Merged on 2026-12-17 and 2026-12-18: 21, among them [#1175](https://github.com/scikit-hep/iminuit/pull/1175) (no sorting before the sum in `UnbinnedNLL`, [large fits 5 to 6 times faster](benchmarks.md#unbinned-fits-became-slower), details in [summation.md](summation.md)).
 Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), [#1273](https://github.com/scikit-hep/iminuit/pull/1273), [#1274](https://github.com/scikit-hep/iminuit/pull/1274), [#1275](https://github.com/scikit-hep/iminuit/pull/1275), [#1277](https://github.com/scikit-hep/iminuit/pull/1277), [#1278](https://github.com/scikit-hep/iminuit/pull/1278), [#1279](https://github.com/scikit-hep/iminuit/pull/1279), [#1280](https://github.com/scikit-hep/iminuit/pull/1280), [#1281](https://github.com/scikit-hep/iminuit/pull/1281), [#1282](https://github.com/scikit-hep/iminuit/pull/1282), [#1284](https://github.com/scikit-hep/iminuit/pull/1284), [#1285](https://github.com/scikit-hep/iminuit/pull/1285), [#1287](https://github.com/scikit-hep/iminuit/pull/1287), [#1289](https://github.com/scikit-hep/iminuit/pull/1289), [#1290](https://github.com/scikit-hep/iminuit/pull/1290), [#1291](https://github.com/scikit-hep/iminuit/pull/1291), [#1293](https://github.com/scikit-hep/iminuit/pull/1293), [#1294](https://github.com/scikit-hep/iminuit/pull/1294) and [#1295](https://github.com/scikit-hep/iminuit/pull/1295). That is 19, and 40 since 2026-12-17.
+Merged in the night to 2026-12-20: [#1286](https://github.com/scikit-hep/iminuit/pull/1286), [#1288](https://github.com/scikit-hep/iminuit/pull/1288) and [#1276](https://github.com/scikit-hep/iminuit/pull/1276). [#1267](https://github.com/scikit-hep/iminuit/pull/1267) was closed in favour of the docs-only [#1298](https://github.com/scikit-hep/iminuit/pull/1298).
 
 ### From contributors
 
@@ -22,17 +23,36 @@ Merged on 2026-12-19: [#1242](https://github.com/scikit-hep/iminuit/pull/1242), 
 
 ### From this review
 
-| PR | Lines | What it does | State on 2026-12-19 | Next step |
+| PR | Lines | What it does | State on 2026-12-20 | Next step |
 |---|---|---|---|---|
-| [#1286](https://github.com/scikit-hep/iminuit/pull/1286) | +36 −5 | `**kwargs` in a docstring signature is no parameter (item 27), and any starred name ends the positional parameters | Approved. In the review a contributor found a second, older case: `f(x, *vals)` gave `['x', '*vals']`, because only the literal `*args` was recognised, while the signature path already stops at any such parameter. The suggested fix was added on 2026-12-19 as a second commit with a test that fails without it. 906 tests pass merged into `develop`; the approval is still in place | Merge when CI is green |
-| [#1288](https://github.com/scikit-hep/iminuit/pull/1288) | +22 | Four cost functions lose their instance `__dict__` (item 78), [checked against 245 repositories](slots-downstream.md) | A maintainer wrote that it is fine as it is and a warning period is not needed, but did not click approve. CI green, 913 tests pass | Ask for the approval, then merge |
-| [#1276](https://github.com/scikit-hep/iminuit/pull/1276) | +10 −2 | Masked unbinned data keeps the memory layout of the input | A maintainer suggested a shorter form with one `np.asarray(..., order=...)` call; a contributor confirmed the fix. Checked here: the suggestion gives the same layout in all 10 cases tried (C and Fortran order; no mask, boolean, index, all, none), 904 tests pass, ruff is clean | Accept the suggestion, then ask for the approval |
-| [#1292](https://github.com/scikit-hep/iminuit/pull/1292) | +108 −125 | The module hiding helper leaves the package and becomes a pytest fixture (item 54), [background](module-hiding.md) | A conflict in `tests/test_util.py` (an import line next to the removed one) was resolved on 2026-12-19 by merging `develop` at `5444127` into the branch (commit `3cfda8e`): 904 tests pass, ruff is clean. The coverage check fails by 0.003 points only because 37 covered lines leave the package; no line loses coverage. A maintainer asked to make that check more stable | Answer the question on coverage, ask for the approval |
-| [#1283](https://github.com/scikit-hep/iminuit/pull/1283) | +41 | FAQ: an own integration rule for a binned fit, as an answer to [#1115](https://github.com/scikit-hep/iminuit/issues/1115) without new code | No review yet. CI green | Ask the maintainer who opened [#1115](https://github.com/scikit-hep/iminuit/issues/1115) to look at it |
-| [#1267](https://github.com/scikit-hep/iminuit/pull/1267) | +24 −1 | VS Code and clangd find the pybind11 headers | Review on 2026-12-18: the copy of the headers is only a partial fix; the right way is an editable install without build isolation. Checked here: `uv sync --no-build-isolation-package iminuit` fails in a fresh checkout (build requirements missing) and works once `scikit-build-core` and `pybind11` are installed first; all include paths in `compile_commands.json` then exist | Not for this release. Rework to a short section in the contributor guide, without CMake code |
+| [#1292](https://github.com/scikit-hep/iminuit/pull/1292) | +108 −125 | The module hiding helper leaves the package and becomes a pytest fixture (item 54), [background](module-hiding.md) | Conflict resolved on 2026-12-19 by merging `develop` into the branch (commit `3cfda8e`). The coverage check fails by 0.003 points only because 37 covered lines leave the package. A review was requested | Wait for the review |
+| [#1283](https://github.com/scikit-hep/iminuit/pull/1283) | +41 | FAQ: an own integration rule for a binned fit, as an answer to [#1115](https://github.com/scikit-hep/iminuit/issues/1115) without new code | No review yet, a reviewer is assigned | Wait for the review |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | +15 −33 | Python 3.11 or newer | Decided on 2026-12-18 | Merge right after the release |
+| [#1298](https://github.com/scikit-hep/iminuit/pull/1298) | +8 | Contributor guide: an editable install without build isolation, so that editors find the C++ headers. Replaces [#1267](https://github.com/scikit-hep/iminuit/pull/1267) | Opened on 2026-12-20. The commands were run in fresh copies with `pip` and `uv pip`: all include paths in `compile_commands.json` exist and clangd reports no errors in the 24 C++ files | Needs an approval from another maintainer |
+| [#1299](https://github.com/scikit-hep/iminuit/pull/1299) | +15 −4 | `minimize(jac="2-point")` raises a `ValueError`, not a bare `AssertionError`; `hess_inv` is NaN and no longer a matrix of ones when there is no covariance (item 37) | Opened on 2026-12-20. Two tests fail without it, 916 pass | Same |
+| [#1300](https://github.com/scikit-hep/iminuit/pull/1300) | +91 −5 | Clear errors for an unknown name in `make_with_signature` and for a boolean mask of the wrong length; a slice of `Minuit.params` stays a `Params` (item 40) | Opened on 2026-12-20. Three tests fail without it, 918 pass. A mask that is too long was silently cut off and is an error now | Same |
+| [#1301](https://github.com/scikit-hep/iminuit/pull/1301) | +61 −4 | Weighted histogram without filled bins, `visualize` with a mask, scalar model output, attribute error of `iminuit.cost` (item 40) | Opened on 2026-12-20. Five test cases fail without it, 920 pass | Same |
+| [#1302](https://github.com/scikit-hep/iminuit/pull/1302) | +65 −1 | `minos()` with all parameters fixed, counters for g2 and Hessian calls after `minos()`, start value that is not a number (item 40) | Opened on 2026-12-20. Nine test cases fail without it, 924 pass | Same |
 
-**Coverage.** CI reports 13 of 4048 lines as not covered (99.68 %). Ten are in `Minuit.__init__` (`g2` and `hessian` given as `True`, `False` or with a wrong
+Prepared and pushed to the fork, forms not submitted yet (2026-12-20, 01:45 CET):
+
+| Branch | Lines | What it does | Checked |
+|---|---|---|---|
+| `qtwidget-small-fixes` | +51 −5 | Qt widget: the pyplot figure is closed with the widget; `_block_signals` restores the previous state (items 47, 48) | Three tests fail without it, 917 pass |
+| `ipywidget-fixes` | +66 −28 | Notebook widget: the commit of [#1198](https://github.com/scikit-hep/iminuit/pull/1198) with its author unchanged, then min/max boxes rounded outwards and the figure cleared before each draw (items 45, 47) | Eight test cases fail without it, 922 pass |
+| `deprecated-keyword-conflict` | +41 −1 | A deprecated keyword together with its replacement is a `TypeError`; `deprecated` keeps the docstring (item 28) | Two tests fail without it, 917 pass. On hold: a smaller alternative is to remove the one keyword alias that uses the helper, see below |
+
+Two points of item 48 are left unchanged in both widgets. The `warnings.catch_warnings()` block without a filter is not a no-op: it makes a warning
+of the plot function come out on every redraw, which fits the notebook widget, whose output is cleared on every redraw. And `raise_on_exception=True`
+raises from the first draw and under pytest; later redraws run in Qt slots or in an output widget, which catch the exception.
+
+**Deprecation helper.** `src/iminuit/_deprecated.py` has 53 lines and three users. `deprecated_parameter` is used once, for `nbins` → `bins` in
+`UnbinnedCost.visualize` (since v2.22.0, April 2023; no use in the [245 downstream repositories](slots-downstream.md)). `deprecated` is used for
+`util.propagate` (since v2.11.1, March 2022; still used in 3 of the 245) and `util.make_func_code` (since v2.22.0, June 2023; still used in 13).
+The standard library has `warnings.deprecated` from Python 3.13 on, for functions and classes only; iminuit supports 3.10. The renamed names of
+item 81 (`BarlowBeestonLite`, `barlow_beeston_lite_chi2_*`, `multinominal_chi2`, `method="hpd"`, since v2.17.0, September 2022) are not used in any of the 245.
+
+**Coverage.** Tracked in [#1297](https://github.com/scikit-hep/iminuit/issues/1297), for later. CI reports 13 of 4048 lines as not covered (99.68 %). Ten are in `Minuit.__init__` (`g2` and `hessian` given as `True`, `False` or with a wrong
 type), one each in the text output (`Ng2`), the soft L1 cost for an infinite residual, and `MaskedCostWithPulls._ndata`. A handful of tests would bring
 it to 100 %, and then removing covered code no longer lowers the number.
 
@@ -101,10 +121,13 @@ With the suggestions above, 7 more issues could be closed soon: [#1106](https://
 
 Checked again on `develop`. The last 19 items were checked on 2026-12-18.
 
-**Where the 91 items stand on 2026-12-19, 23:40 CET:** 39 are marked as done in the issue. Of the other 52, 8 were done
-before 2026-12-18 and 13 more were merged on 2026-12-19 (19, 23, 25, 26, 29, 30, 32, 34, 35, 46, 53, 55, 59, and the first half of 45).
-Item 31 followed with [#1293](https://github.com/scikit-hep/iminuit/pull/1293). Four are covered by open pull requests: 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)), 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)) and 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261), after the release).
-7 are partly done and 19 are not started.
+**Where the 91 items stand on 2026-12-20, 01:45 CET:** 39 are marked as done in the issue. Since then merged: 8 before 2026-12-18, 13 on
+2026-12-19 (19, 23, 25, 26, 29, 30, 32, 34, 35, 46, 53, 55, 59, and the first half of 45), then 31 ([#1293](https://github.com/scikit-hep/iminuit/pull/1293)), 27 ([#1286](https://github.com/scikit-hep/iminuit/pull/1286)) and 78 ([#1288](https://github.com/scikit-hep/iminuit/pull/1288)).
+In open pull requests: 54 ([#1292](https://github.com/scikit-hep/iminuit/pull/1292)), 88 ([#1261](https://github.com/scikit-hep/iminuit/pull/1261)), 37 ([#1299](https://github.com/scikit-hep/iminuit/pull/1299)) and 40 ([#1300](https://github.com/scikit-hep/iminuit/pull/1300), [#1301](https://github.com/scikit-hep/iminuit/pull/1301), [#1302](https://github.com/scikit-hep/iminuit/pull/1302)).
+Prepared, not submitted: 28, the rest of 45, 47 and 48 (see [above](#from-this-review)).
+Left: 81 (old names) and the optional ones (71–77, 79, 82–84, 90, 91); 7 are partly done.
+
+The table below is the state of 2026-12-18; 28, 37, 40, 47, 48 and the rest of 45 have fixes now.
 
 The 19 that are not started:
 
