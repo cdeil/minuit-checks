@@ -18,7 +18,7 @@ These are working notes, not an official document of the project. Nothing in her
 
 ## In short
 
-- **13 pull requests are open, 5 of them from contributors.** 43 were merged since 2026-12-17. Five small fixes for the last items of the review were opened on 2026-12-20, three more are prepared: [overview](overview.md#from-this-review).
+- **16 pull requests are open, 5 of them from contributors.** 43 were merged since 2026-12-17. Eight small ones for the last items of the review were opened on 2026-12-20. Every item of the review that describes wrong behaviour is now merged or has an open pull request: [status](overview.md#status-of-the-review-in-1192).
 - **[#1175](https://github.com/scikit-hep/iminuit/pull/1175) is merged.** `UnbinnedNLL` fits with many points were 5–6 times slower than in 2022. The sum without the sort is as precise as before: [summation.md](summation.md).
 - **The start value that moves near a limit comes from Minuit2.** The fix submitted there as [root-project/root#24707](https://github.com/root-project/root/pull/24707) fails tests of ROOT and is a draft; a narrower fix is evaluated in [minuit2-limits.md](minuit2-limits.md). State: [overview](overview.md#the-moved-start-value-1106-and-1260).
 - **7 of 14 issues can be closed soon**, most by merging something or with a short answer. Two were closed on 2026-12-18 and two on 2026-12-19.
