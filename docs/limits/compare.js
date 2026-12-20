@@ -71,9 +71,9 @@ function run() {
     }
   }
   const args = [start, upper, target]
-  row('GooFit · MIGRAD', migrad(...args))
+  row('ROOT C++ · MIGRAD', migrad(...args))
   row('minuit2-rs · MIGRAD', rust(...args))
-  row('Fortran · MIGRAD', fortran(...args))
+  row('Fortran MINUIT · MIGRAD', fortran(...args))
   if (python) row('iminuit · MIGRAD', iminuit(...args))
   row('Basin · L-BFGS-B', basin(...args))
   if (scipy) {

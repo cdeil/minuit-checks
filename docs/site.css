@@ -957,3 +957,27 @@ tr.breakdown td {
     display: none;
   }
 }
+
+.heading h2 a.permalink {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.permalink::after {
+  content: ' #';
+  color: var(--green);
+  font-size: 0.8em;
+  opacity: 0.65;
+}
+.heading h2 a.permalink:hover,
+:target .permalink {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heading a.back {
+  font-size: 12px;
+}
+.topics a.other-page::after {
+  content: ' ↗';
+}

@@ -5,8 +5,8 @@
 | Page | Question |
 |---|---|
 | [Algorithms](https://christophdeil.com/minuit-checks/) | How do MIGRAD and SIMPLEX search? What do HESSE and MINOS measure after MIGRAD? |
-| [Code & tests](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
-| [Limits from scratch](https://christophdeil.com/minuit-checks/transforms/) | Why does MINUIT use a sine or a square root? Why does a slope disappear? |
+| [Code](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
+| [Limits](https://christophdeil.com/minuit-checks/transforms/) | How does a flux limit in iminuit become a sine or square root inside MIGRAD? |
 | [Architecture](https://christophdeil.com/minuit-checks/architecture/) | Which C++ components reach a fit? How does Python call them? What could be simpler? |
 | [History](https://christophdeil.com/minuit-checks/history/) | Who changed which components? Which requests recur? |
 | [Numerical checks](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
@@ -18,9 +18,9 @@
 
 ## What runs where
 
-- **Live WebAssembly.** [GooFit Minuit2](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [CERNLIB Fortran 96.03](checks/wasm/fortran) run locally in the browser. The Fortran build uses f2c. JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
-- **Optional Python.** [iminuit 2.33.0](docs/wasm/fit.py) runs from its PyPI wheel. [SciPy 1.18.0](docs/wasm/bounds.py) shares the Pyodide runtime. Loading them contacts jsDelivr and PyPI. The separate [Basin](checks/wasm/basin) comparison uses compiled Rust.
-- **Illustrations.** The [introduction](docs/transforms/example.mjs) and [round-trip plots](docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
+- **Live WebAssembly.** [ROOT C++](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [Fortran MINUIT](checks/wasm/fortran) run locally in the browser. The Fortran build uses version 96.03 from CERNLIB via f2c. See [ROOT C++ source verification](https://christophdeil.com/minuit-checks/checks/#root-source). JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
+- **Optional Python.** [iminuit 2.33.0](docs/wasm/fit.py) runs from its PyPI wheel, including the code shown on the Limits page. [SciPy 1.18.0](docs/wasm/bounds.py) shares the Pyodide runtime. Loading them contacts jsDelivr and PyPI. The separate [Basin](checks/wasm/basin) comparison uses compiled Rust.
+- **Illustrations.** The [flux plots](docs/transforms/example.mjs) and [round-trip plots](docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
 - **Verification.** At the default start the [checks](docs/checks/compare.js) compare call counts and validity exactly, fitted quantities within 1e−10 absolute and limit conversions within 1e−10 relative. They recompute the objective at every call. Agreement can reproduce a bug. The bounded fits also show the error against the exact constrained solution. Solver stopping rules differ.
 
 ## Reproduce the checks
@@ -66,7 +66,7 @@ Substitute `webkit` or `firefox` in the install and test commands to run those e
 | Python calls, logging and contour algorithms | [Run the pybind11 probe](checks/architecture/probe.md) |
 | Wide limits and HESSE | [Build the ROOT baseline, narrow conversion and diagnostic step variants](checks/minuit2-limits/hesse/) |
 | Smoothing a bounded contour | [Reproduce the overshoot in iminuit](checks/profiles/#can-smoothing-take-a-contour-outside-the-box) |
-| Contours with a nuisance parameter | [Compare ROOT, GooFit, released Rust and the astronomy proposal](checks/profiles/) |
+| Contours with a nuisance parameter | [Compare two ROOT C++ snapshots, minuit2-rs and the astronomy proposal](checks/profiles/) |
 | Sampling a radial velocity curve | [JavaScript with the 51 Peg b parameters](docs/issues/numeric.mjs) and [input sources](https://christophdeil.com/minuit-checks/issues/#astronomy) |
 | Lazy import timings and public API | [Compare the parent, initializer-only variant and proposed Python changes](checks/imports/) |
 
@@ -76,6 +76,7 @@ Use Emscripten 6.0.0 on PATH, CMake, Ninja, Make, Rust 1.100.1 and wasm-bindgen-
 
 ```sh
 rustup target add wasm32-unknown-unknown
+checks/wasm/goofit/source.sh  # compare the standalone sources with ROOT tags
 checks/wasm/goofit/build.sh
 checks/wasm/goofit/check.sh --write
 WRITE_FIXTURES=1 checks/wasm/rust/build.sh

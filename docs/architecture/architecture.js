@@ -2,10 +2,10 @@ import { byId as $, fatal } from '../engines.js'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const layers = {
-  root: 'ROOT Minuit2',
-  bindings: 'pybind11',
-  python: 'Python',
-  root_tests: 'ROOT tests',
+  root: 'ROOT C++',
+  bindings: 'iminuit · pybind11',
+  python: 'iminuit · Python',
+  root_tests: 'ROOT C++ tests',
   iminuit_tests: 'iminuit tests',
 }
 const routes = {
@@ -169,7 +169,7 @@ function render({ groups, pins, children, root_sections }, link) {
             '</button>',
         )
         .join('') +
-      '<div class="split">ROOT by role</div><div class="stack">' +
+      '<div class="split">ROOT C++ by role</div><div class="stack">' +
       sections
         .map(
           (n, i) =>
@@ -217,8 +217,8 @@ function render({ groups, pins, children, root_sections }, link) {
   measure()
   $('members').innerHTML = [
     ['Archive', 'archive'],
-    ['C++ MIGRAD', 'migrad'],
-    ['Python _core', 'extension'],
+    ['ROOT C++ MIGRAD', 'migrad'],
+    ['iminuit _core', 'extension'],
     ['Without MnScan', 'no_scan'],
   ]
     .map(([label, key]) =>
@@ -245,7 +245,13 @@ function render({ groups, pins, children, root_sections }, link) {
     $('route').innerHTML = routes[button.textContent]
       .map(
         ([label, path, desc], i) =>
-          '<section><h3><span>' +
+          '<section><small>' +
+          (path.includes('.cxx')
+            ? 'ROOT C++'
+            : path.includes('.cpp')
+              ? 'iminuit · pybind11'
+              : 'iminuit · Python') +
+          '</small><h3><span>' +
           (i + 1) +
           '</span> <a data-src="' +
           path +
@@ -274,3 +280,10 @@ Promise.all(
 )
   .then((args) => render(...args))
   .catch((e) => fatal($('layers'), e))
+
+function revealProposal() {
+  const proposal = document.getElementById(location.hash.slice(1))
+  if (proposal?.matches('.priorities details')) proposal.open = true
+}
+window.addEventListener('hashchange', revealProposal)
+revealProposal()

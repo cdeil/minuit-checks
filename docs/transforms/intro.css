@@ -1,28 +1,187 @@
-.flow,
-.equation,
-.calc {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: space-between;
-}
-.flow {
-  background: #e6f2ec;
-  color: var(--green);
-  font-size: 13px;
-  padding: 9px 14px;
-  border-radius: 6px;
+.story {
   margin-bottom: 12px;
 }
-.flow i {
-  font-size: 20px;
-  font-style: normal;
-  line-height: 1;
+.walkthrough {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 12px;
 }
-.equation {
-  padding: 9px 14px 5px;
+.walkthrough section {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
 }
-.equation strong,
+.code-example {
+  display: grid;
+  grid-template-columns: minmax(225px, 1.05fr) 1fr;
+  flex: 1;
+  align-items: center;
+  font-size: 13px;
+}
+.code-example pre {
+  padding: 10px 12px;
+  margin: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  background: #f2f7f4;
+  color: #154e41;
+  overflow-x: auto;
+  font: 13px/1.35 var(--mono);
+}
+.code-example div {
+  padding: 9px 13px;
+}
+.code-example p + p,
+.textblock p + p {
+  margin-top: 7px;
+}
+.run-row {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+#result {
+  font-size: 12px;
+  flex: 1;
+}
+.explain {
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.steps-list {
+  padding: 0 12px;
+  margin: 0;
+  list-style: none;
+  counter-reset: item;
+  flex: 1;
+  display: grid;
+  align-content: center;
+}
+.steps-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 6px 0;
+  counter-increment: item;
+}
+.steps-list li + li {
+  border-top: 1px solid #e6ede8;
+}
+.steps-list li:before {
+  content: counter(item);
+  color: var(--green);
+  font: 600 12px var(--mono);
+  background: var(--tint);
+  border-radius: 50%;
+  width: 20px;
+  line-height: 20px;
+  text-align: center;
+  flex: none;
+}
+.steps-list code {
+  margin-left: auto;
+  text-align: right;
+  font-size: 13px;
+  color: var(--green);
+}
+#why {
+  background: #edf6f1;
+}
+#swing {
+  min-width: 62px;
+}
+#u {
+  min-width: 84px;
+  font: 600 13px var(--mono);
+  text-align: left;
+}
+.plots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.plots figure + figure {
+  border-left: 1px solid var(--line);
+}
+.plots .bar {
+  border: 0;
+  padding: 8px 11px 0;
+  flex-wrap: wrap;
+}
+.plots .bar code {
+  font-size: 13px;
+}
+.plots svg {
+  max-height: 202px;
+  margin: 5px 0;
+}
+.plots svg text {
+  font: 13px system-ui;
+}
+.plots svg .axis-name {
+  font:
+    italic 700 16px Georgia,
+    serif;
+  fill: var(--ink);
+}
+.plots figcaption {
+  font: 13px var(--mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.plots figcaption b {
+  color: var(--orange);
+}
+.lesson {
+  background: var(--tint);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.diagnoses {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.diagnoses a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 5px;
+  align-content: start;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.diagnoses strong {
+  color: var(--green);
+  font-size: 14px;
+}
+.diagnoses strong:after {
+  content: ' ↓';
+}
+.diagnoses a:hover {
+  border-color: var(--green);
+}
+.diagnoses b {
+  font-weight: 550;
+  color: var(--green);
+}
+.takeaway {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--green);
+  background: var(--tint);
+  font-size: 13px;
+}
+.takeaway p + p {
+  margin-top: 5px;
+}
 .math,
 .equations td:nth-child(2),
 .equations td:nth-child(3),
@@ -30,39 +189,20 @@
   font-family: var(--mono);
   color: var(--green);
 }
-.stages .panel,
-.lessons .panel {
-  align-self: stretch;
+.lessons .box {
+  padding: 10px 12px;
+  border: none;
 }
-.stages .bar,
-.lessons .bar {
-  flex-wrap: wrap;
-  justify-content: space-between;
+.lessons section {
+  display: flex;
+  flex-direction: column;
 }
-.stages .readouts {
-  justify-content: space-around;
-  background: var(--paper);
-  padding: 5px;
-  border-radius: 4px;
-}
-.stages svg text {
-  font: 14px system-ui;
-}
-#swing {
-  min-width: 61px;
-}
-#u {
-  min-width: 78px;
-}
-#outcome {
-  font: 600 14px var(--mono);
+.lessons section .box {
+  flex: 1;
 }
 .math {
   font-size: 15px;
   margin: 9px 0;
-}
-.lessons .box {
-  border: none;
 }
 .lessons > .box {
   border: 1px solid var(--line);
@@ -92,51 +232,148 @@
 .methods-table td {
   width: 38.5%;
 }
-@media (min-width: 801px) and (max-width: 1000px) {
-  .stages .bar {
-    display: grid;
+@media (max-width: 1020px) {
+  .walkthrough .bar {
     gap: 6px;
   }
-}
-@media (max-width: 850px) {
-  .flow {
+  .code-example {
+    grid-template-columns: 220px 1fr;
+  }
+  .code-example pre {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .code-example div {
+    padding: 8px;
     font-size: 12px;
   }
-  .flow b {
-    display: block;
+  .steps-list li {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .steps-list code {
+    font-size: 12px;
+  }
+  .plots .bar code {
+    font-size: 12px;
+  }
+  .plots figcaption {
+    font-size: 12px;
+  }
+  .plots svg text {
+    font-size: 15px;
+  }
+  .diagnoses {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .walkthrough {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .code-example {
+    grid-template-columns: 1fr 1fr;
+  }
+  .steps-list li {
+    padding: 5px 0;
+  }
+  .plots {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plots figure:first-child {
+    grid-column: span 2;
+    border-bottom: 1px solid var(--line);
+  }
+  .plots figure:nth-child(2) {
+    border-left: 0;
+  }
+  .plots svg {
+    max-height: 170px;
+  }
+  .stages .controls {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .stages .controls .choices {
+    margin: 0 auto;
+  }
+  .stages .controls input {
+    min-width: 90px;
+  }
+  #explore .choices {
+    order: 4;
+    margin: 0;
+  }
+  .lessons {
+    gap: 0;
+  }
+  .cases :is(th, td) {
+    padding: 7px 6px;
   }
 }
 @media (max-width: 600px) {
-  .flow {
-    display: grid;
-    gap: 3px;
-    padding: 7px 10px;
+  .code-example {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .flow b {
-    display: inline;
+  .code-example pre {
+    font-size: 13px;
+    padding: 9px 12px;
   }
-  .flow i {
-    display: none;
+  .code-example div {
+    padding: 8px 12px;
+    font-size: 13px;
   }
-  .flow span::before {
-    content: '→ ';
-    font-weight: bold;
-  }
-  .stages .bar {
-    gap: 6px;
-  }
-  .stages .choices {
+  .walkthrough .choices {
     margin-left: 0;
   }
-  .stages svg text {
+  .run-row {
+    padding: 6px;
+  }
+  .run-row button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .stages .controls {
+    padding: 7px;
+  }
+  .stages .controls .choices {
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+  .stages .choices button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .plots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plots figure:first-child {
+    grid-column: auto;
+  }
+  .plots figure + figure {
+    border-left: 0;
+  }
+  .plots figure:last-child {
+    border-top: 1px solid var(--line);
+  }
+  .plots svg .axis-name {
     font-size: 17px;
   }
-  .equation {
-    padding: 8px 10px;
+  .steps-list li span {
     font-size: 12px;
   }
-  .equation small {
-    font-size: 11px;
+  .steps-list li code {
+    font-size: 12px;
+  }
+  .diagnoses {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .diagnoses a {
+    padding: 7px 9px;
+    gap: 2px;
   }
   .math {
     font-size: 13px;
@@ -189,13 +426,12 @@
     gap: 4px;
     padding: 4px;
   }
-  #u {
-    min-width: 60px;
+  .cases :is(th, td) {
+    font-size: 10px;
+    padding: 4px 2px;
   }
-  .equation small {
-    display: none;
-  }
-  .stages .controls {
-    gap: 5px;
+  .cases button {
+    font-size: 10px;
+    padding: 2px;
   }
 }

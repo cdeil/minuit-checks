@@ -75,7 +75,7 @@ function show({ rows, parity }) {
         .join('')
   }
   for (const p of parity) {
-    const label = (url) => url.split('/')[4].replace('minuit2-rs', 'Rust').replace('root', 'ROOT')
+    const label = (url) => url.split('/')[4].replace('root', 'ROOT C++')
     const different = label(p.url) !== label(p.also)
     const pair = different
       ? [label(p.url), label(p.also)]

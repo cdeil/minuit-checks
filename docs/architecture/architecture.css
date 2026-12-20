@@ -1,5 +1,5 @@
 .intro {
-  max-width: 103ch;
+  max-width: 112ch;
 }
 #layers button,
 #tests button {
@@ -20,7 +20,7 @@
 .measure {
   display: grid;
   align-items: center;
-  grid-template-columns: 121px 1fr 54px;
+  grid-template-columns: 134px 1fr 54px;
   min-height: 27px;
   gap: 8px;
   font-size: 13px;
@@ -68,7 +68,7 @@
   margin-bottom: 9px;
 }
 #members .measure {
-  grid-template-columns: 121px 1fr 22px;
+  grid-template-columns: 134px 1fr 22px;
 }
 #roles .measure {
   display: inline-grid;
@@ -123,12 +123,6 @@
   background: var(--tint);
   font-weight: 650;
 }
-.advice th:first-child {
-  min-width: 146px;
-}
-.advice td {
-  width: 43%;
-}
 @media (max-width: 950px) {
   #route {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,30 +151,6 @@
   #branches a {
     overflow-wrap: normal;
   }
-  .advice,
-  .advice tbody,
-  .advice tr,
-  .advice td,
-  .advice th {
-    display: block;
-    width: auto;
-  }
-  .advice thead {
-    display: none;
-  }
-  .advice tr {
-    padding: 6px;
-  }
-  .advice tr + tr {
-    border-top: 1px solid var(--line);
-  }
-  .advice tr > * {
-    border: 0;
-    padding: 4px 8px;
-  }
-  .advice td:last-child {
-    color: var(--muted);
-  }
 }
 #contracts h3,
 #derivatives h3 {
@@ -193,5 +163,78 @@
   #work :is(th, td) {
     padding-inline: 4px;
     font-size: 11px;
+  }
+}
+.priorities {
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 7px;
+}
+.priorities details {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.priorities details + details {
+  border-top: 1px solid var(--line);
+}
+.priorities summary {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 12px 172px 145px 1fr;
+  gap: 8px;
+  padding: 9px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.priorities summary::-webkit-details-marker {
+  display: none;
+}
+.priorities summary::before {
+  content: '▸';
+}
+.priorities details[open] summary::before {
+  content: '▾';
+}
+.priorities summary:hover,
+.priorities details[open] summary {
+  background: var(--tint);
+}
+.priorities summary span {
+  color: var(--ink);
+  font-weight: 400;
+}
+.priorities summary b {
+  color: var(--ink);
+}
+.priorities .pair {
+  padding: 4px 14px;
+  font-size: 13px;
+}
+.priorities h3 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.row-link {
+  display: inline-block;
+  font-size: 12px;
+  margin: 4px 14px 12px;
+}
+#route small {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: var(--green);
+}
+@media (max-width: 850px) {
+  .priorities summary {
+    grid-template-columns: 11px 1fr auto;
+    gap: 4px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .priorities summary span {
+    grid-column: 2/-1;
   }
 }

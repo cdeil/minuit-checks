@@ -19,7 +19,7 @@ const stock = (log) => roundTrip(1.5, 0, 10 ** log, false)
 const presets = document.querySelectorAll('#presets button')
 
 function drawJump() {
-  let svg = ''
+  let svg = label(73, 16, 'x after conversion', 'start') + label(319, 320, 'Upper limit b')
   for (let i = 0; i <= 6; i++) {
     const x = px(6 + i),
       y = py(10 ** i)
@@ -60,8 +60,8 @@ function updateJump() {
   $('unguarded').textContent = raw.toPrecision(14)
   $('width').textContent = fmt(width * fraction)
   $('explain').textContent = moved
-    ? `1.5 is inside the guard band. Every value this close to zero gets the same angle and returns as ${fmt(old)}. The narrow fix keeps the distance.`
-    : '1.5 is outside the guard band. Both versions use the ordinary sine formula. Increase the upper bound to cross the threshold.'
+    ? `To avoid a flat slope at zero, ROOT C++ gives every start in this band the same angle. All return as ${fmt(old)}. The proposed change preserves 1.5.`
+    : '1.5 is outside the near-limit band. Both versions use the ordinary sine formula. Increase the upper bound to cross the threshold.'
   requestConversion(width)
   for (const b of presets) b.setAttribute('aria-pressed', Number(b.dataset.power) === log)
 }
@@ -149,12 +149,12 @@ $('py').onclick = () => {
   requestConversion(10 ** Number(power.value))
 }
 const labels = {
-  acwh: 'Fortran ACWH',
-  cernlib: 'Fortran 96.03',
-  atan8: '96.03 · double ATAN',
-  stock: 'ROOT Minuit2',
+  acwh: 'Fortran MINUIT · 1975',
+  cernlib: 'Fortran MINUIT · 96.03',
+  atan8: 'Fortran MINUIT · 96.03 · double ATAN',
+  stock: 'ROOT C++',
   rust: 'minuit2-rs',
-  narrow: 'Narrow C++ patch',
+  narrow: 'ROOT C++ · proposed',
 }
 fetch('./native.json')
   .then((r) => r.json())

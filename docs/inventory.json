@@ -2,10 +2,10 @@
   "rows": [
     {
       "id": "fortran",
-      "name": "MINUIT 96.03",
+      "name": "Fortran MINUIT",
       "repo": "apc-llc/cernlib",
       "commit": "ef83476ab09eed4972aff95685fcb27c24e6a18c",
-      "scope": "The MINUIT examples directory contains one test program. Two Fortran files define the fit to simulated kaon decays.",
+      "scope": "Fortran MINUIT 96.03 in CERNLIB has one example program. Two Fortran files define the fit to simulated kaon decays.",
       "parts": [
         {
           "label": "Fortran routines",
@@ -40,7 +40,7 @@
     },
     {
       "id": "root",
-      "name": "ROOT Minuit2",
+      "name": "ROOT C++",
       "repo": "root-project/root",
       "commit": "13fa4754e611b6dafe036acd253b5e841ea5b4d2",
       "scope": "C++ files in math/minuit2. The test directory includes simulation helpers and the tutorials registered as tests in CMake.",
@@ -178,25 +178,25 @@
   "parity": [
     {
       "label": "A minimum on the boundary",
-      "text": "iminuit and Rust minimize (x − 2)² on [0, 1] from zero. Both check x = 1 with three derivative choices. Rust also checks the estimated distance to the minimum.",
+      "text": "iminuit and minuit2-rs minimize (x − 2)² on [0, 1] from zero. Both check x = 1 with three derivative choices. minuit2-rs also checks the estimated distance to the minimum.",
       "url": "https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/tests/test_analytical_derivatives.py#L5-L35",
       "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/bounded_analytic_curvature.rs#L23-L91"
     },
     {
       "label": "A fixed parameter",
-      "text": "ROOT and Rust fix x in the same three-variable quadratic and check that HESSE uses the free y and z coordinates for the covariance.",
+      "text": "ROOT C++ and minuit2-rs fix x in the same three-variable quadratic and check that HESSE uses the free y and z coordinates for the covariance.",
       "url": "https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/test/testMinuit2.cxx#L34-L140",
       "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/root_reference_minuit2.rs#L5-L54"
     },
     {
       "label": "Every objective call",
-      "text": "Rust checks all 140 Rosenbrock evaluations against a stored ROOT trace. A second test compares the path for a quadratic with upper limits.",
+      "text": "minuit2-rs checks all 140 Rosenbrock evaluations against a stored ROOT C++ trace. A second test compares the path for a quadratic with upper limits.",
       "url": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/call_trace_parity.rs",
       "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/limited_call_trace_parity.rs"
     },
     {
       "label": "Matched accuracy",
-      "text": "A separate 90-row study compares Rust with iminuit 2.33.0. Its reference versions differ from the snapshots counted here.",
+      "text": "A separate 90-row study compares minuit2-rs with iminuit 2.33.0. Its reference versions differ from the snapshots counted here.",
       "url": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/reports/compare/matched_accuracy.md",
       "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/verification/compare/README.md"
     }

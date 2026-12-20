@@ -7,7 +7,7 @@ const dot = (x, y, r, fill) =>
 const label = (x, y, s, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`
 const orange = '#ad4317',
   green = '#126552'
-const names = { rust: 'minuit2-rs 0.7.1', pr64: 'Rust #64 · 815880c', goofit: 'GooFit 6.42.00' }
+const names = { rust: 'minuit2-rs 0.7.1', pr64: 'minuit2-rs #64 · 815880c', goofit: 'ROOT C++ 6.42.00' }
 const percent = (v) => (v < 1e-10 ? '&lt;10⁻⁸%' : (100 * v).toPrecision(4) + '%')
 const round = (v) => Number(v.toFixed(5))
 
@@ -76,7 +76,7 @@ function initContours(data) {
         : key === 'pr64'
           ? [
               'Refitting z restores the circle',
-              'The proposed Rust change profiles the other parameters during the search. All returned points in both runs are within 0.1% of the target cost.',
+              'The proposed minuit2-rs change profiles the other parameters during the search. All returned points in both runs are within 0.1% of the target cost.',
             ]
           : n === 8
             ? [

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../site.css" />
     <link rel="stylesheet" href="./intro.css" />
     <script type="module" src="./intro.js"></script>
+    <script type="module" src="../sections.js"></script>
   </head>
   <body>
     <header>
@@ -16,7 +17,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/" aria-current="page">Limits</a>
-          <a href="../code/">Code &amp; tests</a>
+          <a href="../code/">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/">History</a>
           <a href="../checks/">Checks</a>
@@ -30,89 +31,175 @@
       <div class="subnav">
         <strong>Limits</strong><a aria-current="page" href="./">Basics</a
         ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
-        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran</a>
+        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
       </div>
       <div class="heading">
-        <h1>How does MINUIT stay inside the limits?</h1>
-        <span>Try fitting a signal strength x that cannot be negative.</span>
+        <h1>How does MINUIT keep a fit inside your limits?</h1>
+        <a class="last" href="#problems">Four problems &amp; fixes ↓</a>
+        <a href="#equations">All formulas ↓</a>
       </div>
-      <div class="flow">
-        <span><b>MINUIT tries u</b> · any real number</span><i>→</i>
-        <span><b>Convert u to x</b> · <output id="bounds"></output></span><i>→</i>
-        <span><b>Your model scores x</b> · smaller F is better</span>
-      </div>
-      <div class="pair stages">
-        <figure class="panel">
+      <p class="story">
+        Two stars have a combined flux of <b>4</b>. How much comes from star A? Call its flux <b>x</b>, in
+        units of 10⁻¹² erg cm⁻² s⁻¹. A separate measurement of A gives <b id="measurement">2 ± 1</b>.
+      </p>
+      <div class="pair walkthrough">
+        <section class="panel">
           <div class="bar">
-            <strong>1 · The conversion</strong>
-            <div class="choices last" id="cases">
+            <strong>What you write</strong>
+            <div class="choices last" id="cases" role="group" aria-label="Limits on x">
               <button>Two limits</button><button>Lower</button><button>Upper</button><button>Free</button>
             </div>
           </div>
-          <div class="equation"><strong id="rule"></strong><small>Orange line = local slope</small></div>
-          <svg
-            id="map-curve"
-            role="img"
-            aria-label="Physical value x for each internal coordinate u"
-            viewBox="0 0 540 240"
-          ></svg>
-          <div class="controls">
-            <button id="swing" class="primary">Play</button>
-            <button id="turn">At limit</button>
-            <input
-              type="range"
-              min="-1000"
-              max="1000"
-              value="-500"
-              id="position"
-              aria-label="Internal coordinate u"
-            />
-            <output id="u"></output>
+          <div class="code-example">
+            <pre><code id="python"></code></pre>
+            <div>
+              <p id="choice"></p>
+              <p>
+                Start at <b>x = 1</b>. The cost F is the squared distance to the measurement. Smaller is
+                better.
+              </p>
+              <p>Best allowed <b id="best"></b>.</p>
+            </div>
           </div>
-          <div class="readouts">
-            <div><small>Model receives</small><span id="x"></span></div>
-            <div><small>Conversion slope</small><span id="dx"></span></div>
+          <div class="bar run-row">
+            <button id="run-fit" class="primary">Run iminuit</button>
+            <span id="result" role="status">Loads Python on first run</span>
+            <button class="last" id="copy-code">Copy code</button>
           </div>
-          <figcaption id="shape"></figcaption>
-        </figure>
-        <figure class="panel">
-          <div class="bar">
-            <strong>2 · The same cost on two scales</strong>
-            <div class="choices last" id="goals"><button>Target +2</button><button>Target −2</button></div>
-          </div>
-          <div class="equation"><strong id="cost"></strong><small>Same dot in both plots</small></div>
-          <svg
-            id="cost-curves"
-            role="img"
-            aria-label="Cost against the physical parameter x and against MINUIT's coordinate u"
-            viewBox="0 0 540 240"
-          ></svg>
-          <div class="controls"><button id="move">Try a step inward</button><span id="outcome"></span></div>
-          <div class="readouts">
-            <div><small>Your slope</small><span id="physical"></span></div>
-            <div><small>MINUIT’s slope</small><span class="hot" id="internal"></span></div>
-          </div>
-          <figcaption id="lesson" aria-live="polite"></figcaption>
-        </figure>
+        </section>
+        <section class="panel">
+          <div class="bar"><strong>What MINUIT does</strong><span class="last">Simplified steps</span></div>
+          <p class="explain">
+            MIGRAD searches in <b>u</b>, an unconstrained internal variable. The conversion keeps every
+            <b>x</b> passed to your function within your limits.
+          </p>
+          <ol class="steps-list">
+            <li><span>Convert the start once</span><code id="inverse"></code></li>
+            <li><span>Try a step in u</span><code id="trial"></code></li>
+            <li><span>Convert it back</span><code id="forward"></code></li>
+            <li><span>Call your function</span><code id="score"></code></li>
+          </ol>
+          <p id="why" class="explain"></p>
+        </section>
       </div>
+      <div class="heading" id="explore">
+        <h2><a class="permalink" href="#explore">One trial, three views</a></h2>
+        <span>Drag u to move the orange point. The short line shows the slope.</span>
+        <div class="choices last" id="goals" role="group" aria-label="Measurement">
+          <button>Measured +2</button><button>Measured −2</button>
+        </div>
+      </div>
+      <section class="panel stages">
+        <div class="controls">
+          <button id="swing" class="primary">Play</button>
+          <label for="position">u</label
+          ><input
+            type="range"
+            min="-1"
+            max="1"
+            step="any"
+            value="0"
+            id="position"
+            aria-label="Internal coordinate u"
+          />
+          <output id="u" for="position"></output>
+          <div class="choices">
+            <button id="reset">Start</button><button id="turn">At limit</button>
+            <button id="move">Try inward</button><button id="optimum">Best x</button>
+          </div>
+        </div>
+        <div class="plots">
+          <figure>
+            <div class="bar"><strong>Conversion</strong><code class="last" id="rule"></code></div>
+            <svg
+              id="map-curve"
+              role="img"
+              aria-label="Physical value x for each internal coordinate u"
+              viewBox="0 0 360 194"
+            ></svg>
+            <figcaption><b id="x"></b><span id="dx"></span></figcaption>
+          </figure>
+          <figure>
+            <div class="bar"><strong>Your cost</strong><code class="last" id="cost"></code></div>
+            <svg
+              id="physical-curve"
+              role="img"
+              aria-label="Cost F against the physical parameter x"
+              viewBox="0 0 360 194"
+            ></svg>
+            <figcaption><b id="outcome"></b><span id="physical"></span></figcaption>
+          </figure>
+          <figure>
+            <div class="bar"><strong>MINUIT’s cost</strong><code class="last">F(x(u))</code></div>
+            <svg
+              id="internal-curve"
+              role="img"
+              aria-label="Cost F against the internal coordinate u"
+              viewBox="0 0 360 194"
+            ></svg>
+            <figcaption><b id="same-cost"></b><span id="internal"></span></figcaption>
+          </figure>
+        </div>
+        <div class="lesson" id="lesson" aria-live="polite"></div>
+      </section>
       <p class="note">
-        These plots evaluate the equations in JavaScript. Play sweeps u through the curve. A real fit chooses
-        its own steps. <a href="../limits/#compare">Run the solvers →</a>
+        These plots use the ideal equations in JavaScript. Play sweeps u, while MIGRAD chooses steps from the
+        cost and its slope. The solid part shows where starts map. Dashed parts repeat the same x values.
+        <a href="../limits/#compare">Compare real fits →</a>
       </p>
-      <div class="heading">
-        <h2>Why the slope can fool a fit</h2>
-        <span>Geometry · even with exact arithmetic</span>
+
+      <div class="heading" id="problems">
+        <h2><a class="permalink" href="#problems">Four different problems</a></h2>
+        <span>Which part needs to change?</span>
+      </div>
+      <div class="diagnoses">
+        <a href="#geometry"
+          ><strong>1 · Geometry</strong><span>At a limit, the slope in u is zero even if moving helps.</span
+          ><b>Test a step into the allowed region.</b></a
+        >
+        <a href="#guard"
+          ><strong>2 · Starting rule</strong><span>MINUIT can move a perfectly legal starting value.</span
+          ><b>Keep interior starts. Handle endpoints separately.</b></a
+        >
+        <a href="#precision"
+          ><strong>3 · Float64 rounding</strong
+          ><span>A calculation can lose a small distance to the limit.</span
+          ><b>Use a more stable formula.</b></a
+        >
+        <a href="#uncertainty"
+          ><strong>4 · Error estimation</strong
+          ><span>The fit can be right while its uncertainty is wrong.</span
+          ><b>Check that HESSE samples both sides of an interior minimum.</b></a
+        >
+      </div>
+      <div class="takeaway">
+        <p>
+          <b>Can one fix solve all four?</b> No. Better arithmetic preserves small values. Even with perfect
+          arithmetic, a smooth curve that turns at a bound still has a flat spot.
+        </p>
+        <p>
+          <b>For iminuit users</b> · Use meaningful units and only real limits. For positivity alone use
+          <code>(0, None)</code>. Near a limit, inspect the profile before trusting a symmetric error.
+        </p>
+        <p>
+          <b>For ROOT C++ and minuit2-rs</b> · Improve the defaults and flag unreliable results. Use stable
+          formulas automatically. Reserve a user option for a different search algorithm.
+        </p>
+      </div>
+      <div class="heading" id="geometry">
+        <h2><a class="permalink" href="#geometry">1 · Geometry</a></h2>
+        <span>Why a flat slope can mean two different things</span>
       </div>
       <div class="pair lessons">
         <div class="box textblock">
           <p>
-            At the bottom of the sine curve, moving u either way increases x. The curve is flat at the turn.
-            Even a steep cost in x then looks flat in u.
+            At the lower limit, the sine curve turns. Move u a little in either direction and x increases. At
+            the turn itself the conversion slope is zero.
           </p>
-          <div class="math">dF/du = dF/dx × dx/du</div>
+          <div class="math">dF/du = dF/dx × dx/du = dF/dx × 0</div>
           <p>
-            At x = 0 the last factor is zero. A zero slope alone cannot tell MIGRAD whether to stay or leave.
-            An inward trial can.
+            A noisy background subtraction can give a negative measurement even though the true flux is
+            nonnegative. Try both measurements at the same limit.
           </p>
         </div>
         <div class="scroll">
@@ -120,34 +207,118 @@
             <thead>
               <tr>
                 <th>At x = 0</th>
-                <th>Physical slope</th>
-                <th>Internal slope</th>
-                <th>Best move</th>
+                <th>Slope in x</th>
+                <th>Slope in u</th>
+                <th>Try x = 0.1</th>
+                <th>Replay</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th>F = (x − 2)²</th>
+                <th>Measured +2</th>
                 <td>−4</td>
                 <td>0</td>
-                <td><button data-test="0">Move right</button></td>
+                <td>F drops to 3.61</td>
+                <td><button data-test="0">Move in</button></td>
               </tr>
               <tr>
-                <th>F = (x + 2)²</th>
+                <th>Measured −2</th>
                 <td>+4</td>
                 <td>0</td>
+                <td>F rises to 4.41</td>
                 <td><button data-test="1">Stay at 0</button></td>
               </tr>
             </tbody>
           </table>
-          <p class="note">
-            Try both with the two limits. The second target lies outside [0, 4]. Its best allowed value really
-            is zero.
+          <p class="note">At x = 0 both have F = 4. The cost of an inward step tells the two cases apart.</p>
+        </div>
+      </div>
+      <div class="pair lessons">
+        <section id="guard">
+          <div class="heading">
+            <h2><a class="permalink" href="#guard">2 · Starting rule</a></h2>
+            <span>Deliberate adjustment</span>
+          </div>
+          <div class="box textblock">
+            <p>
+              Now change the example. Set x = 1.5 and give it an enormous upper limit. ROOT C++ and minuit2-rs
+              move angles very near either end inward to avoid starting on a flat spot.
+            </p>
+            <div class="math">[0, 10⁹] &nbsp; x = 1.5 → u → <b class="hot">x ≈ 953.67</b></div>
+            <p>
+              The first 14.90 units all count as “near zero”. Rounding alone changes 1.5 by about 0.000000013
+              here. The big jump comes from the rule.
+            </p>
+            <p>
+              <b>Proposal</b> · Keep distinct interior starts. Choose a first search step separately at an
+              exact limit. <a href="../limits/">Compare the proposed ROOT change →</a>
+            </p>
+          </div>
+        </section>
+        <section id="precision">
+          <div class="heading">
+            <h2><a class="permalink" href="#precision">3 · Float64 rounding</a></h2>
+            <span>One lower limit at zero</span>
+          </div>
+          <div class="box textblock">
+            <p>
+              A computer stores about 16 significant digits in a Float64. A tiny change to 1 can disappear
+              even though the distance itself fits easily.
+            </p>
+            <div class="controls">
+              <label for="tiny">u</label
+              ><input id="tiny" type="range" min="-12" max="-3" step="1" value="-9" /><output
+                id="tiny-u"
+              ></output>
+            </div>
+            <div class="calc">
+              <span>1 + u²</span><output id="sum"></output> <span>√(1 + u²) − 1</span
+              ><output id="naive" class="hot"></output> <span>u² / (√(1 + u²) + 1)</span
+              ><output id="stable" class="cool"></output>
+            </div>
+            <p id="tiny-note"></p>
+            <p>
+              <b>One-sided fix in ROOT C++ and minuit2-rs</b> · The last two expressions are mathematically
+              equal. The last avoids subtracting nearly equal numbers. The browser build of ROOT C++ predates
+              this fix. <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> ·
+              <a href="https://github.com/machine-made/minuit2-rs/pull/58">minuit2-rs #58</a>
+            </p>
+          </div>
+        </section>
+      </div>
+      <div class="heading" id="uncertainty">
+        <h2><a class="permalink" href="#uncertainty">4 · Error estimation</a></h2>
+        <span>ROOT C++ · HESSE at a known minimum</span>
+        <a class="last" href="../limits/#hesse">Inspect the actual calls →</a>
+      </div>
+      <div class="pair lessons">
+        <div class="box textblock">
+          <p>
+            HESSE estimates curvature by sampling around the minimum. The left step in u can go past the turn
+            and come back on the right in x. Both samples then miss the left side.
+          </p>
+          <p>
+            <b>Proposal</b> · Check that the samples straddle an interior minimum and that different step
+            sizes agree. Tiny steps can disappear into noise. At a true boundary use a profile to see the
+            allowed side.
+          </p>
+        </div>
+        <div class="box textblock">
+          <p>
+            <b>ROOT C++ with the proposed conversion alone</b> · For F = (x − 1.5)² with limits [0, 10¹⁴], the
+            true minimum is x = 1.5. Moving one unit either way raises F by 1.
+          </p>
+          <div class="math">
+            x = 1.5 &nbsp;→&nbsp; probes 6.35 and 24.70 &nbsp;→&nbsp; <b class="hot">error 0.55</b>
+          </div>
+          <p>
+            A smaller step worked here. With two correlated parameters it still missed by 2%.
+            <a href="../limits/#steps">Compare five examples →</a>
           </p>
         </div>
       </div>
       <div class="heading" id="equations">
-        <h2>Which formula does MINUIT use?</h2>
+        <h2><a class="permalink" href="#equations">Which formula does MINUIT use?</a></h2>
         <span>a = lower limit · b = upper limit · W = b − a</span>
         <a class="last" href="https://root.cern.ch/root/htmldoc/guides/minuit2/Minuit2.html"
           >Minuit2 manual §2.3 ↗</a
@@ -158,8 +329,8 @@
           <thead>
             <tr>
               <th>Allowed x</th>
-              <th>Step → model value x</th>
-              <th>Start → internal value u</th>
+              <th>Trial u → model value x</th>
+              <th>Start x → internal value u</th>
               <th>Where dx/du is zero</th>
             </tr>
           </thead>
@@ -195,59 +366,8 @@
         These are the mathematical maps. Several u values can give the same x. The inverse picks one starting
         branch. For example, on [0, 4], x = 2 gives u = 0 and x = 0 gives u = −π/2 before any adjustment.
       </p>
-      <div class="heading" id="precision">
-        <h2>Two different reasons a number can change</h2>
-        <span>One is a choice in the code. The other is rounding.</span>
-      </div>
-      <div class="pair lessons">
-        <div class="panel">
-          <div class="bar">
-            <strong>A · A deliberate step away from the limit</strong><small>Two bounds</small>
-          </div>
-          <div class="box textblock">
-            <p>
-              To avoid a flat start, Minuit2 moves points near either limit to a fixed angle just inside. The
-              size of that move grows with the width of the interval.
-            </p>
-            <div class="math">[0, 10⁹] &nbsp; x = 1.5 → u → <b class="hot">x ≈ 953.67</b></div>
-            <p>
-              Here the first 14.90 units all count as “near zero”. Even an interior point moves. Rounding
-              alone would change 1.5 by about 0.000000013 on this example in binary64.
-            </p>
-            <p>
-              <b>Possible change</b> · Keep interior values distinct. Decide how to step inward when starting
-              the search. Check exact endpoints separately. <a href="../limits/">See the jump →</a>
-            </p>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="bar"><strong>B · A small distance disappears</strong><small>Lower bound 0</small></div>
-          <div class="box textblock">
-            <p>
-              Float64 stores about 16 significant decimal digits. A tiny change to 1 can be too small to
-              store, even though the tiny number itself is easy to store.
-            </p>
-            <div class="controls">
-              <label for="tiny">u</label
-              ><input id="tiny" type="range" min="-12" max="-3" step="1" value="-9" /><output
-                id="tiny-u"
-              ></output>
-            </div>
-            <div class="calc">
-              <span>1 + u²</span><output id="sum"></output> <span>√(1 + u²) − 1</span
-              ><output id="naive" class="hot"></output> <span>u² / (√(1 + u²) + 1)</span
-              ><output id="stable" class="cool"></output>
-            </div>
-            <p id="tiny-note"></p>
-            <p>
-              <b>Fix</b> · The last two formulas are equal on paper. The last one avoids subtracting nearly
-              equal numbers. <a href="https://github.com/root-project/root/pull/24613">ROOT #24613 ↗</a>
-            </p>
-          </div>
-        </div>
-      </div>
       <details>
-        <summary>A third possibility · Was the formula implemented correctly?</summary>
+        <summary>Implementation mistakes · sign and curvature in earlier ROOT C++ releases</summary>
         <p>
           For x = sin u the slope is cos u. It turns negative after π/2. An early C++ version used the
           absolute value, so a search following an analytical gradient could go in the wrong direction after
@@ -262,18 +382,8 @@
           though the same 15 reference checks pass on both.
         </p>
       </details>
-      <div class="heading">
-        <h2>What if the fit gets the minimum right?</h2>
-        <a href="../limits/#hesse">Inspect the actual calls →</a>
-      </div>
-      <p>
-        HESSE estimates uncertainty by probing both sides. A step in u can cross the turn, so both probes land
-        on the <b>same side</b> in x. For a parabola centered at 1.5, the conversion patch alone gave probes
-        at 6.35 and 24.70 with a 10¹⁴ upper bound. The reported uncertainty was 0.55 instead of 1.
-        <a href="../limits/#steps">Try a smaller step on five examples →</a>
-      </p>
-      <div class="heading">
-        <h2>How do other solvers handle a bound?</h2>
+      <div class="heading" id="alternatives">
+        <h2><a class="permalink" href="#alternatives">How do other solvers handle a bound?</a></h2>
         <a href="../limits/#compare">Compare on the same fit →</a>
       </div>
       <div class="scroll">
@@ -288,25 +398,29 @@
           <tbody>
             <tr>
               <th><a href="../limits/#history">Fortran MINUIT</a></th>
-              <td>1975 already had sine. CERNLIB 96.03 also moved nearby values inward and warned.</td>
+              <td>The 1975 code used sine. Version 96.03 also moved nearby values inward and warned.</td>
               <td>The two-sided jump predates C++.</td>
             </tr>
             <tr>
               <th>
                 <a
                   href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnParameterTransformation.cxx#L22-L121"
-                  >ROOT</a
+                  >ROOT C++</a
                 >
                 · <a href="../code/">iminuit</a> ·
                 <a
                   href="https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/transform/sin.rs#L34-L60"
-                  >Rust</a
+                  >minuit2-rs</a
                 >
               </th>
-              <td>All tested versions use the sine guard. The one-sided formulas differ by version.</td>
               <td>
-                <a href="https://github.com/machine-made/minuit2-rs/pull/58">Rust 0.7.1</a> and the tested
-                ROOT revision protect small one-sided distances. GooFit 6.42.00 predates the ROOT fix.
+                These versions all move starts close to either bound. The one-sided formulas differ by
+                version.
+              </td>
+              <td>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/58">minuit2-rs 0.7.1</a> and the
+                tested ROOT revision protect small one-sided distances. ROOT C++ 6.42.00 predates the ROOT
+                fix.
               </td>
             </tr>
             <tr>
@@ -324,7 +438,7 @@
                 Check the part of the downhill step that stays inside the box. At zero, a step to the left is
                 blocked. A step to the right is allowed.
               </td>
-              <td>Keep the physical slope available. It distinguishes the two targets above.</td>
+              <td>Keep the physical slope available. It distinguishes the two measurements above.</td>
             </tr>
             <tr>
               <th>

@@ -142,8 +142,8 @@ def inventory():
     return [
         row(
             "fortran",
-            "MINUIT 96.03",
-            "The MINUIT examples directory contains one test program. Two Fortran files define the fit to simulated kaon decays.",
+            "Fortran MINUIT",
+            "Fortran MINUIT 96.03 in CERNLIB has one example program. Two Fortran files define the fit to simulated kaon decays.",
             [
                 ("Fortran routines", "code", select(f, "code", ".F")),
                 ("Include files", "minuit", select(f, "minuit", ".inc", ".h")),
@@ -152,7 +152,7 @@ def inventory():
         ),
         row(
             "root",
-            "ROOT Minuit2",
+            "ROOT C++",
             "C++ files in math/minuit2. The test directory includes simulation helpers and the tutorials registered as tests in CMake.",
             [
                 ("Implementation", "src", select(c, "src", ".cxx", ".h")),
@@ -199,25 +199,25 @@ def main():
         "parity": [
             {
                 "label": "A minimum on the boundary",
-                "text": "iminuit and Rust minimize (x − 2)² on [0, 1] from zero. Both check x = 1 with three derivative choices. Rust also checks the estimated distance to the minimum.",
+                "text": "iminuit and minuit2-rs minimize (x − 2)² on [0, 1] from zero. Both check x = 1 with three derivative choices. minuit2-rs also checks the estimated distance to the minimum.",
                 "url": url("iminuit", "tests/test_analytical_derivatives.py#L5-L35"),
                 "also": url("rust", "tests/bounded_analytic_curvature.rs#L23-L91"),
             },
             {
                 "label": "A fixed parameter",
-                "text": "ROOT and Rust fix x in the same three-variable quadratic and check that HESSE uses the free y and z coordinates for the covariance.",
+                "text": "ROOT C++ and minuit2-rs fix x in the same three-variable quadratic and check that HESSE uses the free y and z coordinates for the covariance.",
                 "url": url("root", "test/testMinuit2.cxx#L34-L140"),
                 "also": url("rust", "tests/root_reference_minuit2.rs#L5-L54"),
             },
             {
                 "label": "Every objective call",
-                "text": "Rust checks all 140 Rosenbrock evaluations against a stored ROOT trace. A second test compares the path for a quadratic with upper limits.",
+                "text": "minuit2-rs checks all 140 Rosenbrock evaluations against a stored ROOT C++ trace. A second test compares the path for a quadratic with upper limits.",
                 "url": url("rust", "tests/call_trace_parity.rs"),
                 "also": url("rust", "tests/limited_call_trace_parity.rs"),
             },
             {
                 "label": "Matched accuracy",
-                "text": "A separate 90-row study compares Rust with iminuit 2.33.0. Its reference versions differ from the snapshots counted here.",
+                "text": "A separate 90-row study compares minuit2-rs with iminuit 2.33.0. Its reference versions differ from the snapshots counted here.",
                 "url": url("rust", "reports/compare/matched_accuracy.md"),
                 "also": url("rust", "verification/compare/README.md"),
             },

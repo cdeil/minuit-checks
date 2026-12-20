@@ -39,7 +39,7 @@ function show(row, button) {
     <text x="24" y="24">x</text>
     <polyline points="${path}" fill="none" stroke="var(--green)" stroke-width="2.5"/>
     ${points}</g>`
-  byId('probe-bound').textContent = 'Narrow · b = ' + pretty(b)
+  byId('probe-bound').textContent = 'Proposed · b = ' + pretty(b)
   byId('probe-note').textContent =
     (folded
       ? 'The negative step folds back. Both probes land above the minimum.'

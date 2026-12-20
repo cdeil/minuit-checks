@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="limits.js"></script>
     <script type="module" src="hesse.js"></script>
+    <script type="module" src="../sections.js"></script>
   </head>
   <body>
     <header>
@@ -16,7 +17,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/" aria-current="page">Limits</a>
-          <a href="../code/">Code &amp; tests</a>
+          <a href="../code/">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/">History</a>
           <a href="../checks/">Checks</a>
@@ -30,11 +31,11 @@
       <div class="subnav">
         <strong>Limits</strong><a href="../transforms/">Basics</a
         ><a href="./" aria-current="page">Numerical checks</a><a href="#hesse">HESSE</a
-        ><a href="#compare">Compare fits</a><a href="#history">Fortran</a>
+        ><a href="#compare">Compare fits</a><a href="#history">Fortran MINUIT</a>
       </div>
       <div class="heading">
-        <h1>Why does 1.5 become <span class="hot" style="font: inherit">953.67</span>?</h1>
-        <span>Set x = 1.5, a = 0. Increase only the upper bound b.</span
+        <h1>Two-sided limits</h1>
+        <span>Why does ROOT C++ turn a start of 1.5 into 953.67? Increase the upper limit b with a = 0.</span
         ><a class="last" href="https://github.com/scikit-hep/iminuit/issues/1106">iminuit #1106 ↗</a>
       </div>
       <div class="pair">
@@ -61,9 +62,9 @@
             /><output id="upper"></output>
           </div>
           <div class="readouts">
-            <div><small>Guard width</small><span id="width"></span></div>
-            <div><small>Guarded</small><span id="stock" class="hot"></span></div>
-            <div><small>Narrow patch</small><span id="fixed" class="cool"></span></div>
+            <div><small>Near-limit band</small><span id="width"></span></div>
+            <div><small>ROOT C++</small><span id="stock" class="hot"></span></div>
+            <div><small>Proposed</small><span id="fixed" class="cool"></span></div>
             <div id="presets" class="choices last">
               <button data-power="6">10⁶</button><button data-power="8">10⁸</button
               ><button data-power="9">10⁹</button><button data-power="12">10¹²</button>
@@ -71,7 +72,7 @@
           </div>
           <figcaption id="explain"></figcaption>
           <figcaption>
-            Same sine formula without the guard (Float64) · <output id="unguarded"></output>.
+            Sine without the starting adjustment (Float64) · <output id="unguarded"></output>.
             <a href="../transforms/#precision">What rounds away?</a>
           </figcaption>
         </figure>
@@ -134,23 +135,24 @@
         <div class="box">
           <h3>Search versus measurement</h3>
           <ul>
-            <li>MINUIT can take any step in u. The map keeps the physical x inside its bounds.</li>
+            <li>MIGRAD searches in the unconstrained variable u. The map keeps x inside its bounds.</li>
             <li>
               At a turning point dx/du = 0, so dF/du = (dF/dx)(dx/du) vanishes. An inward step helps MIGRAD
               see a downhill direction.
             </li>
             <li>
-              For two bounds the guard maps a band of interior values to one angle. Even HESSE can then
-              measure curvature at the wrong x.
+              The guard is a rule that moves starts close to a limit inward. It gives a whole band of values
+              the same angle. Even HESSE can then measure curvature at the wrong x.
             </li>
           </ul>
         </div>
         <div class="box">
-          <h3>Recommended change</h3>
+          <h3>Proposed change in ROOT C++</h3>
           <ul>
             <li>
               <strong>Keep distinct interior points distinct where precision allows.</strong>
-              Separate the inward step for minimizers. Exact endpoints still move.
+              The narrow patch still moves exact endpoints. A later change could choose an inward step in the
+              minimizer.
             </li>
             <li>
               Use stable formulas only inside the guard. The
@@ -160,7 +162,8 @@
               changed some ordinary values by one bit and broke RooFit tests.
             </li>
             <li>
-              For now, remove an unnecessary second limit. Inspect the profile near a physical boundary.
+              For iminuit users, remove an unnecessary second limit. Inspect the profile near a physical
+              boundary.
               <a href="https://github.com/scikit-hep/iminuit/pull/1260">Warning proposal ↗</a>
             </li>
           </ul>
@@ -201,15 +204,15 @@
           u²) + 1) instead. In reverse, use √(d(d + 2)) for distance d.
           <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> fixed this.
           <a
-            href="https://github.com/GooFit/Minuit2/blob/035820a70b41c3e29dafa1ea564b884b56ef0599/src/MnParameterTransformation.cxx#L72-L129"
-            >GooFit 6.42.00</a
+            href="https://github.com/root-project/root/blob/v6-42-00/math/minuit2/src/MnParameterTransformation.cxx#L72-L129"
+            >ROOT C++ 6.42.00</a
           >
           predates it.
         </p>
       </details>
       <div class="heading" id="hesse">
-        <h2>Right minimum, wrong error?</h2>
-        <span>F(x) = (x − 1.5)² · ΔF = 1 · exact error = 1</span>
+        <h2><a class="permalink" href="#hesse">HESSE probes</a></h2>
+        <span>ROOT C++ · F(x) = (x − 1.5)² · ΔF = 1 · exact error = 1</span>
         <a class="last" href="hesse.json">Native calls ↓</a>
         <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits/hesse">Reproduce ↗</a>
       </div>
@@ -220,10 +223,10 @@
               <thead>
                 <tr>
                   <th>Bound b</th>
-                  <th>First x<br />ROOT</th>
-                  <th>First x<br />narrow</th>
-                  <th>Error<br />ROOT</th>
-                  <th>Error<br />narrow</th>
+                  <th>First x<br />ROOT C++</th>
+                  <th>First x<br />proposed</th>
+                  <th>Error<br />ROOT C++</th>
+                  <th>Error<br />proposed</th>
                 </tr>
               </thead>
               <tbody id="hrows"></tbody>
@@ -233,11 +236,11 @@
             Select a bound. HESSE starts from a requested x = 1.5 without a fit. Orange errors miss 1 by more
             than 1%. All six runs in each column report valid results.
             <a href="https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2"
-              >ROOT 13fa475</a
+              >ROOT C++ 13fa475</a
             >
             vs
             <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/narrow.diff"
-              >conversion patch only</a
+              >proposed conversion only</a
             >.
           </p>
         </div>
@@ -278,8 +281,8 @@
         </p>
       </details>
       <div class="heading" id="steps">
-        <h2>Does a smaller step always help?</h2>
-        <span>Native ROOT · Compare each error with the smooth reference of 1</span>
+        <h2><a class="permalink" href="#steps">Does a smaller step always help?</a></h2>
+        <span>ROOT C++ · Compare each error with the smooth reference of 1</span>
         <label class="last"
           >Upper bound
           <select id="stress-upper">
@@ -337,7 +340,7 @@
         </div>
       </div>
       <div class="heading" id="compare">
-        <h2>Where does MIGRAD start?</h2>
+        <h2><a class="permalink" href="#compare">Compare fits</a></h2>
         <span>Live fit · F(x) = (x − t)²</span>
         <div class="choices last" id="examples">
           <button>Wide interval</button><button>Leave the bound</button><button>Stay at the bound</button>
@@ -412,7 +415,7 @@
         </p>
       </details>
       <div class="heading" id="history">
-        <h2>Was it already in Fortran?</h2>
+        <h2><a class="permalink" href="#history">Fortran MINUIT</a></h2>
         <span>Recorded native builds · Apple silicon</span><a class="last" href="native.json">Raw data ↓</a>
       </div>
       <div class="scroll">
@@ -430,13 +433,13 @@
       </div>
       <ul class="note">
         <li>
-          <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">ACWH</a> already used sine. There was
-          rounding drift, but no inward band. We used gfortran with eight-byte default reals.
+          <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">Fortran MINUIT (1975)</a> already used
+          sine. There was rounding drift, but no inward band. We used gfortran with eight-byte default reals.
         </li>
         <li>
           <a
             href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
-            >96.03</a
+            >Fortran MINUIT 96.03</a
           >
           moved the point and warned. Changing only <code>ATAN(1.0)</code> to <code>ATAN(1.0D0)</code> in
           <a

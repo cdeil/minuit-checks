@@ -7,6 +7,7 @@
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="compare.js"></script>
+    <script type="module" src="../sections.js"></script>
   </head>
   <body>
     <header>
@@ -15,7 +16,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/">Limits</a>
-          <a href="../code/">Code &amp; tests</a>
+          <a href="../code/">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/">History</a>
           <a href="../checks/" aria-current="page">Checks</a>
@@ -110,12 +111,12 @@
           </thead>
           <tbody>
             <tr>
-              <th>GooFit 6.42.00</th>
-              <td>Standalone Minuit2 · Emscripten</td>
+              <th>ROOT C++ 6.42.00</th>
+              <td><a href="#root-source">Standalone Minuit2</a> · Emscripten</td>
               <td>Apple Clang 21 · C++17</td>
               <td>
                 <a href="https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599"
-                  >035820a</a
+                  >Mirror 035820a</a
                 >
                 · <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/goofit">Build</a> ·
                 <a href="../wasm/licenses/goofit/NOTICE.txt">LGPL</a>
@@ -135,7 +136,7 @@
               </td>
             </tr>
             <tr>
-              <th>Fortran 96.03</th>
+              <th>Fortran MINUIT 96.03</th>
               <td>CERNLIB · f2c → Emscripten</td>
               <td>gfortran 16</td>
               <td>
@@ -157,10 +158,23 @@
           </tbody>
         </table>
       </div>
+      <p class="note" id="root-source">
+        <b>ROOT C++</b> runs CERN’s Minuit2. We build the standalone package from
+        <a href="https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599"
+          >GooFit/Minuit2</a
+        >. All 169 files under <code>inc/</code> and <code>src/</code> match their ROOT originals byte for
+        byte in
+        <a href="https://github.com/root-project/root/tree/v6-42-00/math/minuit2">6.42.00</a> (browser) and
+        <a href="https://github.com/root-project/root/tree/v6-40-02/math/minuit2">6.40.02</a>
+        (older curvature check). Build options and floating-point results can differ.
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/wasm/goofit/source.sh"
+          >Verify the files ↗</a
+        >
+      </p>
       <p class="note">
-        Fortran runs the numerical routines directly. The driver suppresses printed diagnostics and skips the
-        command parser and automatic restart if MINOS finds a new minimum. Pyodide and the Python packages
-        download only on request.
+        Fortran MINUIT runs the numerical routines directly. The driver suppresses printed diagnostics and
+        skips the command parser and automatic restart if MINOS finds a new minimum. Pyodide and the Python
+        packages download only on request.
       </p>
       <p class="note">
         The separate <a href="../limits/#compare">bounded fits</a> compare MIGRAD with

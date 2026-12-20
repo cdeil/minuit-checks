@@ -8,6 +8,25 @@ async function verify(page) {
   page.setDefaultTimeout(15000)
   await page.goto(new URL('issues/', base).href)
   await page.locator('#levels .cell').first().waitFor()
+  async function checkTarget() {
+    await page.waitForFunction(() => {
+      const top = document.querySelector(':target').getBoundingClientRect().top
+      return top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight
+    })
+  }
+  const topics = page.locator('.topics a[href^="#"]')
+  const headings = await page.locator('h2 .permalink').allTextContents()
+  assert.deepEqual([...(await topics.allTextContents()), 'Merged fixes'], headings)
+  for (const link of await topics.all()) {
+    const id = await link.getAttribute('href')
+    const heading = page.locator(id + ' h2 a')
+    assert.equal(await heading.getAttribute('href'), id)
+    await link.click()
+    assert.equal(new URL(page.url()).hash, id)
+    await checkTarget()
+    await page.locator(id + ' .back').click()
+    assert.equal(new URL(page.url()).hash, '#topics')
+  }
   const outside = () => page.locator('#levels tbody td:nth-child(2)').allTextContents()
   assert.deepEqual(await outside(), ['4 / 8', '0 / 8', '0 / 8'])
   await page.getByText('64 points', { exact: true }).click()
@@ -21,6 +40,8 @@ async function verify(page) {
   assert.match(await page.locator('#orbit-note').innerText(), /-48\.72/)
   await page.locator('a[href="../limits/#hesse"]').click()
   await page.locator('#hrows button').first().waitFor()
+  await checkTarget()
+  assert.equal(await page.locator('#hesse h2').innerText(), 'HESSE probes')
   for (const [i, mode] of [
     [4, 'folds back'],
     [3, 'straddle'],
@@ -31,6 +52,11 @@ async function verify(page) {
     assert.ok((await page.locator('#probe-note').innerText()).includes(mode))
     assert.equal(await page.locator('#probes circle').count(), 3)
   }
+  await page.goto(new URL('limits/#compare', base).href)
+  await page.reload()
+  await page.locator('#hrows button').first().waitFor()
+  await page.locator('#stress-rows tr').first().waitFor()
+  await checkTarget()
   await page.getByRole('link', { name: 'Issues', exact: true }).click()
   await page.locator('#levels .cell').first().waitFor()
   assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false)

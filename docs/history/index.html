@@ -10,6 +10,7 @@
     <script type="module" src="history.js"></script>
     <link rel="stylesheet" href="topics.css" />
     <script type="module" src="topics.mjs"></script>
+    <script type="module" src="../sections.js"></script>
   </head>
   <body>
     <header>
@@ -18,7 +19,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/">Limits</a>
-          <a href="../code/">Code &amp; tests</a>
+          <a href="../code/">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/" aria-current="page">History</a>
           <a href="../checks/">Checks</a>
@@ -32,13 +33,13 @@
       <div class="heading">
         <h1>Who changed MINUIT?</h1>
         <span>Follow a component from one contributor to the next.</span>
-        <a class="last" href="#fortran">Fortran archives ↓</a><a href="#reports">Recurring topics ↓</a><a href="#changes">Fixes &amp; issues ↓</a>
+        <a class="last" href="#fortran">Fortran MINUIT ↓</a><a href="#reports">Recurring topics ↓</a><a href="#changes">Fixes &amp; issues ↓</a>
       </div>
       <p id="status" class="note" role="status">Loading Git history…</p>
       <section id="replay" class="panel" aria-label="Explore the Git history" hidden>
         <div class="bar" id="toolbar">
           <div class="projects" role="group" aria-label="Project">
-            <button>ROOT Minuit2</button><button>iminuit</button><button>minuit2-rs</button><button>Fortran</button>
+            <button>ROOT C++</button><button>iminuit</button><button>minuit2-rs</button><button>Fortran MINUIT</button>
           </div>
           <label><input id="bots" type="checkbox" checked /> Include [bot] authors</label>
           <span class="last" id="scope"></span>
@@ -91,7 +92,7 @@
       </details>
 
       <div class="heading" id="fortran">
-        <h2>Before the Git record</h2>
+        <h2>Fortran MINUIT</h2>
         <span>Two surviving Fortran versions bracket the appearance of the guard.</span>
         <a class="last" href="../limits/">Compare numerical results →</a>
       </div>
@@ -99,17 +100,17 @@
         <li><a href="https://repository.cern/records/g64tm-4s433/files/CM-P00059682.pdf#page=6">1967 · CERN</a>
           <p>James and Roos date development to 1967. We have no verified source from that year.</p></li>
         <li><a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">1975 · ACWH</a>
-          <p>Fortran <code>PINTF</code> handles exact endpoints separately. It leaves interior starts outside that branch, even very close to a limit.</p></li>
+          <p>Fortran MINUIT <code>PINTF</code> handles exact endpoints separately. It leaves interior starts outside that branch, even very close to a limit.</p></li>
         <li><a href="https://root.cern/download/minuit.pdf#page=13">1989 · revision</a>
           <p>James describes a major revision. The manual alone cannot date the introduction of the near-limit guard.</p></li>
-        <li><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42">1996 · CERNLIB 96.03</a>
+        <li><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42">1996 · Fortran MINUIT 96.03</a>
           <p><code>MNPINT</code> moves some interior starts away from a limit and issues a warning. The mirror preserves this code in the 2006 distribution.</p></li>
         <li><a href="https://root.cern.ch/root/htmldoc/guides/minuit2/Minuit2.html">2002 · C++ rewrite</a>
           <p>James starts the Minuit2 rewrite. The earlier <a href="https://github.com/root-project/root/blob/bef891eb70912f55e81891724581170b78f0bdad/math/minuit/src/TMinuit.cxx#L6011-L6045">TMinuit port</a> also has the warning. ROOT’s Minuit2 history here starts in 2005.</p></li>
       </ol>
 
       <div class="heading" id="cvs">
-        <h2>CERNLIB · Fortran file revisions</h2>
+        <h2>Fortran MINUIT · CERNLIB file revisions</h2>
         <span>63 imported files · 15 subsequent revisions in 12 files</span>
         <label class="last"><input id="unchanged" type="checkbox" /> Include 51 files with only an import</label>
       </div>
@@ -148,31 +149,31 @@
         <table class="wide" id="events">
           <thead><tr><th>Date</th><th>Project</th><th>Record</th><th>Why it matters</th></tr></thead>
           <tbody>
-            <tr><th>1996-03-15</th><td>Fortran</td><td><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnderi.F#L4-L18">CVS fixes</a></td><td>James’s revision log records three potential divisions by zero and a correction to when SIMPLEX reports progress.</td></tr>
-            <tr class="limit"><th>2005-10-27</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/1a60f564e9a274f270ed1f96d071b4be331954fa">Import</a></td><td>ROOT adds Minuit2. Inside <a href="https://github.com/root-project/root/blob/1a60f564e9a274f270ed1f96d071b4be331954fa/minuit2/src/Minuit-1_7_6.tar.gz">the first tarball</a>, the sine guard already has its warnings commented out.</td></tr>
-            <tr class="limit"><th>2005-11-29</th><td>ROOT</td><td><a href="https://github.com/root-project/root/blob/ce5ed9fbc57a4a39f9b0e56d7ba34566f3e36579/minuit2/src/SinParameterTransformation.cxx#L25-L53">Source</a></td><td>The unpacked C++ code shows the squared threshold, the silent displacement and an absolute value on the derivative.</td></tr>
-            <tr class="limit"><th>2005-12-10</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/f89d9150336f940d9be750a30fdf78f0ec263277">Change</a></td><td>MINOS uses the parameter limit when an interval reaches that boundary.</td></tr>
-            <tr><th>2007-10-09</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/da2dacea0b888f068e451b1ab54138b9ecf5acb1">Fix</a></td><td>Adjust MINOS crossing tolerance to match Fortran and handle vanishing derivatives in MIGRAD.</td></tr>
-            <tr><th>2008-03-28</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/a446719c104c411839f92ce960cf458842ae212f">Move</a></td><td>The package moves under <code>math/</code>. One commit touches many components without rewriting the numerical methods.</td></tr>
-            <tr class="limit"><th>2009-04-20</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/6edb0e8810e6123d9bf2234dbeacf0033d827dff">Fix</a></td><td>The sine derivative changes sign beyond ±π/2. Using the wrong sign reversed analytical gradients there.</td></tr>
-            <tr><th>2011-05-17</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/bcebf40c5bf921fa899a036a5225abca5652b63b">Fix</a></td><td>MINOS had applied the error definition twice when scaling the tolerance for MIGRAD.</td></tr>
+            <tr><th>1996-03-15</th><td>Fortran MINUIT</td><td><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnderi.F#L4-L18">CVS fixes</a></td><td>James’s revision log records three potential divisions by zero and a correction to when SIMPLEX reports progress.</td></tr>
+            <tr class="limit"><th>2005-10-27</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/1a60f564e9a274f270ed1f96d071b4be331954fa">Import</a></td><td>ROOT adds Minuit2. Inside <a href="https://github.com/root-project/root/blob/1a60f564e9a274f270ed1f96d071b4be331954fa/minuit2/src/Minuit-1_7_6.tar.gz">the first tarball</a>, the sine guard already has its warnings commented out.</td></tr>
+            <tr class="limit"><th>2005-11-29</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/blob/ce5ed9fbc57a4a39f9b0e56d7ba34566f3e36579/minuit2/src/SinParameterTransformation.cxx#L25-L53">Source</a></td><td>The unpacked C++ code shows the squared threshold, the silent displacement and an absolute value on the derivative.</td></tr>
+            <tr class="limit"><th>2005-12-10</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/f89d9150336f940d9be750a30fdf78f0ec263277">Change</a></td><td>MINOS uses the parameter limit when an interval reaches that boundary.</td></tr>
+            <tr><th>2007-10-09</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/da2dacea0b888f068e451b1ab54138b9ecf5acb1">Fix</a></td><td>Adjust MINOS crossing tolerance to match Fortran and handle vanishing derivatives in MIGRAD.</td></tr>
+            <tr><th>2008-03-28</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/a446719c104c411839f92ce960cf458842ae212f">Move</a></td><td>The package moves under <code>math/</code>. One commit touches many components without rewriting the numerical methods.</td></tr>
+            <tr class="limit"><th>2009-04-20</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/6edb0e8810e6123d9bf2234dbeacf0033d827dff">Fix</a></td><td>The sine derivative changes sign beyond ±π/2. Using the wrong sign reversed analytical gradients there.</td></tr>
+            <tr><th>2011-05-17</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/bcebf40c5bf921fa899a036a5225abca5652b63b">Fix</a></td><td>MINOS had applied the error definition twice when scaling the tolerance for MIGRAD.</td></tr>
             <tr class="limit"><th>2013-09-20</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/issues/96">Request #96</a></td><td>The Python interface <a href="https://github.com/scikit-hep/iminuit/commit/bc63c9f01e9eb21986b8a9e20d04e927aaa23340">accepts one-sided bounds</a> using <code>None</code> for the missing side.</td></tr>
             <tr class="limit"><th>2014-01-28</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/issues/112">Report #112</a></td><td>A user reports a missing lower bound. The <a href="https://github.com/scikit-hep/iminuit/commit/eb7c55e46190d0456dcd187baa2e05a72d6bc075">fix</a> follows in the Python binding.</td></tr>
             <tr><th>2020-03-31</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/pull/391">Change #391</a></td><td>HESSE can now run without MIGRAD. This makes an <a href="../limits/#hesse">isolated curvature check</a> possible.</td></tr>
-            <tr class="limit"><th>2020-07-21</th><td>ROOT</td><td><a href="https://github.com/root-project/root/pull/5899">Fix #5899</a></td><td>Keep the MINOS search inside the parameter bounds to avoid finding a minimum outside them.</td></tr>
+            <tr class="limit"><th>2020-07-21</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/pull/5899">Fix #5899</a></td><td>Keep the MINOS search inside the parameter bounds to avoid finding a minimum outside them.</td></tr>
             <tr><th>2020-11-22</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/pull/502">Change #502</a></td><td>Python bindings switch from Cython to pybind11. The source layout changes with them.</td></tr>
-            <tr><th>2022-04-27</th><td>ROOT</td><td><a href="https://github.com/root-project/root/pull/8176">Fix #8176</a></td><td>Propagate a HESSE call-limit failure to the final result after the budget overrun in <a href="https://github.com/scikit-hep/iminuit/issues/637">iminuit #637</a>.</td></tr>
-            <tr class="limit"><th>2023-10-25</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/7a0411eca98c88dec16b351e68ab8d11a0e5db68">Fix</a></td><td>Correct MINOS errors near a limit. A <a href="https://github.com/root-project/root/commit/1d19833b1511af7f3a7c91a9273212fefd6c7d51">follow-up</a> handles parameters with no limits.</td></tr>
-            <tr class="limit"><th>2025-06-27</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/e1f5e1699039ee8021253333f17e989c5097c8f4">Refactor</a></td><td>The parameter transformations move into one source file. File history alone can hide their earlier versions.</td></tr>
+            <tr><th>2022-04-27</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/pull/8176">Fix #8176</a></td><td>Propagate a HESSE call-limit failure to the final result after the budget overrun in <a href="https://github.com/scikit-hep/iminuit/issues/637">iminuit #637</a>.</td></tr>
+            <tr class="limit"><th>2023-10-25</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/7a0411eca98c88dec16b351e68ab8d11a0e5db68">Fix</a></td><td>Correct MINOS errors near a limit. A <a href="https://github.com/root-project/root/commit/1d19833b1511af7f3a7c91a9273212fefd6c7d51">follow-up</a> handles parameters with no limits.</td></tr>
+            <tr class="limit"><th>2025-06-27</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/e1f5e1699039ee8021253333f17e989c5097c8f4">Refactor</a></td><td>The parameter transformations move into one source file. File history alone can hide their earlier versions.</td></tr>
             <tr class="limit"><th>2025-08-26</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/issues/1106">Report #1106</a></td><td>A distant upper limit moves the first sample. <a href="../limits/">Replay the displacement</a> in Fortran, C++ and Rust.</td></tr>
             <tr class="limit"><th>2026-02-09</th><td>minuit2-rs</td><td><a href="https://github.com/machine-made/minuit2-rs/blob/f86e6fcc7bf7b12e0ff2e788713b64d99e28aeb5/src/transform/sin.rs#L17-L32">Source</a></td><td>The first Rust implementation compares the normalized distance with an angular offset. This makes its guard much wider than ROOT’s.</td></tr>
-            <tr class="limit"><th>2026-06-26</th><td>ROOT</td><td><a href="https://github.com/root-project/root/commit/5db334e9cb2443e3d692e2aeca797a685c5521bd">Fix</a></td><td>Restore a missing chain-rule term in the <a href="https://github.com/root-project/root/commit/888a7677f7b4e7acea6e3ec8ddffd32a0e8e8597">2022 analytical Hessian code</a>. See the <a href="https://github.com/root-project/root/issues/22692">robustness report</a>.</td></tr>
+            <tr class="limit"><th>2026-06-26</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/commit/5db334e9cb2443e3d692e2aeca797a685c5521bd">Fix</a></td><td>Restore a missing chain-rule term in the <a href="https://github.com/root-project/root/commit/888a7677f7b4e7acea6e3ec8ddffd32a0e8e8597">2022 analytical Hessian code</a>. See the <a href="https://github.com/root-project/root/issues/22692">robustness report</a>.</td></tr>
             <tr class="limit"><th>2026-11-16</th><td>minuit2-rs</td><td><a href="https://github.com/machine-made/minuit2-rs/pull/21">Fix #21</a></td><td>MIGRAD could claim success while stuck at an initial bound in a multiparameter fit.</td></tr>
             <tr class="limit"><th>2026-11-19</th><td>minuit2-rs</td><td><a href="https://github.com/machine-made/minuit2-rs/pull/34">Fix #34</a></td><td>Change how a step in the internal coordinate becomes an external parameter error.</td></tr>
             <tr class="limit"><th>2026-12-14</th><td>minuit2-rs</td><td><a href="https://github.com/machine-made/minuit2-rs/pull/50">Fix #50</a></td><td>Use ROOT’s squared threshold. This preserves 0.5 in [0, 1000]. Closer starts can still hit ROOT’s guard.</td></tr>
-            <tr class="limit"><th>2026-12-16</th><td>ROOT</td><td><a href="https://github.com/root-project/root/pull/24613">Fix #24613</a></td><td>Preserve tiny distances in the one-sided square-root transform. The two-sided sine transform follows a different path.</td></tr>
+            <tr class="limit"><th>2026-12-16</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/pull/24613">Fix #24613</a></td><td>Preserve tiny distances in the one-sided square-root transform. The two-sided sine transform follows a different path.</td></tr>
             <tr class="limit"><th>2026-12-17</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/pull/1260">Proposal #1260</a></td><td>Warn when the backend moves a starting value. A warning would make the existing behaviour visible.</td></tr>
-            <tr class="limit"><th>2026-12-18</th><td>ROOT</td><td><a href="https://github.com/root-project/root/pull/24707">Proposal #24707</a></td><td>Preserve small interior distances in the two-sided transform. <a href="../limits/#hesse">HESSE step sizes</a> require separate checks.</td></tr>
+            <tr class="limit"><th>2026-12-18</th><td>ROOT C++</td><td><a href="https://github.com/root-project/root/pull/24707">Proposal #24707</a></td><td>Preserve small interior distances in the two-sided transform. <a href="../limits/#hesse">HESSE step sizes</a> require separate checks.</td></tr>
             <tr><th>2026-12-19</th><td>iminuit</td><td><a href="https://github.com/scikit-hep/iminuit/pull/1289">Fix #1289</a></td><td>Use the current tolerance and error definition when recomputing the EDM goal in HESSE.</td></tr>
           </tbody>
         </table>

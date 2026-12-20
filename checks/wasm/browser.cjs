@@ -25,6 +25,19 @@ async function verify(page) {
       assert.match(await page.locator('#counter').innerText(), /^Call 1 /)
     }
   }
+  await page.goto(new URL('transforms/', base).href)
+  for (const [i, outer] of [0, 0, 4, -2].entries()) {
+    await page.locator('#cases button').nth(i).click()
+    for (const [j, expected] of [2, outer].entries()) {
+      await page.locator('#goals button').nth(j).click()
+      await page.locator('#run-fit').click()
+      const result = page.locator('#result').filter({ hasText: /calls|unavailable/ })
+      await result.waitFor()
+      const text = await result.innerText()
+      assert.match(text, /^x = [^ ]+ · [1-9]\d* calls · valid$/)
+      assert.ok(Math.abs(Number(text.split(' ')[2]) - expected) < 0.002, text)
+    }
+  }
   await page.goto(new URL('limits/#compare', base).href)
   await page.locator('#scipy').click()
   await page.locator('#scipy').waitFor({ state: 'hidden' })

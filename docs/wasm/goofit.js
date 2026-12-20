@@ -2,7 +2,7 @@
 let instance
 async function init() {
   const response = await fetch(new URL('./goofit-core.wasm', import.meta.url))
-  if (!response.ok) throw Error('Cannot load GooFit Minuit2')
+  if (!response.ok) throw Error('Cannot load ROOT C++ Minuit2')
   let memory
   const unavailable = () => 8 // WASI EBADF
   const wasi = {

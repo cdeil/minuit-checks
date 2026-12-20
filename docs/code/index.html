@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Code and tests · MINUIT Checks</title>
+    <title>Code · MINUIT Checks</title>
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="inventory.js"></script>
@@ -15,7 +15,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/">Limits</a>
-          <a href="../code/" aria-current="page">Code &amp; tests</a>
+          <a href="../code/" aria-current="page">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/">History</a>
           <a href="../checks/">Checks</a>
@@ -27,15 +27,16 @@
     </header>
     <main class="wrap">
       <div class="heading" id="sources">
-        <h1>Code &amp; tests</h1>
+        <h1>Code</h1>
         <span>Physical lines, including comments and blanks. Click a project for its breakdown.</span
-        ><a class="last" href="../architecture/">Explore the layers →</a><a href="../inventory.json">Data ↓</a>
+        ><a class="last" href="../architecture/">Explore the layers →</a
+        ><a href="../inventory.json">Data ↓</a>
       </div>
       <div class="scroll">
         <table class="numbers wide">
           <thead>
             <tr>
-              <th>Project</th>
+              <th>Implementation</th>
               <th>Source files</th>
               <th>Source lines</th>
               <th>Test files</th>
@@ -47,8 +48,8 @@
         </table>
       </div>
       <p class="note">
-        Fortran has one example program. iminuit counts its own code only. Rust files with inline tests appear
-        in both file counts. Each line counts once.
+        Fortran MINUIT 96.03 (CERNLIB) has one example program. ROOT C++ counts Minuit2. iminuit counts its
+        own code only. Rust files with inline tests appear in both file counts. Each line counts once.
         <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/inventory.py">Counting script ↗</a>
       </p>
       <div class="heading">
@@ -60,8 +61,8 @@
           <thead>
             <tr>
               <th>Operation</th>
-              <th>Fortran 96.03</th>
-              <th>ROOT Minuit2</th>
+              <th>Fortran MINUIT</th>
+              <th>ROOT C++</th>
               <th>iminuit</th>
               <th>minuit2-rs</th>
             </tr>
@@ -79,7 +80,8 @@
         </table>
       </div>
       <div class="heading" id="history">
-        <h2>Timeline</h2><a href="../history/">Play the commit history →</a>
+        <h2>Timeline</h2>
+        <a href="../history/">Play the commit history →</a>
         <a href="../limits/">Compare the sine guard →</a>
       </div>
       <div class="scroll">
@@ -101,17 +103,17 @@
             </tr>
             <tr>
               <th>1975</th>
-              <td><a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">ACWH · Fortran</a></td>
+              <td><a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">Fortran MINUIT · ACWH</a></td>
               <td>
                 COMMON blocks, PINTF and INTOEX. Sine maps the interval. No guard for nearby interior values.
               </td>
             </tr>
             <tr>
-              <th>96.03</th>
+              <th>1996</th>
               <td>
                 <a
                   href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
-                  >CERNLIB</a
+                  >Fortran MINUIT 96.03</a
                 >
               </td>
               <td>
@@ -150,9 +152,7 @@
               </td>
               <td>
                 Python wraps C++. The development snapshot uses
-                <a href="https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599"
-                  >GooFit 6.42.00</a
-                >. Released 2.33.0 uses an
+                <a href="../checks/#root-source">ROOT C++ 6.42.00</a>. Released 2.33.0 uses an
                 <a href="https://github.com/scikit-hep/iminuit/tree/v2.33.0/extern">older ROOT snapshot</a>.
               </td>
             </tr>

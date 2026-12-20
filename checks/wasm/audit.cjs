@@ -19,6 +19,7 @@ async function verify(page) {
       paths.map((s) => new URL(s, base).href),
     )
     assert.equal(await get('header nav [aria-current]').count(), 1)
+    assert.equal(await get('header nav a').nth(2).innerText(), 'Code')
   }
   async function checkLayout() {
     assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false, page.url())
@@ -33,21 +34,44 @@ async function verify(page) {
     )
   }
   await open('transforms/')
+  assert.deepEqual(await get('.stages .axis-name').allTextContents(), ['x', 'u', 'F', 'x', 'F', 'u'])
+  assert.match(await get('#inverse').innerText(), /asin.*−0.524/)
+  const cost = async () => Number((await get('#outcome').innerText()).slice(4))
   for (const [i, x] of [0, 0, 4, 0].entries()) {
     await get('#cases button').nth(i).click()
     await get('#goals button').first().click()
+    assert.equal(await get('#x').innerText(), 'x = 1')
+    assert.equal(await cost(), 1)
+    assert.equal(await get('.stages svg circle').count(), 3)
+    const edge = i === 3 ? '#move' : '#turn'
+    await get(edge).click()
     assert.equal(await get('#x').innerText(), 'x = ' + x)
     assert.equal(await get('#internal').innerText(), 'dF/du = ' + (i === 3 ? '−4' : '0'))
-    assert.equal(await get('.stages svg circle').count(), 3)
-    await get('#move').click()
-    const cost = async () => Number((await get('#outcome').innerText()).slice(4))
-    assert.ok((await cost()) < 4)
+    assert.equal(await cost(), 4)
+    if (i !== 3) {
+      await get('#move').click()
+      assert.equal(await cost(), 3.61)
+    }
+    await get('#optimum').click()
+    assert.equal(await cost(), 0)
     await get('#goals button').last().click()
-    await get('#move').click()
-    assert.ok(i === 3 ? (await cost()) === 0 : (await cost()) > 4)
+    await get(edge).click()
+    assert.equal(await cost(), 4)
+    if (i !== 3) {
+      await get('#move').click()
+      assert.equal(await cost(), 4.41)
+    }
+    await get('#optimum').click()
+    assert.equal(await cost(), i === 3 ? 0 : 4)
     await checkLayout()
   }
   await get('[data-test="1"]').click()
+  assert.match(await get('#lesson').innerText(), /Staying/)
+  await get('#goals button').first().click()
+  assert.equal(await get('#x').innerText(), 'x = 0')
+  assert.match(await get('#lesson').innerText(), /cost still falls/)
+  await get('#goals button').last().click()
+  assert.equal(await get('#x').innerText(), 'x = 0')
   assert.match(await get('#lesson').innerText(), /Staying/)
   await get('#swing').click()
   assert.equal(await get('#swing').innerText(), 'Pause')
@@ -57,6 +81,15 @@ async function verify(page) {
   assert.equal(Number(await get('#stable').innerText()), 5e-19)
   await get('#tiny').press('End')
   assert.ok(Number(await get('#naive').innerText()) > 0)
+  await open('code/')
+  await get('#counts button').first().waitFor()
+  assert.deepEqual(await get('#counts button').allTextContents(), [
+    'Fortran MINUIT',
+    'ROOT C++',
+    'iminuit',
+    'minuit2-rs',
+  ])
+  await checkLayout()
   await open('limits/')
   await get('#stress-rows tr').first().waitFor()
   assert.match(await get('#stress-rows').innerText(), /0.99994/)
@@ -98,7 +131,18 @@ async function verify(page) {
     assert.equal(await get('#box-plot circle[fill="#b64412"]').count(), n)
     await checkLayout()
   }
-  await open('architecture/')
+  await open('architecture/#profile-results')
+  assert.equal(await get('.priorities details[open]').count(), 1)
+  assert.deepEqual(await get('.priorities strong').allTextContents(), [
+    'iminuit',
+    'iminuit',
+    'iminuit',
+    'ROOT C++ & iminuit',
+    'ROOT C++',
+    'iminuit',
+  ])
+  await get('#profile-results summary').click()
+  assert.equal(await get('.priorities details[open]').count(), 0)
   await get('#members .measure').first().waitFor()
   await get('#metric button').last().click()
   assert.match((await get('#layers').innerText()).replaceAll(',', ''), /12287/)

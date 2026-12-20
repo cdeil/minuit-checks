@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="issues.js"></script>
     <script type="module" src="boxes.js"></script>
+    <script type="module" src="../sections.js"></script>
   </head>
   <body>
     <header>
@@ -16,7 +17,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a>
           <a href="../transforms/">Limits</a>
-          <a href="../code/">Code &amp; tests</a>
+          <a href="../code/">Code</a>
           <a href="../architecture/">Architecture</a>
           <a href="../history/">History</a>
           <a href="../checks/">Checks</a>
@@ -27,9 +28,9 @@
       </div>
     </header>
     <main class="wrap">
-      <div class="heading">
+      <div class="heading" id="topics">
         <h1>Issues &amp; examples</h1>
-        <span>Snapshot · 2026-12-20</span> <a class="last" href="#merged">Merged fixes ↓</a
+        <span>Snapshot · 2026-12-20 · ↗ opens Limits</span> <a class="last" href="#merged">Merged fixes ↓</a
         ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
       </div>
       <div class="scroll">
@@ -43,7 +44,7 @@
           </thead>
           <tbody>
             <tr>
-              <th><a href="../limits/">Two-sided limits</a></th>
+              <th><a href="../limits/" class="other-page">Two-sided limits</a></th>
               <td>A start of 1.5 becomes 953.67 on [0, 10⁹].</td>
               <td>
                 <a href="https://github.com/scikit-hep/iminuit/issues/1106">iminuit #1106</a> ·
@@ -51,20 +52,22 @@
               </td>
             </tr>
             <tr>
-              <th><a href="../limits/#hesse">HESSE probes</a></th>
+              <th><a href="../limits/#hesse" class="other-page">HESSE probes</a></th>
               <td>Can HESSE report a valid error of 0.55 when the answer is 1?</td>
               <td>
                 <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits/hesse"
-                  >New C++ example</a
+                  >ROOT C++ example</a
                 >
               </td>
             </tr>
             <tr>
               <th><a href="#contours">Profile contours</a></th>
-              <td>Refit the third parameter. Does every vertex still cost 1?</td>
+              <td>After refitting z, do all points lie on the circle F = 1?</td>
               <td>
-                <a href="https://github.com/machine-made/minuit2-rs/pull/64">Rust #64</a> ·
-                <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/profiles">C++ and Rust</a>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/64">minuit2-rs #64</a> ·
+                <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/profiles"
+                  >ROOT C++ comparison</a
+                >
               </td>
             </tr>
             <tr>
@@ -77,23 +80,23 @@
               </td>
             </tr>
             <tr>
-              <th><a href="#astronomy">Astronomy fits</a></th>
-              <td>Five datasets. The 51 Peg fit and its time plot tell different stories.</td>
-              <td><a href="https://github.com/machine-made/minuit2-rs/pull/64">Rust #64</a></td>
-            </tr>
-            <tr>
-              <th><a href="#bindings">Bounded MINOS</a></th>
-              <td>Does the interval stop at a physical limit?</td>
-              <td><a href="https://github.com/machine-made/minuit2-rs/pull/59">Rust #59</a></td>
-            </tr>
-            <tr>
               <th><a href="#parity">Analytic curvature</a></th>
               <td>15 reference checks pass in both versions. One extra point distinguishes them.</td>
               <td>
                 <a href="https://github.com/machine-made/minuit2-rs/pull/53#discussion_r4918895120"
-                  >Reference update</a
+                  >minuit2-rs #53</a
                 >
               </td>
+            </tr>
+            <tr>
+              <th><a href="#bindings">Bounded MINOS</a></th>
+              <td>Does the interval stop at a physical limit?</td>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/59">minuit2-rs #59</a></td>
+            </tr>
+            <tr>
+              <th><a href="#astronomy">Astronomy fits</a></th>
+              <td>Five datasets. The 51 Peg fit and its time plot tell different stories.</td>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/64">minuit2-rs #64</a></td>
             </tr>
             <tr>
               <th><a href="#imports">Lazy imports</a></th>
@@ -105,8 +108,9 @@
       </div>
 
       <div class="heading" id="contours">
-        <h2>Does the contour follow the circle?</h2>
-        <span>Recorded native vertices · ΔF = 1</span>
+        <h2><a class="permalink" href="#contours">Profile contours</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
+        <span>ROOT C++ and minuit2-rs · ΔF = 1</span>
         <div id="density" class="choices last">
           <button data-n="8" aria-pressed="true">8 points</button
           ><button data-n="64" aria-pressed="false">64 points</button>
@@ -173,7 +177,8 @@
         </p>
       </details>
       <div class="heading" id="smoothing">
-        <h2>Can smoothing cross a limit?</h2>
+        <h2><a class="permalink" href="#smoothing">Contour smoothing</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
         <span>iminuit · F = x² + y² · choose a box</span>
         <div class="choices last" id="boxes">
           <button>±0.25</button><button>±0.75</button><button>±1.5</button>
@@ -204,7 +209,7 @@
               href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L2261-L2274"
               >periodic cubic spline</a
             >
-            through the vertices returned by C++.
+            through the vertices returned by ROOT C++.
           </p>
           <div class="scroll">
             <table class="numbers">
@@ -238,8 +243,9 @@
         </div>
       </div>
       <div class="heading" id="parity">
-        <h2>What can matching reference fits miss?</h2>
-        <span>Recorded native builds · macOS arm64</span
+        <h2><a class="permalink" href="#parity">Analytic curvature</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
+        <span>ROOT C++ and minuit2-rs · macOS arm64</span
         ><a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks">All follow-ups ↗</a>
       </div>
       <div class="pair textblock">
@@ -249,26 +255,26 @@
               <thead>
                 <tr>
                   <th>Solver</th>
-                  <th>Checks vs Rust</th>
+                  <th>vs minuit2-rs</th>
                   <th>Curvature</th>
                   <th>Exact</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th>GooFit 6.40.02</th>
+                  <th>ROOT C++ 6.40.02</th>
                   <td>15 / 15</td>
                   <td class="hot">1.5</td>
                   <td>4</td>
                 </tr>
                 <tr>
-                  <th>GooFit 6.42.00</th>
+                  <th>ROOT C++ 6.42.00</th>
                   <td>15 / 15</td>
                   <td class="cool">4</td>
                   <td>4</td>
                 </tr>
                 <tr>
-                  <th>Rust 0.7.1</th>
+                  <th>minuit2-rs 0.7.1</th>
                   <td>Reference</td>
                   <td>4</td>
                   <td>4</td>
@@ -277,7 +283,7 @@
             </table>
           </div>
           <p class="note">
-            The Rust maintainer’s 15 workloads use their original tolerances. The extra check calls the
+            The minuit2-rs maintainer’s 15 workloads use their original tolerances. The extra check calls the
             derivative code directly.
             <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/parity">Run the comparison ↗</a>
           </p>
@@ -296,8 +302,9 @@
         </div>
       </div>
       <div class="heading" id="bindings">
-        <h2>Does MINOS stay inside the limits?</h2>
-        <span>Python bindings · x² + y² · allowed x from −0.3 to 1.5</span>
+        <h2><a class="permalink" href="#bindings">Bounded MINOS</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
+        <span>minuit2-rs and iminuit · x² + y² · allowed x from −0.3 to 1.5</span>
         <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks/bindings"
           >Build the wheels ↗</a
         >
@@ -316,13 +323,13 @@
               </thead>
               <tbody>
                 <tr>
-                  <th>Rust 0.7.1</th>
+                  <th>minuit2-rs 0.7.1</th>
                   <td class="hot">−1.30</td>
                   <td>[−1, 1]</td>
                   <td>No</td>
                 </tr>
                 <tr>
-                  <th>Rust <a href="https://github.com/machine-made/minuit2-rs/pull/59">#59</a></th>
+                  <th>minuit2-rs <a href="https://github.com/machine-made/minuit2-rs/pull/59">#59</a></th>
                   <td>−0.30</td>
                   <td>[−0.3, 1]</td>
                   <td>Yes</td>
@@ -349,8 +356,8 @@
             require an illegal x. Record the endpoint and the limit flag together.
           </p>
           <p>
-            The three Rust wheels also passed checks of the free covariance matrix, both contour axis orders
-            and two cost offsets against iminuit.
+            The three minuit2-rs wheels also passed checks of the free covariance matrix, both contour axis
+            orders and two cost offsets against iminuit.
             <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/bindings/check.py"
               >Python test ↗</a
             >
@@ -358,7 +365,8 @@
         </div>
       </div>
       <div class="heading" id="astronomy">
-        <h2>Five astronomy fits</h2>
+        <h2><a class="permalink" href="#astronomy">Astronomy fits</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
         <span
           >minuit2-rs <a href="https://github.com/machine-made/minuit2-rs/pull/64">#64</a> ·
           <a
@@ -454,8 +462,9 @@
         at BJD − 2450000 = 10135.99968. The default phase plot uses a different grid.
       </p>
       <div class="heading" id="imports">
-        <h2>Lazy imports · what gets faster?</h2>
-        <span>CPython 3.15.3 · Apple silicon · median of 21 processes</span>
+        <h2><a class="permalink" href="#imports">Lazy imports</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
+        <span>iminuit · CPython 3.15.3 · Apple silicon · median of 21 processes</span>
         <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks/imports">Reproduce ↗</a>
       </div>
       <div class="pair">
@@ -515,7 +524,8 @@
         2a26850 share the same C++ build.
       </p>
       <div class="heading" id="merged">
-        <h2>Upstream fixes</h2>
+        <h2><a class="permalink" href="#merged">Merged fixes</a></h2>
+        <a class="back" href="#topics">↑ Topics</a>
         <span>Merged by the snapshot date. Check the version bundled by each project.</span>
       </div>
       <div class="scroll">
@@ -562,7 +572,7 @@
         </table>
       </div>
       <p class="note">
-        Rust tooling in review ·
+        minuit2-rs tooling in review ·
         <a href="https://github.com/machine-made/minuit2-rs/pull/68">PyO3 0.30 #68</a> ·
         <a href="https://github.com/machine-made/minuit2-rs/pull/69">External reports #69</a> ·
         <a href="https://github.com/machine-made/minuit2-rs/issues/67">Baseline comparison #67</a>

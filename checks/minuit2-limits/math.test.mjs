@@ -77,6 +77,20 @@ if (process.env.NATIVE_REPLAY) {
   })
 }
 
+test('the flux example and all four mappings agree on the start', async () => {
+  const { cases, exampleCode, sample } = await import('../../docs/transforms/example.mjs')
+  const limits = ['(0, 4)', '(0, None)', '(None, 4)', '(None, None)']
+  for (const [i, model] of cases.entries()) {
+    const code = exampleCode(model, 2)
+    assert.ok(code.includes('m = Minuit(cost, x=1)'))
+    assert.ok(code.includes('m.limits["x"] = ' + limits[i]))
+    assert.ok(exampleCode(model, model.outside).includes(i === 2 ? '(x - 6)**2' : '(x + 2)**2'))
+    const start = sample(model, model.u(1), 2)
+    assert.ok(Math.abs(start.x - 1) < 1e-14)
+    assert.ok(Math.abs(start.cost - 1) < 1e-14)
+  }
+})
+
 test('the tutorial distinguishes a true boundary minimum from a flat transformed slope', async () => {
   const { cases, sample, lossExample } = await import('../../docs/transforms/example.mjs')
   for (const model of cases) {
