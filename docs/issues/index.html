@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Issues &amp; examples · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <script type="module" src="issues.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../code/">Code &amp; tests</a><a href="../limits/">Limits</a
+          ><a href="../checks/">Checks</a><a href="./" aria-current="page">Issues</a
+          ><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Issues &amp; examples</h1>
+        <span>Snapshot · 2026-12-20</span> <a class="last" href="#merged">Merged fixes ↓</a
+        ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+      </div>
+      <div class="scroll">
+        <table class="topics">
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>What to check</th>
+              <th>Upstream</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><a href="../limits/">Two-sided limits</a></th>
+              <td>A start of 1.5 becomes 953.67 on [0, 10⁹].</td>
+              <td>
+                <a href="https://github.com/scikit-hep/iminuit/issues/1106">iminuit #1106</a> ·
+                <a href="https://github.com/root-project/root/pull/24707">ROOT #24707</a>
+              </td>
+            </tr>
+            <tr>
+              <th><a href="../limits/#hesse">HESSE probes</a></th>
+              <td>Can HESSE report a valid error of 0.55 when the answer is 1?</td>
+              <td>
+                <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits/hesse"
+                  >New C++ example</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <th><a href="#contours">Profile contours</a></th>
+              <td>Refit the third parameter. Does every vertex still cost 1?</td>
+              <td>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/64">Rust #64</a> ·
+                <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/profiles">C++ and Rust</a>
+              </td>
+            </tr>
+            <tr>
+              <th><a href="#astronomy">Astronomy fits</a></th>
+              <td>Five datasets. The 51 Peg fit and its time plot tell different stories.</td>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/64">Rust #64</a></td>
+            </tr>
+            <tr>
+              <th>Bounded MINOS</th>
+              <td>Does the interval stop at a physical limit?</td>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/59">Rust #59</a></td>
+            </tr>
+            <tr>
+              <th><a href="#imports">Lazy imports</a></th>
+              <td>Time a bare import, then a first fit. Is minimize callable?</td>
+              <td><a href="https://github.com/scikit-hep/iminuit/pull/1216">iminuit #1216</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="contours">
+        <h2>Does the contour follow the circle?</h2>
+        <span>Recorded native vertices · ΔF = 1</span>
+        <div id="density" class="choices last">
+          <button data-n="8" aria-pressed="true">8 points</button
+          ><button data-n="64" aria-pressed="false">64 points</button>
+        </div>
+      </div>
+      <div class="pair contour-pair">
+        <figure class="panel">
+          <div class="bar">
+            <strong id="solver-name">minuit2-rs 0.7.1</strong
+            ><span class="last">Dashed circle = exact profile</span>
+          </div>
+          <svg
+            id="circle"
+            viewBox="0 0 430 316"
+            role="img"
+            aria-label="Contour vertices compared with the unit circle"
+          ></svg>
+          <figcaption id="circle-caption" aria-live="polite"></figcaption>
+        </figure>
+        <div>
+          <p class="formula">F = x² + y² + (z − x + 2y)²</p>
+          <p class="note">
+            For each (x, y), refit z. Its best value is x − 2y, so the profile is x² + y². A point on the
+            requested contour has x² + y² = 1.
+          </p>
+          <div class="scroll">
+            <table class="numbers" id="levels">
+              <thead>
+                <tr>
+                  <th>Choose solver</th>
+                  <th>Off by &gt;1%</th>
+                  <th>Worst miss</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="note">
+            Miss = |x² + y² − 1|. Orange points exceed 1% in cost. The threshold is a diagnostic based on
+            ROOT’s crossing tolerance.
+          </p>
+          <div class="box textblock">
+            <h3 id="why-title"></h3>
+            <p id="why"></p>
+          </div>
+          <p class="note">
+            <a href="points.json">Raw vertices ↓</a> ·
+            <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/profiles"
+              >Reproduce &amp; derive ↗</a
+            >
+          </p>
+        </div>
+      </div>
+
+      <div class="heading" id="astronomy">
+        <h2>Five astronomy fits</h2>
+        <span
+          >minuit2-rs <a href="https://github.com/machine-made/minuit2-rs/pull/64">#64</a> ·
+          <a
+            href="https://github.com/machine-made/minuit2-rs/blob/815880c43a2d68537b2bad3bd9d9b34cdf08c455/scripts/astro/check_iminuit.py#L122-L180"
+            >815880c vs iminuit 2.33.0</a
+          ></span
+        >
+      </div>
+      <div class="pair">
+        <div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Object</th>
+                  <th>Model or data</th>
+                  <th>Cross-check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>3C 454.3</th>
+                  <td>Gamma-ray spectrum</td>
+                  <td class="pass">Pass</td>
+                </tr>
+                <tr>
+                  <th>WASP-18 b</th>
+                  <td>Transit light curve</td>
+                  <td class="pass">Pass</td>
+                </tr>
+                <tr>
+                  <th>DDO 154</th>
+                  <td>Galaxy rotation curve</td>
+                  <td class="pass">Pass</td>
+                </tr>
+                <tr>
+                  <th>Pantheon+</th>
+                  <td>Hubble diagram · diagonal errors</td>
+                  <td class="pass">Pass</td>
+                </tr>
+                <tr>
+                  <th>51 Peg b</th>
+                  <td>Radial velocity</td>
+                  <td class="pass">Pass</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Replayed native fits. Maximum relative differences of 5.97 × 10⁻⁷ in parameters and 1.20 × 10⁻⁵ in
+            HESSE errors. The largest profile miss across 40 points was 0.00270 in χ².
+          </p>
+          <p class="note">
+            <strong>51 Peg b</strong> completes 431 orbits over 1,824 days. The PR’s time view connects 240
+            samples, one every 7.63 days. The period is only 4.23 days. Use the phase view, plot predictions
+            at observation times, or sample more densely when zooming.
+          </p>
+        </div>
+        <figure class="panel">
+          <div class="bar">
+            <strong>51 Peg b · one plotting interval</strong><span class="last">APF · m/s</span>
+          </div>
+          <svg
+            id="orbit"
+            viewBox="0 0 540 225"
+            role="img"
+            aria-label="Fitted radial velocity and a straight line between sparse model evaluations"
+          ></svg>
+          <div class="controls">
+            <label for="samples">Curve samples</label
+            ><input id="samples" type="range" min="0" max="4" value="0" step="1" /><output
+              id="sample-count"
+            ></output>
+          </div>
+          <figcaption id="orbit-note" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Browser illustration using the
+        <a
+          href="https://github.com/machine-made/minuit2-rs/blob/815880c43a2d68537b2bad3bd9d9b34cdf08c455/examples/data/astro/radial_velocity/reference.json#L46-L102"
+          >published circular fit</a
+        >
+        and
+        <a
+          href="https://github.com/machine-made/minuit2-rs/blob/815880c43a2d68537b2bad3bd9d9b34cdf08c455/web/src/App.tsx#L43-L59"
+          >time grid</a
+        >.
+        <a
+          href="https://github.com/machine-made/minuit2-rs/blob/815880c43a2d68537b2bad3bd9d9b34cdf08c455/examples/data/astro/radial_velocity/data.csv#L9"
+          >Observation</a
+        >
+        at BJD − 2450000 = 10135.99968. The default phase plot uses a different grid.
+      </p>
+      <div class="heading" id="imports">
+        <h2>Lazy imports · what gets faster?</h2>
+        <span>CPython 3.15.3 · Apple silicon · median of 21 processes</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks/imports">Reproduce ↗</a>
+      </div>
+      <div class="pair">
+        <div class="scroll">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Parent</th>
+                <th>Init only</th>
+                <th>Full PR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>import iminuit</th>
+                <td>46.8 ms</td>
+                <td>19.8 ms</td>
+                <td>19.5 ms</td>
+              </tr>
+              <tr>
+                <th>Import Minuit class</th>
+                <td>46.5 ms</td>
+                <td>46.1 ms</td>
+                <td>44.8 ms</td>
+              </tr>
+              <tr>
+                <th>Import + first fit</th>
+                <td>46.6 ms</td>
+                <td>46.2 ms</td>
+                <td>45.9 ms</td>
+              </tr>
+              <tr>
+                <th>Fit after NumPy¹</th>
+                <td>18.7 ms</td>
+                <td>18.4 ms</td>
+                <td>17.2 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box textblock">
+          <h3>Which import matters?</h3>
+          <p>
+            Looking up the package version can skip NumPy. Requesting the Minuit class loads it. The first-fit
+            timings overlap across fresh interpreters.
+          </p>
+          <p>
+            On <a href="https://github.com/scikit-hep/iminuit/pull/1216">#1216</a>, importing
+            <code>iminuit.minimize</code> as a submodule first can leave the public <code>minimize</code> name
+            pointing to a module. The same happens after loading PySide6.QtCore 6.12.1 first.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        ¹ Timer starts after NumPy loads. All rows exclude interpreter startup. Parent 1b04c53 and proposal
+        2a26850 share the same C++ build.
+      </p>
+      <div class="heading" id="merged">
+        <h2>Upstream fixes</h2>
+        <span>Merged by the snapshot date. Check the version bundled by each project.</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>iminuit</th>
+              <td>
+                <a href="https://github.com/scikit-hep/iminuit/pull/1215"
+                  >Standalone Minuit2, bounded Hessians and strategy #1215</a
+                >
+                ·
+                <a href="https://github.com/scikit-hep/iminuit/pull/1252">Combined g2 and Hessian #1252</a> ·
+                <a href="https://github.com/scikit-hep/iminuit/pull/1253">Wheel notices #1253</a> ·
+                <a href="https://github.com/scikit-hep/iminuit/pull/1254">JAX likelihood test #1254</a>
+              </td>
+            </tr>
+            <tr>
+              <th>root</th>
+              <td>
+                <a href="https://github.com/root-project/root/pull/24613">One-sided limits #24613</a> ·
+                <a href="https://github.com/root-project/root/pull/24612">Scan call count #24612</a> ·
+                <a href="https://github.com/root-project/root/pull/24614">Standalone C++ example #24614</a>
+              </td>
+            </tr>
+            <tr>
+              <th>minuit2-rs</th>
+              <td>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/50">Two-sided starts #50</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/58">One-sided starts #58</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/53">Bounded curvature #53</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/51">Gradient step floor #51</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/54">Gradient coordinates #54</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/52">Tolerance docs #52</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/60">MINOS crossings #60</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/61">Contour offsets #61</a>
+              </td>
+            </tr>
+            <tr>
+              <th>Minuit2</th>
+              <td><a href="https://github.com/GooFit/Minuit2/pull/11">Standalone mirror #11</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Rust tooling in review ·
+        <a href="https://github.com/machine-made/minuit2-rs/pull/68">PyO3 0.30 #68</a> ·
+        <a href="https://github.com/machine-made/minuit2-rs/pull/69">External reports #69</a> ·
+        <a href="https://github.com/machine-made/minuit2-rs/issues/67">Baseline comparison #67</a>
+      </p>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a>
+      <a href="https://github.com/cdeil/minuit-checks">Source &amp; reproduction steps ↗</a>
+    </footer>
+  </body>
+</html>

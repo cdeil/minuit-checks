@@ -9,6 +9,8 @@
 | [Limits](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
 | [Bounded fits](https://christophdeil.com/minuit-checks/limits/#compare) | Where do MIGRAD, Basin and SciPy first evaluate the function? How far from the exact solution do they stop? |
 | [Checks](https://christophdeil.com/minuit-checks/checks/) | Does each browser build agree with its own native reference? |
+| [Issues](https://christophdeil.com/minuit-checks/issues/) | Which contour points miss the target? How can the 51 Peg b plot disagree with a good fit? |
+| [HESSE probes](https://christophdeil.com/minuit-checks/limits/#hesse) | Why can HESSE return to the correct minimum and still underestimate the error? |
 | [Reading](https://christophdeil.com/minuit-checks/reading/) | Which papers, manuals and issues explain the results? |
 
 ## What runs where
@@ -29,7 +31,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 In another terminal, with Node 24 or newer, run
 
 ```sh
-node --test checks/minuit2-limits/math.test.mjs
+node --test checks/minuit2-limits/math.test.mjs checks/profiles/illustrations.test.mjs
 node checks/wasm/goofit/check.mjs
 checks/minuit2-limits/replay.sh --check
 ```
@@ -44,9 +46,19 @@ npm install --prefix "$cache" playwright-core@1.65.0
 export NODE_PATH="$cache/node_modules"
 node "$NODE_PATH/playwright-core/cli.js" install chromium
 node checks/wasm/browser.cjs chromium
+node checks/wasm/issues.cjs chromium
 ```
 
-Substitute `webkit` or `firefox` in both commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.
+Substitute `webkit` or `firefox` in the install and test commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.
+
+### Standalone issue examples
+
+| Question | How to reproduce |
+|---|---|
+| Wide limits and HESSE | [Build the ROOT baseline, narrow conversion and diagnostic step variants](checks/minuit2-limits/hesse/) |
+| Contours with a nuisance parameter | [Compare ROOT, GooFit, released Rust and the astronomy proposal](checks/profiles/) |
+| Sampling a radial velocity curve | [JavaScript with the 51 Peg b parameters](docs/issues/numeric.mjs) and [input sources](https://christophdeil.com/minuit-checks/issues/#astronomy) |
+| Lazy import timings and public API | [Compare the parent, initializer-only variant and proposed Python changes](checks/imports/) |
 
 ### Rebuild the modules and reference data
 

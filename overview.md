@@ -5,6 +5,15 @@
 The [release discussion](https://github.com/scikit-hep/iminuit/issues/1257#issuecomment-7877088210)
 targets Monday evening. These results use [`develop` at 382dc9c](https://github.com/scikit-hep/iminuit/commit/382dc9c54cd93ac9aa3e250bfe1020241637b0a4).
 
+- [#1306](https://github.com/scikit-hep/iminuit/pull/1306) adds the 100% statement coverage gate.
+  [#1307](https://github.com/scikit-hep/iminuit/pull/1307) implements yield gradients for histogram templates.
+  [#1308](https://github.com/scikit-hep/iminuit/pull/1308) collects the release notes.
+  [#1309](https://github.com/scikit-hep/iminuit/pull/1309) shows how to fit a JAX pytree and
+  [#1310](https://github.com/scikit-hep/iminuit/pull/1310) grouped downstream projects by field (merged after the snapshot).
+- [#1216](https://github.com/scikit-hep/iminuit/pull/1216) speeds up the bare import by about 27 ms on
+  one Apple silicon machine. The first fit loads NumPy and has similar timings with either version.
+  Two import orders leave a module in place of the public `minimize` function.
+  [Reproducer and timing method](checks/imports/).
 - [#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1300](https://github.com/scikit-hep/iminuit/pull/1300),
   [#1301](https://github.com/scikit-hep/iminuit/pull/1301) and [#1302](https://github.com/scikit-hep/iminuit/pull/1302)
   merged. The extra change in #1301 handles a mask selecting no data.

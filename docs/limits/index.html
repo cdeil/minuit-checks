@@ -7,6 +7,7 @@
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="limits.js"></script>
+    <script type="module" src="hesse.js"></script>
   </head>
   <body>
     <header>
@@ -15,7 +16,7 @@
         <nav aria-label="Main">
           <a href="../">Algorithms</a><a href="../code/">Code & tests</a
           ><a href="../limits/" aria-current="page">Limits</a><a href="../checks/">Checks</a
-          ><a href="../reading/">Reading</a>
+          ><a href="../issues/">Issues</a><a href="../reading/">Reading</a>
         </nav>
         <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
       </div>
@@ -110,7 +111,8 @@
         </table>
       </div>
       <p class="note">
-        This tests one conversion. <a href="#compare">Run a fit against Basin and SciPy ↓</a> ·
+        This tests one conversion. <a href="#hesse">Check the error estimate ↓</a> ·
+        <a href="#compare">Run a fit against Basin and SciPy ↓</a> ·
         <a href="../checks/">Check against native builds →</a>
       </p>
       <div class="heading"><h2>Why the jump?</h2></div>
@@ -133,13 +135,15 @@
           <h3>Recommended change</h3>
           <ul>
             <li>
-              <strong>Preserve strictly interior x during conversion.</strong> Move starts separately for
-              minimizers. Keep the existing endpoint policy.
+              <strong>Keep distinct interior points distinct where precision allows.</strong>
+              Separate the inward step for minimizers. Exact endpoints still move.
             </li>
             <li>
               Use stable formulas only inside the guard. The
-              <a href="https://github.com/root-project/root/pull/24707">wider patch</a> changed some ordinary
-              values by one bit and broke RooFit tests.
+              <a href="https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022"
+                >wider patch</a
+              >
+              changed some ordinary values by one bit and broke RooFit tests.
             </li>
             <li>
               For now, remove an unnecessary second limit. Inspect the profile near a physical boundary.
@@ -170,6 +174,11 @@
             >Tests and trade-offs</a
           >
         </p>
+        <p>
+          At b = 10⁹ the proposed conversion sends x = 0 to 953.67, but keeps x = 1.5 near 1.5. That jump at
+          the exact endpoint remains intentional. For tiny enough distances even the new angle rounds to ±π/2.
+          Neither formula guarantees an exact round trip.
+        </p>
       </details>
       <details>
         <summary>One bound · the square-root rounding fix</summary>
@@ -182,6 +191,76 @@
             >GooFit 6.42.00</a
           >
           predates it.
+        </p>
+      </details>
+      <div class="heading" id="hesse">
+        <h2>Right minimum, wrong error?</h2>
+        <span>F(x) = (x − 1.5)² · ΔF = 1 · exact error = 1</span>
+        <a class="last" href="hesse.json">Native calls ↓</a>
+        <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits/hesse">Reproduce ↗</a>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="scroll">
+            <table class="numbers" id="uncertainties">
+              <thead>
+                <tr>
+                  <th>Bound b</th>
+                  <th>First x<br />ROOT</th>
+                  <th>First x<br />narrow</th>
+                  <th>Error<br />ROOT</th>
+                  <th>Error<br />narrow</th>
+                </tr>
+              </thead>
+              <tbody id="hrows"></tbody>
+            </table>
+          </div>
+          <p class="note">
+            Select a bound. HESSE starts from a requested x = 1.5 without a fit. Orange errors miss 1 by more
+            than 1%. All six runs in each column report valid results.
+            <a href="https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2"
+              >ROOT 13fa475</a
+            >
+            vs
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/narrow.diff"
+              >conversion patch only</a
+            >.
+          </p>
+        </div>
+        <figure class="panel">
+          <div class="bar">
+            <strong>Where HESSE samples x</strong><span class="last" id="probe-bound"></span>
+          </div>
+          <svg
+            id="probes"
+            viewBox="0 0 540 225"
+            role="img"
+            aria-label="External values at the central angle and two equal steps in opposite directions"
+          ></svg>
+          <figcaption id="probe-note" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+      <details>
+        <summary>Why shrinking the conversion error is only the first step</summary>
+        <p>
+          HESSE probes u ± h to measure curvature. Near the lower limit, x ≈ b(u + π/2)²/4. A fixed angular
+          step can cross the turning point. Then the probes can land on the same side of the minimum, making
+          the curvature look too large and the error too small.
+        </p>
+        <p>
+          At b = 10¹⁴ the narrow conversion keeps the center near 1.5, but the probes land near 6.35 and
+          24.70. In a separate experiment, limiting both the
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnHesse.cxx#L220-L238"
+            >initial step and its floor</a
+          >
+          to 1% of the angular distance to the edge gave 1.47015 and 1.53015 and an error of 0.99999. Smaller
+          steps can amplify noise. This experiment covers one smooth quadratic.
+        </p>
+        <p>
+          If only one bound matters, remove the other. Check the profile against the reported error. A
+          <a href="https://github.com/root-project/root/pull/24707">conversion change</a> and a change to
+          numerical differentiation need separate tests.
         </p>
       </details>
       <div class="heading" id="compare">

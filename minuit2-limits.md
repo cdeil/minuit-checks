@@ -105,6 +105,24 @@ Invalid fits went from one to zero, and mean calls from 76.2 to 76.3.
 
 The full RooFit tests and Intel macOS remain unverified for the narrower patch.
 
+### A separate HESSE problem
+
+The [recorded probe pairs](https://christophdeil.com/minuit-checks/limits/#hesse)
+separate two questions. Does the conversion keep the requested minimum?
+Do the finite differences still measure its local curvature?
+
+For `F = (x − 1.5)²`, `Up = 1`, the exact error is 1. With an upper bound
+of 10¹⁴ the narrow conversion keeps the center near 1.5. HESSE then steps to
+6.35 and 24.70. The negative angular step crosses the turning point, so both
+evaluations land to the right of the minimum. The reported error is 0.54737
+and the state is valid.
+
+The [isolated step experiment](checks/minuit2-limits/hesse/) limits both
+the initial step and its floor. This gives 0.99999 here. The test only covers
+one smooth quadratic. Before considering a general change, test noisy
+objectives, multiple parameters, both endpoints and custom precision.
+Keep this investigation separate from the conversion patch.
+
 ## Open points
 
 - Just outside the band nothing improves. With the minimum at 1.6·10⁻⁸ of the range, the first call of Hesse is at
