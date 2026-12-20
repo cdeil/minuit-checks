@@ -58,6 +58,9 @@ A correct minimum can still have an unusable uncertainty. At the exact limit the
 
 ## Reproduce
 
+[Interactive plots](https://christophdeil.com/minuit-checks/scaling/angle.html) use the recorded macOS results. To update the page, save the runner’s standard output to a file and run `node patches/root/coordinates/record.mjs /path/to/output > docs/scaling/angle.json`.
+
+
 With a ROOT clone containing the public PR commit, CMake, C++17, Bash and awk
 
 ```sh

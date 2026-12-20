@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local angle · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="./scaling.css" />
+    <script type="module" src="./angle.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="../transforms/">Basics</a><a href="./">Scaling</a
+        ><a aria-current="page" href="./angle.html">Local angle</a><a href="../limits/">Numerical checks</a
+        ><a href="../limits/#hesse">HESSE</a><a href="../limits/#compare">Compare fits</a
+        ><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>What if we measure from the limit?</h1>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/coordinates"
+          >Experiment · C++ source ↗</a
+        >
+      </div>
+      <p>
+        Start at the minimum of <b>F(x) = (x − 1.5)²</b> with limits [0, W] and step 0.1. HESSE needs nearby
+        points on both sides to measure the curvature. The correct uncertainty is <b>σ = 1</b>.
+      </p>
+      <div class="heading" id="samples">
+        <h2><a class="permalink" href="#samples">1 · Where does HESSE look?</a></h2>
+        <label class="last"
+          >Upper limit W
+          <select id="width">
+            <option value="4">4</option>
+            <option value="1e9">10⁹</option>
+            <option value="1e12">10¹²</option>
+            <option value="1e14" selected>10¹⁴</option>
+            <option value="1e16">10¹⁶</option>
+            <option value="1e24">10²⁴</option>
+            <option value="1e32">10³²</option>
+          </select>
+        </label>
+      </div>
+      <div class="pair">
+        <figure class="box sample">
+          <div class="bar">
+            <strong>ROOT C++ · <a href="https://github.com/root-project/root/pull/24707">#24707</a></strong
+            ><b id="root-error" class="last"></b>
+          </div>
+          <div id="root"></div>
+          <figcaption>
+            ROOT stores an angle near −π/2 when x is close to the lower limit. As W grows, a small angle
+            change can move x a long way.
+          </figcaption>
+        </figure>
+        <figure class="box sample">
+          <div class="bar">
+            <strong>Local angle · experiment</strong><b id="scaled-error" class="last"></b>
+          </div>
+          <div id="scaled"></div>
+          <figcaption>
+            Set the angle to zero at the closer end. Scale by the starting step. The same sine curve now lets
+            HESSE take smaller steps here.
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Each plot zooms to its own first two probes. The open circle marks the requested minimum. Recorded on
+        macOS arm64 with ROOT C++ 69784e8.
+      </p>
+      <div class="conversion" id="reason" aria-live="polite"></div>
+      <details class="box">
+        <summary>Same curve, different zero</summary>
+        <p>
+          For a start near zero, ROOT uses x = W (1 + sin u) / 2. Set v = (u + π/2) / 2. Then x = W sin²(v).
+          We fit t with v = t √(0.1/W). Close to zero this gives <b>x ≈ 0.1 t²</b>, regardless of W.
+        </p>
+        <p>
+          For a start near W, use W − x instead. The experimental wrapper gives MIGRAD an unbounded t. It also
+          bypasses special steps and start shifts for bounded inputs. The slope at either limit is still zero.
+        </p>
+      </details>
+      <div class="heading" id="crossing">
+        <h2><a class="permalink" href="#crossing">2 · What if the fit crosses the interval?</a></h2>
+        <div class="choices last" role="group" aria-label="Starting point" id="starts">
+          <button aria-pressed="false">Near target</button><button aria-pressed="true">Other end</button>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="scroll">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th>5,000 fits</th>
+                <th>Misses</th>
+                <th>Lost¹</th>
+                <th>Calls / fit</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <div class="box advice">
+          <p id="cross" aria-live="polite"></p>
+          <p>
+            <b>Keep testing.</b> A check for downhill steps can catch a false minimum. At a real boundary, use
+            a one-sided profile to estimate the uncertainty.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        ¹ Previously passing ROOT fits that now miss. A pass requires valid status and cost within 0.01 of the
+        exact answer. Synthetic problems with one or two variables and a known solution.
+        <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/coordinates"
+          >Linux results and limitations ↗</a
+        >
+      </p>
+    </main>
+  </body>
+</html>

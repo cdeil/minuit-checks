@@ -82,3 +82,21 @@
     gap: 5px;
   }
 }
+.sample figcaption {
+  padding: 3px 0 0;
+}
+.sample svg {
+  max-width: 485px;
+  margin: auto;
+}
+.sample svg text {
+  font-size: 15px;
+}
+#reason {
+  border-radius: 6px;
+  margin: 8px 0;
+}
+#results tr:last-child {
+  font-weight: 650;
+  color: var(--green);
+}

@@ -99,6 +99,21 @@ async function verify(page) {
     await checkLayout()
   }
   assert.deepEqual(await get('#bars b').allTextContents(), ['220', '76', '10', '5'])
+  await open('scaling/angle.html')
+  await get('#root svg').waitFor()
+  assert.equal(await get('#root-error').innerText(), 'σ = 0.54737')
+  assert.match(await get('#reason').innerText(), /Step choice/)
+  assert.equal(await get('#results tr:last-child td').first().innerText(), '8')
+  await get('#starts button').first().click()
+  assert.equal(await get('#results tr:last-child td').first().innerText(), '0')
+  for (const value of ['4', '1e9', '1e12', '1e14', '1e16', '1e24', '1e32']) {
+    await get('#width').selectOption(value)
+    assert.equal(await get('#scaled-error').innerText(), 'σ = 1')
+    assert.equal(await get('.sample svg circle').count(), 6)
+    assert.equal(await get('.sample .inaccurate').count(), Number(Number(value) >= 1e12))
+    await checkLayout()
+  }
+  assert.match(await get('#reason').innerText(), /Rounding matters/)
   await open('code/')
   await get('#counts button').first().waitFor()
   assert.deepEqual(await get('#counts button').allTextContents(), [
