@@ -1,0 +1,215 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index 2f9591c..e85f9c6 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -26,6 +26,10 @@
+
+ #include "Math/Util.h"
+
++#include <cmath>
++#include <limits>
++#include <vector>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -196,6 +200,13 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    MnAlgebraicVector grd = st.Gradient().Grad();
+    MnAlgebraicVector dirin = st.Gradient().Gstep();
+    MnAlgebraicVector yy(n);
++   // Allocate the extra spacings only when a two-sided limit requires them.
++   struct LocalStep {
++      double forward;
++      double backward;
++      double gradient;
++   };
++   std::vector<LocalStep> steps;
+
+    // case gradient is not numeric (could be analytical or from FumiliGradientCalculator)
+
+@@ -220,6 +231,26 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+       double xtf = x(i);
+       double dmin = 8. * prec.Eps2() * (std::fabs(xtf) + prec.Eps2());
+       double d = std::fabs(gst(i));
++      const auto &param = trafo.Parameter(trafo.ExtOfInt(i));
++      const bool twoSided = param.HasLowerLimit() && param.HasUpperLimit();
++      const double gap = twoSided ? std::abs(std::cos(xtf)) : 1.;
++      const bool nearTurn = gap * gap < 4. * prec.Eps2() && twoSided;
++      const double centre = nearTurn ? trafo.Int2ext(i, xtf) : 0.;
++      // Require room for a full user step on both sides. A genuine boundary
++      // minimum needs a separate treatment.
++      const bool local = nearTurn && centre - param.LowerLimit() > param.Error() &&
++                         param.UpperLimit() - centre > param.Error();
++      const double jac = local ? trafo.DInt2Ext(i, xtf) : 1.;
++      // |cos(u)| bounds the angular distance to the nearest turn from below.
++      const double cap = 0.125 * gap;
++      if (local) {
++         if (steps.empty())
++            steps.resize(n);
++         dmin = 32. * std::numeric_limits<double>::epsilon() * (1. + std::abs(xtf));
++         d = std::min(d, std::sqrt(std::sqrt(prec.Eps2())) * gap);
++         if (g2(i) > 0.)
++            d = std::min(d, std::sqrt(2. * aimsag / g2(i)));
++      }
+       if (d < dmin)
+          d = dmin;
+
+@@ -230,6 +261,18 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+          double fs1 = 0.;
+          double fs2 = 0.;
+          for (unsigned int multpy = 0; multpy < 5; multpy++) {
++            if (local) {
++               d = std::min(d, cap);
++               if (d < dmin || jac == 0.)
++                  goto L26;
++               // Equal angular steps give unequal physical displacements.
++               // Express the actual displacements in local internal units.
++               steps[i].forward = (trafo.Int2ext(i, xtf + d) - centre) / jac;
++               steps[i].backward = (centre - trafo.Int2ext(i, xtf - d)) / jac;
++               if (!(steps[i].forward > 0. && steps[i].backward > 0.) ||
++                   !std::isfinite(steps[i].forward + steps[i].backward))
++                  goto L26;
++            }
+             x(i) = xtf + d;
+             fs1 = mfcnCaller(x);
+             x(i) = xtf - d;
+@@ -242,7 +285,9 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             //  Now as F77 Minuit - check that sag is not zero
+             if (sag != 0)
+                goto L30; // break
+-            if (trafo.Parameter(i).HasLimits()) {
++            if (local && d >= cap)
++               goto L26;
++            if (param.HasLimits()) {
+                if (d > 0.5)
+                   goto L26;
+                d *= 10.;
+@@ -269,15 +314,28 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+
+       L30:
+          double g2bfor = g2(i);
+-         g2(i) = 2. * sag / (d * d);
+-         grd(i) = (fs1 - fs2) / (2. * d);
++         if (local) {
++            // Differentiate the local quadratic in the physical parameter.
++            // Transform it back, including the derivative of the Jacobian.
++            const double fp = (fs1 - amin) / steps[i].forward;
++            const double fm = (amin - fs2) / steps[i].backward;
++            const double span = steps[i].forward + steps[i].backward;
++            grd(i) = (fp * steps[i].backward + fm * steps[i].forward) / span;
++            steps[i].gradient = grd(i);
++            g2(i) = 2. * (fp - fm) / span + grd(i) * (trafo.D2Int2Ext(i, xtf) / jac);
++         } else {
++            g2(i) = 2. * sag / (d * d);
++            grd(i) = (fs1 - fs2) / (2. * d);
++         }
+          gst(i) = d;
+          dirin(i) = d;
+          yy(i) = fs1;
+          double dlast = d;
+          d = std::sqrt(2. * aimsag / std::fabs(g2(i)));
+-         if (trafo.Parameter(i).HasLimits())
++         if (param.HasLimits())
+             d = std::min(0.5, d);
++         if (local)
++            d = std::min(d, cap);
+          if (d < dmin)
+             d = dmin;
+
+@@ -319,6 +377,20 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+       gst = gr.Gstep();
+    }
+
++   // Refining the gradient in angle space can cross the turn again.
++   // Keep the derivative from the local quadratic on affected axes.
++   for (unsigned int i = 0; i < steps.size(); ++i) {
++      if (steps[i].forward > 0.) {
++         grd(i) = steps[i].gradient;
++         gst(i) = dirin(i);
++      }
++   }
++   auto spacing = [&](unsigned int i, bool central) {
++      if (steps.empty() || steps[i].forward == 0.)
++         return dirin(i);
++      return central ? 0.5 * (steps[i].forward + steps[i].backward) : steps[i].forward;
++   };
++
+    // off-diagonal Elements
+    // initial starting values
+    bool doCentralFD = strat.HessianCentralFDMixedDerivatives();
+@@ -350,7 +422,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+          } else if(!doCentralFD) {
+             x(j) += dirin(j);
+             double fs1 = mfcnCaller(x);
+-            double elem = (fs1 + amin - yy(i) - yy(j)) / (dirin(i) * dirin(j));
++            double elem = (fs1 + amin - yy(i) - yy(j)) / (spacing(i, false) * spacing(j, false));
+             vhmat(i, j) = elem;
+             x(j) -= dirin(j);
+          } else {
+@@ -367,7 +439,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             x(i) += dirin(i);
+             double fs2 = mfcnCaller(x);
+             x(j) += dirin(j);
+-            double elem = (fs1 - fs2 - fs3 + fs4)/(4.*dirin(i)*dirin(j));
++            double elem = (fs1 - fs2 - fs3 + fs4) / (4. * spacing(i, true) * spacing(j, true));
+             vhmat(i, j) = elem;
+          }
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 3ca1fc0..3931d57 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -634,6 +634,53 @@ TEST(Minuit2, HesseNearTwoSidedLimit)
+    EXPECT_NEAR(state.Error(0), sigma, 1e-3 * sigma);
+ }
+
++TEST(Minuit2, HesseSpacingNearTwoSidedLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Profile : FCNBase {
++      double sign;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double d = sign * p[0] - 1.5;
++         const double r = p[1] - 2. * d;
++         return d * d + r * r;
++      }
++   } fcn;
++   for (double sign : {1., -1.}) {
++      fcn.sign = sign;
++      MnUserParameterState state;
++      state.Add("x", 1.5 * sign, 0.1, sign > 0. ? 0. : -1.e14, sign > 0. ? 1.e14 : 0.);
++      state.Add("y", 0., 0.1);
++      for (bool central : {false, true}) {
++         MnStrategy strategy(1);
++         strategy.SetHessianCentralFDMixedDerivatives(central);
++         const auto h = MnHesse{strategy}(fcn, state);
++         ASSERT_TRUE(h.HasCovariance());
++         EXPECT_NEAR(h.Covariance()(0, 0), 1., 1.e-5);
++         EXPECT_NEAR(h.Covariance()(0, 1), 2. * sign, 1.e-5);
++         EXPECT_NEAR(h.Covariance()(1, 1), 5., 1.e-5);
++         EXPECT_LT(h.Edm(), 1.e-6);
++      }
++   }
++}
++
++TEST(Minuit2, HesseSpacingAwayFromStationaryPoint)
++{
++   using namespace ROOT::Minuit2;
++   ParabolaFCN fcn(1., 1.);
++   constexpr double x = 1.5;
++   constexpr double width = 1.e14;
++   MnUserParameterState state;
++   state.Add("x", x, 0.1, 0., width);
++   const auto h = MnHesse{}(fcn, state);
++   ASSERT_TRUE(h.HasCovariance());
++   // F''(u) = 2 J^2 + 2 (x - 1) x''(u). Keep the second term.
++   const double expected = 1. / (1. + (x - 1.) * (0.5 * width - x) / (x * (width - x)));
++   EXPECT_NEAR(h.Covariance()(0, 0), expected, 1.e-6);
++}
++
+ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

@@ -1,6 +1,7 @@
 # ROOT Minuit2 review
 
 - [Two-sided limits and #24707](two-sided/) · compare the draft with its parent and a narrower arithmetic change.
+- [HESSE spacing](hesse/) · experiment on #24707. Hold pending regressions in full fits.
 - [Scaling](scaling/) · test the same fit in different units and preserve small positive curvature.
 - [Parameter state and HESSE](state/) · small independent corrections with failing examples.
 - [Covariance](covariance/) · start with the round-trip test and constructor. Discuss the matrix layout separately.

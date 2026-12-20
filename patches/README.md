@@ -5,6 +5,7 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 | Project | Problem | Review |
 |---|---|---|
 | ROOT C++ | HESSE moves the requested point. MIGRAD and HESSE need separate policies. | [What #24707 fixes](root/two-sided/) · [narrow arithmetic](../checks/minuit2-limits/narrow.diff) |
+| ROOT C++ | Error 0.55 instead of 1 after the centre fix. | [HESSE experiment · hold due to search regressions](root/hesse/) |
 | ROOT C++ | In large units MIGRAD can declare success 12σ from the answer. | [Two changes and 2,160 comparison fits](root/scaling/) |
 | ROOT C++ | Setting [0, 4] twice moves 1.5 to 0.01. Two direct HESSE calls can lose an error. | [Three small fixes](root/state/) |
 | ROOT C++ | A test passes even with a tenfold covariance error. | [Covariance tests and fixes](root/covariance/) |
