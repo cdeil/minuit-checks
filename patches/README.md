@@ -4,6 +4,7 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 
 | Project | Problem | Review |
 |---|---|---|
+| ROOT C++ | MINOS reports [0, 4] as valid for [1.4, 1.6] in small units. At the exact limit a zero step loses its direction. | [Two fixes and a photon-counting example](root/minos/) |
 | ROOT C++ | HESSE moves the requested point. MIGRAD and HESSE need separate policies. | [What #24707 fixes](root/two-sided/) · [narrow arithmetic](../checks/minuit2-limits/narrow.diff) |
 | ROOT C++ | Error 0.55 instead of 1 after the centre fix. | [HESSE experiment · hold due to search regressions](root/hesse/) |
 | ROOT C++ | Measuring the angle from one end helps there. What happens at the other end? | [15,920 fits per method · experimental](root/coordinates/) |

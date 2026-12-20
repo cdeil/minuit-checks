@@ -2,6 +2,8 @@
 
 **Use sensible units. A distant upper limit still matters.** A positive flux of 1.5 × 10⁻¹² erg cm⁻² s⁻¹ becomes a factor of 1.5 in Gammapy. The optimizer works on that factor. MINUIT then applies its own limit transformation.
 
+[A photon-counting fit](../../patches/root/minos/#a-source-with-uncertain-background) starts at zero, where the default scale can stay at 1. Using the starting step helps MIGRAD here. A separate [MINOS check](../../patches/root/minos/#2--an-interior-fit-in-small-units) shows why ROOT still needs to handle small physical units directly.
+
 ## What Gammapy does
 
 1. [Fit.optimize](https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/gammapy/modeling/fit.py#L195-L218) calls autoscale **before** choosing the backend. The mechanism also serves other solvers.
