@@ -1,6 +1,6 @@
 # Count and bound the last SciPy evaluations
 
-[Independent patch with tests](probes.patch) · [iminuit e030ff1](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/src/iminuit/minuit.py#L1423-L1431)
+[Independent patch with tests](probes.patch) · [Tested commit](https://github.com/cdeil/iminuit/commit/c82b89054fc6b6e5563b08c1bbe9ccf6b272c0c7) · [iminuit e030ff1](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/src/iminuit/minuit.py#L1423-L1431)
 
 When a SciPy method returns no gradient, iminuit estimates one for the EDM calculation. The evaluations happen after the optimizer reports its count. A forward difference can cross an upper limit, even when all of the solver's own evaluations respected it.
 
@@ -49,4 +49,4 @@ With SciPy 1.18.0 on macOS, the largest x is **1.00000094**. The cost runs 10 ti
 
 This addresses **iminuit's own** extra evaluations. Methods such as COBYLA can also try infeasible points during the SciPy search. The solver call limit still applies to that search. Neither this patch nor its tests promise that every SciPy method will obey a hard budget.
 
-Use the [same pinned sources](README.md#reproduce). Apply just `probes.patch` before building and run `python -m pytest -o addopts="" -q tests/test_scipy.py`. The six new cases failed on unmodified macOS. All 120 tests passed with this patch alone. With all three SciPy patches, all 128 focused tests passed on macOS and Linux. The full suites had 918 passes with 14 skips and 919 passes with 13 skips, respectively.
+Use the [same pinned sources](README.md#reproduce). Apply just `probes.patch` before building and run `python -m pytest -o addopts="" -q tests/test_scipy.py`. The six new cases failed on unmodified iminuit on macOS. All 120 SciPy tests passed with this patch alone. The full suite passed on macOS arm64 (910 passed, 14 skipped) and Linux x86-64 (911 passed, 13 skipped). Both platforms counted 20 calls for the angular example.

@@ -1,8 +1,18 @@
 diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
-index 83a715d..33cc106 100644
+index 83a715d..03c5e87 100644
 --- a/src/iminuit/minuit.py
 +++ b/src/iminuit/minuit.py
-@@ -1131,7 +1131,6 @@ class Minuit:
+@@ -1117,6 +1117,9 @@ class Minuit:
+         criterion is evaluated only after the original algorithm already stopped. This
+         means that usually SciPy minimizers will use more iterations than Migrad and
+         the tolerance :attr:`tol` has no effect on SciPy minimizers.
++        If the solver returns no gradient, iminuit estimates it for the EDM with
++        one additional function call per free parameter. These calls respect the
++        parameter limits and are included in :attr:`nfcn`.
+
+         You can specify convergence tolerance and other options for the SciPy minimizers
+         through the `options` parameter. Note that providing the SciPy options
+@@ -1131,7 +1134,6 @@ class Minuit:
                  Bounds,
                  NonlinearConstraint,
                  LinearConstraint,
@@ -10,7 +20,7 @@ index 83a715d..33cc106 100644
              )
          except ModuleNotFoundError as exc:
              exc.msg += "\n\nPlease install scipy to use scipy minimizers in iminuit."
-@@ -1427,7 +1426,22 @@ class Minuit:
+@@ -1427,7 +1429,22 @@ class Minuit:
              jac = r.jac
          else:
              dx = np.sqrt(np.diag(matrix) * 1e-10)
@@ -24,7 +34,7 @@ index 83a715d..33cc106 100644
 +                x = par[j]
 +                lo, hi = lower_bound[i], upper_bound[i]
 +                d = dx[i]
-+                if x + d == x:
++                if x + d == x or x - d == x:
 +                    d = np.sqrt(np.finfo(float).eps) * max(1.0, abs(x))
 +                if x + d > hi and hi - x < x - lo:
 +                    d = -d
