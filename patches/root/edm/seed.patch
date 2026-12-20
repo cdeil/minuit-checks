@@ -1,0 +1,73 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index 6b03cea..b913c68 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -46,10 +46,7 @@ public:
+ public:
+    /// Constructor from only MinimumSeed. Minimum is only from seed result not the full minimization
+    FunctionMinimum(const MinimumSeed &seed, double up)
+-      : FunctionMinimum(seed,
+-                        std::vector<MinimumState>(1, MinimumState(seed.Parameters(), seed.Error(), seed.Gradient(),
+-                                                                  seed.Parameters().Fval(), seed.NFcn())),
+-                        up)
++      : FunctionMinimum(seed, {&seed.State(), 1}, up)
+    {
+    }
+
+@@ -101,7 +98,8 @@ public:
+    bool HasMadePosDefCovar() const { return State().Error().IsMadePosDef(); }
+    bool HesseFailed() const { return State().Error().HesseFailed(); }
+    bool HasCovariance() const { return State().Error().IsAvailable(); }
+-   bool IsAboveMaxEdm() const { return fPtr->fAboveMaxEdm || std::isnan(Edm()); }
++   // An invalid estimate cannot satisfy the EDM convergence criterion.
++   bool IsAboveMaxEdm() const { return fPtr->fAboveMaxEdm || !std::isfinite(Edm()) || Edm() < 0.; }
+    bool HasReachedCallLimit() const { return fPtr->fReachedCallLimit; }
+
+    void SetErrorDef(double up)
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..1185a03 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -138,6 +138,42 @@ TEST(Minuit2, HessianExternalIndexing_Analytic)
+    RunHessianExternalIndexingTest(fcn, /*tolerance=*/1e-12);
+ }
+
++TEST(Minuit2, SeedOnlyMinimum)
++{
++   using namespace ROOT::Minuit2;
++
++   // A change in the function offset must not affect the EDM.
++   struct ConstantFCN : FCNBase {
++      double operator()(const std::vector<double> &) const override { return -42.; }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameters p;
++   p.Add("x", 0., 1.);
++   p.Fix(0);
++   auto min = MnMigrad(fcn, p)();
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_EQ(min.Fval(), -42.);
++   EXPECT_EQ(min.Edm(), 0.);
++   EXPECT_EQ(min.NFcn(), 1);
++}
++
++TEST(Minuit2, UnusableEdm)
++{
++   using namespace ROOT::Minuit2;
++
++   MnAlgebraicVector x(1);
++   x(0) = 0.;
++   MinimumParameters p(x, 42.);
++   for (double edm : {0.25, -0.25, std::numeric_limits<double>::infinity()}) {
++      MinimumSeed seed(MinimumState(p, edm, 7), MnUserTransformation{});
++      FunctionMinimum min(seed, 1.);
++      EXPECT_EQ(min.Edm(), edm);
++      EXPECT_EQ(min.Fval(), 42.);
++      EXPECT_EQ(min.NFcn(), 7);
++      EXPECT_EQ(min.IsValid(), edm == 0.25);
++   }
++}
++
+ class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {
+
+ public:

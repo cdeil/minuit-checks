@@ -1,0 +1,118 @@
+diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
+index 4235951..18c09f1 100644
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -58,7 +58,27 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+       return st;
+    }
+
++   auto currentState = [&]() {
++      MnAlgebraicSymMatrix mat(n);
++      for (unsigned int i = 0; i < n; ++i)
++         mat(i, i) = std::abs(dgrad.G2()(i)) > prec.Eps() ? 1. / dgrad.G2()(i) : 1.;
++
++      MinimumError err(mat, 1.);
++      const double edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
++      if (edm < 0.)
++         err = MinimumError(mat, MinimumError::MnNotPosDef);
++      return MinimumState(pa, err, dgrad, edm, fcn.NumOfCalls());
++   };
++
+    do {
++      // Retain every usable seed. Only try another step if MIGRAD would
++      // stop before its first iteration, despite downhill progress.
++      const bool retry = iter > 2 * n;
++      if (retry) {
++         const auto seed = currentState();
++         if (!(seed.Edm() < 0. && std::isfinite(seed.Edm()) && pa.Fval() < st.Fval()))
++            return seed;
++      }
+       iterate = false;
+       for (unsigned int i = 0; i < n; i++) {
+
+@@ -81,6 +101,18 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+             else
+                step(i) = (hasGStep) ? -dgrad.Gstep()(i) : -1;
+
++            if (retry) {
++               // A finite-difference step may be too small even after the
++               // line search expands it. Use the magnitude of the Newton
++               // step in the downhill direction for one final line search.
++               if (!(dgrad.G2()(i) < 0.))
++                  continue;
++               const double h = dgrad.Vec()(i) / dgrad.G2()(i);
++               if (std::abs(h) <= std::abs(step(i)) || !std::isfinite(h * dgrad.Vec()(i)))
++                  continue;
++               step(i) = h;
++            }
++
+             double gdel = step(i) * dgrad.Vec()(i);
+
+             // if using sec derivative information
+@@ -119,24 +151,9 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+             break;
+          }
+       }
+-   } while (iter++ < 2 * n && iterate);
+-
+-   // even if we computed the Hessian it is still better to use the diagonal part, the G2
+-   print.Debug("Approximate new covariance after NegativeG2LS using only G2");
+-   MnAlgebraicSymMatrix mat(n);
+-   for (unsigned int i = 0; i < n; i++) {
+-      mat(i, i) = std::fabs(dgrad.G2()(i)) > prec.Eps() ? 1. / dgrad.G2()(i) :
+-                  1; // use an arbitrary value (e.g. 1)
+-   }
+-
+-   MinimumError err(mat, 1.);
+-   double edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
+-
+-   if (edm < 0) {
+-      err = MinimumError(mat, MinimumError::MnNotPosDef);
+-   }
++   } while (iterate && iter++ <= 2 * n);
+
+-   return MinimumState(pa, err, dgrad, edm, fcn.NumOfCalls());
++   return currentState();
+ }
+
+ bool NegativeG2LineSearch::HasNegativeG2(const FunctionGradient &grad, const MnMachinePrecision & /*prec */) const
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 1185a03..fe904d4 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -286,6 +286,35 @@ TEST(Minuit2, NoG2CallsWhenFCHasNoG2)
+ // external gradient. Without it, the seed covariance is corrupted and, for this
+ // configuration, Migrad silently diverges to a completely wrong minimum while
+ // still reporting validity.
++TEST(Minuit2, MigradFromNegativeCurvature)
++{
++   using namespace ROOT::Minuit2;
++
++   // A quadratic in x has negative curvature in the internal angle near -3.
++   // Subtracting the initial cost reduces the step for numerical derivatives.
++   struct Gaussian : FCNBase {
++      double offset = 0.;
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double z = p[0] - 0.0075;
++         return (z * z - offset) / (2 * 0.01 * 0.01);
++      }
++      double Up() const override { return 0.5; }
++   } fcn;
++
++   MnUserParameters p;
++   p.Add("mu", -2.9, 0.01, -3., 3.);
++   for (double offset : {0., (2.9 + 0.0075) * (2.9 + 0.0075)}) {
++      SCOPED_TRACE(offset);
++      fcn.offset = offset;
++      auto min = MnMigrad(fcn, p, MnStrategy{0})();
++      ASSERT_TRUE(min.IsValid());
++      EXPECT_NEAR(min.UserState().Value(0), 0.0075, 0.0001);
++      EXPECT_NEAR(min.UserState().Error(0), 0.01, 0.0001);
++      EXPECT_GE(min.Edm(), 0.);
++   }
++}
++
+ class BindingKineticsFCN : public ROOT::Minuit2::FCNBase {
+ public:
+    explicit BindingKineticsFCN(bool hasHessian) : fHasHessian(hasHessian) {}

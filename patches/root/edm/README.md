@@ -1,0 +1,75 @@
+# When two failed fits agree
+
+One of [ROOT #24707](https://github.com/root-project/root/pull/24707)'s CI failures revealed a problem on the parent revision too. In a Gaussian test with likelihood offsetting, **both fits stopped at −2.47**. The expected mean is near zero. The test explicitly expects a matrix error, then compares the answers. Its failure on the draft came from a tiny difference between two unsuccessful fits.
+
+**Recommendation.** Keep this separate from the [conversion and CI fixes](../two-sided/ci.md). Review the three changes together. Test each independently as described below.
+
+1. **[Preserve the estimated distance to minimum (EDM)](seed.patch).** A [constructor](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/FunctionMinimum.h#L45-L56) copies the cost into the EDM slot when the search returns its initial state. Reuse that state. Treat negative and nonfinite estimates like the existing NaN case. With all parameters fixed, changing the cost to −42 now leaves EDM at zero.
+2. **[Try one more downhill search](retry.patch).** Only after the ordinary attempts have lowered the cost but still produced a finite negative EDM. Use the magnitude of the Newton step in the downhill direction, with the existing line search. No change to a usable initial state.
+3. **[Test convergence in RooFit](roofit.patch).** Replace the expected failure message in the two 1D comparisons with successful statuses, an estimate near the sample mean and errors near 0.01. Keep the existing comparisons and tolerances.
+
+## What happened in RooFit?
+
+[Original test](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx#L513-L591) · [Data generation](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/test_lib.h) · Linux x86-64, 10,000 observations, width 1, start −2.9 in [−3, 3]. One worker, seed 3.
+
+| Gaussian1DAlsoWithLikelihoodJob | First mean | Second mean | Errors | RooFit statuses |
+|---|---:|---:|---:|---:|
+| Parent, no offset | 0.00751423 | 0.00751423 | 0.01000005 | 0, 0 |
+| Parent, offset | −2.46825721654 | −2.46825721654 | 0 | 5, 5 |
+| Draft, offset | −2.46825722402 | −2.46825722250 | 0 | 5, 5 |
+| Draft + recovery, offset | 0.00751424373 | 0.00751424373 | 0.01000011 | 0, 0 |
+
+RooFit's status and the low-level C++ validity flag are separate. Changing the reported EDM alone exposes another disagreement in this test. With the eleven earlier proposals plus the status change, the two estimates of about −26,784 differed by 0.0000645. Neither is usable.
+
+## Why subtracting a constant matters
+
+[Small example](gaussian.cpp) · F(x) = ((x − 0.0075)² − C) / (2 × 0.01²). Strategy 0, step 0.01. Choose C = 0 or the squared initial residual. The second version starts at zero cost. Both have the same exact minimum and curvature.
+
+| ROOT C++ on Mac | x | Error | EDM | Calls | Valid |
+|---|---:|---:|---:|---:|:---:|
+| Parent, zeroed start | −2.75586 | NaN | −4086.94 | 32 | yes |
+| + status fix | −2.75586 | NaN | −8639.43 | 32 | no |
+| + recovery | 0.00750415 | 0.01000019 | 8.6 × 10⁻⁸ | 42 | yes |
+
+- The physical cost is a bowl. When x = 3 sin u, the cost in u can bend **down** near a limit. Its second derivative is F″(x)(dx/du)² + F′(x) d²x/du². The second term dominates near −3.
+- [Numerical differentiation](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/Numerical2PGradientCalculator.cxx#L66-L134) uses the current cost magnitude to estimate rounding noise. Starting at zero can shrink the derivative step. [The recovery search](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/NegativeG2LineSearch.cxx#L61-L139) reuses that step. Even a thousand times the step can be too short.
+- The [estimated remaining cost reduction](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/VariableMetricEDMEstimator.cxx#L16-L31) uses the inverse curvature. Negative curvature can give a negative estimate. [MIGRAD then exits](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/VariableMetricBuilder.cxx#L70-L89) before its main iterations. At that point the cost can overwrite the estimate.
+- [Fortran MINUIT](https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnmigr.F#L83-L108) substitutes 1 for remaining nonpositive diagonal curvature. [Rust](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/migrad/seed.rs#L249-L279) keeps signed curvature after recovery and marks the matrix when EDM is negative. On the Mac both found 0.0075001 in the small example.
+
+## Paired tests
+
+[Inputs and scoring](grid.py) · 1,134 quadratics, each with and without an offset. Same targets, starts, steps, bounds, nominal strategies, error definition and tolerance. Each implementation uses its own stopping rules. A pass requires the solver's success flag and |x − target| ≤ 0.1σ. An accepted miss has the flag but misses that threshold.
+
+| Engine | Mac passes / 2,268 | Linux passes / 2,268 | Accepted misses Mac / Linux |
+|---|---:|---:|---:|
+| ROOT parent | 1,885 | 1,887 | 320 / 320 |
+| + status | 1,885 | 1,887 | 4 / 4 |
+| + status and recovery | 2,258 | 2,260 | 4 / 4 |
+| ROOT draft | 1,884 | 1,886 | 320 / 321 |
+| + status and recovery | 2,259 | 2,260 | 4 / 5 |
+| [Fortran MINUIT](gaussian.F) | 1,678 | 1,655 | 38 / 38 |
+| [Rust](gaussian.rs) | 2,114 | 2,112 | 17 / 16 |
+
+Against the parent, recovery gained **373 fits on each machine** with no previous passes lost. On the Mac, calls rose from 84,304 to 87,492. The draft loses four parent passes on Linux. Recovery restores three. The grid targets a specific failure mode. Its ranking need not hold on other fits.
+
+**Open problem.** Four accepted misses on the Mac stop near 3 when the answer is 1.5. Their EDM is small and positive. The retry never runs. This needs a separate check for an allowed move that improves the cost. The search also cannot enforce a hard budget while building a seed. Test expensive models and flat or noisy objectives before considering a default change.
+
+## Verification
+
+- On the Mac the original and recovery-only builds of the draft produced identical output in [15,920 wider fits](../coordinates/) and [1,344 bounded searches](../../../checks/maps/). Both reported the same nonfinite trial in the wider sweep. Reusing the last displacement immediately in every line search instead lost 52 previous passes. Restricting the retry to an unusable seed makes a difference.
+- [iminuit](fit.py) tests a problem without bounds, (x² − 1)², starting at 0.2 with step 10⁻⁵. The stock fit stops at 0.311 and is labelled valid. Subtract 2 and the same point is labelled invalid. With recovery the first pass reaches 1.00083. Across 336 related cases the number passing in one attempt rose from 296 to 336. The macOS iminuit suite passed 904 tests with 14 skips.
+- Across the seven [parameter maps](../../../checks/maps/) and both gradient modes, first-pass successes rose by 38/9,408 on both machines. Accepted misses fell from 101 to 32 on Mac and 99 to 30 on Linux. The status fix alone flagged 70 previous misses on each. Recovery makes one of those a valid miss again, so the safeguards still deserve review.
+- Including the eleven earlier changes, the two Minuit2 patches passed 25 GoogleTests, 14 standalone CTests and four covariance tests on macOS and Linux. The revised RooFit tests were run separately, without those eleven changes. All 100 gradient tests passed with all three libraries. The statistics file passed 41/41 on the parent and narrow variant, 40/41 on the draft. The independent [empty-data difference](../two-sided/ci.md) remains there. Full ROOT CI and Intel Mac remain untested.
+
+## Reproduce
+
+From minuit-checks with a ROOT clone containing the public PR commit and minuit2-rs at [bf6f368](https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828). [run.sh](run.sh) uses Python 3.10+, CMake, C++17, GNU Fortran, unzip, Cargo and the [pinned Fortran sources](../../../docs/wasm/licenses/fortran/sources.zip). An optional third argument keeps raw tables. [iminuit.sh](iminuit.sh) uses uv to build the [Python source](https://github.com/scikit-hep/iminuit/tree/e030ff15a06f50a7f15a3da3422aaa91869c427e) with its [pinned C++ snapshot](https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599).
+
+```sh
+root="$HOME/code/oss/root"
+patches/root/test.sh "$root" patches/root/edm/{seed,retry}.patch
+patches/root/edm/run.sh "$root" "$HOME/code/oss/minuit2-rs"
+patches/root/edm/iminuit.sh
+# Linux only, with the same dependencies as the RooFit replay.
+ROOFIT_RETRY=1 patches/root/two-sided/roofit.sh "$root"
+```

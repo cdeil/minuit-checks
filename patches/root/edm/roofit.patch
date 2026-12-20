@@ -1,0 +1,73 @@
+diff --git a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+index 29e05d1..45cca3b 100644
+--- a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
++++ b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+@@ -38,8 +38,6 @@
+ #include "../../src/TestStatistics/MinuitFcnGrad.h"
+ // end for MinuitFcnGrad test
+
+-#include <ROOT/TestSupport.hxx>
+-
+ #include "TH1D.h"
+ #include "Math/Minimizer.h"
+
+@@ -137,14 +135,6 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1D)
+ {
+    // do a minimization, but now using GradMinimizer and its MP version
+
+-   // in the 1D Gaussian tests, we suppress the positive definiteness
+-   // warnings coming from Minuit2 with offsetting; they are errors both
+-   // in serial RooFit and in the MultiProcess-enabled back-end
+-   ROOT::TestSupport::CheckDiagsRAII checkDiag;
+-   if (offsetting) {
+-      checkDiag.requiredDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
+-   }
+-
+    RooWorkspace w = RooWorkspace();
+
+    std::unique_ptr<RooAbsReal> nll;
+@@ -186,6 +176,14 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1D)
+    double mu1 = mu->getVal();
+    double muerr1 = mu->getError();
+
++   // Require two successful fits. With 10000 observations and a fixed
++   // width of 1, the error on the mean should be close to 0.01.
++   ASSERT_EQ(m0result->status(), 0);
++   ASSERT_EQ(m1result->status(), 0);
++   EXPECT_NEAR(mu0, data->mean(*w.var("x")), 0.001);
++   EXPECT_NEAR(muerr0, 0.01, 0.0001);
++   EXPECT_NEAR(muerr1, 0.01, 0.0001);
++
+    // The cpu backend and RooUnbinnedL are different implementations, so the
+    // minimizations don't follow the same path exactly.
+ #define EXPECT_NEAR_REL(a, b, c) EXPECT_NEAR(a, b, std::abs((a) * (c)))
+@@ -514,14 +512,6 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1DAlsoWithLikelihoodJob)
+ {
+    // do a minimization, but now using GradMinimizer and its MP version
+
+-   // in the 1D Gaussian tests, we suppress the positive definiteness
+-   // warnings coming from Minuit2 with offsetting; they are errors both
+-   // in serial RooFit and in the MultiProcess-enabled back-end
+-   ROOT::TestSupport::CheckDiagsRAII checkDiag;
+-   if (offsetting) {
+-      checkDiag.requiredDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
+-   }
+-
+    RooWorkspace w = RooWorkspace();
+
+    std::unique_ptr<RooAbsReal> nll;
+@@ -563,6 +553,14 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1DAlsoWithLikelihoodJob)
+    double mu1 = mu->getVal();
+    double muerr1 = mu->getError();
+
++   // Require two successful fits. With 10000 observations and a fixed
++   // width of 1, the error on the mean should be close to 0.01.
++   ASSERT_EQ(m0result->status(), 0);
++   ASSERT_EQ(m1result->status(), 0);
++   EXPECT_NEAR(mu0, data->mean(*w.var("x")), 0.001);
++   EXPECT_NEAR(muerr0, 0.01, 0.0001);
++   EXPECT_NEAR(muerr1, 0.01, 0.0001);
++
+    if (NWorkers > 1 && offsetting) {
+       // Note: we cannot expect exact equal results here in most cases when using
+       // event-based splitting (which is currently the default; THIS MAY CHANGE!).

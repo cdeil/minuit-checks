@@ -4,6 +4,7 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 
 | Project | Problem | Review |
 |---|---|---|
+| ROOT C++ | Two Gaussian fits agree at −2.47. Both should find 0.0075. | [Distance estimate, recovery and stronger RooFit tests](root/edm/) |
 | ROOT C++ | MINOS reports [0, 4] as valid for [1.4, 1.6] in small units. At the exact limit a zero step loses its direction. | [Two fixes and a photon-counting example](root/minos/) |
 | ROOT C++ | HESSE moves the requested point. MIGRAD and HESSE need separate policies. | [What #24707 fixes](root/two-sided/) · [RooFit and Intel test fixes](root/two-sided/ci.md) |
 | ROOT C++ | Is double enough? What about simpler curves or a bounded solver? | [WebAssembly, Mac and Linux comparison](../checks/maps/) |

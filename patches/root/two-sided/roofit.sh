@@ -44,6 +44,17 @@ export ROOT_INCLUDE_PATH="$work/draft/core/testsupport/inc"
 root-config --version
 g++ --version | head -1
 diff -rq parent/math/minuit2/inc/Minuit2 "$ROOTSYS/include/Minuit2"
+retry=${ROOFIT_RETRY:-0}
+if [[ $retry == 1 ]]; then
+    # Compile RooFit and all three Minuit2 builds with the same changed header.
+    for tree in parent/math/minuit2 draft/math/minuit2 narrow-src; do
+        (cd "$tree" && git apply -p3 --exclude='test/*' --whitespace=error-all \
+            "$here/../edm/seed.patch" "$here/../edm/retry.patch")
+        grep -q 'seed.State(), 1' "$tree/inc/Minuit2/FunctionMinimum.h"
+        grep -q 'const bool retry' "$tree/src/NegativeG2LineSearch.cxx"
+    done
+    (cd draft && git apply --whitespace=error-all "$here/../edm/roofit.patch")
+fi
 flags=(-std=c++20 -pthread -O2 -DNDEBUG -I"$ROOTSYS/include" -Idraft/core/testsupport/inc -Idraft/roofit/multiprocess/res)
 libs=(-L"$ROOTSYS/lib" -Wl,-rpath-link,"$ROOTSYS/../root.libs" -lRooFit -lRooFitCore -lRooFitMultiProcess
       -lMinuit2 -lTree -lMathCore -lHist -lMatrix -lRIO -lCore -lgtest_main -lgmock -lgtest -pthread -ldl)
@@ -99,6 +110,8 @@ check() (
         fi
         if [[ $test == empty ]]; then
             [[ $status == 1 ]] && grep -Fq '2.0000000000000004' "$output" || exit 1
+        elif [[ $retry == 1 ]]; then
+            test "$status" -eq 0
         elif (( status )); then
             grep -Fq 'The difference between mu0 and mu1' "$output"
         fi

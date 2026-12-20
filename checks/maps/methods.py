@@ -311,7 +311,18 @@ def main():
             for group, acc in scores.items():
                 assert acc["n"] == (544 if group == "near" else 128)
                 assert acc["false"] == 0
-                print(method, int(analytic), group, *acc.values(), flush=True)
+                keys = [
+                    "n",
+                    "passed",
+                    "bad",
+                    "caught",
+                    "false",
+                    "interior",
+                    "sigma",
+                    "calls",
+                ]
+                totals = [acc[key] for key in (*keys, *CASES)]
+                print(method, int(analytic), group, *totals, flush=True)
 
 
 if __name__ == "__main__":

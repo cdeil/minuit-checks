@@ -16,6 +16,8 @@
 
 [LMFit](https://lmfit.github.io/lmfit-py/bounds.html) also uses MINUIT-style transformations. [Stan](https://mc-stan.org/docs/reference-manual/transforms.html#lower-and-upper-bounded-scalar) uses the sigmoid for two bounds and the exponential for a single lower bound. Our one-sided comparison uses softplus, which grows linearly for large positive inputs. A sampling transform need not serve an optimizer that should report an exact zero. A sigmoid also flattens as the edge approaches. Just clipping x inside the cost creates a flat region outside the box.
 
+**Follow-up.** Sixteen accepted misses for the local angle were traced to [an early exit in ROOT](../../patches/root/edm/). The same failure occurs without a transformation. Changing the curve can change which starting points trigger this exit.
+
 ## Does extra precision fix the real search?
 
 [Native driver](native.cpp) · Same 544 ordinary starts, analytic gradient. Numbers are **passing fits**. All builds store the internal coordinate as double. To isolate arithmetic, the diagnostic build changes just the transformation header and source from long double to double in a temporary archive, rebuilding all callers. This would change the C++ ABI and is purely an experiment.

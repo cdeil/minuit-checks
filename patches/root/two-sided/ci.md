@@ -15,6 +15,8 @@
 
 [Gaussian1DAlsoWithLikelihoodJob](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx#L513-L591) compares two minimizations. With one worker, seed 3 and offsetting enabled, their μ values differ by **1.51963 × 10⁻⁹** against a tolerance of 2.46826 × 10⁻¹⁰. The same configuration failed 20/20 repeats on the draft and passed 20/20 on each of the parent and narrow builds. The exact failure depends on the platform.
 
+**A passing comparison can hide two failed fits.** [The offset Gaussian case](../edm/) returns −2.47 and zero uncertainty on both sides, even on the parent. The existing test expects a matrix error. Keep any follow-up independent of #24707. A separate proposal recovers 0.007514 ± 0.010000 and checks both fits succeeded, keeping the original tolerances.
+
 ### Replay both test files
 
 | Minuit2 library | Statistics | Gradient | Total |

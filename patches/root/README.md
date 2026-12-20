@@ -1,6 +1,7 @@
 # ROOT Minuit2 review
 
 - [Two-sided limits and #24707](two-sided/) · compare the draft with its parent and a narrower arithmetic change.
+- [Failed fits that agree](edm/) · status and search proposals plus a stronger RooFit comparison.
 - [MINOS](minos/) · handle a minimum on a limit and very small step units.
 - [HESSE spacing](hesse/) · experiment on #24707. Hold pending regressions in full fits.
 - [Scaling](scaling/) · test the same fit in different units and preserve small positive curvature.
