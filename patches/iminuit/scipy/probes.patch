@@ -1,0 +1,84 @@
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 83a715d..33cc106 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -1131,7 +1131,6 @@ class Minuit:
+                 Bounds,
+                 NonlinearConstraint,
+                 LinearConstraint,
+-                approx_fprime,
+             )
+         except ModuleNotFoundError as exc:
+             exc.msg += "\n\nPlease install scipy to use scipy minimizers in iminuit."
+@@ -1427,7 +1426,22 @@ class Minuit:
+             jac = r.jac
+         else:
+             dx = np.sqrt(np.diag(matrix) * 1e-10)
+-            jac = approx_fprime(r.x, fcn, epsilon=dx)
++            # Methods without a Jacobian need one extra call per free parameter.
++            # Use FCN for the counters and reuse the cost at the returned point.
++            par = cpar.copy()
++            par[cfree] = r.x
++            jac = np.empty(self.nfit)
++            for i, j in enumerate(np.flatnonzero(cfree)):
++                x = par[j]
++                lo, hi = lower_bound[i], upper_bound[i]
++                d = dx[i]
++                if x + d == x:
++                    d = np.sqrt(np.finfo(float).eps) * max(1.0, abs(x))
++                if x + d > hi and hi - x < x - lo:
++                    d = -d
++                par[j] = np.clip(x + d, lo, hi)
++                jac[i] = (self._fcn(par) - r.fun) / (par[j] - x)
++                par[j] = x
+
+         edm_goal = self._edm_goal(migrad_factor=True)
+         fm = FunctionMinimum(
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 474730e..35e60e5 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -165,6 +165,43 @@ def test_scipy_fixed(grad):
+         assert m.fmin.ngrad == 0
+
+
++@pytest.mark.parametrize("fixed", [False, True])
++@pytest.mark.parametrize("strategy", [0, 1])
++def test_scipy_count_probes(fixed, strategy):
++    calls = []
++
++    def f(y, x):
++        calls.append((y, x))
++        return y**2 + (x - 0.6) ** 2
++
++    m = Minuit(f, 0, 0.8)
++    m.fixed["y"] = fixed
++    m.strategy = strategy
++    m.scipy(method="Nelder-Mead")
++    assert m.nfcn == len(calls)
++    assert m.fmin.nfcn == len(calls)
++
++
++@pytest.mark.parametrize("step", [0.1, 1e-20])
++def test_scipy_probe_respects_limit(step):
++    calls = []
++
++    def f(p):
++        x = p[0]
++        calls.append(x)
++        assert 0 <= x <= 1
++        return (x - 2) ** 2
++
++    m = Minuit(f, [0.8])
++    m.limits[0] = (0, 1)
++    m.errors[0] = step
++    m.strategy = 0
++    m.scipy(method="Nelder-Mead")
++    assert_allclose(m.values[0], 1, atol=1e-5)
++    assert calls[-1] < max(calls)
++    assert m.nfcn == len(calls)
++
++
+ def test_scipy_clears_merrors():
+     m = Minuit(fcn, a=1, b=2)
+     m.migrad()

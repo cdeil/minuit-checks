@@ -8,7 +8,9 @@
 | Back to ROOT | With limits [0, 10⁹] and strategy 0, SciPy finds 1.5. iminuit reports a valid fit at 953.674 with cost 0. The cost there is 90,663,535. | The transformation file in [#24707](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnParameterTransformation.cxx) recovers 1.500000000002. No Python formula needed. |
 | HESSE | At an exact optimum L-BFGS-B can return an identity inverse Hessian. [The binding](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/src/functionminimum_extra.cpp#L51-L85) uses its diagonal to set difference steps. In [10⁻¹², 5 × 10⁻¹²] a step of 1 spans the box many times. | [hesse-step.patch](hesse-step.patch) reuses Minuit2’s initial gradient calculator for curvature and probe sizes. Preserve SciPy’s gradient and inverse Hessian for EDM. |
 
-## Three lines that expose the first failure
+See also [uncounted evaluations beyond the limits](probes.md), an independent proposal for derivative-free methods.
+
+## Reproduce the first failure
 
 ```python
 from iminuit import Minuit

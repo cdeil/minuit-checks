@@ -37,7 +37,7 @@ run() {
     PYTHONPATH="$work/$package" python "$here/grid.py" "$@" > "$name.grid"
 }
 cp src/src/iminuit/minuit.py stock.py
-(cd src && git apply --check --whitespace=error-all "$here"/*.patch)
+(cd src && git apply --check --whitespace=error-all "$here"/{bounds,hesse-step}.patch)
 build base
 run base base
 run base base-step --step
