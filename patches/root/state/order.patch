@@ -1,0 +1,69 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index 2f9591c..e080b42 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -218,6 +218,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    for (unsigned int i = 0; i < n; i++) {
+
+       double xtf = x(i);
++      const bool hasLimits = trafo.Parameter(trafo.ExtOfInt(i)).HasLimits();
+       double dmin = 8. * prec.Eps2() * (std::fabs(xtf) + prec.Eps2());
+       double d = std::fabs(gst(i));
+       if (d < dmin)
+@@ -242,7 +243,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             //  Now as F77 Minuit - check that sag is not zero
+             if (sag != 0)
+                goto L30; // break
+-            if (trafo.Parameter(i).HasLimits()) {
++            if (hasLimits) {
+                if (d > 0.5)
+                   goto L26;
+                d *= 10.;
+@@ -276,7 +277,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+          yy(i) = fs1;
+          double dlast = d;
+          d = std::sqrt(2. * aimsag / std::fabs(g2(i)));
+-         if (trafo.Parameter(i).HasLimits())
++         if (hasLimits)
+             d = std::min(0.5, d);
+          if (d < dmin)
+             d = dmin;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..9c0a8c5 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -652,6 +652,34 @@ TEST(Minuit2, SecondDerivativeAlwaysVanishes)
+    EXPECT_LT(nCallsSparse, nCallsDense);
+ }
+
++TEST(Minuit2, HessianStepWithFixedLimitedParameter)
++{
++   using namespace ROOT::Minuit2;
++
++   // Rounding masks the curvature at the initial step. HESSE needs to
++   // expand the step beyond the cap used for limited variables.
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0] + p[1];
++         return 1.e6 + 1.e-10 * x * x;
++      }
++   } fcn;
++   for (bool fixedFirst : {false, true}) {
++      MnUserParameterState state;
++      if (fixedFirst)
++         state.Add("fixed", 0., 0.1, -1., 1.);
++      state.Add("x", 0., 0.01);
++      if (!fixedFirst)
++         state.Add("fixed", 0., 0.1, -1., 1.);
++      state.Fix("fixed");
++      const auto result = MnHesse{}(fcn, state);
++      EXPECT_EQ(result.CovarianceStatus(), 3);
++      EXPECT_NEAR(result.Error("x"), 1.e5, 10.);
++   }
++}
++
+ // With parameter "a" fixed, Minuit's internal parameter indices no longer
+ // coincide with the external ones that the FCN advertises the vanishing
+ // second derivative in. If MnHesse did not translate the indices via

@@ -1,0 +1,97 @@
+diff --git a/math/minuit2/src/MnUserParameterState.cxx b/math/minuit2/src/MnUserParameterState.cxx
+index baeaff5..af74d00 100644
+--- a/math/minuit2/src/MnUserParameterState.cxx
++++ b/math/minuit2/src/MnUserParameterState.cxx
+@@ -356,13 +356,15 @@ void MnUserParameterState::SetLimits(unsigned int e, double low, double up)
+    fParameters.SetLimits(e, low, up);
+    fCovarianceValid = false;
+    if (!Parameter(e).IsFixed() && !Parameter(e).IsConst()) {
+-      unsigned int i = IntOfExt(e);
+-      if (low < fIntParameters[i] && fIntParameters[i] < up)
+-         fIntParameters[i] = Ext2int(e, fIntParameters[i]);
+-      else if (low >= fIntParameters[i])
+-         fIntParameters[i] = Ext2int(e, low + 0.1 * Parameter(e).Error());
+-      else
+-         fIntParameters[i] = Ext2int(e, up - 0.1 * Parameter(e).Error());
++      // Recompute from the external value. The old internal coordinate
++      // belongs to the previous transformation.
++      const auto &par = Parameter(e);
++      double value = par.Value();
++      if (value <= par.LowerLimit())
++         value = par.LowerLimit() + 0.1 * par.Error();
++      else if (value >= par.UpperLimit())
++         value = par.UpperLimit() - 0.1 * par.Error();
++      fIntParameters[IntOfExt(e)] = Ext2int(e, value);
+    }
+ }
+
+@@ -372,11 +374,8 @@ void MnUserParameterState::SetUpperLimit(unsigned int e, double up)
+    fParameters.SetUpperLimit(e, up);
+    fCovarianceValid = false;
+    if (!Parameter(e).IsFixed() && !Parameter(e).IsConst()) {
+-      unsigned int i = IntOfExt(e);
+-      if (fIntParameters[i] < up)
+-         fIntParameters[i] = Ext2int(e, fIntParameters[i]);
+-      else
+-         fIntParameters[i] = Ext2int(e, up - 0.1 * Parameter(e).Error());
++      const double value = Value(e) < up ? Value(e) : up - 0.1 * Error(e);
++      fIntParameters[IntOfExt(e)] = Ext2int(e, value);
+    }
+ }
+
+@@ -386,11 +385,8 @@ void MnUserParameterState::SetLowerLimit(unsigned int e, double low)
+    fParameters.SetLowerLimit(e, low);
+    fCovarianceValid = false;
+    if (!Parameter(e).IsFixed() && !Parameter(e).IsConst()) {
+-      unsigned int i = IntOfExt(e);
+-      if (low < fIntParameters[i])
+-         fIntParameters[i] = Ext2int(e, fIntParameters[i]);
+-      else
+-         fIntParameters[i] = Ext2int(e, low + 0.1 * Parameter(e).Error());
++      const double value = low < Value(e) ? Value(e) : low + 0.1 * Error(e);
++      fIntParameters[IntOfExt(e)] = Ext2int(e, value);
+    }
+ }
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..556a542 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -422,6 +422,37 @@ TEST(Minuit2, AnalyticalHessianLimitTransformation)
+    }
+ }
+
++TEST(Minuit2, ReplaceParameterLimits)
++{
++   using namespace ROOT::Minuit2;
++   MnUserParameterState state;
++   state.Add("fixed", 1., 0.1);
++   state.Fix("fixed");
++   state.Add("x", 1.5, 0.1, 0., 4.);
++
++   // The internal coordinate belongs to the old transformation. The next
++   // evaluation must still see the external value when it is in range.
++   auto check = [&](double expected) {
++      EXPECT_DOUBLE_EQ(state.Value("x"), 1.5);
++      EXPECT_NEAR(state.Int2ext(0, state.IntParameters()[0]), expected, 1.e-12);
++   };
++   check(1.5);
++   state.SetLimits("x", 0., 4.);
++   check(1.5);
++   state.SetUpperLimit("x", 3.);
++   check(1.5);
++   state.SetLowerLimit("x", 0.);
++   check(1.5);
++   state.SetLimits("x", 5., -1.);
++   check(1.5);
++
++   // Keep the existing inward adjustment for excluded starting values.
++   state.SetLowerLimit("x", 2.);
++   check(2.01);
++   state.SetUpperLimit("x", 1.);
++   check(0.99);
++}
++
+ TEST(Minuit2, OneSidedTransformationNearLimit)
+ {
+    using namespace ROOT::Minuit2;

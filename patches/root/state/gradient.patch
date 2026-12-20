@@ -1,0 +1,47 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index 2f9591c..5ef05b4 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -53,8 +53,8 @@ MnHesse::operator()(const FCNBase &fcn, const MnUserParameterState &state, unsig
+    MnAlgebraicVector x(state.IntParameters());
+    double amin = MnFcnCaller{mfcn}(x);
+    MinimumParameters par(x, amin);
+-   // check if we can use analytical gradient
+-   if (fcn.HasGradient()) {
++   // An analytical gradient alone does not provide the Hessian.
++   if (fcn.HasGradient() && fcn.HasHessian()) {
+       // no need to compute gradient here
+       MinimumState tmp = ComputeAnalytical(fcn, {par, {MnAlgebraicSymMatrix(n), 1.}, FunctionGradient(n),
+         state.Edm(), static_cast<int>(state.NFcn())}, state.Trafo());
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..3a28f60 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -28,6 +28,27 @@
+ #include <random>
+ #include <vector>
+
++TEST(Minuit2, HesseFromStateWithGradientOnly)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return 4. * p[0] * p[0]; }
++      bool HasGradient() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override { return {8. * p[0]}; }
++      std::vector<double> Hessian(const std::vector<double> &) const override
++      {
++         ADD_FAILURE() << "The FCN does not provide a Hessian";
++         return {};
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   const auto result = MnHesse{}(fcn, state);
++   EXPECT_EQ(result.CovarianceStatus(), 3);
++   EXPECT_NEAR(result.Error("x"), 0.5, 1.e-6);
++}
++
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+ public:
+    double operator()(const std::vector<double> &p) const override

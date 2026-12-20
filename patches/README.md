@@ -5,6 +5,9 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 | Project | Problem | Review |
 |---|---|---|
 | ROOT C++ | HESSE moves the requested point. MIGRAD and HESSE need separate policies. | [What #24707 fixes](root/two-sided/) · [narrow arithmetic](../checks/minuit2-limits/narrow.diff) |
+| ROOT C++ | Setting [0, 4] twice moves 1.5 to 0.01. Two direct HESSE calls can lose an error. | [Three small fixes](root/state/) |
+| ROOT C++ | A test passes even with a tenfold covariance error. | [Covariance tests and fixes](root/covariance/) |
+| ROOT C++ | 24 of 64 contour points miss on a circle. | [A correction with a wider comparison](root/contours/) |
 | iminuit | Joining partial contours or smoothing past a bound can draw an invalid region. | [Two independent fixes](iminuit/contours/) |
 | Gammapy | Nonlinear parameters can produce intervals and contours in transformed units. | [Six regressions and a patch](gammapy/) · [when scaling helps](../checks/scaling/) |
 | minuit2-rs | The exact checker reports 0/15 on the released code. | [#67 · separate exact snapshots](minuit2-rs/baseline/) |

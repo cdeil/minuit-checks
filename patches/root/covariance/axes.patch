@@ -1,0 +1,96 @@
+diff --git a/math/minuit2/src/MnUserParameterState.cxx b/math/minuit2/src/MnUserParameterState.cxx
+index baeaff5..d560695 100644
+--- a/math/minuit2/src/MnUserParameterState.cxx
++++ b/math/minuit2/src/MnUserParameterState.cxx
+@@ -270,27 +270,29 @@ void MnUserParameterState::Add(const std::string &name, double val)
+ void MnUserParameterState::AddCovariance(const MnUserCovariance &cov)
+ {
+
+-   unsigned int nrow = VariableParameters();
+-   assert(cov.Nrow() >= nrow);
+-
+-   // add external covariance matrix
++   const unsigned int nrow = VariableParameters();
++   // Accept a covariance in free-parameter order or one for all parameters.
++   // Condition the latter on the fixed values, keeping indices in sync.
++   if (cov.Nrow() != nrow && cov.Nrow() != MinuitParameters().size()) {
++      MnPrint("MnUserParameterState::AddCovariance").Warn("Incompatible covariance dimension");
++      return;
++   }
+    fCovariance = cov;
+-
+-   // compute and add internal covariance matrix
+-   MnUserCovariance covsqueezed;
+-   if (cov.Nrow() > nrow)
+-      covsqueezed = MnCovarianceSqueeze()(cov, nrow);
+-   else if (cov.Nrow() == nrow)
+-      covsqueezed = cov;
++   if (cov.Nrow() != nrow) {
++      for (unsigned int e = cov.Nrow(); e-- > 0;) {
++         if (Parameter(e).IsFixed() || Parameter(e).IsConst())
++            fCovariance = MnCovarianceSqueeze()(fCovariance, e);
++      }
++   }
+
+    MnAlgebraicVector params(nrow);
+    for (unsigned int i = 0; i < nrow; i++)
+-      params(i) = fParameters.Params()[i];
++      params(i) = Value(ExtOfInt(i));
+
+    MnAlgebraicSymMatrix covmat(nrow);
+    for (unsigned int i = 0; i < nrow; i++)
+       for (unsigned int j = i; j < nrow; j++)
+-         covmat(i, j) = covsqueezed(i, j);
++         covmat(i, j) = fCovariance(i, j);
+
+    fIntCovariance = fParameters.Trafo().Ext2intCovariance(params, covmat);
+    fIntCovariance.Scale(0.5); //?
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..ddcf6f6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -704,6 +704,44 @@ bool SameMatrix(const ROOT::Minuit2::MnAlgebraicSymMatrix &a, const ROOT::Minuit
+
+ } // namespace
+
++TEST(Minuit2, InitialCovarianceWithFixedParameters)
++{
++   using namespace ROOT::Minuit2;
++   MnUserParameters p;
++   p.Add("fixed", 0.5, 0.1);
++   p.Fix("fixed");
++   p.Add("x", 2., 0.1, 0., 4.);
++   p.Add("constant", 1.);
++   p.Add("y", 1., 0.1);
++
++   // Conditioning on the first parameter reduces Var(x) from 5 to 4.
++   MnUserCovariance full(4);
++   full(0, 0) = 4.;
++   full(0, 1) = 2.;
++   full(1, 1) = 5.;
++   full(1, 3) = -1.;
++   full(2, 2) = 1.;
++   full(3, 3) = 9.;
++   MnUserCovariance free(2);
++   free(0, 0) = 4.;
++   free(0, 1) = -1.;
++   free(1, 1) = 9.;
++
++   for (auto cov : {&full, &free}) {
++      MnUserParameterState state(p, *cov);
++      const auto &ext = state.Covariance();
++      const auto &in = state.IntCovariance();
++      EXPECT_EQ(ext.Nrow(), 2u);
++      EXPECT_NEAR(ext(0, 0), 4., 1.e-12);
++      EXPECT_NEAR(ext(0, 1), -1., 1.e-12);
++      EXPECT_NEAR(ext(1, 1), 9., 1.e-12);
++      // The internal inverse Hessian includes a factor 1/2 and du/dx = 1/2 at x = 2.
++      EXPECT_NEAR(in(0, 0), 0.5, 1.e-12);
++      EXPECT_NEAR(in(0, 1), -0.25, 1.e-12);
++      EXPECT_NEAR(in(1, 1), 4.5, 1.e-12);
++   }
++}
++
+ // MnPosDef must leave a positive-definite matrix untouched, both when the cheap Cholesky test accepts it and when
+ // the matrix is so close to singular that only the eigenvalue computation can accept it, and it must still correct
+ // a matrix whose smallest eigenvalue is below the threshold or negative.

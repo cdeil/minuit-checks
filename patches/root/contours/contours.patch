@@ -1,0 +1,185 @@
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939..e4a7738 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -18,6 +18,8 @@
+ #include "Minuit2/ContoursError.h"
+ #include "Minuit2/MnPrint.h"
+
++#include <cmath>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -265,6 +267,8 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    par[1] = py;
+    MnFunctionCross cross(fFCN, upar, fMinimum.Fval(), fStrategy);
+
++   const bool clipped = mnex.AtLowerLimit() || mnex.AtUpperLimit() || mney.AtLowerLimit() || mney.AtUpperLimit();
++
+    // find the remaining points of the contour
+    unsigned int np0 = result.size();
+    for (unsigned int i = np0; i < npoints; i++) {
+@@ -321,6 +325,20 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+          double scalfac = sca * std::max(std::fabs(xdir * scalx), std::fabs(ydir * scaly));
+          double xdircr = xdir / scalfac;
+          double ydircr = ydir / scalfac;
++         // MnFunctionCross predicts a fractional change in radius. At the
++         // midpoint of a quadratic level chord the gradient is normal to the
++         // chord, so projecting the radius preserves its first-order effect.
++         // Keep the original scaling for clipped contours and off-centre retries.
++         if (!clipped && a1 == 0.5 && scalfac > 0.) {
++            const double length = std::hypot(xdir, ydir);
++            const double nx = xdir / length;
++            const double ny = ydir / length;
++            const double distance = (xmidcr - valx) * nx + (ymidcr - valy) * ny;
++            if (distance > 0.) {
++               xdircr = distance * nx;
++               ydircr = distance * ny;
++            }
++         }
+          std::vector<double> pmid(2);
+          pmid[0] = xmidcr;
+          pmid[1] = ymidcr;
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index e20738a..503c968 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -141,8 +141,15 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    flsb[0] = min0.Fval();
+    flsb[0] = std::max(flsb[0], aminsv + 0.1 * up);
+    aopt = std::sqrt(up / (flsb[0] - aminsv)) - 1.;
+-   if (std::fabs(flsb[0] - aim) < tlf)
+-      return MnCross(aopt, min0.UserState(), nfcn);
++   const bool firstInTolerance = std::fabs(flsb[0] - aim) < tlf;
++   if (firstInTolerance) {
++      // A contour moves along the chord normal. The radial prediction can take
++      // an acceptable midpoint off the contour, so check the predicted point.
++      if (npar != 2 || aopt == 0.)
++         return MnCross(aopt, min0.UserState(), nfcn);
++      if (maxcalls && nfcn >= maxcalls)
++         return MnCross(0., min0.UserState(), nfcn);
++   }
+
+    if (aopt > 1.)
+       aopt = 1.;
+@@ -162,10 +169,14 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+          os << "\n  Pos " << par[i] << ": " << fState.Name(par[i]) << " = " << pmid[i] + (aopt)*pdir[i];
+    });
+
+-   for (unsigned int i = 0; i < npar; i++)
+-      migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
++   for (unsigned int i = 0; i < npar; i++) {
++      const double trial = pmid[i] + aopt * pdir[i];
++      migrad.State().SetValue(par[i], trial);
++      if (firstInTolerance && migrad.State().Value(par[i]) != trial)
++         return MnCross(0., min0.UserState(), nfcn);
++   }
+
+-   FunctionMinimum min1 = migrad(maxcalls, mgr_tlr);
++   FunctionMinimum min1 = migrad(firstInTolerance && maxcalls ? maxcalls - nfcn : maxcalls, mgr_tlr);
+    nfcn += min1.NFcn();
+
+    print.Info("Result after 2nd Migrad", MnPrint::Oneline(min1), min1.UserState().Parameters());
+@@ -188,6 +199,12 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+       return MnCross(min1.UserState(), nfcn, MnCross::CrossParLimit());
+    }
+
++   if (firstInTolerance) {
++      if (std::fabs(min1.Fval() - aim) < tlf)
++         return MnCross(aopt, min1.UserState(), nfcn);
++      return MnCross(0., min0.UserState(), nfcn);
++   }
++
+    ipt++;
+    alsb[1] = aopt;
+    flsb[1] = min1.Fval();
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..efdc17d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -3,6 +3,9 @@
+ // Author: Jonas Rembser, CERN 01/2026
+
+ #include <Minuit2/FCNBase.h>
++#include <Minuit2/MnContours.h>
++#include <Minuit2/MnCross.h>
++#include <Minuit2/MnFunctionCross.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -780,3 +783,74 @@ TEST(Minuit2, InvertSymMatrix)
+       }
+    }
+ }
++
++TEST(Minuit2, ProfiledContourVertices)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Profile : FCNBase {
++      double Up() const override { return 2.3; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0] - 3.;
++         const double y = p[1] + 7.;
++         const double residual = p[2] - x + 2. * y;
++         return 100. + Up() * (x * x + y * y + residual * residual);
++      }
++   } fcn;
++
++   MnUserParameters p;
++   p.Add("x", 3., 0.1);
++   p.Add("y", -7., 0.1);
++   p.Add("z", 0., 0.1);
++   const auto minimum = MnMigrad(fcn, p)();
++   ASSERT_TRUE(minimum.IsValid());
++   const auto points = MnContours(fcn, minimum)(0, 1, 64);
++   ASSERT_EQ(points.size(), 64u);
++   // Profiling z removes the last square. A chord midpoint alone passes the
++   // 1% crossing tolerance but leaves the 32-point polygon unchanged.
++   for (const auto &[x, y] : points)
++      EXPECT_NEAR(std::hypot(x - 3., y + 7.), 1., 1.e-7);
++}
++
++TEST(Minuit2, ContourCrossingChecksFirstPrediction)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Circle : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return p[0] * p[0] + p[1] * p[1]; }
++   } fcn;
++
++   MnUserParameters p;
++   p.Add("x", 0., 0.1);
++   p.Add("y", 0., 0.1);
++   p.Fix(0);
++   p.Fix(1);
++   MnUserParameterState state(p);
++   MnStrategy strategy(1);
++   MnFunctionCross cross(fcn, state, 0., strategy);
++   const std::vector<unsigned int> indices{0, 1};
++   const std::vector<double> midpoint{0.996, 0.};
++   const std::vector<double> direction{4., 0.};
++   // The midpoint is inside tolerance. Applying the fractional radial
++   // correction along this direction would overshoot by more than 1%.
++   const auto result = cross(indices, midpoint, direction, 0.1, 100);
++   ASSERT_TRUE(result.IsValid());
++   EXPECT_DOUBLE_EQ(result.Value(), 0.);
++   EXPECT_DOUBLE_EQ(result.State().Value(0), midpoint[0]);
++   EXPECT_EQ(result.NFcn(), 2u);
++
++   const auto limited = cross(indices, midpoint, direction, 0.1, 1);
++   ASSERT_TRUE(limited.IsValid());
++   EXPECT_DOUBLE_EQ(limited.Value(), 0.);
++   EXPECT_EQ(limited.NFcn(), 1u);
++
++   // Single-coordinate MINOS uses the radial increment directly.
++   const std::vector<unsigned int> single{0};
++   const std::vector<double> radius{midpoint[0]};
++   const auto minos = cross(single, radius, radius, 0.1, 100);
++   ASSERT_TRUE(minos.IsValid());
++   EXPECT_DOUBLE_EQ(radius[0] * (1. + minos.Value()), 1.);
++   EXPECT_EQ(minos.NFcn(), 1u);
++}
