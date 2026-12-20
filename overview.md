@@ -112,7 +112,7 @@ With it `hesse()` stays at 1.5, the minimizers start where they started before, 
 A value exactly on a limit is still evaluated slightly inside.
 An independent review of the fix found a regression for a start exactly on a limit; it is fixed and covered by a test.
 
-**The draft had three relevant CI failures.** The new formulas change rounding in the outer half of the interval. Two RooFit tests failed. A [narrower formula](minuit2-limits.md) keeps existing arithmetic outside the old guard band. It passed all 13 targeted RooFit cases on Linux. A separate Intel macOS failure comes from comparing different sine overloads at very large angles. A [same-precision test](patches/root/two-sided/ci.md) passed a Linux x87 reproduction without relaxing the tolerance. The draft remains unchanged pending review. Full ROOT CI and Intel macOS still need verification.
+**The draft had three relevant CI failures.** The new formulas change rounding in the outer half of the interval. Two RooFit tests failed. A [narrower formula](minuit2-limits.md) keeps existing arithmetic outside the old guard band. It passed all 141 active cases in the two RooFit files on Linux. The draft passed 139. A separate Intel macOS failure comes from comparing different sine overloads at very large angles. A [same-precision test](patches/root/two-sided/ci.md) passed a Linux x87 reproduction without relaxing the tolerance. The draft remains unchanged pending review. Full ROOT CI and Intel macOS still need verification.
 
 ### Prepared and tested, not submitted
 

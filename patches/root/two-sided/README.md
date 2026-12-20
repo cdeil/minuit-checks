@@ -9,7 +9,7 @@
 | 3. Rounding | [Improved both ways](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnParameterTransformation.cxx#L38-L78). Compute small distances directly. Precision of the stored angle still matters. | Limit the arithmetic change to the original band. Check the [targeted results](ci.md) before rerunning CI. |
 | 4. Error estimation | HESSE can now sample at the right centre. Its step selection is unchanged. | Check probe positions in physical coordinates, resolve mixed derivatives and flag inadequate measurements. |
 
-**CI follow-up.** [The two RooFit failures and the Intel mismatch](ci.md) need different changes. The narrow formula passes the targeted RooFit replay. The large-angle test needs the [same sine overload](sine-test.patch).
+**CI follow-up.** [The two RooFit failures and the Intel mismatch](ci.md) need different changes. The narrow formula passed all 141 active tests in both RooFit files on Linux. The draft passed 139. The large-angle test needs the [same sine overload](sine-test.patch).
 
 ## Direct test of the actual PR
 

@@ -105,7 +105,7 @@ with cost greater than 0.01 above the true minimum stayed at 85 out of 3000.
 Invalid fits went from one to zero, and mean calls from 76.2 to 76.3.
 
 A [Linux RooFit replay](patches/root/two-sided/ci.md) reproduced both failures on the submitted version
-and passed all 13 target cases with the narrow patch. A [separate test change](patches/root/two-sided/sine-test.patch)
+and passed all 141 active cases in both test files with the narrow patch. A [separate test change](patches/root/two-sided/sine-test.patch)
 addresses the large-angle mismatch at the original tolerance. Full ROOT CI and Intel macOS remain unverified.
 
 ### A separate HESSE problem

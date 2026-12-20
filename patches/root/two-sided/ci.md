@@ -15,15 +15,25 @@
 
 [Gaussian1DAlsoWithLikelihoodJob](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx#L513-L591) compares two minimizations. With one worker, seed 3 and offsetting enabled, their μ values differ by **1.51963 × 10⁻⁹** against a tolerance of 2.46826 × 10⁻¹⁰. The same configuration failed 20/20 repeats on the draft and passed 20/20 on each of the parent and narrow builds. The exact failure depends on the platform.
 
-[Replay on Linux x86-64](roofit.sh) with Bash, uv, Git, GCC, GNU tools and GoogleTest with GoogleMock installed. The ROOT checkout must contain the parent and draft revisions. No ROOT installation is needed. The script downloads the [ROOT 6.42.02 wheel](https://pypi.org/project/root/6.42.2a1/) for Python 3.14 in a temporary directory. It builds each full Minuit2 shared library with its ROOT dictionary, checks which library is loaded, and runs unchanged test code from the draft. The wheel supplies RooFit and the other ROOT libraries. A failing empty-data result for the draft is a required positive control.
+### Replay both test files
+
+| Minuit2 library | Statistics | Gradient | Total |
+|---|---:|---:|---:|
+| Parent | 41/41 | 100/100 | 141/141 |
+| Draft | 40/41 | 99/100 | 139/141 |
+| Narrow | 41/41 | 100/100 | 141/141 |
+
+[Run on Linux x86-64](roofit.sh) with Bash, uv, Git, GCC, GNU tools and GoogleTest with GoogleMock installed. The ROOT checkout must contain the parent and draft revisions.
 
 ```sh
 patches/root/two-sided/roofit.sh /path/to/root
 ```
 
-Recorded on Linux x86-64 with GCC 16.2.1, C++20 and GoogleTest 1.18.0. The dictionary generator warned that the host standard library was newer than the one used to build the wheel. The 85 parent Minuit2 headers matched the wheel. No CPU test in either of the two target groups was excluded.
+The script [builds RooFit, RooFitCore and RooFitMultiProcess](roofit-libs.sh) from the draft once. It then builds each full Minuit2 shared library with its ROOT dictionary, checks which libraries are loaded and runs both unchanged test files. The [ROOT 6.42.02 wheel](https://pypi.org/project/root/6.42.2a1/) for Python 3.14 supplies the remaining libraries in a temporary directory. A failing empty-data result for the draft is a required positive control. For a faster check, `ROOFIT_SOURCE=0` uses the wheel's RooFit and selects just the 13 cases in the first table.
 
-**Scope.** This is a targeted replay. Running the draft's entire gradient test file gave 100/100, 99/100 and 100/100 in table order, with one upstream-disabled test. The complete statistics file for the matching 6.42.02 release gave 35/35, 34/35 and 35/35. Three additional tests from the newer statistics file exercise RooFit changes missing from the wheel. The cached-PDF deep-clone test crashed even on the parent. The wrapped error-level and legacy-backend tests failed there too. A full matching ROOT build is still needed for those.
+**Scope.** These are the active CPU tests in two files. One gradient test is disabled upstream. An earlier run using the wheel's RooFit libraries failed three additional statistics tests even on the parent. All three passed with matching sources. The [eleven independent fixes](../) on the parent also passed 141/141 in a separate build.
+
+Recorded on Linux x86-64 with GCC 16.2.1, C++20 and GoogleTest 1.18.0. The dictionary generator warned that the host standard library was newer than the one used to build the wheel. The 85 parent Minuit2 headers matched the wheel.
 
 ## Intel · different sine overloads
 

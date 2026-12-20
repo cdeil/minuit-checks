@@ -13,9 +13,10 @@ if [[ $repo == - ]]; then
     tar xf - -C "$work"
 else
     git -C "$repo" archive --prefix=parent/ "$base" math/minuit2 | tar xf - -C "$work"
-    git -C "$repo" archive --prefix=draft/ "$pr" math/minuit2 core/testsupport roofit/multiprocess/res \
-        roofit/roofitcore/test/{test_lib.h,gtest_wrapper.h,testTestStatistics.cxx,TestStatistics/testLikelihoodGradientJob.cxx} \
-        roofit/roofitcore/src/{RooMinimizerFcn.h,RooAbsMinimizerFcn.h,TestStatistics/MinuitFcnGrad.h} |
+    git -C "$repo" archive --prefix=draft/ "$pr" math/minuit2 core/testsupport math/smatrix/inc \
+        roofit/{roofit,roofitcore}/{inc,src,CMakeLists.txt} roofit/roofitcore/res \
+        roofit/multiprocess/{res,src,inc,CMakeLists.txt} roofit/batchcompute/res \
+        roofit/roofitcore/test/{test_lib.h,gtest_wrapper.h,testTestStatistics.cxx,TestStatistics/testLikelihoodGradientJob.cxx} |
         tar xf - -C "$work"
     cp "$here/../../../checks/minuit2-limits/narrow.diff" "$work/"
     if [[ ${2:-} == --pack ]]; then
@@ -46,6 +47,11 @@ diff -rq parent/math/minuit2/inc/Minuit2 "$ROOTSYS/include/Minuit2"
 flags=(-std=c++20 -pthread -O2 -DNDEBUG -I"$ROOTSYS/include" -Idraft/core/testsupport/inc -Idraft/roofit/multiprocess/res)
 libs=(-L"$ROOTSYS/lib" -Wl,-rpath-link,"$ROOTSYS/../root.libs" -lRooFit -lRooFitCore -lRooFitMultiProcess
       -lMinuit2 -lTree -lMathCore -lHist -lMatrix -lRIO -lCore -lgtest_main -lgmock -lgtest -pthread -ldl)
+full=${ROOFIT_SOURCE:-1}
+if [[ $full == 1 ]]; then
+    source "$here/roofit-libs.sh"
+    build_roofit
+fi
 tests=draft/roofit/roofitcore/test
 g++ "${flags[@]}" "$tests/testTestStatistics.cxx" "${libs[@]}" -o empty
 g++ "${flags[@]}" "$tests/TestStatistics/testLikelihoodGradientJob.cxx" \
@@ -72,6 +78,11 @@ check() (
     local variant=$1 test=$2 filter=$3 count=$4 status=0
     export LD_LIBRARY_PATH="$work/$variant:$LD_LIBRARY_PATH"
     ldd "./$test" | grep -F "libMinuit2.so => $work/$variant/" >/dev/null
+    if [[ $full == 1 ]]; then
+        for lib in RooFit RooFitCore RooFitMultiProcess; do
+            ldd "./$test" | grep -F "$work/host/lib$lib.so" >/dev/null
+        done
+    fi
     local output=$variant/$test.log
     timeout 90s "./$test" --gtest_filter="$filter" > "$output" 2>&1 || status=$?
     echo "$variant $test exit=$status"
@@ -83,6 +94,9 @@ check() (
     if [[ $variant == submitted ]]; then
         # The parallel comparison is platform dependent. The submitted
         # empty-data result is the positive control for this environment.
+        if (( status )); then
+            grep -Fq '[  FAILED  ] 1 test, listed below:' "$output"
+        fi
         if [[ $test == empty ]]; then
             [[ $status == 1 ]] && grep -Fq '2.0000000000000004' "$output" || exit 1
         elif (( status )); then
@@ -98,6 +112,11 @@ for v in stock submitted narrow; do
         submitted) build "$v" draft/math/minuit2 ;;
         narrow) build "$v" narrow-src ;;
     esac
-    check "$v" empty '*EmptyData*' 1
-    check "$v" grad '*Gaussian1DAlsoWithLikelihoodJob*' 12
+    if [[ $full == 1 ]]; then
+        check "$v" empty '*' 41
+        check "$v" grad '*' 100
+    else
+        check "$v" empty '*EmptyData*' 1
+        check "$v" grad '*Gaussian1DAlsoWithLikelihoodJob*' 12
+    fi
 done
