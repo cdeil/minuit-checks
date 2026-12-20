@@ -15,6 +15,7 @@
 | [Numerical checks](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
 | [Bounded fits](https://christophdeil.com/minuit-checks/limits/#compare) | Where do MIGRAD, Basin and SciPy first evaluate the function? How far from the exact solution do they stop? |
 | [Checks](https://christophdeil.com/minuit-checks/checks/) | Does each browser build agree with its own native reference? |
+| [Benchmarks](https://christophdeil.com/minuit-checks/checks/#benchmarks) | How much faster is an unbinned fit after removing the sort? |
 | [Issues](https://christophdeil.com/minuit-checks/issues/) | Which contour points miss the target? How can the 51 Peg b plot disagree with a good fit? |
 | [HESSE probes](https://christophdeil.com/minuit-checks/limits/#hesse) | Why can HESSE return to the correct minimum and still underestimate the error? |
 | [Reading](https://christophdeil.com/minuit-checks/reading/) | Which papers, manuals and issues explain the results? |

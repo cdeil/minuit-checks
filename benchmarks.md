@@ -1,4 +1,83 @@
-# Benchmarks, repeated in December 2026
+# iminuit benchmarks
+
+## After the sorting fix · 2026-12-20
+
+Median time in milliseconds for a four-parameter unbinned fit, including
+`m.reset()` and `m.migrad()`. We ran the same
+[benchmark](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/bench/test_cost.py)
+on the [parent of #1175](https://github.com/scikit-hep/iminuit/commit/7175ac9a103eca5f3032bfdf5340d7259564ba2d)
+and [develop](https://github.com/scikit-hep/iminuit/commit/e030ff15a06f50a7f15a3da3422aaa91869c427e).
+Both use ROOT Minuit2 6.42.00. The snapshots include other changes as well.
+
+| Events | Mac before | Mac after | Linux before | Linux after |
+|---:|---:|---:|---:|---:|
+| 10 | 0.212 | 0.295 | 0.269 | 0.414 |
+| 1,000 | 1.34 | 0.722 | 2.84 | 1.07 |
+| 100,000 | 478 | 90.2 | 518 | 86.9 |
+| 1,000,000 | 5,781 | 967 | 6,310 | 1,039 |
+
+* At a million events the fit takes about a second on either machine, down from about six.
+* At ten events it takes 0.08–0.15 ms longer. Both versions use 142 calls on this sample.
+  [#1175](https://github.com/scikit-hep/iminuit/pull/1175) removed both sorting
+  and the Numba specialization of the sum. Small fits are sensitive to fixed overhead.
+* These runs use the default PDF path of `UnbinnedNLL` with a Numba-compiled model.
+  The change does not affect `log=True`. All fits passed the benchmark's validity
+  and parameter checks. The Numba parallel comparison uses six threads and fast math.
+
+[Timings, interquartile ranges and round counts](data/iminuit-2026-12-20.csv)
+cover 28 cases on develop and four reference fits on each machine.
+Rows starting with `test_nll[` measure one cost evaluation. The others measure fits.
+The samples are synthetic and seeded. The machines were an Apple M5 Pro on macOS
+(Python 3.14.10) and an Intel Core i5-14600K on Linux (Python 3.14.8).
+Both used NumPy 2.5.5, Numba 0.68.1, numba-stats 1.14.0, SciPy 1.18.1 and
+pytest-benchmark 5.3.1.
+
+### Optimizers
+
+The [December 20 optimizer comparison](data/optimizers-2026-12-20.csv) covers
+16 random targets at each of 2, 10 and 100 dimensions on the Mac.
+Methods 0, 1 and 2 are MIGRAD strategies. LN_ denotes NLopt 2.11.0.
+The other rows use SciPy. Calls and errors are separate medians over all
+16 runs, including those that reached a limit. Convergence counts use each
+solver's own success flag. With 100 parameters, strategies 0 and 1 took
+57 and 113 calls per parameter. Their median maximum errors were 0.015 and
+0.0000014. The example is separable, so these numbers do not predict the
+ranking for correlated fits.
+
+Run [the script](checks/minimizers.py) in the same environment
+with `nlopt==2.11.0` installed. Use `OPENBLAS_NUM_THREADS=1`. This run uses
+a different random sequence from the historical table below.
+
+### Reproduce the four fits
+
+Run in a fresh iminuit checkout at either revision with submodules initialized.
+Use a fresh environment for each build. The package metadata says 2.33.0 for both,
+so record the Git revision.
+
+```bash
+git submodule update --init --recursive
+git rev-parse HEAD
+uv venv --python 3.14
+uv pip install . numpy==2.5.5 numba==0.68.1 numba-stats==1.14.0 \
+    scipy==1.18.1 pytest==9.2.0 pytest-benchmark==5.3.1
+NUMBA_NUM_THREADS=6 OPENBLAS_NUM_THREADS=1 .venv/bin/python -m pytest \
+    'bench/test_cost.py::test_minuit_UnbinnedNLL[False-10]' \
+    'bench/test_cost.py::test_minuit_UnbinnedNLL[False-1000]' \
+    'bench/test_cost.py::test_minuit_UnbinnedNLL[False-100000]' \
+    'bench/test_cost.py::test_minuit_UnbinnedNLL[False-1000000]' \
+    --benchmark-warmup=on --benchmark-min-rounds=7 --benchmark-json=results.json
+```
+
+To reproduce the other rows, append the test IDs in the CSV to
+`bench/test_cost.py::` and pass them to the same pytest command.
+
+---
+
+## Earlier measurements before #1175
+
+The rest of this page records the original investigation. In these tables,
+**“now” means the pre-merge build** and “without the sort” was an experimental build.
+The RooFit figures below are historical and use separately generated samples.
 
 The numbers on iminuit's [benchmark page](https://scikit-hep.org/iminuit/benchmark.html) were measured in 2022 and 2023
 on a laptop from 2018. Here they are repeated on two current machines. All times are medians; the full table is in
@@ -12,7 +91,7 @@ on a laptop from 2018. Here they are repeated on two current machines. All times
 
 Running both sets of versions on the same machine separates new software from new hardware.
 
-## Result
+### Result
 
 - **`UnbinnedNLL` has become much slower for large samples.** This is the only clear regression in iminuit itself, and [#1175](https://github.com/scikit-hep/iminuit/pull/1175) removes it.
 - **The layer between Python and C++ is faster than in 2022.** Fits with 10 points, where this matters most, take 8–50 % less time.
@@ -20,7 +99,7 @@ Running both sets of versions on the same machine separates new software from ne
 - **RooFit has caught up.** On one thread it is now a little faster than numba.
 - The comparison of minimizers and the statistical study still give the same picture.
 
-## Unbinned fits became slower
+### Unbinned fits became slower
 
 Fit of 4 parameters with `UnbinnedNLL`, in milliseconds:
 
@@ -46,12 +125,12 @@ It does not work out that way:
 **Linux lost another factor of 2–3**, in all numba code and not only in iminuit. The likely reason: the numba packages of 2022 used Intel's vector math library (SVML) for `exp` and `log`,
 and today's do not. `numba -s` reports "SVML Operational: True" for 0.56 and "False" for 0.68. iminuit cannot change this.
 
-## Statements on the benchmark page
+### Statements on the benchmark page
 
 | Statement | Today |
 |---|---|
 | numba-stats is ten times faster than SciPy for small samples and three times for large ones | Small samples: yes, 22–25 times. Large: 1.4 times (Mac), 2.6 times (Linux). SciPy improved and numba lost SVML on Linux |
-| `UnbinnedNLL` loses hardly any speed against the best handwritten function | **No longer true**: 5–6 times slower at 100,000 points. True again with [#1175](https://github.com/scikit-hep/iminuit/issues/1175) |
+| `UnbinnedNLL` loses hardly any speed against the best handwritten function | **No longer true**: 5–6 times slower at 100,000 points. True again with [#1175](https://github.com/scikit-hep/iminuit/pull/1175) |
 | A numba `cfunc` has the smallest overhead | Yes. 10 points: 0.08 ms, against 0.11 ms for a compiled function and 0.21 ms for `UnbinnedNLL` (Mac) |
 | `parallel=True, fastmath=True` is fastest for large samples and slower for small ones | Yes, but see below |
 | RooFit's CPU backend is comparable to numba | RooFit is now 1.2–1.6 times faster on one thread |
@@ -61,7 +140,7 @@ and today's do not. `numba -s` reports "SVML Operational: True" for 0.56 and "Fa
 
 RooFit generates its own random data, so compare it only roughly.
 
-### Parallel fits
+#### Parallel fits
 
 Time of a fit in milliseconds, numba with `parallel=True, fastmath=True` against one thread:
 
@@ -77,14 +156,14 @@ Up to about 100,000 points, fewer threads are faster. The page should recommend 
 **New option: free-threaded Python.** 400 independent fits in 4 threads ran 3.8 times faster than one after the other, with exactly the same results
 ([checks/threads.py](checks/threads.py), Python 3.14t). With normal Python there is no gain. The page does not mention this yet.
 
-## Call overhead
+### Call overhead
 
 One call from C++ into a Python function that receives an array, on the Mac: 246 ns with 2 parameters, 264 ns with 50.
 iminuit replaces pybind11's standard conversion for `std::vector<double>` with its own. That is still worth it: with the standard one the same calls take 514 and 1282 ns.
 
-## Other minimizers
+### Other minimizers
 
-Function calls per parameter and largest deviation from the truth (medians of 16 problems, [checks/minimizers.py](checks/minimizers.py)):
+Function calls per parameter and largest deviation from the truth (medians of 16 problems, [checks/minimizers.py](https://github.com/cdeil/minuit-checks/blob/ccbcff9b2b4f936c4bfa963b91d6bba965448d91/checks/minimizers.py)):
 
 | | 2 parameters | 10 parameters | 100 parameters |
 |---|---|---|---|
@@ -104,20 +183,20 @@ Function calls per parameter and largest deviation from the truth (medians of 16
 The discussion on the page still fits: Minuit2 is a good all-rounder, CG and Powell are best on this problem, Nelder-Mead should not be used.
 L-BFGS-B is as good as CG and deserves a line. One sentence is too optimistic: strategy 0 does reduce the accuracy here from 10 parameters on (1e-2 instead of 2e-6).
 
-## The statistical study
+### The statistical study
 
 The notebook "Performance of cost functions" runs without changes in 21 seconds. Least-squares fits still report the right variance (ratio 0.8–1.15).
 The robust losses still report 1.3 to 2.3 times too much from 30 points on, as the notebook warns.
 
-## Problems in the benchmark code
+### Problems in the benchmark code
 
 - `doc/plots/bench.py` cannot run. It uses `Minuit.np_values`, removed in version 2.0, and has no `if __name__ == "__main__"`, which parallel processes need on macOS.
 - The stored result `bench/cost.json` does not fit the current `bench/test_cost.py`; most tests have other names.
 - The plots come from code that is not in the repository, so nobody can redraw them.
 
-**Suggestion:** repair `bench.py`, add a script that draws the plots from the stored results, then update the page after [#1175](https://github.com/scikit-hep/iminuit/issues/1175) is merged.
+**Suggestion:** repair `bench.py`, add a script that draws the plots from the stored results, then update the page after [#1175](https://github.com/scikit-hep/iminuit/pull/1175) is merged.
 
-## Repeat it
+### Repeat it
 
 ```bash
 uv run --with iminuit --with numba-stats --with pytest-benchmark pytest bench/test_cost.py --benchmark-json=new.json
