@@ -29,3 +29,10 @@ At a stationary point with F′(x) = 0 the second term vanishes. Testing away fr
 | [minuit2-rs 0.7.1](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/gradient/analytical.rs) | 4 | — | reference for this table |
 
 The recorded results are from macOS arm64. The old 1.5 is an expected historical discrepancy. A change to the pinned behavior or any workload warning fails the replay. The Rust [boundary fit regression](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/bounded_analytic_curvature.rs) already tests the optimizer. This calculation complements it by isolating the transformation. An upstream reference update could add this one point alongside the [maintainer’s planned 6.42 comparison](https://github.com/machine-made/minuit2-rs/pull/53#discussion_r4918895120). These runs leave the stored ROOT 6.36.08 reference untouched.
+
+## Why can zero match while all 15 pass?
+
+Run `checks/parity/reports.sh` with Git, Bash, Python 3.10+ and Cargo. This separate replay uses the stored C++ responses. It needs no C++ build and runs entirely in a temporary directory.
+
+- [#67](https://github.com/machine-made/minuit2-rs/issues/67) asks whether Rust emits exactly its old Rust JSON. On the pinned 0.7.1 source, 0 of 15 match. For example, the new output includes keys for points and contours. Changing the set of fields alone breaks equality. Float formatting and platform differences also matter for a baseline refresh.
+- [#69](https://github.com/machine-made/minuit2-rs/pull/69) concerns where reports can be written. The same Rust runner passes all 15 comparisons against the stored C++ reference within tolerance. The original CLI writes the results and then raises `ValueError` when displaying an external path. Substituting just [the revised CLI](https://github.com/machine-made/minuit2-rs/blob/96956e3efb088fdabf6925ba6ff3f4fed225d123/scripts/compare_ref_vs_rust.py) prints the paths successfully. The replay compares both complete output directories byte for byte.

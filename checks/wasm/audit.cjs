@@ -67,11 +67,17 @@ async function verify(page) {
   await checkLayout()
   await open('history/')
   await get('#replay').waitFor()
-  for (const [i, n] of [527, 1533, 289].entries()) {
+  for (const [i, n] of [527, 1533, 289, 15].entries()) {
     await get('.projects button').nth(i).click()
     assert.ok((await get('#scope').innerText()).replaceAll(',', '').includes(String(n)))
     await checkLayout()
   }
+  assert.match(await get('#scope').innerText(), /15 revisions/)
+  await get('#play').click()
+  await get('#play').click()
+  assert.equal(await get('#period').innerText(), '1996')
+  assert.equal(await get('#commits a').count(), 11)
+  assert.match(await get('#commits a').first().getAttribute('href'), /cernlib.*[.]F#L/)
   await get('#unchanged').check()
   assert.equal(await get('#fortran-log tbody tr').count(), 63)
   await get('#limits').check()

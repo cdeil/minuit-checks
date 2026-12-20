@@ -23,6 +23,22 @@ function node(tag, label, parent) {
   return el;
 }
 
+function fortranProject({ url, files }) {
+  // The initial 63 files all arrived on one day. Replay only the later revisions.
+  const groups = Object.keys(files).filter((file) => files[file].length > 1);
+  const authors = [];
+  const commits = groups.flatMap((file, i) =>
+    files[file].slice(1).map(([day, name, revision, line]) => {
+      if (!authors.includes(name)) authors.push(name);
+      return [Number(day.replaceAll('-', '')), authors.indexOf(name), 1 << i, revision, line];
+    }),
+  );
+  commits.sort((a, b) => a[0] - b[0]);
+  return { url, authors, commits, groups, date: date(commits.at(-1)[0]), cvs: true };
+}
+
+const unit = () => (repo.cvs ? 'revision' : 'commit');
+
 function fortranLog({ url, files }) {
   const table = byId('fortran-log');
   const columns = [
@@ -70,23 +86,27 @@ function list() {
   const results = selected().filter(
     (row) => (author.value === '' || row[1] === +author.value) && touches(row, +group.value),
   );
-  byId('matches').textContent = plural(results.length, 'commit');
+  byId('matches').textContent = plural(results.length, unit());
   const body = byId('commits');
   body.replaceChildren();
-  for (const [day, id, mask, sha] of results.reverse()) {
+  for (const [day, id, mask, sha, line] of results.reverse()) {
     const row = body.insertRow();
     const link = node('a', date(day).slice(5), row.insertCell());
-    link.href = 'https://github.com/' + repo.slug + '/commit/' + sha;
-    link.title = date(day) + ' · ' + sha;
+    const file = repo.cvs ? repo.groups[Math.log2(mask)] + '.F' : '';
+    link.href = repo.cvs
+      ? repo.url + file + '#L' + line
+      : 'https://github.com/' + repo.slug + '/commit/' + sha;
+    link.title = [date(day), file, sha].filter(Boolean).join(' · ');
     link.setAttribute('aria-label', link.title);
     row.insertCell().textContent = repo.authors[id];
-    row.insertCell().textContent =
-      repo.groups.filter((_, i) => mask & (1 << i)).join(' · ') || 'No file changes';
+    row.insertCell().textContent = file
+      ? file + ' · ' + sha
+      : repo.groups.filter((_, i) => mask & (1 << i)).join(' · ') || 'No file changes';
   }
   if (!results.length) {
     const cell = body.insertRow().insertCell();
     cell.colSpan = 3;
-    cell.textContent = 'No commits match this selection.';
+    cell.textContent = 'No changes match this selection.';
   }
   body.closest('.ledger').scrollTop = 0;
 }
@@ -106,7 +126,7 @@ function drawFlow(ranked) {
     people[6] = ['+' + (ranked.length - 6) + ' other names', ranked.slice(6).flatMap((p) => p[1])];
   const targets = repo.groups.map((name, i) => [name, selected().filter((r) => touches(r, i)).length]);
   if (!people.length) {
-    draw('text', { x: 320, y: 142, 'text-anchor': 'middle' }, 'No commits in this period');
+    draw('text', { x: 320, y: 142, 'text-anchor': 'middle' }, 'No changes in this period');
     return;
   }
   const y = (i, n) => 142 + (i - (n - 1) / 2) * Math.min(42, 256 / n);
@@ -126,7 +146,7 @@ function drawFlow(ranked) {
         opacity: 0.66,
       });
       const hint = document.createElementNS(svg.namespaceURI, 'title');
-      hint.textContent = name + ' → ' + target + ' · ' + plural(n, 'commit');
+      hint.textContent = name + ' → ' + target + ' · ' + plural(n, unit());
       line.append(hint);
       if (clock) draw('path', { d, stroke: color, class: 'pulse', pathLength: 100, fill: 'none' });
     }
@@ -156,7 +176,7 @@ function showPeriod(index, filter = -1) {
   }
   const ranked = [...names].sort((a, b) => b[1].length - a[1].length);
   byId('who').textContent = label + ' · ' + plural(names.size, 'author name');
-  byId('howmany').textContent = plural(selected().length, 'commit');
+  byId('howmany').textContent = plural(selected().length, unit());
   drawFlow(ranked);
   author.replaceChildren(new Option('All authors', ''));
   for (const [name, rows] of ranked) author.add(new Option(name + ' (' + rows.length + ')', rows[0][1]));
@@ -181,7 +201,7 @@ function buildMatrix() {
   bins.forEach((_, i) => node('th', interval.value === 'months' ? months[i] : firstYear + i, header));
   node('th', 'Total', header);
   const body = heat.createTBody();
-  for (const [j, name] of ['All commits', ...repo.groups].entries()) {
+  for (const [j, name] of ['All ' + unit() + 's', ...repo.groups].entries()) {
     const row = body.insertRow();
     node('th', name, row).scope = 'row';
     let total = 0;
@@ -189,7 +209,7 @@ function buildMatrix() {
       const cell = row.insertCell();
       if (i < +slider.min) {
         cell.className = 'before';
-        cell.title = 'Before the first commit';
+        cell.title = 'Before the first ' + unit();
         continue;
       }
       const n = rows.filter((r) => touches(r, j - 1)).length;
@@ -199,7 +219,7 @@ function buildMatrix() {
       if (!n) continue;
       const button = node('button', n, cell);
       button.style.color = shade >= 4 ? 'white' : 'var(--ink)';
-      button.title = periodLabel(i) + ' · ' + name + ' · ' + plural(n, 'commit');
+      button.title = periodLabel(i) + ' · ' + name + ' · ' + plural(n, unit());
       button.setAttribute('aria-label', button.title);
       button.onclick = () => {
         pause();
@@ -227,8 +247,11 @@ function arrange(index) {
     ' · ' +
     (included.length === repo.commits.length ? '' : pretty(included.length) + ' of ') +
     pretty(repo.commits.length) +
-    ' commits · ';
-  node('a', repo.sha.slice(0, 7), scope).href = 'https://github.com/' + repo.slug + '/tree/' + repo.sha;
+    ' ' +
+    unit() +
+    's · ';
+  if (repo.cvs) node('a', 'CVS after import', scope).href = '#cvs';
+  else node('a', repo.sha.slice(0, 7), scope).href = 'https://github.com/' + repo.slug + '/tree/' + repo.sha;
   bins = Array.from({ length: +slider.max + 1 }, () => []);
   for (const row of included) {
     if (monthly && year(row) !== focusYear) continue;
@@ -240,6 +263,7 @@ function arrange(index) {
 
 function selectRepo(i) {
   repo = projects[i];
+  byId('bots').disabled = Boolean(repo.cvs);
   buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
   firstYear = year(repo.commits[0]);
   focusYear = Number(repo.date.slice(0, 4));
@@ -299,7 +323,7 @@ try {
   const response = await fetch('activity.json');
   if (!response.ok) throw new Error(response.statusText);
   const data = await response.json();
-  projects = data.projects;
+  projects = [...data.projects, fortranProject(data.fortran)];
   fortranLog(data.fortran);
   byId('replay').hidden = false;
   selectRepo(0);

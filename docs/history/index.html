@@ -38,7 +38,7 @@
       <section id="replay" class="panel" aria-label="Explore the Git history" hidden>
         <div class="bar" id="toolbar">
           <div class="projects" role="group" aria-label="Project">
-            <button>ROOT Minuit2</button><button>iminuit</button><button>minuit2-rs</button>
+            <button>ROOT Minuit2</button><button>iminuit</button><button>minuit2-rs</button><button>Fortran</button>
           </div>
           <label><input id="bots" type="checkbox" checked /> Include [bot] authors</label>
           <span class="last" id="scope"></span>
@@ -52,16 +52,16 @@
         <div class="split">
           <figure>
             <div class="bar"><strong id="who"></strong><span class="last" id="howmany"></span></div>
-            <svg id="flow" viewBox="0 0 640 284" role="img" aria-label="Commit authors linked to the file groups they changed"></svg>
-            <figcaption>Thicker lines mean more commits by that author in the group. One commit can touch several groups.</figcaption>
+            <svg id="flow" viewBox="0 0 640 284" role="img" aria-label="Contributors linked to the file groups they changed"></svg>
+            <figcaption>Thicker lines mean more changes. A Git commit can touch several groups. Fortran counts individual CVS file revisions after import.</figcaption>
           </figure>
-          <section aria-label="Commits for the selected period">
+          <section aria-label="Changes for the selected period">
             <div class="bar">
               <strong id="matches"></strong>
-              <select id="author" aria-label="Filter commit list by author"></select>
-              <select id="group" aria-label="Filter commit list by file group"></select>
+              <select id="author" aria-label="Filter changes by author"></select>
+              <select id="group" aria-label="Filter changes by file group"></select>
             </div>
-            <div class="ledger" tabindex="0" aria-label="Scrollable list of linked commits">
+            <div class="ledger" tabindex="0" aria-label="Scrollable list of linked changes">
               <table>
                 <thead><tr><th>Date</th><th>Author</th><th>File groups</th></tr></thead>
                 <tbody id="commits"></tbody>
@@ -70,12 +70,12 @@
           </section>
         </div>
         <div class="bar" id="guide">
-          <strong>Commits by file group</strong>
-          <span>Select a cell to inspect its commits.</span>
+          <strong>Changes by file group</strong>
+          <span>Select a cell to inspect the changes.</span>
           <span class="last" id="legend"></span>
         </div>
         <div class="matrix">
-          <table id="heat" aria-label="Non-merge commits by period and file group"></table>
+          <table id="heat" aria-label="Changes by period and file group"></table>
         </div>
       </section>
       <p class="note">These counts measure change activity. A directory move can light up every row. A defect can survive for years with no edits.</p>

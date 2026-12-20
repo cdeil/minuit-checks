@@ -6,6 +6,7 @@
   align-items: center;
   gap: 5px;
 }
+.projects,
 #toolbar,
 #guide {
   flex-wrap: wrap;
