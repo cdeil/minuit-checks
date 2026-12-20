@@ -29,7 +29,21 @@ The double formula rounds 2x − 1 to −1. A better inverse starts from v = asi
 
 The draft keeps the usual angle u = 2v − π/2 and uses a stable expression for the small distance. Its approximation to π/2 uses double arithmetic. Then the angle is stored in a double. Near π/2 the distance between adjacent doubles is about 2.22 × 10⁻¹⁶ radians. For x = 10⁻³² the **entire** angular distance to the limit is about 2 × 10⁻¹⁶. Expect order-one relative error in x. More accurate trigonometry cannot recreate the missing input. The [Intel test of huge angles](../../../patches/root/two-sided/ci.md) concerns a different effect.
 
+## The same problem at a HEALPix pole
+
 The [north polar projection in CDS HEALPix 0.10.3](https://github.com/cds-astro/cds-healpix-rust/blob/bf52607387fe4687c055cae090f78a00e584f359/src/lib.rs#L1323-L1338) also avoids 1 − sin φ through a half-angle identity. [Its inverse](https://github.com/cds-astro/cds-healpix-rust/blob/bf52607387fe4687c055cae090f78a00e584f359/src/lib.rs#L1506-L1526) takes acos well away from 1. Neither method restores detail already lost by rounding the original position.
+
+Try a point one billionth of a radian below the north pole. These are the two equivalent formulas evaluated in Python using double precision.
+
+```python
+from math import cos, pi, sin, sqrt
+
+phi = pi / 2 - 1e-9
+print(sqrt(3 * (1 - sin(phi))))         # 0.0
+print(sqrt(6) * cos(phi / 2 + pi / 4))  # about 1.224745e-9
+```
+
+The latitude still differs from the pole, but its sine already rounds to one. The second expression keeps the distance visible. In MINUIT we can likewise keep a tiny distance visible. We still have to decide [which way the fit should move](https://christophdeil.com/minuit-checks/transforms/precision.html#slope).
 
 ## Build and repeat
 
