@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 # Compile only the transformation routines. No archived source is redistributed.
+# replay.sh --write regenerates docs/limits/native.json. Use --check to verify it.
 set -euo pipefail
+case "${1:-}" in
+    ''|--write|--check) ;;
+    *) echo "Usage: $0 [--write|--check]" >&2; exit 2 ;;
+esac
+dir=$(cd "$(dirname "$0")" && pwd)
 base="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
 mkdir -p "$base"
 tmp=$(mktemp -d "$base/roundtrip.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-cp "$(dirname "$0")/narrow.diff" "$tmp/"
+cp "$dir/narrow.diff" "$tmp/"
 cd "$tmp"
 
 curl --retry 3 -fsSL https://data.mendeley.com/public-api/zip/9xhf4zk3vr/download/1 -o archive.zip
@@ -28,12 +34,12 @@ program roundtrip
     blim(1) = 10.**power
     angles(1) = pintf(x, 1)
     call intoex(angles)
-    print *, 'ACWH', power, u(1)
+    print *, 'ACWH', blim(1), u(1)
   end do
 end program
 FORTRAN
 gfortran -std=legacy -fdefault-real-8 -fno-align-commons routines.f driver.f90 -o archive
-./archive
+./archive | tee acwh.out
 
 cernlib=https://raw.githubusercontent.com/apc-llc/cernlib/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit
 mkdir -p code minuit
@@ -55,7 +61,7 @@ cat > driver.F <<'FORTRAN'
          u(1) = 1.5d0
          call mnexin(x)
          call mninex(x)
-         print *, 'CERNLIB', k, u(1), limset
+         print *, 'CERNLIB', blim(1), u(1), limset
       enddo
       end
 
@@ -66,13 +72,13 @@ C     Tell MNINIT this is a batch job. No terminal detection needed.
       end
 FORTRAN
 gfortran -std=legacy -I. driver.F code/*.F -o cernlib
-./cernlib
+./cernlib | tee cernlib.out
 
 # Isolate the effect of the default-real argument to ATAN in MNINIT.
 sed 's/ATAN(1.0)/ATAN(1.0D0)/' code/mninit.F > init8.F
 echo 'CERNLIB with double-precision ATAN'
 gfortran -std=legacy -I. driver.F init8.F code/mn{cler,exin,inex,pint,rset,tiny,warn}.F -o atan8
-./atan8
+./atan8 | tee atan8.out
 
 root=https://raw.githubusercontent.com/root-project/root/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2
 mkdir -p math/minuit2/{inc/Minuit2,src}
@@ -90,7 +96,7 @@ int main() {
     ROOT::Minuit2::SinParameterTransformation t;
     for (double width : {1e6, 1e9, 1e12}) {
         double angle = t.Ext2int(1.5, width, 0, ROOT::Minuit2::MnMachinePrecision{});
-        std::printf("%.0e %.16g\n", width, double(t.Int2ext(angle, width, 0)));
+        std::printf("ROOT %.0e %.17g\n", width, double(t.Int2ext(angle, width, 0)));
     }
 }
 CPP
@@ -98,7 +104,7 @@ for version in stock narrow; do
     echo "ROOT $version"
     if [[ $version == narrow ]]; then patch -p1 < narrow.diff; fi
     c++ -std=c++17 -Imath/minuit2/inc driver.cxx math/minuit2/src/*.cxx -o cpp
-    ./cpp
+    ./cpp | tee $version.out
 done
 
 rust=https://raw.githubusercontent.com/machine-made/minuit2-rs/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src
@@ -118,4 +124,13 @@ fn main() {
 }
 RUST
 rustc --edition 2024 driver.rs -o rust
-./rust
+./rust | tee rust.out
+
+if [[ -n ${1:-} ]]; then
+    node "$dir/native.mjs" > native.json
+    if [[ $1 == --write ]]; then
+        cp native.json "$dir/../../docs/limits/native.json"
+    else
+        NATIVE_REPLAY="$tmp/native.json" node --test "$dir/math.test.mjs"
+    fi
+fi

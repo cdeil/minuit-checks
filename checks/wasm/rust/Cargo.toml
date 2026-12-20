@@ -1,0 +1,19 @@
+[package]
+name = "minuit-checks"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "LGPL-2.1-or-later"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+minuit2 = { git = "https://github.com/machine-made/minuit2-rs", rev = "bf6f3680fa36c62ff5e6a6198c731d9e69324828", default-features = false }
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1
+lto = true
+strip = true
+panic = "abort"

@@ -1,3 +1,5 @@
+import { engines, number, fatal } from '../engines.js'
+import { enablePython } from './compare.js'
 import { e, fraction, roundTrip, maps } from './math.mjs'
 
 const $ = (id) => document.getElementById(id)
@@ -5,9 +7,9 @@ const line = (d, attrs) => `<path d="${d}" fill="none" ${attrs}/>`
 const label = (x, y, text, anchor = 'middle') =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`
 const dot = (x, y, color) =>
-  `<circle cx="${x}" cy="${y}" r="6" stroke="#0b1623" stroke-width="2" fill="${color}"/>`
-const orange = '#ffb167',
-  mint = '#61e3cf'
+  `<circle cx="${x}" cy="${y}" r="6" stroke="#fff" stroke-width="2" fill="${color}"/>`
+const orange = '#c24c16',
+  mint = '#146552'
 const fmt = (x) => x.toLocaleString('en-US', { maximumSignificantDigits: 7 })
 const power = $('power')
 const px = (log) => 73 + (log - 6) * 82
@@ -48,7 +50,7 @@ function updateJump() {
     fix = roundTrip(1.5, 0, width, true)
   const x = px(log)
   $('cursor').innerHTML =
-    line(`M${x} 22V268`, 'stroke="#e5f7ff" stroke-dasharray="5 4"') +
+    line(`M${x} 22V268`, 'stroke="#4f635d" stroke-dasharray="5 4"') +
     dot(x, py(fix), mint) +
     dot(x, py(old), orange)
   $('upper').textContent = 'b = ' + width.toExponential(3)
@@ -58,6 +60,7 @@ function updateJump() {
   $('explain').textContent = moved
     ? `1.5 is inside the guard band. Every value this close to zero gets the same angle and returns as ${fmt(old)}. The narrow fix keeps the distance.`
     : '1.5 is outside the guard band. Both versions use the ordinary sine formula. Increase the upper bound to cross the threshold.'
+  requestConversion(width)
   for (const b of presets) b.setAttribute('aria-pressed', Number(b.dataset.power) === log)
 }
 
@@ -90,6 +93,79 @@ presets.forEach(
       power.oninput()
     }),
 )
+
+let serial = 0,
+  python = false,
+  scheduled,
+  lastConversion = -Infinity
+const live = $('live')
+const cells = {}
+for (const [id, info] of Object.entries(engines)) {
+  const tr = live.insertRow()
+  tr.hidden = id === 'iminuit'
+  tr.innerHTML = '<th>' + info.name + ' <small>' + info.version + '</small></th><td></td><td></td><td></td>'
+  cells[id] = tr
+}
+function requestConversion(width) {
+  const request = ++serial
+  clearTimeout(scheduled)
+  scheduled = setTimeout(
+    async () => {
+      lastConversion = performance.now()
+      for (const [id, engine] of Object.entries(engines)) {
+        if (id === 'iminuit' && !python) continue
+        const row = cells[id]
+        row.hidden = false
+        const [, b, returned, delta] = row.cells
+        b.textContent = width.toExponential(3)
+        returned.textContent = '…'
+        delta.textContent = ''
+        try {
+          const mod = await engine.load()
+          if (request !== serial) return
+          const x = await mod.roundTrip(1.5, 0, width)
+          if (request !== serial) return
+          returned.textContent = number(x, 13)
+          delta.textContent = number(x - 1.5, 7)
+          delta.className = Math.abs(x - 1.5) > 1e-6 ? 'hot' : 'cool'
+          if (id === 'iminuit') $('py').hidden = true
+        } catch (error) {
+          fatal(returned, error)
+          delta.textContent = '—'
+          if (id === 'iminuit') $('py').hidden = true
+        }
+      }
+    },
+    Math.max(0, 100 - (performance.now() - lastConversion)),
+  )
+}
+$('py').onclick = () => {
+  python = true
+  enablePython()
+  $('py').disabled = true
+  $('py').textContent = 'Loading Python…'
+  requestConversion(10 ** Number(power.value))
+}
+const labels = {
+  acwh: 'Fortran ACWH',
+  cernlib: 'Fortran 96.03',
+  atan8: '96.03 · double ATAN',
+  stock: 'ROOT Minuit2',
+  rust: 'minuit2-rs',
+  narrow: 'Narrow C++ patch',
+}
+fetch('./native.json')
+  .then((r) => r.json())
+  .then(({ rows }) => {
+    for (const [k, name] of Object.entries(labels)) {
+      $('native').insertRow().innerHTML =
+        '<th>' +
+        name +
+        '</th>' +
+        rows[k].map((x) => '<td class="' + (x > 10 ? 'hot' : '') + '">' + number(x, 13) + '</td>').join('')
+    }
+  })
+  .catch((e) => fatal($('native').closest('.scroll'), e))
 drawJump()
 updateJump()
 
@@ -107,7 +183,7 @@ function updateCurve() {
   $('external').textContent = x.toFixed(5)
   $('slope').textContent = (Math.abs(slope) < 1e-14 ? 0 : slope).toFixed(5)
   $('marker').innerHTML =
-    line(`M63 ${Y(x)}H${X(u)}V246`, 'stroke="#c9dcee" stroke-dasharray="4 4"') +
+    line(`M63 ${Y(x)}H${X(u)}V246`, 'stroke="#4f635d" stroke-dasharray="4 4"') +
     line(
       `M${X(u - du)} ${Y(x - du * slope)}L${X(u + du)} ${Y(x + du * slope)}`,
       `stroke="${orange}" stroke-width="3"`,

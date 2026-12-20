@@ -1,40 +1,69 @@
 # MINUIT Checks
 
-[Explore the visual checks](https://christophdeil.com/minuit-checks/) for Fortran MINUIT, ROOT Minuit2, iminuit and minuit2-rs.
+[Run MINUIT in your browser](https://christophdeil.com/minuit-checks/). The four engines evaluate the same function. Change the start, choose an engine and step through its calls.
 
-- [Replay a fit](https://christophdeil.com/minuit-checks/#algorithms) with recorded MIGRAD, SIMPLEX, HESSE and MINOS calls.
-- [Why does 1.5 become 953.67?](https://christophdeil.com/minuit-checks/limits/) compares the actual Fortran, C++ and Rust routines, explains the two-sided guard and shows a narrower fix.
-- [Trace the code](https://christophdeil.com/minuit-checks/#sources) and [read the papers](https://christophdeil.com/minuit-checks/#reading).
+| Page | Question |
+|---|---|
+| [Algorithms](https://christophdeil.com/minuit-checks/) | How do MIGRAD and SIMPLEX search? What do HESSE and MINOS measure after MIGRAD? |
+| [Code & tests](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
+| [Limits](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
+| [Bounded fits](https://christophdeil.com/minuit-checks/limits/#compare) | Where do MIGRAD, Basin and SciPy first evaluate the function? How far from the exact solution do they stop? |
+| [Checks](https://christophdeil.com/minuit-checks/checks/) | Does each browser build agree with its own native reference? |
+| [Reading](https://christophdeil.com/minuit-checks/reading/) | Which papers, manuals and issues explain the results? |
+
+## What runs where
+
+- **Live WebAssembly.** [GooFit Minuit2](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [CERNLIB Fortran 96.03](checks/wasm/fortran) run locally in the browser. The Fortran build uses f2c. JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
+- **Optional Python.** [iminuit 2.33.0](docs/wasm/fit.py) runs from its PyPI wheel. [SciPy 1.18.0](docs/wasm/bounds.py) shares the Pyodide runtime. Loading them contacts jsDelivr and PyPI. The separate [Basin](checks/wasm/basin) comparison uses compiled Rust.
+- **Illustrations.** The two [parameter plots](docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
+- **Verification.** At the default start the [checks](docs/checks/compare.js) compare call counts and validity exactly, fitted quantities within 1e−10 absolute and limit conversions within 1e−10 relative. They recompute the objective at every call. Agreement can reproduce a bug. The bounded fits also show the error against the exact constrained solution. Solver stopping rules differ.
 
 ## Reproduce the checks
 
-GitHub Pages serves `docs/` from `main`. There is no build step. From the repository root, run
+GitHub Pages serves `docs/` from `main`. To [open the site locally](http://127.0.0.1:8000/), run
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local site](http://127.0.0.1:8000/). To run the numerical tests and compiled comparison, use
+In another terminal, with Node 24 or newer, run
 
 ```sh
 node --test checks/minuit2-limits/math.test.mjs
-checks/minuit2-limits/replay.sh
+node checks/wasm/goofit/check.mjs
+checks/minuit2-limits/replay.sh --check
 ```
 
-The replay uses Bash, curl, unzip, gzip, shasum, patch, gfortran, a C++17 compiler and rustc with edition 2024 support.
-It downloads the [publisher's ACWH archive](https://data.mendeley.com/datasets/9xhf4zk3vr/1) and pinned upstream files,
-verifies the compressed deck and compiles the transforms and their initialization code.
-It runs [CERNLIB 96.03](https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit)
-twice, changing only the precision of the argument to `ATAN` in the second run.
-The publisher's licence applies to the ACWH archive.
-Temporary files go under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`) and are removed at exit.
+The replay downloads the publisher’s ACWH archive and pinned upstream files. It requires Bash, curl, unzip, gzip, shasum, patch, gfortran, a C++17 compiler and rustc with edition 2024 support. Use `--write` to regenerate the historical table. The ACWH archive remains subject to the publisher’s licence.
 
-To regenerate [the call traces](docs/calls.json), run `python checks/trace.py` with iminuit installed.
-The recording used a [development snapshot](https://github.com/scikit-hep/iminuit/commit/29e8c2f39c88085285e9d91cfe26d3a91a77ad69)
-with the changes in [#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1300](https://github.com/scikit-hep/iminuit/pull/1300),
-[#1301](https://github.com/scikit-hep/iminuit/pull/1301), [#1302](https://github.com/scikit-hep/iminuit/pull/1302)
-and [#1304](https://github.com/scikit-hep/iminuit/pull/1304), Minuit2 6.42.00, Python 3.13 and Apple silicon.
-Evaluation order and rounding can vary across builds.
+For the end-to-end checks with the Python downloads enabled, run
+
+```sh
+cache="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks/browser"
+npm install --prefix "$cache" playwright-core@1.65.0
+export NODE_PATH="$cache/node_modules"
+node "$NODE_PATH/playwright-core/cli.js" install chromium
+node checks/wasm/browser.cjs chromium
+```
+
+Substitute `webkit` or `firefox` in both commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.
+
+### Rebuild the modules and reference data
+
+Use Emscripten 6.0.0 on PATH, CMake, Ninja, Make, Rust 1.100.1 and wasm-bindgen-cli 0.2.130. Build scratch goes under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`). See the linked build directories for individual requirements and [licence notices](docs/wasm/licenses).
+
+```sh
+rustup target add wasm32-unknown-unknown
+checks/wasm/goofit/build.sh
+checks/wasm/goofit/check.sh --write
+WRITE_FIXTURES=1 checks/wasm/rust/build.sh
+WRITE_FIXTURES=1 checks/wasm/fortran/build.sh
+checks/wasm/basin/build.sh
+uv run --python 3.14 --with iminuit==2.33.0 --with numpy==2.4.6 python checks/trace.py
+python3 checks/inventory.py
+```
+
+The inventory reads the pinned Git objects from `~/code/oss` when available. It needs Git with `clone --revision` to fetch missing snapshots. It counts the iminuit development snapshot separately from the released browser wheel.
 
 ## iminuit working notes
 

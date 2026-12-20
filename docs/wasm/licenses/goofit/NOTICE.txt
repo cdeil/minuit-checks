@@ -1,0 +1,16 @@
+GooFit/Minuit2 6.42.00, derived from ROOT Minuit2
+Copyright CERN and the ROOT contributors. GNU LGPL 2.1 or later.
+See LICENSE and LGPL2_1.txt. Distributed without warranty.
+
+Unmodified library source
+https://github.com/GooFit/Minuit2/archive/035820a70b41c3e29dafa1ea564b884b56ef0599.tar.gz
+
+Driver, browser interface and build instructions (LGPL 2.1 or later)
+https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/goofit
+https://github.com/cdeil/minuit-checks/blob/main/docs/wasm/goofit.js
+Recompile and relink with build.sh. To substitute a local modification,
+apply the change to the extracted source tree before running emcmake.
+
+Compiler runtime licenses
+libcxx.txt, libcxxabi.txt and compiler-rt.txt in this directory
+../fortran/Emscripten.txt and ../fortran/musl.txt

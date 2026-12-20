@@ -1,0 +1,44 @@
+MINUIT Checks · Rust WebAssembly module
+
+rust.wasm uses unmodified minuit2-rs 0.7.1 under LGPL-2.1-or-later.
+The module wrapper and the rust.js interface have the same licence.
+See LGPL-2.1.txt for the licence and the disclaimer of warranty.
+
+Upstream source
+https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828
+https://github.com/machine-made/minuit2-rs/archive/bf6f3680fa36c62ff5e6a6198c731d9e69324828.tar.gz
+
+Wrapper, build instructions and locked dependency versions
+https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/rust
+https://github.com/cdeil/minuit-checks/blob/main/docs/wasm/rust.js
+
+Other dependencies (including build tools) are listed in Cargo.lock.
+Apache-2.0.txt covers approx, autocfg, bytemuck, matrixmultiply, nalgebra,
+nalgebra-macros, num-bigint, num-complex, num-integer, num-rational,
+num-traits, paste, proc-macro2, quote, rawpointer, safe_arch, simba, syn,
+typenum and unicode-ident. See also Unicode-3.0.txt for unicode-ident
+and Zlib.txt for wide. Rust and its standard library are available at
+https://github.com/rust-lang/rust/tree/1.100.1.
+
+Upstream NOTICE follows.
+
+minuit2 (minuit2-rs)
+An independent, pure-Rust reimplementation of the Minuit2 minimization library.
+
+Licensed under the GNU Lesser General Public License, version 2.1 or later
+(LGPL-2.1-or-later). See the LICENSE file for the full text.
+
+------------------------------------------------------------------------------
+Upstream reference
+------------------------------------------------------------------------------
+This crate reimplements the algorithms of ROOT Minuit2:
+
+    Minuit2 is part of ROOT (https://root.cern).
+    Copyright (c) 2005 LCG ROOT Math team, CERN/PH-SFT
+    Authors: M. Winkler, F. James, L. Moneta, A. Zsenei  (2003-2005)
+    Licensed under LGPL-2.1-or-later.
+
+ROOT Minuit2 is used only as a numerical/behavioral reference for parity
+testing. It is not a build dependency of this crate, and no ROOT/Minuit2 source
+code is included here. This project is not affiliated with or endorsed by CERN
+or the ROOT project.

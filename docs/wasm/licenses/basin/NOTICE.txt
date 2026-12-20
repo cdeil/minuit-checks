@@ -1,0 +1,17 @@
+MINUIT Checks · Basin WebAssembly comparison
+
+The L-BFGS-B calculation uses the unmodified Basin 4.2.0 crate.
+https://crates.io/crates/basin/4.2.0
+https://github.com/jolars/basin/tree/09fcaa8c9284e71c5baac3c06ed360b06fb685f8
+
+Basin is available under either the Apache 2.0 or MIT licence. See
+Apache-2.0.txt, MIT.txt and COPYRIGHT.txt for the notices, including
+the original L-BFGS-B Fortran implementation's BSD 3-Clause licence.
+
+Wrapper source, locked dependencies and build instructions
+https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/basin
+
+The wrapper uses the Apache 2.0 licence. The other Cargo dependencies
+in Cargo.lock, including wasm-bindgen, offer Apache 2.0 except for
+libm and slab, which use MIT (see libm.txt and slab.txt). The additional
+Unicode notice for unicode-ident is in Unicode-3.0.txt.

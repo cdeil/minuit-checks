@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code and tests · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <script type="module" src="inventory.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../code/" aria-current="page">Code & tests</a
+          ><a href="../limits/">Limits</a><a href="../checks/">Checks</a><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading" id="sources">
+        <h1>Code &amp; tests</h1>
+        <span>Physical lines, including comments and blanks. Click a project for its breakdown.</span
+        ><a class="last" href="../inventory.json">Data ↓</a>
+      </div>
+      <div class="scroll">
+        <table class="numbers wide">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Source files</th>
+              <th>Source lines</th>
+              <th>Test files</th>
+              <th>Test lines</th>
+              <th>Snapshot</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        Fortran has one example program. iminuit counts its own code only. Rust files with inline tests appear
+        in both file counts. Each line counts once.
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/inventory.py">Counting script ↗</a>
+      </p>
+      <div class="heading">
+        <h2>Follow an algorithm</h2>
+        <span>Open the entry points at the snapshots above.</span>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Fortran 96.03</th>
+              <th>ROOT Minuit2</th>
+              <th>iminuit</th>
+              <th>minuit2-rs</th>
+            </tr>
+          </thead>
+          <tbody id="algorithm-links"></tbody>
+        </table>
+      </div>
+      <div class="heading">
+        <h2>What do the tests share?</h2>
+        <span>Separate suites with some common problems and reference outputs.</span>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <tbody id="shared"></tbody>
+        </table>
+      </div>
+      <div class="heading" id="history">
+        <h2>Timeline</h2>
+        <a href="../limits/">Compare the sine guard →</a>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <thead>
+            <tr>
+              <th>Checkpoint</th>
+              <th>Implementation</th>
+              <th>What changed?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>1967</th>
+              <td>
+                <a href="https://repository.cern/records/g64tm-4s433/files/CM-P00059682.pdf#page=6">CERN</a>
+              </td>
+              <td>Work begins according to James &amp; Roos. The first source remains unverified.</td>
+            </tr>
+            <tr>
+              <th>1975</th>
+              <td><a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">ACWH · Fortran</a></td>
+              <td>
+                COMMON blocks, PINTF and INTOEX. Sine maps the interval. No guard for nearby interior values.
+              </td>
+            </tr>
+            <tr>
+              <th>96.03</th>
+              <td>
+                <a
+                  href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
+                  >CERNLIB</a
+                >
+              </td>
+              <td>
+                MNPINT displaces nearby values and warns. The exact revision that introduced this is unknown.
+              </td>
+            </tr>
+            <tr>
+              <th>C++ port</th>
+              <td>
+                <a
+                  href="https://github.com/root-project/root/blob/bef891eb70912f55e81891724581170b78f0bdad/math/minuit/src/TMinuit.cxx#L6011-L6045"
+                  >ROOT TMinuit</a
+                >
+              </td>
+              <td>The port retains the warning inside TMinuit.</td>
+            </tr>
+            <tr>
+              <th>2003–05</th>
+              <td>
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnUserParameterState.cxx"
+                  >Minuit2 rewrite</a
+                >
+              </td>
+              <td>
+                Separate state and transform classes. The current two-sided guard silently changes the angle.
+              </td>
+            </tr>
+            <tr>
+              <th>2012 onward</th>
+              <td>
+                <a
+                  href="https://github.com/scikit-hep/iminuit/tree/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/extern"
+                  >iminuit</a
+                >
+              </td>
+              <td>
+                Python wraps C++. The development snapshot uses
+                <a href="https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599"
+                  >GooFit 6.42.00</a
+                >. Released 2.33.0 uses an
+                <a href="https://github.com/scikit-hep/iminuit/tree/v2.33.0/extern">older ROOT snapshot</a>.
+              </td>
+            </tr>
+            <tr>
+              <th>2026</th>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/50">minuit2-rs</a></td>
+              <td>
+                An independent Rust implementation. Its sine transform now uses ROOT’s squared threshold.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+    </footer>
+  </body>
+</html>

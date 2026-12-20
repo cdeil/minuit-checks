@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live checks · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <script type="module" src="compare.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../code/">Code & tests</a><a href="../limits/">Limits</a
+          ><a href="../checks/" aria-current="page">Checks</a><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Browser vs native</h1>
+        <span>Each engine runs here and compares with its own native build.</span
+        ><button class="last primary" id="check">Run again</button
+        ><button id="include">Include Python</button>
+      </div>
+      <div class="scroll">
+        <table class="numbers wide">
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>MIGRAD</th>
+              <th>SIMPLEX</th>
+              <th>HESSE</th>
+              <th>MINOS</th>
+              <th>Limits</th>
+              <th>Native data</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong id="verdict" role="status">Running…</strong> · Select any result for the numbers. A match can
+        reproduce an existing bug.
+      </p>
+      <div id="probe" class="box textblock">
+        <h3 id="target"></h3>
+        <div id="stat"></div>
+      </div>
+      <div class="heading"><h2>What is checked?</h2></div>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Fit</th>
+              <td>
+                <a href="../">Two-parameter valley</a> from (−2.7, 1.6). Exact validity flag and call count.
+                Compare fitted values, Fmin, errors, covariance and MINOS intervals within 10⁻¹⁰ absolute.
+              </td>
+            </tr>
+            <tr>
+              <th>Objective</th>
+              <td>
+                Recompute F(x,y) at every recorded call and at the returned point. Compare within 10⁻¹⁰ ×
+                max(1, |F|).
+              </td>
+            </tr>
+            <tr>
+              <th>Limits</th>
+              <td>
+                Round-trip 1.5 on [0, b] for b = 10⁶, 10⁹ and 10¹². Relative tolerance 10⁻¹⁰.
+                <a href="../limits/#history">Native measurements</a>
+              </td>
+            </tr>
+            <tr>
+              <th>Variants</th>
+              <td>
+                The <a href="../limits/math.mjs">two slider plots</a> use JavaScript formulas. The
+                <a href="../limits/#history">early ACWH run and experimental fixes</a> are precomputed from
+                compiled sources.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="heading" id="build">
+        <h2>Builds &amp; licenses</h2>
+        <a class="last" href="https://github.com/cdeil/minuit-checks#reproduce-the-checks"
+          >Rebuild the checks ↗</a
+        >
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Browser code</th>
+              <th>Native reference · Apple silicon</th>
+              <th>Source &amp; license</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>GooFit 6.42.00</th>
+              <td>Standalone Minuit2 · Emscripten</td>
+              <td>Apple Clang 21 · C++17</td>
+              <td>
+                <a href="https://github.com/GooFit/Minuit2/tree/035820a70b41c3e29dafa1ea564b884b56ef0599"
+                  >035820a</a
+                >
+                · <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/goofit">Build</a> ·
+                <a href="../wasm/licenses/goofit/NOTICE.txt">LGPL</a>
+              </td>
+            </tr>
+            <tr>
+              <th>minuit2-rs 0.7.1</th>
+              <td>Rust · wasm32-unknown-unknown</td>
+              <td>Rust 1.100.1</td>
+              <td>
+                <a
+                  href="https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828"
+                  >bf6f368</a
+                >
+                · <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/rust">Build</a> ·
+                <a href="../wasm/licenses/rust/NOTICE.txt">LGPL</a>
+              </td>
+            </tr>
+            <tr>
+              <th>Fortran 96.03</th>
+              <td>CERNLIB · f2c → Emscripten</td>
+              <td>gfortran 16</td>
+              <td>
+                <a href="../wasm/licenses/fortran/sources.zip">Source ↓</a> ·
+                <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/fortran">Build</a> ·
+                <a href="../wasm/licenses/fortran/NOTICE.txt">GPL</a>
+              </td>
+            </tr>
+            <tr>
+              <th>iminuit 2.33.0</th>
+              <td>Pyodide 314.0.8 · PyPI wheel</td>
+              <td>CPython 3.14 · NumPy 2.4.6</td>
+              <td>
+                <a href="https://pypi.org/project/iminuit/2.33.0/">Wheel</a> ·
+                <a href="../wasm/fit.py">Driver</a> ·
+                <a href="https://github.com/scikit-hep/iminuit/tree/v2.33.0">Source</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Fortran runs the numerical routines directly. The driver suppresses printed diagnostics and skips the
+        command parser and automatic restart if MINOS finds a new minimum. Pyodide and the Python packages
+        download only on request.
+      </p>
+      <p class="note">
+        The separate <a href="../limits/#compare">bounded fits</a> compare MIGRAD with
+        <a href="https://basin.rs/">Basin 4.2.0</a> (<a
+          href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/basin"
+          >Rust build</a
+        >
+        · <a href="../wasm/licenses/basin/NOTICE.txt">licenses</a>) and
+        <a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy 1.18.0</a> (<a
+          href="../wasm/bounds.py"
+          >Pyodide driver</a
+        >). Their reference is the exact constrained minimum.
+      </p>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+    </footer>
+  </body>
+</html>

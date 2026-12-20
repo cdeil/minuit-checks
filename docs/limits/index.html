@@ -3,41 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Why does 1.5 become 953.67? · MINUIT Checks</title>
-    <meta
-      name="description"
-      content="Try the sine and square-root transformations. Compare Fortran MINUIT, ROOT and Rust at a parameter bound."
-    />
+    <title>Parameter limits · MINUIT Checks</title>
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="limits.js"></script>
   </head>
   <body>
     <header>
-      <nav class="wrap">
-        <a class="brand" href="../"><img src="../mark.svg" width="38" alt="" /> MINUIT Checks</a>
-        <a href="#geometry">Transforms</a><a href="#history">Results</a><a href="#fix">Fix</a
-        ><a href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits">Code ↗</a>
-      </nav>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../code/">Code & tests</a
+          ><a href="../limits/" aria-current="page">Limits</a><a href="../checks/">Checks</a
+          ><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
     </header>
     <main class="wrap">
-      <div class="intro">
-        <p class="kicker">Parameter limits &nbsp; / &nbsp; iminuit #1106</p>
-        <h1>Why does 1.5 become <em>953.67</em>?</h1>
-        <p>
-          Give a parameter a lower bound of zero and start it at 1.5. Now raise only the upper bound. Even a
-          call to HESSE, which measures curvature at the supplied point, can end up evaluating the function
-          hundreds of units away.
-        </p>
+      <div class="heading">
+        <h1>Why does 1.5 become <span class="hot" style="font: inherit">953.67</span>?</h1>
+        <span>Set x = 1.5, a = 0. Increase only the upper bound b.</span
+        ><a class="last" href="https://github.com/scikit-hep/iminuit/issues/1106">iminuit #1106 ↗</a>
       </div>
-      <section class="split" aria-label="Round trip experiment">
+      <div class="pair">
         <figure class="panel">
-          <div class="bar"><strong>Returned value</strong><span>Log scales</span></div>
+          <div class="bar">
+            <strong>Two bounds · round trip</strong><span class="last">JS formulas · log scales</span>
+          </div>
           <svg
+            id="jump"
             viewBox="0 0 600 325"
             role="img"
-            aria-label="Returned value as the upper bound increases from one million to one trillion"
-            id="jump"
+            aria-label="External value after conversion as the upper bound increases"
           ></svg>
           <div class="controls">
             <button id="sweep" class="primary">Sweep</button
@@ -51,310 +49,262 @@
               aria-label="Upper bound, log base ten"
             /><output id="upper"></output>
           </div>
-          <figcaption>
-            Drag to change the upper bound. <span class="hot">Orange</span> shows the existing guard.
-            <span class="cool">Mint</span> shows the proposed conversion for interior values. Below the jump
-            the curves overlap.
-          </figcaption>
-        </figure>
-        <div>
-          <h3>One conversion in each direction</h3>
-          <div class="readouts" aria-live="polite">
-            <div><small>Input x</small><span>1.5</span></div>
+          <div class="readouts">
             <div><small>Guard width</small><span id="width"></span></div>
-            <div><small>ROOT / Rust</small><span id="stock" class="hot"></span></div>
-            <div><small>Narrow fix</small><span id="fixed" class="cool"></span></div>
-          </div>
-          <div class="choices" id="presets">
-            <button data-power="6">10⁶</button><button data-power="8">10⁸</button
-            ><button data-power="9">10⁹</button><button data-power="12">10¹²</button>
-          </div>
-          <p id="explain"></p>
-        </div>
-      </section>
-      <details>
-        <summary>Where do the jump and the factor of 64 come from?</summary>
-        <p>
-          Write W = b − a, y = 2(x − a)/W − 1 and e = Eps2. With the
-          <a
-            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnMachinePrecision.cxx#L17-L28"
-            >default double precision</a
-          >, e = 2√(4ε) = 2⁻²⁴. ROOT tests y² &gt; 1 − e. That is a distance below W e / [2(1 + √(1 − e))] ≈ W
-          e/4 from either edge.
-        </p>
-        <p>
-          The guard returns an angle of magnitude π/2 − 8√e, a distance W sin²(4√e) ≈ 16 W e from the edge
-          after conversion back. The ratio of the two distances is about 64. For x = 1.5 and a = 0 the
-          transition is near W = 100,663,295. Finite precision affects its last digits.
-        </p>
-        <p>
-          The chart evaluates formulas in browser binary64. The table below comes from compiled routines. ROOT
-          can use wider intermediate arithmetic on some platforms. The simulation covers conversion of an
-          interior point with default precision, before any search.
-        </p>
-      </details>
-      <section id="geometry" class="chapter">
-        <p class="kicker">01 &nbsp; / &nbsp; Geometry</p>
-        <h2>How does a bound hide a slope?</h2>
-        <p>
-          MINUIT can take unrestricted steps in an internal coordinate u. A transformation maps each step to a
-          legal external value x for the cost function. Try each kind of bound. The short orange line shows
-          the local slope of the map.
-        </p>
-        <div class="split">
-          <figure class="panel">
-            <div class="bar"><strong id="mapping"></strong><span>x versus u</span></div>
-            <svg
-              id="curve"
-              role="img"
-              aria-label="Parameter transform with a moving tangent line"
-              viewBox="0 0 600 300"
-            ></svg>
-            <div class="controls">
-              <button id="edge">At edge</button
-              ><input
-                aria-label="Internal coordinate"
-                type="range"
-                id="angle"
-                min="-1000"
-                max="1000"
-                value="-835"
-              /><output id="internal"></output>
+            <div><small>Current</small><span id="stock" class="hot"></span></div>
+            <div><small>Proposed</small><span id="fixed" class="cool"></span></div>
+            <div id="presets" class="choices last">
+              <button data-power="6">10⁶</button><button data-power="8">10⁸</button
+              ><button data-power="9">10⁹</button><button data-power="12">10¹²</button>
             </div>
-            <figcaption id="bounds"></figcaption>
-          </figure>
-          <div>
-            <div id="kinds" class="choices">
+          </div>
+          <figcaption id="explain"></figcaption>
+        </figure>
+        <figure class="panel" id="geometry">
+          <div class="bar">
+            <strong id="mapping">Sine</strong>
+            <div id="kinds" class="choices last">
               <button>Both</button><button>Lower</button><button>Upper</button><button>Free</button>
             </div>
-            <p class="formula" id="expression"></p>
-            <div class="readouts">
-              <div><small>External x</small><span id="external"></span></div>
-              <div><small>Slope dx/du</small><span id="slope" class="hot"></span></div>
-            </div>
-            <p id="slope-note"></p>
           </div>
-        </div>
-        <div class="cols">
-          <div>
-            <h3>The gradient can disappear</h3>
-            <p>
-              By the chain rule, dF/du = (dF/dx)(dx/du). At a turning point dx/du = 0. Even if F falls steeply
-              toward the interior, MIGRAD can see a flat direction. A small inward shift gives the search a
-              chance to move. A curvature calculation has a different job and should preserve an interior
-              point.
-            </p>
+          <svg
+            id="curve"
+            role="img"
+            aria-label="Parameter transform with a moving tangent line"
+            viewBox="0 0 600 300"
+          ></svg>
+          <div class="controls">
+            <button id="edge">At edge</button
+            ><input
+              aria-label="Internal coordinate"
+              type="range"
+              id="angle"
+              min="-1000"
+              max="1000"
+              value="-835"
+            /><output id="internal"></output>
           </div>
-          <div>
-            <h3>Rounding is a separate problem</h3>
-            <p>
-              For a lower bound, √(1 + u²) − 1 can round to zero. At u = 10⁻⁹ the true distance is about 5 ×
-              10⁻¹⁹. Compute u² / (√(1 + u²) + 1) instead. In reverse, use √(d(d + 2)) for distance d.
-              <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> fixed this on master.
-              The
-              <a
-                href="https://github.com/GooFit/Minuit2/blob/035820a70b41c3e29dafa1ea564b884b56ef0599/src/MnParameterTransformation.cxx#L72-L129"
-                >iminuit dependency examined here</a
-              >
-              predates it.
-            </p>
+          <div class="readouts">
+            <div><small>External x</small><span id="external"></span></div>
+            <div><small>Slope dx/du</small><span id="slope" class="hot"></span></div>
+            <span class="formula last" id="expression"></span>
           </div>
+          <figcaption><span id="bounds"></span> <span id="slope-note"></span></figcaption>
+        </figure>
+      </div>
+      <div class="heading">
+        <h2>Run the conversion</h2>
+        <span>WebAssembly · x → internal angle → x</span><button class="last" id="py">Load iminuit</button>
+      </div>
+      <div class="scroll">
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Upper bound</th>
+              <th>Returned x</th>
+              <th>Shift from 1.5</th>
+            </tr>
+          </thead>
+          <tbody id="live"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        This tests one conversion. <a href="#compare">Run a fit against Basin and SciPy ↓</a> ·
+        <a href="../checks/">Check against native builds →</a>
+      </p>
+      <div class="heading"><h2>Why the jump?</h2></div>
+      <div class="pair textblock">
+        <div class="box">
+          <h3>Search versus measurement</h3>
+          <ul>
+            <li>MINUIT can take any step in u. The map keeps the physical x inside its bounds.</li>
+            <li>
+              At a turning point dx/du = 0, so dF/du = (dF/dx)(dx/du) vanishes. An inward step helps MIGRAD
+              see a downhill direction.
+            </li>
+            <li>
+              For two bounds the guard maps a band of interior values to one angle. Even HESSE can then
+              measure curvature at the wrong x.
+            </li>
+          </ul>
         </div>
-      </section>
-      <section class="chapter" id="history">
-        <p class="kicker">02 &nbsp; / &nbsp; Compiled comparison</p>
-        <h2>Was the jump already in Fortran?</h2>
+        <div class="box">
+          <h3>Recommended change</h3>
+          <ul>
+            <li>
+              <strong>Preserve strictly interior x during conversion.</strong> Move starts separately for
+              minimizers. Keep the existing endpoint policy.
+            </li>
+            <li>
+              Use stable formulas only inside the guard. The
+              <a href="https://github.com/root-project/root/pull/24707">wider patch</a> changed some ordinary
+              values by one bit and broke RooFit tests.
+            </li>
+            <li>
+              For now, remove an unnecessary second limit. Inspect the profile near a physical boundary.
+              <a href="https://github.com/scikit-hep/iminuit/pull/1260">Warning proposal ↗</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <details>
+        <summary>Derive the ×64 jump and the stable inverse</summary>
         <p>
-          <strong>It appeared during the Fortran era.</strong> The published ACWH routines used sine but had
-          no near-limit band. The 96.03 code already moved nearby points. The exact revision that introduced
-          the guard remains unknown.
-        </p>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Upper bound</th>
-                <th>10⁶</th>
-                <th>10⁹</th>
-                <th>10¹²</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>ACWH Fortran</th>
-                <td>1.5</td>
-                <td>1.500000013</td>
-                <td>1.500022329</td>
-              </tr>
-              <tr>
-                <th>Fortran 96.03</th>
-                <td>1.5</td>
-                <td class="hot">953.631327</td>
-                <td class="hot">953631.327</td>
-              </tr>
-              <tr>
-                <th>96.03 with double ATAN</th>
-                <td>1.5</td>
-                <td class="hot">953.674013</td>
-                <td class="hot">953674.013</td>
-              </tr>
-              <tr>
-                <th>ROOT C++</th>
-                <td>1.5</td>
-                <td class="hot">953.674013</td>
-                <td class="hot">953674.013</td>
-              </tr>
-              <tr>
-                <th>minuit2-rs</th>
-                <td>1.5</td>
-                <td class="hot">953.674013</td>
-                <td class="hot">953674.013</td>
-              </tr>
-              <tr>
-                <th>Narrow C++ fix</th>
-                <td>1.5</td>
-                <td class="cool">1.5</td>
-                <td class="cool">1.5</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note wide">
-          One round trip of 1.5 on Apple silicon, rounded for display. We used gfortran with eight-byte
-          default reals for ACWH and CERNLIB’s own double-precision configuration for 96.03.
-          The narrow result at 10¹² is 1.500000000116077.
-          <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/replay.sh"
-            >Reproduce all six rows ↗</a
-          >
-        </p>
-        <div class="timeline">
-          <article>
-            <h3>ACWH</h3>
-            <div>
-              <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">Cards 2140–2155</a> compare the input
-              against the actual endpoints. Inside, atan(y / √(1 − y²)) gives the principal angle. When y is
-              nearly −1 the last bits of the distance disappear. The small drift in the first row is real.
-            </div>
-          </article>
-          <article>
-            <h3>Fortran 96.03</h3>
-            <div>
-              <a
-                href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
-                >MNPINT</a
-              >
-              tests y² ≥ 1 − e, replaces the external value and calls the warning routine.
-              <a
-                href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mninit.F#L101-L120"
-                >MNINIT</a
-              >
-              defines the offset. At 10⁹ and 10¹² the program printed a lower-limit warning even though
-              the input was strictly inside the interval.
-            </div>
-          </article>
-          <article>
-            <h3>One literal</h3>
-            <div>
-              Why the small difference from ROOT? Fortran 96.03 computes π/2 using
-              <code>2.0*ATAN(1.0)</code>. With this compiler, the argument makes the calculation
-              single precision even though the result goes into a double. Changing just the argument to
-              <code>1.0D0</code> reproduced ROOT’s numbers. The large jump remained in both runs.
-            </div>
-          </article>
-          <article>
-            <h3>Modern ports</h3>
-            <div>
-              <a
-                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnParameterTransformation.cxx#L38-L68"
-                >ROOT</a
-              >
-              and
-              <a
-                href="https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/transform/sin.rs#L34-L56"
-                >Rust</a
-              >
-              use a strict &gt; comparison and return the displaced angle silently. Every input inside the
-              same guard band goes to that one angle.
-            </div>
-          </article>
-        </div>
-      </section>
-      <section class="chapter" id="fix">
-        <p class="kicker">03 &nbsp; / &nbsp; Recommendation</p>
-        <h2>Keep the search decision in the search</h2>
-        <div class="callout">
-          <p>
-            <strong>Preserve strictly interior coordinates during conversion.</strong> Retain the inward start
-            for minimizers that need it. Keep the existing fallback for exact and out-of-range values until
-            there is a separate policy for those cases.
-          </p>
-        </div>
-        <p>
-          In the affected band, let d be the distance to the closer bound divided by W. Compute |u| = π/2 − 2
-          asin(√d), choosing the sign for the appropriate edge. In reverse, the distance is W cos²(u) / [2(1 +
-          |sin u|)]. Add it to the lower bound or subtract it from the upper one. This avoids subtracting two
-          nearly equal numbers.
-        </p>
-        <p>
-          Why keep that branch narrow? The
+          Let W = b − a, y = 2(x − a)/W − 1 and
           <a
-            href="https://github.com/root-project/root/pull/24707/commits/69784e8243adead44187addc5d2a9c233203d022"
-            >first patch</a
-          >
-          used the new formulas over half the range and changed the last bit of some ordinary values. A RooFit
-          test got 2.0000000000000004 for 2. On Linux the narrow prototype preserved the original checksums
-          outside the band and returned 75.00% of the sampled interior values in the band bit for bit.
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnMachinePrecision.cxx#L17-L28"
+            >e = Eps2 = 2⁻²⁴</a
+          >. ROOT tests y² &gt; 1 − e. The band width is W e / [2(1 + √(1 − e))] ≈ W e/4. The example crosses
+          it at b ≈ 100,663,294.5.
+        </p>
+        <p>
+          The guard returns |u| = π/2 − 8√e. That puts x at distance W sin²(4√e) ≈ 16 W e from the edge.
+          Dividing by W e/4 gives 64.
+        </p>
+        <p>
+          For a strictly interior point in the band, let d be its distance to the closer bound divided by W.
+          Use |u| = π/2 − 2 asin(√d). Recover the distance as W cos²(u) / [2(1 + |sin u|)]. This avoids
+          subtracting two nearly equal numbers. <a href="./math.mjs">Browser formulas</a> ·
           <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-limits.md"
-            >Tests and trade-offs ↗</a
+            >Tests and trade-offs</a
           >
         </p>
+      </details>
+      <details>
+        <summary>One bound · the square-root rounding fix</summary>
         <p>
-          Limits remain delicate for error estimates. A tiny change in angle can imply a very different error
-          in physical units. If a second bound is only a placeholder, remove it. For a real physical boundary,
-          inspect the profile and report when it reaches the limit.
-        </p>
-        <h3>What if the optimizer knew about bounds?</h3>
-        <p>
-          At x = 0 on [0, 1], a slope of +2 points downhill out of bounds. A slope of −2 points downhill into
-          the domain. The sine map hides both slopes.
+          At u = 10⁻⁹, √(1 + u²) − 1 rounds to zero. The true distance is about 5 × 10⁻¹⁹. Compute u² / (√(1 +
+          u²) + 1) instead. In reverse, use √(d(d + 2)) for distance d.
+          <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> fixed this.
           <a
-            href="https://github.com/jolars/basin/blob/09fcaa8c9284e71c5baac3c06ed360b06fb685f8/crates/basin/src/core/convergence.rs#L378-L409"
-            >Basin’s projected gradient</a
+            href="https://github.com/GooFit/Minuit2/blob/035820a70b41c3e29dafa1ea564b884b56ef0599/src/MnParameterTransformation.cxx#L72-L129"
+            >GooFit 6.42.00</a
           >
-          distinguishes them. The magnitude of x − clamp(x − g, 0, 1) is zero in the first case and one in the
-          second.
+          predates it.
         </p>
+      </details>
+      <div class="heading" id="compare">
+        <h2>Where does MIGRAD start?</h2>
+        <span>Live fit · F(x) = (x − t)²</span>
+        <div class="choices last" id="examples">
+          <button>Wide interval</button><button>Leave the bound</button><button>Stay at the bound</button>
+        </div>
+      </div>
+      <div class="heading">
+        <strong id="problem"></strong><button class="last primary" id="scipy">Load SciPy + iminuit</button>
+      </div>
+      <div class="scroll">
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th>Solver</th>
+              <th>First x</th>
+              <th>Final x</th>
+              <th>|x − x*|</th>
+              <th>F(x)</th>
+              <th>Calls</th>
+              <th>Stop</th>
+            </tr>
+          </thead>
+          <tbody id="fits"></tbody>
+        </table>
+      </div>
+      <p id="lesson" role="status" class="note"></p>
+      <p class="note">
+        First x is the first objective evaluation. Calls count cost or residual evaluations. Analytic
+        derivatives except for Nelder–Mead. Stopping rules differ.
+        <a href="../wasm/bounds.py">SciPy code</a> · <a href="../checks/#build">Builds</a>
+      </p>
+      <details>
+        <summary>What can MINUIT learn from the other solvers?</summary>
+        <ul>
+          <li>
+            <strong>Check the physical slope.</strong> At zero, a slope of −4 means a step right helps. A
+            slope of +4 means stay. The sine map gives zero internal slope in both cases.
+            <a
+              href="https://github.com/jolars/basin/blob/09fcaa8c9284e71c5baac3c06ed360b06fb685f8/crates/basin/src/core/convergence.rs#L378-L409"
+              >Basin</a
+            >
+            and
+            <a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-lbfgsb.html"
+              >SciPy L-BFGS-B</a
+            >
+            use a projected gradient. On [0, 10], |x − clamp(x − F′, 0, 10)| gives 4 and 0 respectively.
+          </li>
+          <li>
+            <strong>Separate the starting step from conversion.</strong> SciPy’s
+            <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html"
+              >trust region reflective method (TRF)</a
+            >
+            starts strictly inside. A tiny first step can satisfy its cost-change test (ftol) far from the
+            solution. Try “Leave the bound” with and without ftol.
+          </li>
+          <li>
+            <strong>Test both signs at the edge.</strong> Before accepting a boundary solution, check an
+            inward step or an available physical gradient. For derivative-free search,
+            <a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-neldermead.html"
+              >SciPy Nelder–Mead</a
+            >
+            clips simplex vertices to the box. Several vertices can coincide.
+          </li>
+        </ul>
         <p>
-          <a href="https://docs.rs/basin/4.2.0/basin/">Basin</a> can also
           <a
             href="https://github.com/jolars/basin/blob/09fcaa8c9284e71c5baac3c06ed360b06fb685f8/crates/basin/src/core/parameter_transform.rs#L63-L78"
-            >rescale a finite interval</a
+            >Basin’s optional transforms</a
           >
-          linearly or logarithmically while retaining explicit bounds.
-          <a href="https://nlopt.readthedocs.io/en/latest/NLopt_Reference/#bound-constraints">NLopt</a>
-          guarantees feasible objective calls through algorithm-specific handling. A projected search is worth
-          comparing on boundary minima, but would require a new convergence and uncertainty analysis for
-          MINUIT.
+          rescale finite intervals linearly or logarithmically with explicit bounds.
+          <a href="https://nlopt.readthedocs.io/en/latest/NLopt_Reference/#bound-constraints">NLopt</a> keeps
+          objective calls feasible through algorithm-specific handling.
         </p>
-        <div class="links">
-          <a href="https://github.com/scikit-hep/iminuit/issues/1106"
-            >iminuit #1106 <small>Reproducer ↗</small></a
+      </details>
+      <div class="heading" id="history">
+        <h2>Was it already in Fortran?</h2>
+        <span>Recorded native builds · Apple silicon</span><a class="last" href="native.json">Raw data ↓</a>
+      </div>
+      <div class="scroll">
+        <table class="numbers native">
+          <thead>
+            <tr>
+              <th>Compiled code</th>
+              <th>b = 10⁶</th>
+              <th>b = 10⁹</th>
+              <th>b = 10¹²</th>
+            </tr>
+          </thead>
+          <tbody id="native"></tbody>
+        </table>
+      </div>
+      <ul class="note">
+        <li>
+          <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">ACWH</a> already used sine. There was
+          rounding drift, but no inward band. We used gfortran with eight-byte default reals.
+        </li>
+        <li>
+          <a
+            href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
+            >96.03</a
           >
-          <a href="https://github.com/scikit-hep/iminuit/pull/1260"
-            >iminuit #1260 <small>Warning ↗</small></a
+          moved the point and warned. Changing only <code>ATAN(1.0)</code> to <code>ATAN(1.0D0)</code> in
+          <a
+            href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mninit.F#L101-L120"
+            >MNINIT</a
           >
-          <a href="https://github.com/root-project/root/pull/24707"
-            >ROOT #24707 <small>Two-sided fix ↗</small></a
+          matched ROOT. The jump remained.
+        </li>
+        <li>
+          The guard appeared during the Fortran era. Its first revision remains unknown.
+          <a href="../code/#history">Timeline</a> ·
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/replay.sh"
+            >Reproduce all six rows</a
           >
-          <a href="https://github.com/machine-made/minuit2-rs/pull/50"
-            >minuit2-rs #50 <small>Rust guard ↗</small></a
-          >
-        </div>
-      </section>
+        </li>
+      </ul>
     </main>
     <footer class="wrap">
-      <a href="../">← MINUIT Checks</a> · <a href="../#sources">Source trail</a> ·
-      <a href="../#reading">Papers</a>
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
     </footer>
   </body>
 </html>

@@ -1,0 +1,204 @@
+{
+  "rows": [
+    {
+      "id": "fortran",
+      "name": "MINUIT 96.03",
+      "repo": "apc-llc/cernlib",
+      "commit": "ef83476ab09eed4972aff95685fcb27c24e6a18c",
+      "scope": "The MINUIT examples directory contains one test program. Two Fortran files define the fit to simulated kaon decays.",
+      "parts": [
+        {
+          "label": "Fortran routines",
+          "kind": "source",
+          "url": "https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code",
+          "files": 63,
+          "lines": 7652
+        },
+        {
+          "label": "Include files",
+          "kind": "source",
+          "url": "https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/minuit",
+          "files": 3,
+          "lines": 82
+        },
+        {
+          "label": "K⁰ example",
+          "kind": "tests",
+          "url": "https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/examples",
+          "files": 2,
+          "lines": 180
+        }
+      ],
+      "source": {
+        "files": 66,
+        "lines": 7734
+      },
+      "tests": {
+        "files": 2,
+        "lines": 180
+      }
+    },
+    {
+      "id": "root",
+      "name": "ROOT Minuit2",
+      "repo": "root-project/root",
+      "commit": "13fa4754e611b6dafe036acd253b5e841ea5b4d2",
+      "scope": "C++ files in math/minuit2. The test directory includes simulation helpers and the tutorials registered as tests in CMake.",
+      "parts": [
+        {
+          "label": "Implementation",
+          "kind": "source",
+          "url": "https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src",
+          "files": 59,
+          "lines": 12505
+        },
+        {
+          "label": "Headers",
+          "kind": "source",
+          "url": "https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc",
+          "files": 87,
+          "lines": 8396
+        },
+        {
+          "label": "Test programs and helpers",
+          "kind": "tests",
+          "url": "https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/test",
+          "files": 34,
+          "lines": 5836
+        }
+      ],
+      "source": {
+        "files": 146,
+        "lines": 20901
+      },
+      "tests": {
+        "files": 34,
+        "lines": 5836
+      }
+    },
+    {
+      "id": "iminuit",
+      "name": "iminuit",
+      "repo": "scikit-hep/iminuit",
+      "commit": "382dc9c54cd93ac9aa3e250bfe1020241637b0a4",
+      "scope": "The Python package and C++ bindings exclude the Minuit2 submodule. The Python test count includes helpers and excludes saved output.",
+      "parts": [
+        {
+          "label": "Python",
+          "kind": "source",
+          "url": "https://github.com/scikit-hep/iminuit/tree/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit",
+          "files": 19,
+          "lines": 9724
+        },
+        {
+          "label": "C++ bindings",
+          "kind": "source",
+          "url": "https://github.com/scikit-hep/iminuit/tree/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src",
+          "files": 29,
+          "lines": 1673
+        },
+        {
+          "label": "Python tests",
+          "kind": "tests",
+          "url": "https://github.com/scikit-hep/iminuit/tree/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/tests",
+          "files": 29,
+          "lines": 10177
+        }
+      ],
+      "source": {
+        "files": 48,
+        "lines": 11397
+      },
+      "tests": {
+        "files": 29,
+        "lines": 10177
+      }
+    },
+    {
+      "id": "rust",
+      "name": "minuit2-rs",
+      "repo": "machine-made/minuit2-rs",
+      "commit": "bf6f3680fa36c62ff5e6a6198c731d9e69324828",
+      "scope": "The 22 Rust files with inline unit tests count in both columns. Each line counts once. The totals include Python bindings and exclude comparison tools and browser checks.",
+      "parts": [
+        {
+          "label": "Rust library",
+          "kind": "source",
+          "url": "https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src",
+          "files": 55,
+          "lines": 10256
+        },
+        {
+          "label": "PyO3 bindings",
+          "kind": "source",
+          "url": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/python.rs",
+          "files": 1,
+          "lines": 1787
+        },
+        {
+          "label": "Python package",
+          "kind": "source",
+          "url": "https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828/python/minuit2",
+          "files": 1,
+          "lines": 9
+        },
+        {
+          "label": "Inline unit tests",
+          "kind": "tests",
+          "url": "https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src",
+          "files": 22,
+          "lines": 1327
+        },
+        {
+          "label": "Integration tests",
+          "kind": "tests",
+          "url": "https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests",
+          "files": 37,
+          "lines": 7157
+        },
+        {
+          "label": "Python tests",
+          "kind": "tests",
+          "url": "https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828/python/tests",
+          "files": 2,
+          "lines": 168
+        }
+      ],
+      "source": {
+        "files": 57,
+        "lines": 12052
+      },
+      "tests": {
+        "files": 61,
+        "lines": 8652
+      }
+    }
+  ],
+  "method": "Physical lines include comments and blank lines. Test files include helper code. Counts describe code size and say little about coverage, speed or accuracy.",
+  "parity": [
+    {
+      "label": "A minimum on the boundary",
+      "text": "iminuit and Rust minimize (x − 2)² on [0, 1] from zero. Both check x = 1 with three derivative choices. Rust also checks the estimated distance to the minimum.",
+      "url": "https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/tests/test_analytical_derivatives.py#L5-L35",
+      "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/bounded_analytic_curvature.rs#L23-L91"
+    },
+    {
+      "label": "A fixed parameter",
+      "text": "ROOT and Rust fix x in the same three-variable quadratic and check that HESSE uses the free y and z coordinates for the covariance.",
+      "url": "https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/test/testMinuit2.cxx#L34-L140",
+      "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/root_reference_minuit2.rs#L5-L54"
+    },
+    {
+      "label": "Every objective call",
+      "text": "Rust checks all 140 Rosenbrock evaluations against a stored ROOT trace. A second test compares the path for a quadratic with upper limits.",
+      "url": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/call_trace_parity.rs",
+      "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tests/limited_call_trace_parity.rs"
+    },
+    {
+      "label": "Matched accuracy",
+      "text": "A separate 90-row study compares Rust with iminuit 2.33.0. Its reference versions differ from the snapshots counted here.",
+      "url": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/reports/compare/matched_accuracy.md",
+      "also": "https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/verification/compare/README.md"
+    }
+  ]
+}

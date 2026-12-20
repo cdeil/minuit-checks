@@ -1,0 +1,17 @@
+Fortran MINUIT 96.03, part of CERNLIB 2006
+Copyright CERN. Distributed here under GNU GPL version 2 or later.
+See CERNLIB.txt and GPL-2.0.txt. This software comes without warranty.
+
+sources.zip contains the original Fortran units, headers and the selected
+libf2c runtime sources. Their origins are
+https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit
+https://www.netlib.org/f2c/
+
+The wrapper, objective, build scripts and tests are included in this repository
+under checks/wasm/fortran and docs/wasm/fortran.js, GPL-2.0-or-later.
+https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/fortran
+
+The compiled module translates these Fortran units via f2c. The standalone
+driver calls the numerical routines directly and discards formatted output.
+The original CERNLIB routines are unchanged. Compiler runtime notices appear
+in f2c.txt, Emscripten.txt and musl.txt.

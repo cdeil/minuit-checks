@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reading list · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../code/">Code & tests</a><a href="../limits/">Limits</a
+          ><a href="../checks/">Checks</a><a href="../reading/" aria-current="page">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading" id="reading">
+        <h1>Reading list</h1>
+        <span>Manuals, original papers and worked examples</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Start here</th>
+              <th>What to look for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>First fit</th>
+              <td><a href="https://scikit-hep.org/iminuit/notebooks/basic.html">iminuit tutorial</a></td>
+              <td>Run a fit and read the minimum.</td>
+            </tr>
+            <tr>
+              <th>MIGRAD</th>
+              <td><a href="https://doi.org/10.1093/comjnl/13.3.317">Fletcher · 1970</a></td>
+              <td>Updating the inverse Hessian in a variable metric method.</td>
+            </tr>
+            <tr>
+              <th>SIMPLEX</th>
+              <td><a href="https://doi.org/10.1093/comjnl/7.4.308">Nelder &amp; Mead · 1965</a></td>
+              <td>Reflection, expansion and contraction.</td>
+            </tr>
+            <tr>
+              <th>HESSE &amp; MINOS</th>
+              <td>
+                <a href="https://scikit-hep.org/iminuit/notebooks/hesse_and_minos.html"
+                  >Error estimates in iminuit</a
+                >
+              </td>
+              <td>Local quadratic approximation versus profile intervals.</td>
+            </tr>
+            <tr>
+              <th>Inference</th>
+              <td><a href="https://doi.org/10.1016/0010-4655(80)90103-4">Likelihood shape · 1980</a></td>
+              <td>When the shape around a minimum matters.</td>
+            </tr>
+            <tr>
+              <th>History</th>
+              <td><a href="https://repository.cern/records/g64tm-4s433">James &amp; Roos · 1975</a></td>
+              <td>
+                The original MINUIT paper and
+                <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">archived Fortran source</a>.
+              </td>
+            </tr>
+            <tr>
+              <th>Fortran</th>
+              <td><a href="https://root.cern/download/minuit.pdf">James · MINUIT manual</a></td>
+              <td>Command reference, strategies and limits.</td>
+            </tr>
+            <tr>
+              <th>C++</th>
+              <td>
+                <a href="https://root.cern.ch/root/htmldoc/guides/minuit2/Minuit2.html"
+                  >James &amp; Winkler · Minuit2 guide</a
+                >
+              </td>
+              <td>Parameter transforms in §2 and error analysis in §6.</td>
+            </tr>
+            <tr>
+              <th>Rust</th>
+              <td><a href="https://docs.rs/minuit2/0.7.1/minuit2/">minuit2 crate</a></td>
+              <td>Public methods and examples in Rust.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="heading"><h2>Follow the numerical issues</h2></div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Where to look</th>
+              <th>Try it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Starting at a limit</th>
+              <td>
+                <a href="https://basin.rs/">Basin</a> ·
+                <a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy optimize</a>
+              </td>
+              <td><a href="../limits/#compare">Compare MIGRAD with bounded solvers</a></td>
+            </tr>
+            <tr>
+              <th>One bound</th>
+              <td>
+                <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/58">Rust #58</a>
+              </td>
+              <td><a href="../limits/#geometry">Square-root map</a></td>
+            </tr>
+            <tr>
+              <th>Two bounds</th>
+              <td>
+                <a href="https://github.com/scikit-hep/iminuit/issues/1106">iminuit #1106</a> ·
+                <a href="https://github.com/scikit-hep/iminuit/pull/1260">Warning #1260</a> ·
+                <a href="https://github.com/root-project/root/pull/24707">ROOT #24707</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/50">Rust #50</a>
+              </td>
+              <td><a href="../limits/">Reproduce the jump</a></td>
+            </tr>
+            <tr>
+              <th>MINOS &amp; contours</th>
+              <td>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/59">Bounded intervals #59</a> ·
+                <a href="https://github.com/machine-made/minuit2-rs/pull/64">Contour levels #64</a>
+              </td>
+              <td><a href="../?method=minos">Profile a valley</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+    </footer>
+  </body>
+</html>
