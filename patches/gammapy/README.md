@@ -32,3 +32,19 @@ macOS arm64 with Python 3.13.14, iminuit 2.33.0, NumPy 2.5.5 and SciPy 1.18.1. T
 The low-level iminuit result gains a `factor_at_min` entry. The public `Fit.confidence` result keeps its keys. Suggested release note if accepted for submission
 
 > Return confidence intervals and contours in parameter units when using logarithmic or square-root scaling.
+
+## Missing covariance
+
+[Independent patch and two tests](missing-covariance.patch) · [Current adapter](https://github.com/gammapy/gammapy/blob/638746ca98d685b35f4e2c56152ff719ab315370/gammapy/modeling/iminuit.py#L94-L112)
+
+With a constant cost, there is no curvature to measure. iminuit sets `m.covariance` to `None`. NumPy accepts `np.array(None)` and creates a scalar object array. The existing exception handler never runs.
+
+| Public Gammapy result | Current | Proposed |
+|---|---|---|
+| `Fit.covariance(...).success` | True | False |
+| `Fit.run(...).covariance_result.success` | True | False |
+| Three-parameter matrix | All NaN | All NaN |
+
+This changes the **covariance status**. The optimization has its own status. The proposal also rejects nonfinite matrices. A finite matrix can still be approximate. Changing how to report that distinction would be a separate decision.
+
+Use the same instructions above with `missing-covariance.patch`. Both cases failed before the change. The patch alone gave 75 passes. Applying this patch followed by the [two scaling patches](scaling.md) and the profile patch gave 90 passes, eight skips and the existing BFGS warning.

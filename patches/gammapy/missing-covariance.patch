@@ -1,0 +1,64 @@
+diff --git a/gammapy/modeling/iminuit.py b/gammapy/modeling/iminuit.py
+index 692fb8c..d5e9ded 100644
+--- a/gammapy/modeling/iminuit.py
++++ b/gammapy/modeling/iminuit.py
+@@ -100,16 +100,18 @@ def covariance_iminuit(parameters, function, **kwargs):
+         )
+         minuit.hesse()
+
+-    message, success = "Hesse terminated successfully.", True
+-
+     try:
+-        covariance_factors = np.array(minuit.covariance)
++        covariance = minuit.covariance
++        if covariance is not None and np.isfinite(covariance).all():
++            return np.array(covariance), {
++                "success": True,
++                "message": "Hesse terminated successfully.",
++            }
+     except (TypeError, RuntimeError):
+-        N = len(minuit.values)
+-        covariance_factors = np.nan * np.ones((N, N))
+-        message, success = "Hesse failed", False
++        pass
+
+-    return covariance_factors, {"success": success, "message": message}
++    n = len(minuit.values)
++    return np.full((n, n), np.nan), {"success": False, "message": "Hesse failed"}
+
+
+ def confidence_iminuit(parameters, function, parameter, reoptimize, sigma, **kwargs):
+diff --git a/gammapy/modeling/tests/test_fit.py b/gammapy/modeling/tests/test_fit.py
+index 785de4b..9c7a50b 100644
+--- a/gammapy/modeling/tests/test_fit.py
++++ b/gammapy/modeling/tests/test_fit.py
+@@ -1,6 +1,7 @@
+ # Licensed under a 3-clause BSD style license - see LICENSE.rst
+ """Unit tests for the Fit class"""
+
++import numpy as np
+ import pytest
+ from numpy.testing import assert_allclose
+ from astropy.table import Table
+@@ -130,6 +131,21 @@ def test_run(backend):
+     assert_allclose(pars["z"].error, 1, rtol=1e-7)
+
+
++@pytest.mark.parametrize("reuse_minuit", [False, True])
++def test_missing_minuit_covariance(reuse_minuit, monkeypatch):
++    dataset = MyDataset()
++    monkeypatch.setattr(dataset, "stat_sum_likelihood", lambda: 1.0)
++    fit = Fit(backend="minuit")
++    if reuse_minuit:
++        result = fit.run([dataset]).covariance_result
++    else:
++        result = fit.covariance([dataset])
++
++    assert not result.success
++    assert result.matrix.shape == (3, 3)
++    assert np.isnan(result.matrix).all()
++
++
+ def test_run_scale_transform_change_sqrt():
+     dataset = MyDataset()
+     fit = Fit(backend="minuit")

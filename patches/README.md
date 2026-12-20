@@ -12,6 +12,7 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 | ROOT C++ | A test passes even with a tenfold covariance error. | [Covariance tests and fixes](root/covariance/) |
 | ROOT C++ | 24 of 64 contour points miss on a circle. | [A correction with a wider comparison](root/contours/) |
 | iminuit | Joining partial contours or smoothing past a bound can draw an invalid region. | [Two independent fixes](iminuit/contours/) |
+| Gammapy | A constant cost gives an all-NaN covariance labelled successful. | [Check for a missing covariance](gammapy/#missing-covariance) |
 | Gammapy | A signed scale can reverse bounds. A log fit reports success at 0.0016 instead of 1.5. | [Two proposals and 2,040 checks](gammapy/scaling.md) |
 | Gammapy | Nonlinear parameters can produce intervals and contours in transformed units. | [Six regressions and a patch](gammapy/) · [when scaling helps](../checks/scaling/) |
 | minuit2-rs | The exact checker reports 0/15 on the released code. | [#67 · separate exact snapshots](minuit2-rs/baseline/) |
