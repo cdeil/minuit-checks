@@ -1,6 +1,7 @@
 # ROOT Minuit2 review
 
 - [Two-sided limits and #24707](two-sided/) · compare the draft with its parent and a narrower arithmetic change.
+- [Scaling](scaling/) · test the same fit in different units and preserve small positive curvature.
 - [Parameter state and HESSE](state/) · small independent corrections with failing examples.
 - [Covariance](covariance/) · start with the round-trip test and constructor. Discuss the matrix layout separately.
 - [Profile contours](contours/) · a candidate for the 24 missed points, with cost and accuracy comparisons.
@@ -12,9 +13,9 @@ From the minuit-checks root, with Bash, a C++17 compiler, Git, CMake, curl and s
 ```sh
 root="$HOME/code/oss/root"
 patches/root/test.sh "$root" patches/root/state/*.patch
-patches/root/test.sh "$root" patches/root/{state,covariance,contours}/*.patch
+patches/root/test.sh "$root" patches/root/{state,covariance,contours,scaling}/*.patch
 ```
 
 [The script](test.sh) extracts the relevant directories from [13fa475](https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2). Its Minuit2 subtree matches [b20684f](https://github.com/root-project/root/tree/b20684f4eb9675ce53cd568907f5441e289fed15/math/minuit2). It applies only the patches named, verifies GoogleTest against the digest pinned by ROOT and deletes the temporary build on exit. Set `GTEST_ARCHIVE` to reuse the tarball. The shell glob example uses Bash brace expansion.
 
-All seven patches together passed 18 GoogleTests, 14 standalone CTests and four covariance cases on both macOS arm64 (Apple Clang 21, Release) and Linux x86-64 (GCC 16.2, Debug). These runs cover standalone Minuit2. Full ROOT, RooFit, Intel macOS and downstream CI remain untested. The separate #24707 experiments use their own builds.
+All nine patches together passed 20 GoogleTests, 14 standalone CTests and four covariance cases on both macOS arm64 (Apple Clang 21, Release) and Linux x86-64 (GCC 16.2, Debug). These runs cover standalone Minuit2. Full ROOT, RooFit, Intel macOS and downstream CI remain untested. The separate #24707 experiments use their own builds.

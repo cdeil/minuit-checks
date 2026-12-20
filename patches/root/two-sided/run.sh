@@ -19,7 +19,7 @@ run_probe() (
     cd "$work"
     cmake --build build --parallel 4 --target Minuit2 >&2
     printf '\n%s\n' "$1"
-    for src in "$here/probe.cpp" "$checks/hesse/stress.cpp"; do
+    for src in "$here/probe.cpp" "$checks/hesse/stress.cpp" "$checks/../scaling/root.cpp"; do
         "${CXX:-c++}" -std=c++17 -O3 -DNDEBUG -DMATHCORE_STANDALONE -DROOT_Math_VecTypes \
             -Imath/minuit2/inc -Imath/mathcore/inc -Icore/foundation/inc \
             "$src" build/lib/libMinuit2{,Math}.a -o probe

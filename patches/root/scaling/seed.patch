@@ -1,0 +1,157 @@
+diff --git a/math/minuit2/src/MnSeedGenerator.cxx b/math/minuit2/src/MnSeedGenerator.cxx
+index a40506f..8075507 100644
+--- a/math/minuit2/src/MnSeedGenerator.cxx
++++ b/math/minuit2/src/MnSeedGenerator.cxx
+@@ -29,16 +29,57 @@
+ #include "Minuit2/AnalyticalGradientCalculator.h"
+ #include "Minuit2/Numerical2PGradientCalculator.h"
+ #include "Minuit2/HessianGradientCalculator.h"
++#include "Minuit2/InitialGradientCalculator.h"
+ #include "Minuit2/MnPrint.h"
+
+ #include "Math/Util.h"
+
+ #include <cmath>
++#include <optional>
+
+ namespace ROOT {
+
+ namespace Minuit2 {
+
++namespace {
++
++// Estimate the inverse Hessian diagonal in the same internal coordinates
++// as the gradient. A change of units alone can make a curvature tiny.
++void SeedMatrix(MnAlgebraicSymMatrix &mat, const MnUserParameterState &st, const MinimumParameters &pa,
++                const FunctionGradient &grad, double up)
++{
++   const double eps = st.Precision().Eps();
++   std::optional<FunctionGradient> initial;
++   for (unsigned int i = 0; i < mat.Nrow(); ++i) {
++      if (st.HasCovariance()) {
++         for (unsigned int j = i + 1; j < mat.Nrow(); ++j)
++            mat(i, j) = st.IntCovariance()(i, j);
++         if (st.IntCovariance()(i, i) > eps) {
++            mat(i, i) = st.IntCovariance()(i, i);
++            continue;
++         }
++      }
++
++      const double g2 = grad.G2()(i);
++      if (g2 > eps) {
++         mat(i, i) = 1. / g2;
++         continue;
++      }
++
++      // Keep the old fallback unless the measured curvature is significant
++      // on the scale of the user-supplied step. initial.G2 = 2 * up / step^2.
++      mat(i, i) = 1.;
++      if (g2 > 0. && std::isnormal(g2)) {
++         if (!initial)
++            initial.emplace(calculateInitialGradient(pa, st.Trafo(), up));
++         if (g2 > eps * initial->G2()(i))
++            mat(i, i) = 1. / g2;
++      }
++   }
++}
++
++} // namespace
++
+ MinimumSeed MnSeedGenerator::
+ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameterState &st, const MnStrategy &stra) const
+ {
+@@ -73,21 +114,8 @@ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameter
+    timingScope.reset();
+
+    MnAlgebraicSymMatrix mat(n);
+-   double dcovar = 1.;
+-   if (st.HasCovariance()) {
+-      for (unsigned int i = 0; i < n; i++) {
+-         mat(i, i) = st.IntCovariance()(i, i) > prec.Eps() ? st.IntCovariance()(i, i)
+-                     : dgrad.G2()(i) > prec.Eps()          ? 1. / dgrad.G2()(i)
+-                                                           : 1.0;
+-         for (unsigned int j = i + 1; j < n; j++)
+-            mat(i, j) = st.IntCovariance()(i, j);
+-      }
+-      dcovar = 0.;
+-   } else {
+-      for (unsigned int i = 0; i < n; i++)
+-        // if G2 is small better using an arbitrary value (e.g. 1)
+-        mat(i, i) = dgrad.G2()(i) > prec.Eps() ? 1. / dgrad.G2()(i) : 1.0;
+-   }
++   const double dcovar = st.HasCovariance() ? 0. : 1.;
++   SeedMatrix(mat, st, pa, dgrad, fcn.Up());
+    MinimumError err(mat, dcovar);
+
+    double edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
+@@ -193,25 +221,10 @@ MnSeedGenerator::CallWithAnalyticalGradientCalculator(const MnFcn &fcn, const An
+    }
+    // do this only when we have not computed the Hessian or always ?
+    if (!computedHessian) {
+-      // check if minimum state has covariance - if not use computed G2
+-      // should maybe this an option, sometimes is not good to re-use existing covariance
+-      if (st.HasCovariance()) {
++      if (st.HasCovariance())
+          print.Info("Using existing covariance matrix");
+-         for (unsigned int i = 0; i < n; i++) {
+-            mat(i, i) = st.IntCovariance()(i, i) > prec.Eps() ? st.IntCovariance()(i, i)
+-                        : grad.G2()(i) > prec.Eps()           ? 1. / grad.G2()(i)
+-                                                              : 1.0;
+-            for (unsigned int j = i + 1; j < n; j++)
+-               mat(i, j) = st.IntCovariance()(i, j);
+-         }
+-         dcovar = 0.;
+-      } else {
+-         for (unsigned int i = 0; i < n; i++) {
+-            // if G2 is very small, better using an arbitrary value (e.g. 1.)
+-            mat(i, i) = grad.G2()(i) > prec.Eps() ? 1. / grad.G2()(i) : 1.0;
+-         }
+-         dcovar = 1.;
+-      }
++      SeedMatrix(mat, st, pa, grad, fcn.Up());
++      dcovar = st.HasCovariance() ? 0. : 1.;
+    } else  {
+       print.Info("Computing seed using full Hessian");
+    }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..e0e31c6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -494,6 +494,37 @@ private:
+
+ } // namespace
+
++TEST(Minuit2, SeedWithLargeParameterUnits)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      bool analytical = false;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double z = (p[0] * 1.e-12 - 1.5) / 0.1;
++         return z * z;
++      }
++      bool HasGradient() const override { return analytical; }
++      bool HasG2() const override { return analytical; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         return {2.e-10 * (p[0] * 1.e-12 - 1.5)};
++      }
++      std::vector<double> G2(const std::vector<double> &) const override { return {2.e-22}; }
++   } fcn;
++   for (bool analytical : {false, true}) {
++      fcn.analytical = analytical;
++      MnUserParameterState state;
++      state.Add("x", 0.3e12, 1.e11);
++      // Strategy 0 does not rely on a final HESSE pass to find a bad seed.
++      const auto m = MnMigrad(fcn, state, MnStrategy{0})();
++      EXPECT_TRUE(m.IsValid());
++      EXPECT_NEAR(m.UserState().Value(0) / 1.e12, 1.5, 1.e-5);
++      EXPECT_LT(m.Fval(), 1.e-6);
++   }
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

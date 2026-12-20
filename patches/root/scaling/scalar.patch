@@ -1,0 +1,62 @@
+diff --git a/math/minuit2/src/MnPosDef.cxx b/math/minuit2/src/MnPosDef.cxx
+index 887cbb3..926dd02 100644
+--- a/math/minuit2/src/MnPosDef.cxx
++++ b/math/minuit2/src/MnPosDef.cxx
+@@ -87,11 +87,13 @@ MinimumError MnPosDef::operator()(const MinimumError &e, const MnMachinePrecisio
+    // make error matrix positive defined returning a new corrected minimum error state
+
+    MnAlgebraicSymMatrix err(e.InvHessian());
+-   if (err.size() == 1 && err(0, 0) < prec.Eps()) {
++   // A positive scalar has condition number one regardless of the units.
++   // Keep normal values, whose reciprocals are representable.
++   if (err.size() == 1 && err(0, 0) < std::numeric_limits<double>::min()) {
+       err(0, 0) = 1.;
+       return MinimumError(err, MinimumError::MnMadePosDef);
+    }
+-   if (err.size() == 1 && err(0, 0) > prec.Eps()) {
++   if (err.size() == 1 && err(0, 0) >= std::numeric_limits<double>::min()) {
+       return e;
+    }
+    //   std::cout<<"MnPosDef init matrix= "<<err<<std::endl;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index c947909..7bd24c4 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -747,6 +747,37 @@ TEST(Minuit2, MnPosDef)
+    EXPECT_TRUE(MnPosDef()(MinimumError(cov, 0.), prec).IsMadePosDef());
+ }
+
++TEST(Minuit2, PositiveScalarCurvature)
++{
++   using namespace ROOT::Minuit2;
++   const MnMachinePrecision prec;
++   MnAlgebraicSymMatrix matrix(1);
++   for (double value : {1.e-22, prec.Eps(), 1.}) {
++      matrix(0, 0) = value;
++      const auto result = MnPosDef()(MinimumError(matrix, 0.25), prec);
++      EXPECT_FALSE(result.IsMadePosDef());
++      EXPECT_DOUBLE_EQ(result.InvHessian()(0, 0), value);
++   }
++   for (double value : {-1., 0., std::numeric_limits<double>::denorm_min()}) {
++      matrix(0, 0) = value;
++      EXPECT_TRUE(MnPosDef()(MinimumError(matrix, 0.25), prec).IsMadePosDef());
++   }
++
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double z = (p[0] * 1.e-12 - 1.5) / 0.1;
++         return z * z;
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1.5e12, 1.e11);
++   const auto result = MnHesse{}(fcn, state);
++   EXPECT_EQ(result.CovarianceStatus(), 3);
++   EXPECT_NEAR(result.Error(0) / 1.e12, 0.1, 1.e-6);
++}
++
+ // The inverse of a random positive-definite matrix must satisfy A * A^-1 = 1.
+ TEST(Minuit2, InvertSymMatrix)
+ {

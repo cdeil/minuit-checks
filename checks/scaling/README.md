@@ -41,3 +41,11 @@ With a lower bound alone the square-root formula contains a fixed 1. Changing un
 | ROOT C++ | Handle roundoff and boundary decisions where they arise. Use local steps or curvature to scale search directions and finite differences. Test equivalent physical fits across units. Avoid inferring a physical scale from the magnitude of the start, especially at zero. |
 
 Optional nonlinear transforms are a model choice. A log flux cannot express an exact zero and can flatten the search near zero. It changes derivatives, step sizes and how intervals map back. A log transform is inappropriate as an automatic repair for a fit whose null hypothesis is zero flux.
+
+## After ROOT's one-sided fix
+
+[The native comparison](root.cpp) repeats the same physical flux measurement directly in C++ with starts 1.5 and 0.3 and six units ranging from 10⁻¹⁸ to 10¹². Run [the three builds](../../patches/root/two-sided/run.sh) from the repository root with `patches/root/two-sided/run.sh /path/to/root`.
+
+- With one lower limit and a unit of 10⁻¹², the [ROOT parent](https://github.com/root-project/root/commit/13fa4754e611b6dafe036acd253b5e841ea5b4d2) already recovers 1.5 and σ = 0.1. Its one-sided fix removes the deficit seen in the released Python wheel here.
+- With two limits [0, 10⁹], all six unit choices still make MIGRAD start at 953.674, even with #24707.
+- With free or lower-bounded X expressed as 10¹² times the flux, MIGRAD can mark 0.3 valid without approaching 1.5. [Two ROOT proposals and 2,160 additional fits](../../patches/root/scaling/) show when changing units, adjusting the initial inverse Hessian or preserving small positive curvature helps.
