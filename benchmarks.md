@@ -1,5 +1,56 @@
 # iminuit benchmarks
 
+## RooFit and iminuit
+
+**Which is faster on the same data?** For this model, RooFit’s CPU backend
+wins the single-thread comparison. The six-thread Numba cost is faster
+at 100,000 and one million events, but slower at 1,000. We did not test
+parallel RooFit. These timings include the cost implementations and the
+two interfaces to Minuit2.
+
+Median milliseconds per fit, including MIGRAD and HESSE, measured on 2026-12-21.
+
+| Machine | Events | RooFit CPU | iminuit UnbinnedNLL | iminuit Numba × 6 |
+|---|---:|---:|---:|---:|
+| Mac | 1,000 | 0.698 | 1.05 | 16.1 |
+| Mac | 100,000 | 77.6 | 139 | 46.4 |
+| Mac | 1,000,000 | 877 | 1,614 | 326 |
+| Linux | 1,000 | 1.08 | 1.53 | 7.88 |
+| Linux | 100,000 | 101 | 157 | 40 |
+| Linux | 1,000,000 | 1,194 | 1,814 | 372 |
+
+* **Model.** A seeded, shuffled sample with equal numbers of Gaussian and
+  exponential events in [0, 1]. Both densities are normalized over this interval.
+  Fit the signal fraction, mean, width and exponential slope. The single-thread
+  iminuit fit uses `UnbinnedNLL` with a Numba-compiled density. The parallel
+  version computes the negative log-likelihood directly with fast math.
+* **Timing.** Reuse the data and likelihood, reset the same starting values,
+  steps and limits, construct a minimizer, run MIGRAD and HESSE, and read the
+  results. Strategy 1, tolerance 0.1. Rotate the order over seven repeats
+  after warm-up. Exclude data conversion and JIT compilation. The sorting
+  comparison below uses a different model and omits the explicit HESSE call.
+* **Agreement.** Check the negative log-likelihood at two points before fitting.
+  Require convergence and an accurate covariance on every fit. Across both
+  machines the parameter differences were below 10⁻⁸ of a RooFit standard
+  error. The largest relative difference in reported errors was under 0.0003%.
+* **Versions.** [iminuit e030ff1](https://github.com/scikit-hep/iminuit/tree/e030ff15a06f50a7f15a3da3422aaa91869c427e)
+  bundles Minuit2 6.42.00. RooFit uses ROOT 6.42.02 from the alpha PyPI
+  distribution. Apple M5 Pro on macOS with Python 3.14.10 and Intel Core
+  i5-14600K on Linux with Python 3.14.8.
+
+[Script](checks/roofit.py) · [Quartiles, medians and fit agreement](data/roofit-2026-12-21.csv)
+
+Run from this repository, with `IMINUIT` pointing to a checkout of the
+revision above with its Minuit2 submodule initialized.
+
+```bash
+uv venv --python 3.14
+uv pip install "$IMINUIT" numpy==2.5.5 numba==0.68.1 numba-stats==1.14.0 scipy==1.18.1 root==6.42.2a1
+NUMBA_NUM_THREADS=6 OPENBLAS_NUM_THREADS=1 .venv/bin/python checks/roofit.py
+```
+
+The script writes `roofit.csv` in the working directory.
+
 ## After the sorting fix · 2026-12-20
 
 Median time in milliseconds for a four-parameter unbinned fit, including

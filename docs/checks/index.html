@@ -119,6 +119,34 @@
         At ten it takes 0.08–0.15 ms longer. Medians on Apple M5 Pro and Intel i5-14600K,
         comparing <a href="https://github.com/scikit-hep/iminuit/compare/7175ac9...e030ff1">7175ac9 to e030ff1</a>.
       </p>
+      <div class="heading" id="roofit">
+        <h2>RooFit and iminuit</h2>
+        <span>Same data · MIGRAD + HESSE · ms per fit</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/benchmarks.md#roofit-and-iminuit">Reproduce ↗</a>
+      </div>
+      <div class="scroll">
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th>Machine</th><th>Events</th><th>RooFit CPU</th><th>iminuit UnbinnedNLL</th><th>iminuit Numba × 6</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Mac</th><td>1,000</td><td>0.698</td><td>1.05</td><td>16.1</td></tr>
+            <tr><th>Mac</th><td>100,000</td><td>77.6</td><td>139</td><td>46.4</td></tr>
+            <tr><th>Mac</th><td>1,000,000</td><td>877</td><td>1,614</td><td>326</td></tr>
+            <tr><th>Linux</th><td>1,000</td><td>1.08</td><td>1.53</td><td>7.88</td></tr>
+            <tr><th>Linux</th><td>100,000</td><td>101</td><td>157</td><td>40</td></tr>
+            <tr><th>Linux</th><td>1,000,000</td><td>1,194</td><td>1,814</td><td>372</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        RooFit was faster on one thread. The six-thread Numba cost paid off at 100,000 events and above.
+        Both fits used the same Gaussian signal and exponential background on [0, 1].
+        All fitted values agreed within 10⁻⁸ standard errors.
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/data/roofit-2026-12-21.csv">Timing spread and fit agreement ↗</a>
+      </p>
       <div class="heading" id="build">
         <h2>Builds &amp; licenses</h2>
         <a class="last" href="https://github.com/cdeil/minuit-checks#reproduce-the-checks"
