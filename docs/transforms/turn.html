@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>When a fit stops at the wrong limit · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../scaling/scaling.css" />
+    <script type="module" src="./turn.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="./">Basics</a><a href="./precision.html">Precision</a
+        ><a href="./maps.html">Alternatives</a><a href="./turn.html" aria-current="page">A failed fit</a
+        ><a href="../scaling/">Scaling</a><a href="../scaling/angle.html">Local angle</a
+        ><a href="../scaling/photons.html">Photon fit</a><a href="../limits/">Numerical checks</a
+        ><a href="../limits/#hesse">HESSE</a><a href="../limits/#compare">Compare fits</a
+        ><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>Why did MIGRAD stop at 3?</h1>
+        <a class="last" href="#example">Python example ↓</a>
+      </div>
+      <p>
+        Fit a mean <b>x</b> between −3 and 3. The answer is <b>1.5 ± 0.1</b>. Subtract 800 from every cost and
+        the minimum stays put. In this run MIGRAD now stops at 3 and reports success.
+      </p>
+      <div class="heading">
+        <div class="choices" id="cases" role="group" aria-label="Recorded fit">
+          <button aria-pressed="false">Original</button>
+          <button aria-pressed="true">Subtract 800</button>
+          <button aria-pressed="false">+ Inward check</button>
+        </div>
+        <strong id="answer" class="last" aria-live="polite"></strong>
+      </div>
+      <section class="box" style="padding: 0; margin-bottom: 12px">
+        <div class="controls">
+          <button id="play">Replay</button>
+          <input id="frame" aria-label="Function call" type="range" min="1" value="18" max="27" />
+          <output id="call" for="frame"></output>
+        </div>
+        <div class="readouts" id="values" style="font-size: 12px"></div>
+        <p id="why" style="padding: 0 12px 9px; margin: 0"></p>
+      </section>
+      <div class="pair">
+        <figure class="panel">
+          <div class="bar"><strong>What the model sees</strong><span class="last">x in [−3, 3]</span></div>
+          <svg
+            id="physical"
+            viewBox="0 0 470 225"
+            role="img"
+            aria-label="Parabolic cost against the physical mean x"
+          ></svg>
+          <figcaption>At 3, a move left immediately lowers the cost. The minimum is at 1.5.</figcaption>
+        </figure>
+        <figure class="panel">
+          <div class="bar"><strong>What MIGRAD sees</strong><span class="last">x = 3 sin u</span></div>
+          <svg
+            id="internal"
+            viewBox="0 0 470 225"
+            role="img"
+            aria-label="Transformed cost against the internal angle u with a maximum at half pi"
+          ></svg>
+          <figcaption>
+            At π/2 the cost flattens at a local maximum. Either direction leads down to the same physical
+            answer.
+          </figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        Orange marks one model call. Faint dots are earlier calls, including rejected trials. Curves show the
+        exact equations.
+        <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/boundary"
+          >Recorded ROOT C++ fits on Apple silicon ↗</a
+        >
+      </p>
+      <div class="pair">
+        <section id="example">
+          <div class="heading">
+            <h2><a class="permalink" href="#example">Reproduce with iminuit</a></h2>
+          </div>
+          <pre class="box" style="font-size: 12px; overflow-x: auto"><code>from iminuit import Minuit
+
+def cost(x):
+    z = x - 1.5
+    return (z*z - 16) / (2 * 0.1 * 0.1)
+
+m = Minuit(cost, x=-2.5)
+m.errordef = 0.5
+m.errors["x"] = 0.6
+m.limits["x"] = (-3, 3)
+m.migrad()
+print(m.values["x"], m.valid)</code></pre>
+          <p class="note">
+            iminuit 2.33.0 on this Mac gives ≈3 and True. Remove <code>− 16</code> to recover ≈1.5. The
+            denominator is 0.02, so the offset is 800. Results can vary by build.
+          </p>
+        </section>
+        <section>
+          <div class="heading"><h2>Three decisions</h2></div>
+          <div class="box advice">
+            <p>
+              <b>1 · Choose a step.</b> ROOT estimates rounding noise from the cost magnitude. Starting at
+              zero changes the sizes of derivative probes and the path of the search.
+            </p>
+            <p>
+              <b>2 · Interpret a flat slope.</b> At call 18 the angle is within 0.000005 radians of π/2. The
+              slope is tiny. MIGRAD estimates little improvement remains.
+            </p>
+            <p>
+              <b>3 · Test the prediction.</b> Try 1% of the starting step inwards. Moving from 3 to 2.994
+              drops the cost by 0.8982. The proposed check continues the fit.
+              <a href="#cases" id="jump">See call 23 ↑</a>
+            </p>
+          </div>
+          <p class="note">
+            The check needs a useful step size. A single trial can miss a narrower minimum.
+            <a href="./precision.html#slope">Why a true boundary minimum looks similar</a>
+          </p>
+        </section>
+      </div>
+      <details>
+        <summary>Which code ran? How often did the check help?</summary>
+        <p>
+          These are the calls from
+          <a href="https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022"
+            >ROOT #24707 at 69784e8</a
+          >
+          before and after the
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/boundary/inward.patch"
+            >inward check</a
+          >. All three use numerical gradients and strategy 1. The check is experimental. No new option is
+          needed for the example.
+        </p>
+        <p>
+          With analytic gradients the check brought the draft from 542 to 544 passes out of 544 ordinary
+          starts on Mac, Linux and WebAssembly. In a separate set of 100,000 coupled fits it recovered four on
+          Mac and seven on Linux. Many failures remained. <a href="./maps.html#fits">Compare other solvers</a>
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

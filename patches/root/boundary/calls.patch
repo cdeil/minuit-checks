@@ -1,0 +1,56 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 84bdac9..8de5c09 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -279,13 +279,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+
+          print.Warn("No improvement in line search");
+
+-         // no improvement exit   (is it really needed LM ? in vers. 1.22 tried alternative )
+-         // add new state when only fcn changes
+-         if (result.size() <= 1)
+-            AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+-         else
+-            // no need to re-store the state
+-            AddResult(result, MinimumState(pp.Y(), s0.Edm(), fcn.NumOfCalls()));
++         // Keep the last accepted point together with calls from the unsuccessful line search.
++         AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+
+          break;
+       }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 7782cf1..bae1eb0 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -123,7 +123,31 @@ void RunHessianExternalIndexingTest(const FCN &fcn, double tolerance)
+ // Tests
+ // ----------------------------------------------------------------------
+
++TEST(Minuit2, MigradCountsLastLineSearch)
++{
++   using namespace ROOT::Minuit2;
++
++   struct CountedFCN : FCNBase {
++      mutable int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return 100000. + p[0] * p[0];
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   MnUserParameterState p;
++   p.Add("x", 0., 0.001);
++   p.SetLowerLimit(0, 0.);
++   MnMigrad migrad(fcn, p, MnStrategy{0});
++   const auto min = migrad();
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++   EXPECT_EQ(min.UserState().NFcn(), fcn.calls);
++   EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
++}
++
+ // Check that for both the numeric an analytical case, Hessians are only
+ // computed for the floating parameters.
+
+ TEST(Minuit2, HessianExternalIndexing_Numeric)

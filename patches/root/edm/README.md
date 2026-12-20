@@ -52,7 +52,7 @@ RooFit's status and the low-level C++ validity flag are separate. Changing the r
 
 Against the parent, recovery gained **373 fits on each machine** with no previous passes lost. On the Mac, calls rose from 84,304 to 87,492. The draft loses four parent passes on Linux. Recovery restores three. The grid targets a specific failure mode. Its ranking need not hold on other fits.
 
-**Open problem.** Four accepted misses on the Mac stop near 3 when the answer is 1.5. Their EDM is small and positive. The retry never runs. This needs a separate check for an allowed move that improves the cost. The search also cannot enforce a hard budget while building a seed. Test expensive models and flat or noisy objectives before considering a default change.
+**Open problem.** Four accepted misses on the Mac stop near 3 when the answer is 1.5. Their EDM is small and positive. The retry never runs. A separate [inward check](../boundary/) catches these four. The search also cannot enforce a hard budget while building a seed. Test expensive models and flat or noisy objectives before considering a default change.
 
 ## Verification
 

@@ -1,0 +1,128 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 84bdac9..b3cd6c2 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -24,6 +24,7 @@
+
+ #include "Math/Util.h"
+
++#include <algorithm>
+ #include <cmath>
+ #include <cassert>
+
+@@ -31,6 +32,55 @@ namespace ROOT {
+
+ namespace Minuit2 {
+
++namespace {
++
++// At a smooth turning point the internal gradient can vanish even if
++// moving into the allowed interval reduces the objective.
++bool TryInwardStep(const MnFcn &fcn, const MnUserTransformation &trafo, MinimumParameters &p,
++                   const FunctionGradient &grad, double tolerance, unsigned int maxfcn)
++{
++   for (unsigned int i = 0; i < p.Vec().size() && fcn.NumOfCalls() < maxfcn; ++i) {
++      const auto ext = trafo.ExtOfInt(i);
++      const auto &par = trafo.Parameter(ext);
++      if (!par.HasLimits() || (grad.HasG2() && grad.G2()(i) >= 0.))
++         continue;
++
++      const double u = p.Vec()(i);
++      const double x = trafo.Int2ext(i, u);
++      double scale = par.Error();
++      if (par.HasLowerLimit() && par.HasUpperLimit())
++         scale = std::min(scale, par.UpperLimit() - par.LowerLimit());
++      const double margin = std::min(0.01, std::sqrt(trafo.Precision().Eps2())) * scale;
++      const bool lower = par.HasLowerLimit() && x - par.LowerLimit() <= margin;
++      const bool upper = par.HasUpperLimit() && par.UpperLimit() - x <= margin;
++      if (!lower && !upper)
++         continue;
++
++      const double jac = trafo.DInt2Ext(i, u);
++      const double dx = (lower ? 0.01 : -0.01) * scale;
++      if (dx * grad.Grad()(i) * jac > 0. || !std::isfinite(x + dx) || x + dx == x)
++         continue;
++
++      // Preserve the local branch of the transformation. Reject a step
++      // that cannot be represented at the requested physical scale.
++      const double du = trafo.Ext2int(ext, x + dx) - trafo.Ext2int(ext, x);
++      MnAlgebraicVector v = p.Vec();
++      v(i) += std::copysign(du, dx * jac);
++      const double ratio = (trafo.Int2ext(i, v(i)) - x) / dx;
++      if (!(ratio > 0.5 && ratio < 2.))
++         continue;
++
++      const double f = MnFcnCaller{fcn}(v);
++      if (std::isfinite(f) && p.Fval() - f > tolerance) {
++         p = MinimumParameters(v, f);
++         return true;
++      }
++   }
++   return false;
++}
++
++} // namespace
++
+ void VariableMetricBuilder::AddResult(std::vector<MinimumState> &result, const MinimumState &state) const
+ {
+    // // if (!store) store = StorageLevel();
+@@ -299,6 +349,11 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+
+       edm = Estimator().Estimate(g, s0.Error());
+
++      if (edm >= 0. && edm <= edmval && TryInwardStep(fcn, seed.Trafo(), p, g, edmval, maxfcn)) {
++         g = gc(p, g);
++         edm = Estimator().Estimate(g, s0.Error());
++      }
++
+       if (std::isnan(edm)) {
+          print.Warn("Edm is NaN; stop iterations");
+          AddResult(result, s0);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 7782cf1..509fb6a 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -61,6 +61,43 @@ public:
+    double Up() const override { return 1.0; }
+ };
+
++TEST(Minuit2, MigradEscapesTurningPoint)
++{
++   using namespace ROOT::Minuit2;
++
++   struct OffsetQuadratic : FCNBase {
++      double sign;
++      bool analytic;
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double z = sign * p[1] - 1.5;
++         return (z * z - 16.) / (2 * 0.1 * 0.1);
++      }
++      bool HasGradient() const override { return analytic; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         return {0., (p[1] - sign * 1.5) / (0.1 * 0.1)};
++      }
++      double Up() const override { return 0.5; }
++   } fcn;
++
++   for (double sign : {-1., 1.}) {
++      for (bool analytic : {false, true}) {
++         SCOPED_TRACE(sign);
++         SCOPED_TRACE(analytic);
++         fcn.sign = sign;
++         fcn.analytic = analytic;
++         MnUserParameters p;
++         p.Add("fixed", 42.);
++         p.Add("x", -2.5 * sign, 0.6, -3., 3.);
++         const auto min = MnMigrad(fcn, p)();
++         ASSERT_TRUE(min.IsValid());
++         EXPECT_NEAR(min.UserState().Value(1), sign * 1.5, 0.001);
++         EXPECT_NEAR(min.UserState().Error(1), 0.1, 0.001);
++      }
++   }
++}
++
+ class QuadraticFCNWithHessian : public QuadraticFCNBase {
+ public:
+    bool HasHessian() const override { return true; }
