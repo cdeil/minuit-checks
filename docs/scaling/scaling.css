@@ -1,0 +1,84 @@
+.conversion,
+.explain {
+  font-size: 13px;
+  padding: 10px 12px;
+}
+.conversion {
+  background: var(--tint);
+}
+#flow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+}
+#flow strong {
+  font-family: var(--mono);
+}
+.explain {
+  min-height: 75px;
+}
+.panel .scroll {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+}
+.panel .bar {
+  border: 0;
+}
+.advice p + p {
+  margin-top: 11px;
+}
+.advice b {
+  color: var(--green);
+}
+.inaccurate {
+  color: var(--orange);
+  font-weight: 700;
+}
+.box .bar {
+  padding: 0 0 7px;
+  font-size: 13px;
+}
+#bars {
+  margin: 9px 0;
+}
+#bars div {
+  font-size: 13px;
+  display: grid;
+  grid-template-columns: 125px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+#bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#bars span {
+  background: var(--tint);
+}
+#bars i {
+  display: block;
+  background: var(--green);
+  height: 10px;
+}
+#bars div:first-child i {
+  background: var(--orange);
+}
+@media (max-width: 500px) {
+  .numbers :is(td, th) {
+    font-size: 12px;
+    padding: 5px;
+  }
+  #bars div {
+    grid-template-columns: 115px 1fr 28px;
+  }
+  .bar,
+  .bar button {
+    font-size: 12px;
+  }
+  .bar {
+    gap: 5px;
+  }
+}

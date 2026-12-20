@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parameter scaling · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="./scaling.css" />
+    <script type="module" src="./scaling.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="../transforms/">Basics</a><a aria-current="page" href="./">Scaling</a
+        ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
+        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>Does changing units fix the fit?</h1>
+        <a class="last" href="#units">ROOT C++ ↓</a><a href="#grid">2,160 fits ↓</a>
+      </div>
+      <p>
+        Fit a flux of <b>1.5 ± 0.1</b> in units of 10⁻¹² erg cm⁻² s⁻¹. Gammapy can divide the flux, limits and
+        step by the same number before calling iminuit. Both tables show results back in the original flux
+        units.
+      </p>
+      <div class="pair">
+        <section>
+          <div class="heading"><h2>1 · What Gammapy passes in</h2></div>
+          <div class="panel">
+            <div class="bar">
+              <strong>Scaling</strong>
+              <div class="choices last" id="policy" role="group" aria-label="Gammapy scaling">
+                <button aria-pressed="false">Off</button><button aria-pressed="true">Power of ten</button>
+              </div>
+            </div>
+            <div class="conversion" id="flow" aria-live="polite"></div>
+            <div class="scroll">
+              <table class="numbers">
+                <thead>
+                  <tr>
+                    <th>Flux limits</th>
+                    <th>First call</th>
+                    <th>Fit</th>
+                    <th>σ</th>
+                  </tr>
+                </thead>
+                <tbody id="gammapy"></tbody>
+              </table>
+            </div>
+            <p class="explain">
+              For [0, 10⁹] the first call is <b>953.674</b> either way. Scaling leaves the fraction of the
+              interval unchanged at <b>1.5 × 10⁻⁹</b>. That triggers the
+              <a href="../transforms/#guard">starting rule</a>.
+            </p>
+          </div>
+          <p class="note">
+            <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/scaling"
+              >Recorded · Gammapy 2.2 + iminuit 2.33.0 ↗</a
+            >. The lower-only case here predates
+            <a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a>.
+          </p>
+        </section>
+        <section>
+          <div class="heading" id="units">
+            <h2><a class="permalink" href="#units">2 · What ROOT sees</a></h2>
+          </div>
+          <div class="panel">
+            <div class="bar">
+              <strong>Limits</strong>
+              <select class="last" id="bounds" aria-label="Flux limits">
+                <option value="lower">Lower only</option>
+                <option value="free">Free</option>
+                <option value="box">[0, 4]</option>
+                <option value="wide">[0, 10⁹]</option>
+              </select>
+            </div>
+            <div class="conversion">
+              Now start at <b>0.3</b>. Multiply all inputs by s. Divide the fit and its error by s to compare
+              them.
+            </div>
+            <div class="scroll">
+              <table class="numbers">
+                <thead>
+                  <tr>
+                    <th>s</th>
+                    <th>First call</th>
+                    <th>Fit</th>
+                    <th>σ</th>
+                  </tr>
+                </thead>
+                <tbody id="root"></tbody>
+              </table>
+            </div>
+            <p class="explain" id="why" aria-live="polite"></p>
+          </div>
+          <p class="note">
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/scaling/root.cpp"
+              >Recorded · ROOT C++ 13fa475 ↗</a
+            >
+            with the one-sided fix. Both tables show σ from the covariance. All fits reported valid.
+          </p>
+        </section>
+      </div>
+      <div class="heading" id="grid">
+        <h2><a class="permalink" href="#grid">3 · Which change helps?</a></h2>
+        <span>Four synthetic models · macOS arm64</span
+        ><a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/scaling"
+          >Linux results &amp; patches ↗</a
+        >
+      </div>
+      <div class="pair">
+        <figure class="box">
+          <div class="bar">
+            <strong>Misses in 2,160 fits</strong><span class="last">Fewer is better</span>
+          </div>
+          <div id="bars"></div>
+          <figcaption>
+            A miss means invalid or at least 0.01 above the exact minimum. Same problems repeated in five
+            units. The last two rows use stock ROOT with rescaled inputs.
+          </figcaption>
+        </figure>
+        <div class="box advice">
+          <p>
+            <b>Gammapy</b> · Keep the model’s units and scale. Convert nonlinear confidence intervals
+            <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/gammapy"
+              >one endpoint at a time</a
+            >.
+          </p>
+          <p>
+            <b>iminuit</b> · Give a realistic starting step. Scaling by that step is worth testing as an
+            option. It lost two previously passing cases here.
+          </p>
+          <p>
+            <b>ROOT C++</b> · Preserve small positive curvature and check it against the step. The two patches
+            kept every prior pass. They still missed 76 cases, including 35 reported valid.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        Scaling cannot remove a flat slope at a limit. Use a single lower bound for positivity and keep any
+        real upper bound. <a href="../transforms/#problems">Four separate problems →</a>
+      </p>
+    </main>
+  </body>
+</html>

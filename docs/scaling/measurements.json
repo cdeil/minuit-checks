@@ -1,0 +1,204 @@
+{
+  "gammapy": [
+    {
+      "upper": "inf",
+      "method": "raw",
+      "values": [
+        1.5e-12,
+        1e-13,
+        1.49991131,
+        1.49991131,
+        0.0973920358,
+        16
+      ]
+    },
+    {
+      "upper": "inf",
+      "method": "scale10",
+      "values": [
+        1.5,
+        0.1,
+        1.5,
+        1.5,
+        0.1,
+        13
+      ]
+    },
+    {
+      "upper": "4",
+      "method": "raw",
+      "values": [
+        1.5e-12,
+        1e-13,
+        1.5,
+        1.5,
+        0.1,
+        13
+      ]
+    },
+    {
+      "upper": "4",
+      "method": "scale10",
+      "values": [
+        1.5,
+        0.1,
+        1.5,
+        1.5,
+        0.1,
+        13
+      ]
+    },
+    {
+      "upper": "1e+09",
+      "method": "raw",
+      "values": [
+        1.5e-12,
+        1e-13,
+        953.674013,
+        1.50090929,
+        0.0999836361,
+        42
+      ]
+    },
+    {
+      "upper": "1e+09",
+      "method": "scale10",
+      "values": [
+        1.5,
+        0.1,
+        953.674013,
+        1.50090929,
+        0.0999836361,
+        42
+      ]
+    }
+  ],
+  "root": [
+    {
+      "bounds": "free",
+      "unit": 1e-12,
+      "values": [
+        0.3,
+        1.499999999,
+        0.1
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "free",
+      "unit": 1,
+      "values": [
+        0.3,
+        1.499999999,
+        0.1
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "free",
+      "unit": 1000000000000,
+      "values": [
+        0.3,
+        0.3,
+        1.414213562e-12
+      ],
+      "accurate": false
+    },
+    {
+      "bounds": "lower",
+      "unit": 1e-12,
+      "values": [
+        0.3,
+        1.500014793,
+        0.09999975345
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "lower",
+      "unit": 1,
+      "values": [
+        0.3,
+        1.50001481,
+        0.09999994358
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "lower",
+      "unit": 1000000000000,
+      "values": [
+        0.3,
+        0.3,
+        1.414213562e-12
+      ],
+      "accurate": false
+    },
+    {
+      "bounds": "box",
+      "unit": 1e-12,
+      "values": [
+        0.3,
+        1.500002742,
+        0.09999998173
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "box",
+      "unit": 1,
+      "values": [
+        0.3,
+        1.500002742,
+        0.09999998173
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "box",
+      "unit": 1000000000000,
+      "values": [
+        0.3,
+        1.500002742,
+        0.09999998173
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "wide",
+      "unit": 1e-12,
+      "values": [
+        953.6740133,
+        1.500909286,
+        0.09998363606
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "wide",
+      "unit": 1,
+      "values": [
+        953.6740133,
+        1.500909286,
+        0.09998363606
+      ],
+      "accurate": true
+    },
+    {
+      "bounds": "wide",
+      "unit": 1000000000000,
+      "values": [
+        953.6740133,
+        1.500909286,
+        0.09998363606
+      ],
+      "accurate": true
+    }
+  ],
+  "misses": {
+    "base": 220,
+    "both": 76,
+    "scale10": 10,
+    "step": 5
+  }
+}

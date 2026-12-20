@@ -30,7 +30,7 @@
     <main class="wrap">
       <div class="subnav">
         <strong>Limits</strong><a aria-current="page" href="./">Basics</a
-        ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
+        ><a href="../scaling/">Scaling</a><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
         ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
       </div>
       <div class="heading">
@@ -174,11 +174,13 @@
       </div>
       <div class="takeaway">
         <p>
-          <b>Can one fix solve all four?</b> No. Better arithmetic preserves small values. Even with perfect
-          arithmetic, a smooth curve that turns at a bound still has a flat spot.
+          <b><a href="https://github.com/root-project/root/pull/24707">ROOT #24707</a></b>
+          improves <b>3</b> and part of <b>2</b>. On [0, 10⁹], HESSE now starts at the requested 1.5.
+          MIGRAD still starts at 953.67. The flat slope (<b>1</b>) and HESSE step sizes (<b>4</b>) are unchanged.
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/two-sided">Measured results ↗</a>
         </p>
         <p>
-          <b>For iminuit users</b> · Use meaningful units and only real limits. For positivity alone use
+          <b>For iminuit users</b> · Use <a href="../scaling/">meaningful units</a> and only real limits. For positivity alone use
           <code>(0, None)</code>. Near a limit, inspect the profile before trusting a symmetric error.
         </p>
         <p>

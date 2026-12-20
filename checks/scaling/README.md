@@ -49,3 +49,21 @@ Optional nonlinear transforms are a model choice. A log flux cannot express an e
 - With one lower limit and a unit of 10⁻¹², the [ROOT parent](https://github.com/root-project/root/commit/13fa4754e611b6dafe036acd253b5e841ea5b4d2) already recovers 1.5 and σ = 0.1. Its one-sided fix removes the deficit seen in the released Python wheel here.
 - With two limits [0, 10⁹], all six unit choices still make MIGRAD start at 953.674, even with #24707.
 - With free or lower-bounded X expressed as 10¹² times the flux, MIGRAD can mark 0.3 valid without approaching 1.5. [Two ROOT proposals and 2,160 additional fits](../../patches/root/scaling/) show when changing units, adjusting the initial inverse Hessian or preserving small positive curvature helps.
+
+## Regenerate the [Scaling page](https://christophdeil.com/minuit-checks/scaling/)
+
+Run from minuit-checks with uv, Node, CMake, Git, Bash and a C++17 compiler. The ROOT clone needs both public commits listed [here](../../patches/root/two-sided/). The committed measurements are from macOS arm64. Inspect any differences in the recorded counts and labels when updating them.
+
+```sh
+set -eu
+root="$HOME/code/oss/root"
+tasks="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
+mkdir -p "$tasks"
+out=$(mktemp -d "$tasks/scaling.XXXXXXXX")
+trap 'rm -r "$out"' EXIT
+uv run --python 3.13 checks/scaling/flux.py > "$out/flux"
+patches/root/two-sided/run.sh "$root" > "$out/builds"
+patches/root/scaling/run.sh "$root" > "$out/grid"
+node checks/scaling/record.mjs "$out/flux" "$out/builds" "$out/grid" > "$out/measurements.json"
+cp "$out/measurements.json" docs/scaling/
+```
