@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="architecture.css" />
+    <script type="module" src="architecture.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/">Limits</a>
+          <a href="../code/">Code &amp; tests</a>
+          <a href="../architecture/" aria-current="page">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Inside Minuit2 and iminuit</h1>
+        <a href="#path">Follow a fit</a><a href="#counts">Calls &amp; logging</a
+        ><a href="#changes">What to change</a>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/README.md"
+          >Reproduce ↗</a
+        >
+      </div>
+      <p class="intro">
+        <strong>How much of the C++ is machinery around the algorithms?</strong>
+        Numerical methods, including matrix algebra and FUMILI, occupy 59% of ROOT Minuit2 by line count.
+        Entry points and dispatch take 7%. The measurements favor targeted changes to diagnostics and state
+        handling over a rewrite.
+      </p>
+      <div class="pair" id="size">
+        <section>
+          <div class="heading">
+            <h2>Where the lines go</h2>
+            <div class="choices last" id="metric" role="group" aria-label="Lines to count">
+              <button aria-pressed="true" data-index="0">All lines</button>
+              <button aria-pressed="false" data-index="1">Code lines</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="layers" class="inset">
+              <p>Loading <a href="size.json">source counts</a>…</p>
+            </div>
+            <div id="tests" class="inset"></div>
+          </div>
+          <p class="note">
+            Select a layer to see its files. Each belongs to one main role. Code lines exclude blank lines,
+            comment-only lines and Python docstrings. The <a href="../code/">full inventory</a> includes tests
+            separately.
+          </p>
+        </section>
+        <section id="link">
+          <div class="heading">
+            <h2>What the linker selects</h2>
+            <a class="last" href="link.json">Object lists ↓</a>
+          </div>
+          <div class="box textblock">
+            <div id="members"></div>
+            <p>
+              A two-variable
+              <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/migrad.cpp"
+                >quadratic</a
+              >
+              already brings in HESSE and the line search. The Python extension adds eight objects for MINOS,
+              contours, SIMPLEX and scans. It supplies its own
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/printimpl.cpp"
+                >output function</a
+              >, dropping the standalone one. FUMILI and ROOT’s generic minimizer adapter stay out.
+            </p>
+            <p>
+              <strong>What if we remove one binding?</strong> Without
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/scan.cpp"
+                >_core.MnScan</a
+              >, executable code fell from 622,152 to 615,940 bytes, about 1%.
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L981-L987"
+                >Minuit.scan</a
+              >
+              searches a full Python grid.
+              <a href="https://github.com/root-project/root/issues/6862">C++ scans one axis at a time</a>. A
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/tests/test_core.py#L460-L469"
+                >direct test</a
+              >
+              uses the binding. Keep it unless the maintenance cost justifies a compatibility review.
+            </p>
+          </div>
+          <p class="note">
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/link.sh"
+              >Apple arm64 Release build</a
+            >. Archive members selected at link time can contain unused functions. Use a profiler to measure
+            runtime cost.
+          </p>
+        </section>
+      </div>
+      <p class="note">
+        Source counts use
+        <a
+          href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/CMakeLists.txt"
+          >ROOT 13fa475</a
+        >
+        and
+        <a
+          href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/CMakeLists.txt#L23-L34"
+          >iminuit 382dc9c</a
+        >. This development build statically links
+        <a
+          href="https://github.com/GooFit/Minuit2/blob/035820a70b41c3e29dafa1ea564b884b56ef0599/src/CMakeLists.txt"
+          >GooFit Minuit2 035820a</a
+        >
+        into <code>_core</code>. The ROOT snapshot includes later changes in
+        <a
+          href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnPosDef.cxx#L27-L52"
+          >matrix checks</a
+        >,
+        <a
+          href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/ScanBuilder.cxx#L22-L36"
+          >scan accounting</a
+        >
+        and <a href="../transforms/">limits</a>.
+      </p>
+      <details>
+        <summary>Why is the C++ tree larger than Fortran or Rust?</summary>
+        <p>
+          These are physical source lines at the <a href="../code/">four pinned snapshots</a>. Each project
+          draws its boundary in a different place.
+        </p>
+        <ul>
+          <li>
+            <b>Fortran · 7,734.</b> 63 routines and three includes. Shared
+            <a
+              href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/minuit/d506cm.inc"
+              >COMMON blocks</a
+            >
+            let many routines access the same state. C++ makes state ownership and parameter conversion
+            explicit.
+          </li>
+          <li>
+            <b>ROOT · 20,901.</b> Headers account for 8,396 lines. Some contain algorithms. A separate way to
+            group the same tree gives 2,810 lines for the FUMILI method and 2,454 for ROOT integration and
+            MPI. These serve other workloads beyond a standalone MIGRAD fit.
+          </li>
+          <li>
+            <b>Rust · 12,052.</b> The library occupies 10,256 lines, with another 1,787 for PyO3 and nine for
+            the Python package. Inline tests are counted separately.
+          </li>
+          <li>
+            <b>iminuit · 11,397.</b> This excludes the solver. Cost functions alone account for 2,704 lines,
+            formatting and widgets another 1,589. The C++ binding occupies 1,673 lines, comparable in scale to
+            the Rust binding.
+          </li>
+        </ul>
+        <p>
+          Comparing a source tree with a linked fit answers two different questions. For compatibility, first
+          look at who includes a header and which symbols a client uses. A small or rarely edited file can
+          still be important.
+        </p>
+      </details>
+      <details id="files">
+        <summary>Inspect the file assignments and counts</summary>
+        <p class="note">
+          Narrow the definition to search and derivatives, errors and matrix algebra, and the total falls to
+          8,738 physical lines (42%). The other numerical roles cover SIMPLEX, SCAN, combined search and
+          FUMILI. Expand a role to see its files, largest first.
+        </p>
+        <div class="choices" id="slices" role="group" aria-label="Source layer"></div>
+        <div id="roles"></div>
+      </details>
+
+      <div class="heading" id="path">
+        <h2>Follow a fit</h2>
+        <span>Pick an operation to follow the default route through the source.</span>
+        <div class="choices last" id="operation" role="group" aria-label="Fit operation">
+          <button aria-pressed="true">MIGRAD</button><button aria-pressed="false">HESSE</button>
+          <button aria-pressed="false">MINOS</button><button aria-pressed="false">Contours</button>
+        </div>
+      </div>
+      <div id="route" aria-live="polite"></div>
+      <div class="pair textblock">
+        <div class="box">
+          <h3>One evaluation, back to Python</h3>
+          <p>
+            <a
+              href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnFcn.cxx#L34-L65"
+              >MnFcnCaller</a
+            >
+            fills the external vector, retaining fixed values and converting changed coordinates through
+            <a
+              href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnUserTransformation.cxx#L93-L107"
+              >Int2ext</a
+            >. The bound
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/fcn.cpp#L78-L123"
+              >FCN</a
+            >
+            counts each call and passes floats, a NumPy array or a pointer to a compiled cost. Gradients,
+            diagonal second derivatives and Hessians have separate counters.
+          </p>
+          <p>
+            In the
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/probe.md"
+              >array probe</a
+            >
+            all 20 callback arrays owned their data. The first still held [0, 0] after the fit. Reusing one
+            buffer would change what callers can retain.
+          </p>
+        </div>
+        <div class="box">
+          <h3>What Python adds</h3>
+          <p>
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/cost.py#L725-L747"
+              >CostSum</a
+            >
+            matches shared names across models and rescales each contribution by its error definition.
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/util.py#L161-L259"
+              >Parameter views</a
+            >
+            expose values, errors, fixed flags and limits by name.
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L870-L886"
+              >Minuit.migrad</a
+            >
+            saves a result summary, rebuilds covariance and clears earlier asymmetric errors.
+          </p>
+          <p>
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minimize.py#L80-L102"
+              >iminuit.minimize</a
+            >
+            offers a SciPy-style entry to Minuit.
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L1356-L1379"
+              >Minuit.scipy</a
+            >
+            goes the other way and imports evaluation counts from SciPy.
+          </p>
+        </div>
+      </div>
+      <details id="derivatives">
+        <summary>Why does the solver need its own parameter and gradient types?</summary>
+        <div class="pair textblock">
+          <div>
+            <h3>Values in two coordinate systems</h3>
+            <p>
+              For external parameters (x, c, y) with c fixed, a search step has two components. The callback
+              still receives three. For bounded y = T(u), the internal slope is ∂F/∂u = (∂F/∂y) T′(u).
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/AnalyticalGradientCalculator.cxx#L23-L42"
+                >The gradient adapter</a
+              >
+              selects the free components and applies the derivative. The
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/tests/test_analytical_derivatives.py#L54-L71"
+                >fixed-parameter test</a
+              >
+              checks the covariance.
+            </p>
+          </div>
+          <div>
+            <h3>Which interface should stay?</h3>
+            <p>
+              Keep the ordered vector contract of
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/FCNBase.h#L40-L84"
+                >FCNBase</a
+              >. Existing C++ subclasses override it and
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/fcn.hpp#L17-L30"
+                >iminuit</a
+              >
+              implements it too. A private helper could share the free-index mapping between derivatives and
+              covariance. Verify the Jacobian and the second derivative of the transform with a
+              <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/parity">bounded quadratic</a>.
+            </p>
+          </div>
+        </div>
+      </details>
+      <details id="contracts">
+        <summary>Where do ROOT and the Python binding deliberately differ?</summary>
+        <div class="pair textblock">
+          <div>
+            <h3>HESSE after a fit</h3>
+            <p>
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnHesse.cxx#L74-L82"
+                >C++</a
+              >
+              continues from the last function count. The
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/hesse.cpp#L11-L29"
+                >binding</a
+              >
+              starts a fresh local count and updates the minimum after checking the revised distance to
+              minimum and the call budget. Simply switching to the higher-level overload would change that
+              policy.
+            </p>
+            <p>
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/functionminimum.cpp#L25-L35"
+                >hesse_failed</a
+              >
+              infers failure from covariance flags. A separate reason obtained from
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MinimumError.h#L78-L92"
+                >MinimumError</a
+              >
+              could distinguish an inversion failure from exhausted calls while keeping this boolean. See the
+              <a href="https://github.com/scikit-hep/iminuit/issues/746">validity discussion</a>.
+            </p>
+          </div>
+          <div>
+            <h3>Scan and print</h3>
+            <p>
+              In <a href="https://github.com/root-project/root/pull/24612">ROOT #24612</a>, a scan ran 83
+              evaluations and reported one. The fix routes external coordinates through the existing
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/ScanBuilder.cxx#L22-L36"
+                >counted entry</a
+              >. It changes C++ scan accounting. The Python grid takes its own path.
+            </p>
+            <p>
+              <a href="https://github.com/root-project/root/pull/6705">ROOT logging</a> supports runtime
+              verbosity. ROOT and iminuit each provide a message destination. Their trace-level fixes were
+              separate (<a href="https://github.com/root-project/root/pull/24423">ROOT #24423</a>,
+              <a href="https://github.com/scikit-hep/iminuit/pull/1208">iminuit #1208</a>).
+            </p>
+          </div>
+        </div>
+      </details>
+      <details id="classes">
+        <summary>Which C++ interfaces have more than one implementation?</summary>
+        <p class="note">
+          Public, direct subclasses in the Minuit2 headers. Follow a name to inspect its implementation.
+          Several classes implement the same protocol, even if a given fit sees only one.
+        </p>
+        <div class="scroll">
+          <table>
+            <tbody id="branches"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          The
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/Minuit2Minimizer.cxx#L112-L133"
+            >ROOT adapter</a
+          >
+          chooses a minimizer at runtime.
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MnMigrad.h#L32-L52"
+            >MnMigrad</a
+          >
+          fixes that choice for a C++ caller.
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/VariableMetricMinimizer.h#L33-L53"
+            >VariableMetricMinimizer</a
+          >
+          supplies the seed and builder.
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MnUserFcn.h"
+            >MnUserFcn</a
+          >
+          is just an alias.
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/FCNGradientBase.h#L21-L29"
+            >FCNGradientBase</a
+          >
+          only promises a gradient. Both small headers preserve existing source code.
+        </p>
+      </details>
+
+      <div class="heading" id="counts">
+        <h2>Why 183 calls can appear as 46</h2>
+        <span>F = (x − 1)² + (y − 2)², analytic gradient, start (0, 0).</span>
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/probe.md" class="last"
+          >Probe and results ↗</a
+        >
+      </div>
+      <div class="pair textblock">
+        <div>
+          <div class="scroll">
+            <table class="numbers" id="work">
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>New calls</th>
+                  <th>m.nfcn</th>
+                  <th>m.fmin.nfcn</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>MIGRAD</th>
+                  <td>24</td>
+                  <td>24</td>
+                  <td>24</td>
+                </tr>
+                <tr>
+                  <th>HESSE</th>
+                  <td>10</td>
+                  <td>34</td>
+                  <td>34</td>
+                </tr>
+                <tr>
+                  <th>MINOS(x)</th>
+                  <td>12</td>
+                  <td>46</td>
+                  <td>46</td>
+                </tr>
+                <tr>
+                  <th>
+                    <a
+                      href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L1921-L1939"
+                      >profile</a
+                    >
+                    · 7
+                  </th>
+                  <td>7</td>
+                  <td>53</td>
+                  <td>46</td>
+                </tr>
+                <tr>
+                  <th>
+                    <a
+                      href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L1811-L1834"
+                      >mnprofile</a
+                    >
+                    · 7
+                  </th>
+                  <td>42</td>
+                  <td>95</td>
+                  <td>46</td>
+                </tr>
+                <tr>
+                  <th>
+                    <a
+                      href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L2254-L2266"
+                      >mncontour</a
+                    >
+                    · 8
+                  </th>
+                  <td>88</td>
+                  <td>183</td>
+                  <td>46</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            One sequence per build. iminuit 2.33.0 and 382dc9c agreed on macOS arm64. Counts can vary by
+            build.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Which number answers my question?</h3>
+          <p>
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L502-L519"
+              >m.nfcn</a
+            >
+            matched every cost callback.
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L1726-L1731"
+              >MINOS updates the fit summary</a
+            >. Profiles and contours leave it alone. For one operation take the difference in
+            <code>m.nfcn</code>. MINOS also reports 12 in <code>m.merrors["x"].nfcn</code>. Gradient calls
+            finished at 2 in <code>m.ngrad</code> and 1 in the summary.
+          </p>
+          <h3>Who hears the messages?</h3>
+          <p>
+            Setting one fit’s
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L240-L260"
+              >print_level</a
+            >
+            to 2 also set another’s to 2 on that thread. A fresh worker saw 0.
+            <a
+              href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnPrint.cxx#L72-L85"
+              >MnPrint</a
+            >
+            keeps level and prefix stack per thread, while filters are shared.
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/printimpl.cpp"
+              >pybind11::print</a
+            >
+            reached redirected Python stdout. Notebook display of the returned object is
+            <a href="https://github.com/scikit-hep/iminuit/issues/898">separate</a>.
+          </p>
+        </div>
+      </div>
+
+      <div class="heading" id="changes">
+        <h2>What to change first</h2>
+        <span
+          >Proposals in priority order. <a href="../history/#reports">Explore recurring requests →</a></span
+        >
+      </div>
+      <div class="scroll">
+        <table class="advice">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Smallest useful change</th>
+              <th>Compatibility check</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>1 · Profile results</th>
+              <td>
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnContours.cxx#L332-L341"
+                  >MnContours</a
+                >
+                can return fewer points. The
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/contours.cpp#L13-L20"
+                  >binding</a
+                >
+                drops the count of evaluations and
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L2261-L2267"
+                  >Python closes the curve</a
+                >. Report incomplete results before interpolation.
+                <a href="../issues/#smoothing">Check that smoothing respects limits</a> and expose counts
+                through optional diagnostics.
+              </td>
+              <td>
+                Keep the array shape convention. Test a partial contour and reprofile every vertex. On the
+                <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/probe.md"
+                  >unit circle</a
+                >
+                24 of 64 default vertices miss the cost target by over 1%. The experimental path passes here
+                but costs 4,096 calls versus 1,052.
+              </td>
+            </tr>
+            <tr>
+              <th>2 · Accounting</th>
+              <td>
+                <a href="https://github.com/scikit-hep/iminuit/pull/1302">#1302</a> refreshed MINOS derivative
+                counts. Document totals, per-operation counts and the fit summary together. Centralize the
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L1726-L1731"
+                  >counter refresh</a
+                >
+                for fit-changing operations. See
+                <a href="https://github.com/scikit-hep/iminuit/issues/75">#75</a> and
+                <a href="https://github.com/scikit-hep/iminuit/issues/713">#713</a>.
+              </td>
+              <td>
+                Keep existing field meanings. Assert callback deltas across retries, profile scans, all-fixed
+                fits and reset. Check
+                <a href="https://github.com/scikit-hep/iminuit/issues/1008">call limits</a> separately from
+                convergence.
+              </td>
+            </tr>
+            <tr>
+              <th>3 · Logging</th>
+              <td>
+                Correct the thread scope in the docs. Offer a temporary level that restores the prior level on
+                exit. Use
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MinimumBuilder.h#L40-L52"
+                  >iteration traces</a
+                >
+                for structured progress. See
+                <a href="https://github.com/root-project/root/issues/6421">ROOT #6421</a> and
+                <a href="https://github.com/scikit-hep/iminuit/issues/55">iminuit #55</a>.
+              </td>
+              <td>
+                Keep output quiet by default. Exercise nested fits, exceptions and worker threads. Retain the
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/print.cpp#L10-L20"
+                  >short-lived C++ prefix</a
+                >
+                so object destruction order in Python stays harmless.
+              </td>
+            </tr>
+            <tr>
+              <th>4 · Persistence</th>
+              <td>
+                Replace the
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/usertransformation.cpp#L79-L98"
+                  >pickle layout copy</a
+                >
+                with a checked restore function in Minuit2. It could reconstruct the parameter map, precision
+                and cache without reproducing
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MnUserTransformation.h#L150-L161"
+                  >private fields</a
+                >
+                in the binding.
+              </td>
+              <td>
+                Read old four-part tuples. Round-trip a bounded fit with an interleaved fixed parameter,
+                custom precision and a resumed fit. Keep Python’s
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/usercovariance.cpp#L19-L24"
+                  >length</a
+                >
+                and
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/userparameterstate.cpp#L30-L36"
+                  >index checks</a
+                >
+                in release builds.
+              </td>
+            </tr>
+            <tr>
+              <th>5 · Numerical code</th>
+              <td>
+                Isolate packed-matrix indexing behind a private helper. Build on
+                <a href="https://github.com/root-project/root/pull/23917">ROOT #23917</a> and preserve
+                operation order. Compare against the current
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnPosDef.cxx#L27-L60"
+                  >shifted Cholesky check</a
+                >
+                and eigenvalue fallback. Keep the
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/MnMatrix.h#L431-L465"
+                  >matrix interface</a
+                >.
+              </td>
+              <td>
+                Measure small and large fits, nearly singular matrices and bounded variables. Compare accepted
+                steps, covariance, distance to minimum and status flags.
+                <a href="../limits/#hesse">Wide limits</a> can leave the minimum right and the uncertainty
+                wrong.
+              </td>
+            </tr>
+            <tr>
+              <th>6 · Model gradients</th>
+              <td>
+                Review <a href="https://github.com/scikit-hep/iminuit/pull/1307">iminuit #1307</a>, which
+                implements <a href="https://github.com/scikit-hep/iminuit/issues/1243">#1243</a> for histogram
+                yields. At the
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/cost.py#L1896-L1909"
+                  >measured revision</a
+                >, <code>Template</code> provides no gradient.
+              </td>
+              <td>
+                Compare with central differences on weighted and masked bins. Check the
+                <a
+                  href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/cost.py#L733-L747"
+                  >combined objective</a
+                >
+                and keep the numerical fallback for mixed callable models and negative observed bins.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>What can modern C++ simplify without breaking users?</summary>
+        <p>
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/VariableMetricBuilder.h#L37-L47"
+            >VariableMetricBuilder</a
+          >
+          can use <code>std::make_unique</code> for either update rule without changing the member type. Move
+          repeated decisions into private functions and preserve exported symbols, object layouts and virtual
+          method order. Rebuild a representative downstream client and test an already compiled one against
+          the changed shared library.
+        </p>
+        <p>
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/FunctionMinimum.h#L62-L82"
+            >FunctionMinimum::Add</a
+          >
+          updates shared state and refreshes the external parameter view. Replacing the
+          <a
+            href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/inc/Minuit2/FunctionMinimum.h#L113-L124"
+            >shared pointer</a
+          >
+          with value storage would change copy behavior. Measure allocations first and preserve aliasing in a
+          copy-and-update test.
+        </p>
+      </details>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a>
+      <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/README.md"
+        >Methods &amp; source ↗</a
+      >
+    </footer>
+  </body>
+</html>

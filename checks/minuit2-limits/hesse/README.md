@@ -66,3 +66,25 @@ two-sided parameter on the principal branch, a smooth noiseless objective
 and a known interior minimum. Smaller steps can amplify noise or round
 to identical points. The 1% choice illustrates the effect and has no
 general optimality guarantee.
+
+## Does the smaller step generalize?
+
+```sh
+checks/minuit2-limits/hesse/run.sh /path/to/root --stress > docs/limits/stress.tsv
+```
+
+[stress.cpp](stress.cpp) calls HESSE at the known minimum. Compare the narrow conversion alone with that conversion plus the two step changes. Only the two-sided transform on its principal branch gets the experimental cap. It affects the first trial and lower floor. HESSE can still adapt later steps. No solver in the browser has these changes. The [50 recorded cases](../../../docs/limits/stress.tsv) use the same ROOT pin, macOS arm64 and Apple Clang 21 as the original test. A zero in the upper column denotes an unbounded control.
+
+Set d = x − 1.5. With Up = 1 the smooth reference profile d² has uncertainty 1.
+
+| Case | Cost or setting | Why |
+|---|---|---|
+| smooth | d² | Check the original one-dimensional example. |
+| correlated | d² + (y − 2d)² | Minimizing over y leaves d². Recovering it from local curvature needs the mixed x,y derivative. |
+| central | Same cost with [central differences for mixed derivatives](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnHesse.cxx#L348-L370) | Change only this option on the default strategy. Four evaluations replace one for the mixed term. |
+| offset | 10⁶ + d² | A constant leaves the exact curvature unchanged. Minuit2 uses the absolute cost to choose step sizes. |
+| rounded | d² rounded to 0.001 | A deterministic test for limited cost precision. Local curvature of the staircase is undefined at jumps and zero on plateaus. Compare with the smooth underlying scale only. |
+
+At b = 10¹⁴ the smaller step changes the correlated result from 3.66048 to 1.02061. With the step change and symmetric mixed derivatives it is 0.99994, at 22 calls versus 19. Changing only the mixed derivative gives 0.28074. In the rounded example the small-step result is 0.94868. All cases report a valid state and a covariance. These flags describe the numerical result, and cannot establish the uncertainty is close to the expected scale.
+
+A useful next test would compare more than one step size, check that model values actually straddle the centre, and require the cost change to rise above the model's evaluation noise. If no such step exists, report that limitation. A fixed percentage alone is insufficient.

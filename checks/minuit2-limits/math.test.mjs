@@ -76,3 +76,52 @@ if (process.env.NATIVE_REPLAY) {
     }
   })
 }
+
+test('the tutorial distinguishes a true boundary minimum from a flat transformed slope', async () => {
+  const { cases, sample, lossExample } = await import('../../docs/transforms/example.mjs')
+  for (const model of cases) {
+    for (const u of [-1.4, 0, 1.3]) {
+      const cost = (t) => sample(model, t, 2).cost
+      const numerical = (cost(u + 1e-5) - cost(u - 1e-5)) / 2e-5
+      assert.ok(Math.abs(sample(model, u, 2).internal - numerical) < 1e-8)
+    }
+    if (model.edge === null) continue
+    for (const t of [2, model.outside]) {
+      const edge = sample(model, model.edge, t)
+      assert.equal(Math.abs(edge.physical), 4)
+      assert.equal(Math.abs(edge.internal), 0)
+      for (const delta of [-0.01, 0.01])
+        assert.equal(sample(model, model.edge + delta, t).cost < edge.cost, t === 2)
+    }
+  }
+  const { naive, stable } = lossExample(-9)
+  assert.equal(naive, 0)
+  assert.ok(Math.abs(stable - 5e-19) < 1e-33)
+})
+
+test('the recorded HESSE comparisons include controls and distinguish the mixed derivative', () => {
+  const text = readFileSync(new URL('../../docs/limits/stress.tsv', import.meta.url), 'utf8')
+  const rows = text
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((l) => l.split('\t'))
+  assert.equal(rows.length, 50)
+  function error(variant, mode, b) {
+    const hits = rows.filter(([v, m, upper]) => v === variant && m === mode && Number(upper) === b)
+    assert.equal(hits.length, 1)
+    assert.deepEqual(hits[0].slice(4, 6), ['1', '1'])
+    return Number(hits[0][3])
+  }
+  for (const mode of ['smooth', 'correlated', 'central', 'offset', 'rounded']) {
+    for (const b of [0, 1e9, 1e12, 1e14, 1e16]) {
+      const orig = error('narrow', mode, b),
+        capped = error('step', mode, b)
+      if (!b) assert.equal(capped, orig)
+    }
+  }
+  assert.ok(error('narrow', 'correlated', 1e14) > 3)
+  assert.ok(error('step', 'correlated', 1e14) > 1.02)
+  assert.ok(Math.abs(error('step', 'central', 1e14) - 1) < 1e-4)
+  assert.ok(error('step', 'rounded', 1e14) < 0.95)
+})

@@ -118,9 +118,11 @@ evaluations land to the right of the minimum. The reported error is 0.54737
 and the state is valid.
 
 The [isolated step experiment](checks/minuit2-limits/hesse/) limits both
-the initial step and its floor. This gives 0.99999 here. The test only covers
-one smooth quadratic. Before considering a general change, test noisy
-objectives, multiple parameters, both endpoints and custom precision.
+the initial step and its floor. This gives 0.99999 here. In the [extended comparison](https://christophdeil.com/minuit-checks/limits/#steps)
+at 10¹⁴ the result for a correlated pair is 1.02061. Enabling symmetric mixed
+derivatives as well gives 0.99994. A cost rounded to 0.001 gives 0.94868.
+The [50 native runs](docs/limits/stress.tsv) show why a fixed percentage
+needs more testing with noise, both endpoints and custom precision.
 Keep this investigation separate from the conversion patch.
 
 ## Open points

@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 # Run with a local ROOT clone and write hesse.json to standard output.
 set -euo pipefail
-root=${1:?Usage: run.sh /path/to/root [--diagnostic]}
+root=${1:?Usage: run.sh /path/to/root [--diagnostic|--stress]}
 variants=(stock narrow)
-if [[ ${2:-} == --diagnostic ]]; then variants+=(floor step); fi
+case ${2:-} in
+    --diagnostic) variants+=(floor step) ;;
+    --stress)
+        variants=(narrow floor step)
+        printf 'variant\tcase\tupper_or_zero_if_free\terror_x\tvalid\tcovariance\tcalls\n'
+        ;;
+    "") ;;
+    *) echo "Unknown option: $2" >&2; exit 2 ;;
+esac
 commit=13fa4754e611b6dafe036acd253b5e841ea5b4d2
 here=$(cd "$(dirname "$0")" && pwd)
 base=${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks
@@ -23,12 +31,20 @@ for variant in "${variants[@]}"; do
         narrow) patch -p1 < "$here/../narrow.diff" >&2 ;;
         floor|step) patch -p1 < "$here/$variant.diff" >&2 ;;
     esac
+    if [[ ${2:-} == --stress && $variant == floor ]]; then continue; fi
     cmake --build build --parallel 4 --target Minuit2 >&2
+    example=hesse
+    if [[ ${2:-} == --stress ]]; then example=stress; fi
     "$CXX" -std=c++17 -O3 -DNDEBUG -DMATHCORE_STANDALONE -DROOT_Math_VecTypes \
         -Imath/minuit2/inc -Imath/mathcore/inc -Icore/foundation/inc \
-        -DSTOCK="$stock" "$here/hesse.cpp" build/lib/libMinuit2{,Math}.a -o hesse
-    ./hesse > "$variant.txt"
+        -DSTOCK="$stock" "$here/$example.cpp" build/lib/libMinuit2{,Math}.a -o "$example"
+    if [[ $example == stress ]]; then
+        ./stress | awk -v label="$variant" '{print label "\t" $0}'
+    else
+        ./hesse > "$variant.txt"
+    fi
 done
+if [[ ${2:-} == --stress ]]; then exit 0; fi
 python3 - "$commit" "$("$CXX" --version | head -n 1)" <<'PY'
 import json
 import platform

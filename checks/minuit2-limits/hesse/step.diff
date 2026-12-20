@@ -1,7 +1,7 @@
 --- a/math/minuit2/src/MnHesse.cxx
 +++ b/math/minuit2/src/MnHesse.cxx
-@@ -225,4 +225,5 @@
-       if (cap > 0.) {
+@@ -226,4 +226,5 @@
+       if (param.HasLowerLimit() && param.HasUpperLimit() && cap > 0.) {
           dmin = std::min(cap, dmin);
 +         d = std::min(cap, d);
        }

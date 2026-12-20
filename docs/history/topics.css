@@ -1,0 +1,67 @@
+#years {
+  border-spacing: 2px;
+  border-collapse: separate;
+}
+#years th,
+#years td {
+  padding: 1px 5px;
+  text-align: center;
+  border: 0;
+  font-size: 12px;
+}
+#years tbody th,
+#years thead th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #fff;
+  white-space: nowrap;
+  min-width: 145px;
+}
+#years td {
+  min-width: 28px;
+  background: #f4f7f5;
+}
+#years tr:has([aria-pressed='true']) th {
+  background: var(--tint);
+}
+#years .cell {
+  padding: 2px;
+  font-size: 12px;
+  min-height: 23px;
+}
+#threads tr > td:nth-child(-n + 2) {
+  white-space: nowrap;
+}
+#threads td {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+#thread-scroll {
+  max-height: 184px;
+  overflow: auto;
+}
+.report-detail {
+  display: grid;
+  grid-template-columns: 1fr 2.4fr;
+  gap: 12px;
+  margin: 9px 0;
+}
+@media (max-width: 740px) {
+  .report-detail {
+    grid-template-columns: 1fr;
+  }
+  #threads tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 5px;
+    border-bottom: 1px solid var(--line);
+  }
+  #threads td {
+    padding: 1px 5px;
+    border: 0;
+  }
+  #threads td:last-child {
+    grid-column: span 2;
+  }
+}

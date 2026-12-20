@@ -6,7 +6,10 @@
 |---|---|
 | [Algorithms](https://christophdeil.com/minuit-checks/) | How do MIGRAD and SIMPLEX search? What do HESSE and MINOS measure after MIGRAD? |
 | [Code & tests](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
-| [Limits](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
+| [Limits from scratch](https://christophdeil.com/minuit-checks/transforms/) | Why does MINUIT use a sine or a square root? Why does a slope disappear? |
+| [Architecture](https://christophdeil.com/minuit-checks/architecture/) | Which C++ components reach a fit? How does Python call them? What could be simpler? |
+| [History](https://christophdeil.com/minuit-checks/history/) | Who changed which components? Which requests recur? |
+| [Numerical checks](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
 | [Bounded fits](https://christophdeil.com/minuit-checks/limits/#compare) | Where do MIGRAD, Basin and SciPy first evaluate the function? How far from the exact solution do they stop? |
 | [Checks](https://christophdeil.com/minuit-checks/checks/) | Does each browser build agree with its own native reference? |
 | [Issues](https://christophdeil.com/minuit-checks/issues/) | Which contour points miss the target? How can the 51 Peg b plot disagree with a good fit? |
@@ -17,7 +20,7 @@
 
 - **Live WebAssembly.** [GooFit Minuit2](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [CERNLIB Fortran 96.03](checks/wasm/fortran) run locally in the browser. The Fortran build uses f2c. JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
 - **Optional Python.** [iminuit 2.33.0](docs/wasm/fit.py) runs from its PyPI wheel. [SciPy 1.18.0](docs/wasm/bounds.py) shares the Pyodide runtime. Loading them contacts jsDelivr and PyPI. The separate [Basin](checks/wasm/basin) comparison uses compiled Rust.
-- **Illustrations.** The two [parameter plots](docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
+- **Illustrations.** The [introduction](docs/transforms/example.mjs) and [round-trip plots](docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
 - **Verification.** At the default start the [checks](docs/checks/compare.js) compare call counts and validity exactly, fitted quantities within 1e−10 absolute and limit conversions within 1e−10 relative. They recompute the objective at every call. Agreement can reproduce a bug. The bounded fits also show the error against the exact constrained solution. Solver stopping rules differ.
 
 ## Reproduce the checks
@@ -47,15 +50,22 @@ export NODE_PATH="$cache/node_modules"
 node "$NODE_PATH/playwright-core/cli.js" install chromium
 node checks/wasm/browser.cjs chromium
 node checks/wasm/issues.cjs chromium
+node checks/wasm/audit.cjs chromium
 ```
 
 Substitute `webkit` or `firefox` in the install and test commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.
 
 ### Standalone issue examples
 
+[Follow-ups and public upstream discussions](checks/README.md) · [History sources](checks/history/) · [Architecture measurements](checks/architecture/)
+
 | Question | How to reproduce |
 |---|---|
+| Derivatives away from the minimum | [Run the Rust reference suite and one additional check against two C++ versions](checks/parity/) |
+| Bounded MINOS, covariance and contour levels | [Compare three Rust Python wheels and iminuit](checks/bindings/) |
+| Python calls, logging and contour algorithms | [Run the pybind11 probe](checks/architecture/probe.md) |
 | Wide limits and HESSE | [Build the ROOT baseline, narrow conversion and diagnostic step variants](checks/minuit2-limits/hesse/) |
+| Smoothing a bounded contour | [Reproduce the overshoot in iminuit](checks/profiles/#can-smoothing-take-a-contour-outside-the-box) |
 | Contours with a nuisance parameter | [Compare ROOT, GooFit, released Rust and the astronomy proposal](checks/profiles/) |
 | Sampling a radial velocity curve | [JavaScript with the 51 Peg b parameters](docs/issues/numeric.mjs) and [input sources](https://christophdeil.com/minuit-checks/issues/#astronomy) |
 | Lazy import timings and public API | [Compare the parent, initializer-only variant and proposed Python changes](checks/imports/) |

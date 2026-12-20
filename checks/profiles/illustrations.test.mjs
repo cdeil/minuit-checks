@@ -45,3 +45,29 @@ test('recorded HESSE calls bracket the center at 1e12, fold over at 1e14', () =>
     if (upper === 1e14) assert.equal(narrow.error.toFixed(5), '0.54737')
   }
 })
+
+test('only interpolation overshoots the 0.75 box, although it fits the unbounded arc well', () => {
+  const cases = read('issues/boxes.json')
+  assert.deepEqual(
+    cases.map((c) => c.bound),
+    [0.25, 0.75, 1.5],
+  )
+  for (const [i, { bound, raw, cubic, stats }] of cases.entries()) {
+    assert.equal(raw.length, [5, 17, 17][i])
+    assert.equal(cubic.length, 201)
+    for (const [mode, points] of [
+      ['cubic', cubic],
+      ['raw', raw],
+    ]) {
+      const peak = points.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))
+      assert.equal(Math.max(...peak), stats[mode].peak)
+      assert.equal(peak.filter((n) => n > bound + 1e-9).length, stats[mode].outside)
+      assert.deepEqual(points[0], points.at(-1))
+    }
+    assert.equal(stats.cubic.outside, [0, 114, 0][i])
+    assert.equal(stats.linear.outside, 0)
+    assert.equal(stats.raw.outside, 0)
+  }
+  assert.ok(cases[1].stats.linear.deviation < cases[1].stats.cubic.deviation)
+  assert.ok(cases[2].stats.linear.deviation > cases[2].stats.cubic.deviation)
+})

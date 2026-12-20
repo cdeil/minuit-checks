@@ -56,6 +56,8 @@ function updateJump() {
   $('upper').textContent = 'b = ' + width.toExponential(3)
   $('stock').textContent = fmt(old)
   $('fixed').textContent = fmt(fix)
+  const raw = (width / 2) * (1 + Math.sin(Math.asin(3 / width - 1)))
+  $('unguarded').textContent = raw.toPrecision(14)
   $('width').textContent = fmt(width * fraction)
   $('explain').textContent = moved
     ? `1.5 is inside the guard band. Every value this close to zero gets the same angle and returns as ${fmt(old)}. The narrow fix keeps the distance.`

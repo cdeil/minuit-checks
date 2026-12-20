@@ -1,0 +1,197 @@
+.intro {
+  max-width: 103ch;
+}
+#layers button,
+#tests button {
+  display: block;
+  width: 100%;
+  border: none;
+  padding: 0;
+  color: var(--green);
+  text-align: left;
+}
+#layers button:hover,
+#tests button:hover {
+  text-decoration: underline;
+}
+#tests {
+  border-top: 1px solid var(--line);
+}
+.measure {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 121px 1fr 54px;
+  min-height: 27px;
+  gap: 8px;
+  font-size: 13px;
+}
+.measure b {
+  text-align: right;
+  font: 600 13px var(--mono);
+  color: var(--ink);
+}
+.track,
+.stack {
+  display: flex;
+  background: #eaf0ec;
+  height: 10px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.split {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.stack {
+  height: 15px;
+  gap: 2px;
+}
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 9px 0 4px;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend div {
+  padding-left: 7px;
+  border-left: 3px solid var(--key);
+}
+.legend strong {
+  display: block;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#members {
+  margin-bottom: 9px;
+}
+#members .measure {
+  grid-template-columns: 121px 1fr 22px;
+}
+#roles .measure {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 248px) 1fr 56px;
+  width: calc(100% - 25px);
+  vertical-align: middle;
+}
+#roles details {
+  margin-top: 6px;
+  padding: 4px 10px;
+}
+.parts {
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+#route {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  background: var(--tint);
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+#route section {
+  padding: 12px 13px;
+  font-size: 13px;
+}
+#route section + section {
+  border-left: 1px solid var(--line);
+}
+#route h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+#route h3 span {
+  color: var(--muted);
+  font: 600 12px var(--mono);
+  margin-right: 4px;
+}
+#branches a,
+#route a {
+  overflow-wrap: anywhere;
+}
+.box p + h3 {
+  margin-top: 12px;
+}
+#work td:nth-child(3),
+#work td:nth-child(4) {
+  font-family: var(--mono);
+}
+#work tr:nth-child(n + 4) td:nth-child(3) {
+  background: var(--tint);
+  font-weight: 650;
+}
+.advice th:first-child {
+  min-width: 146px;
+}
+.advice td {
+  width: 43%;
+}
+@media (max-width: 950px) {
+  #route {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #route section:nth-child(odd) {
+    border-left: 0;
+  }
+  #route section:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 620px) {
+  #route {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #route section + section {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  #roles .measure {
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+  #roles .track {
+    display: none;
+  }
+  #branches a {
+    overflow-wrap: normal;
+  }
+  .advice,
+  .advice tbody,
+  .advice tr,
+  .advice td,
+  .advice th {
+    display: block;
+    width: auto;
+  }
+  .advice thead {
+    display: none;
+  }
+  .advice tr {
+    padding: 6px;
+  }
+  .advice tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .advice tr > * {
+    border: 0;
+    padding: 4px 8px;
+  }
+  .advice td:last-child {
+    color: var(--muted);
+  }
+}
+#contracts h3,
+#derivatives h3 {
+  margin-bottom: 5px;
+}
+#work :is(th, td) {
+  padding-inline: 8px;
+}
+@media (max-width: 470px) {
+  #work :is(th, td) {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}

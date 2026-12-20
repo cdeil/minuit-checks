@@ -69,3 +69,60 @@ async function start() {
 start().catch(() => {
   byId('probe-note').textContent = 'Cannot load the recorded HESSE calls. Serve this site over HTTP.'
 })
+
+// Show the actual ROOT stress runs alongside the corresponding one-dimensional probes.
+async function stressTable() {
+  const raw = await (await fetch('stress.tsv')).text()
+  const rows = raw
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((line) => {
+      const [variant, mode, bound, error, valid, covariance, calls] = line.split('\t')
+      return {
+        variant,
+        mode,
+        bound: Number(bound),
+        error: Number(error),
+        valid: valid === '1',
+        covariance: covariance === '1',
+        calls,
+      }
+    })
+  if (rows.length !== 50 || rows.some((r) => !r.valid || !r.covariance || !Number.isFinite(r.error)))
+    throw Error('Unexpected stress table')
+  const labels = {
+    smooth: 'Parabola',
+    correlated: 'Correlated pair',
+    central: 'Pair · symmetric steps',
+    offset: 'Parabola + 10⁶',
+    rounded: 'Cost rounded to 0.001',
+  }
+  const select = byId('stress-upper')
+  function render() {
+    const b = Number(select.value)
+    const body = byId('stress-rows')
+    body.replaceChildren()
+    for (const [mode, label] of Object.entries(labels)) {
+      const row = body.insertRow()
+      const th = document.createElement('th')
+      th.textContent = label
+      row.append(th)
+      const pair = ['narrow', 'step'].map((variant) =>
+        rows.find((r) => r.bound === b && r.mode === mode && r.variant === variant),
+      )
+      for (const r of pair) {
+        const td = row.insertCell()
+        td.textContent = r.error.toFixed(5)
+        if (Math.abs(r.error - 1) > 0.01) td.classList.add('hot')
+      }
+      row.insertCell().textContent = pair.map((r) => r.calls).join(' → ')
+    }
+  }
+  select.onchange = render
+  render()
+}
+stressTable().catch(() => {
+  byId('stress-note').textContent =
+    'Could not load stress.tsv. Open the recorded table to inspect the measurements.'
+})

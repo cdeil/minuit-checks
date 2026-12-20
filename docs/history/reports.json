@@ -1,0 +1,571 @@
+{
+ "asOf": "2026-12-20",
+ "repos": [
+  "scikit-hep/iminuit",
+  "root-project/root"
+ ],
+ "totals": [
+  363,
+  69
+ ],
+ "topics": [
+  {
+   "name": "Limits",
+   "note": "Early questions concern how to specify limits. Later reports distinguish a displaced start, a parameter at its bound and uncertainty near a bound. Test all three.",
+   "issues": [
+    [
+     "2013-05-21",
+     0,
+     94,
+     "Minuit crashes on invalid limits"
+    ],
+    [
+     "2013-07-31",
+     0,
+     96,
+     "Allow one-sided parameter limits via `limit_x = (None, 10.)`"
+    ],
+    [
+     "2014-01-13",
+     0,
+     112,
+     "Lower limit not set"
+    ],
+    [
+     "2019-10-09",
+     0,
+     358,
+     "MINOS upper limit doesn't make sense with \"hard\" boundary at 0"
+    ],
+    [
+     "2019-11-08",
+     0,
+     366,
+     "How to communicate variable-limits which depend on each other?"
+    ],
+    [
+     "2020-07-09",
+     0,
+     449,
+     "Add warning flag in fmin object to signal a parameter being at limit"
+    ],
+    [
+     "2020-09-18",
+     0,
+     483,
+     "Parameters at limit not recognized"
+    ],
+    [
+     "2020-11-10",
+     0,
+     517,
+     "Add limit property"
+    ],
+    [
+     "2020-11-17",
+     0,
+     528,
+     "check Minos limits"
+    ],
+    [
+     "2025-04-23",
+     0,
+     1088,
+     "show with yellow color if a parameter is at limit, in jupyter"
+    ],
+    [
+     "2025-08-26",
+     0,
+     1106,
+     "Upper limits of 100663294.6 or higher increase start value to a minimal value, starting with approx. 96"
+    ],
+    [
+     "2026-07-01",
+     0,
+     1142,
+     "Unreliable error estimates from Hesse for parameters pinned near bounds despite passing covariance diagnostics"
+    ]
+   ]
+  },
+  {
+   "name": "Derivatives",
+   "note": "The questions shift from accepting a gradient to using second derivatives correctly. Exercise partial derivative inputs, a fixed parameter and points away from the minimum.",
+   "issues": [
+    [
+     "2014-11-03",
+     0,
+     125,
+     "Wrap FCNGradientBase"
+    ],
+    [
+     "2015-02-20",
+     0,
+     140,
+     "Analytical gradient"
+    ],
+    [
+     "2015-12-16",
+     0,
+     175,
+     "Analytical derivatives?"
+    ],
+    [
+     "2018-06-20",
+     0,
+     242,
+     "Add test for hesse for function with gradient"
+    ],
+    [
+     "2018-06-28",
+     0,
+     252,
+     "Gradient information is not used as expected"
+    ],
+    [
+     "2021-04-27",
+     0,
+     644,
+     "Provided gradient not being used?"
+    ],
+    [
+     "2021-07-22",
+     1,
+     8716,
+     "Minuit2: FCNGradientBase::CheckGradient() is ignored"
+    ],
+    [
+     "2022-11-02",
+     0,
+     809,
+     "Supplying gradients for minimzation has no effect"
+    ],
+    [
+     "2025-02-23",
+     0,
+     1077,
+     "how to make use of user-provided analytical second-order gradient function"
+    ],
+    [
+     "2025-06-03",
+     0,
+     1094,
+     "[Feature Request] Allow user to supply G2"
+    ],
+    [
+     "2025-12-08",
+     1,
+     20665,
+     "Analytical Hessian is not made positive-definite during minimizer seeding in Minuit2"
+    ],
+    [
+     "2026-01-16",
+     1,
+     20913,
+     "MIGRAD can call G2 even if HasG2 is set to false"
+    ],
+    [
+     "2026-01-19",
+     1,
+     20954,
+     "[Minuit2] Analytical Hessian indexing mismatch"
+    ],
+    [
+     "2026-06-24",
+     1,
+     22692,
+     "Providing analytical Hessian reduces robustness of minimization to initial values in Minuit2"
+    ],
+    [
+     "2026-12-06",
+     0,
+     1243,
+     "Add an analytic gradient for cost.Template"
+    ],
+    [
+     "2026-12-13",
+     0,
+     1250,
+     "Migrad with hessian and no g2 raises TypeError at negative curvature"
+    ]
+   ]
+  },
+  {
+   "name": "Contours & profiles",
+   "note": "Confidence levels, argument order and plotting can all change what people read from a contour. Refit nuisance parameters and check each vertex against its target.",
+   "issues": [
+    [
+     "2012-12-26",
+     0,
+     30,
+     "Ambiguous contours output"
+    ],
+    [
+     "2012-12-26",
+     0,
+     31,
+     "Add a note on contours and add mncotour wrapper"
+    ],
+    [
+     "2012-12-29",
+     0,
+     36,
+     "Implement MnContour"
+    ],
+    [
+     "2013-01-27",
+     0,
+     69,
+     "`subtract_min` in `draw_mnprofile` doesn't work"
+    ],
+    [
+     "2013-01-28",
+     0,
+     74,
+     "Issues with bound parameter for profile and contour"
+    ],
+    [
+     "2017-06-26",
+     0,
+     198,
+     "pixellation issues in contour plots in highly covariant variables"
+    ],
+    [
+     "2019-10-28",
+     0,
+     364,
+     "allow users to define custom confidence level in \"mncontour\" and \"draw_mncontour\""
+    ],
+    [
+     "2019-11-29",
+     0,
+     370,
+     "Profile with vectorized fcn"
+    ],
+    [
+     "2021-07-07",
+     0,
+     669,
+     "Minuit.mncontour fails with ValueError depending on parameter order"
+    ],
+    [
+     "2022-04-01",
+     0,
+     745,
+     "Allow users to chose their own grid for mncontour, mnprofile"
+    ],
+    [
+     "2023-09-26",
+     1,
+     13729,
+     "[math] Contour method has some problems with Minuit2"
+    ],
+    [
+     "2023-10-26",
+     0,
+     947,
+     "Error when calling mnprofile with NumPy >= 1.24"
+    ]
+   ]
+  },
+  {
+   "name": "MINOS",
+   "note": "Repeated calls and fixed parameters recur. Test each side independently, including a new minimum and an interval stopped by a bound.",
+   "issues": [
+    [
+     "2016-07-06",
+     0,
+     188,
+     "[bug] minos minos sigma=2 gives one sigma error"
+    ],
+    [
+     "2018-11-07",
+     0,
+     318,
+     "[BUG] `minos()` ignores `var` argument"
+    ],
+    [
+     "2019-10-09",
+     0,
+     357,
+     "When calculating MINOS errors, iminuit passes nan to likelihood"
+    ],
+    [
+     "2020-03-17",
+     0,
+     379,
+     "New minimum found in `minos`."
+    ],
+    [
+     "2020-07-18",
+     0,
+     458,
+     "minos runs on all parameters and crashes if one is fixed"
+    ],
+    [
+     "2020-09-15",
+     0,
+     479,
+     "MINOS errors via np_merrors() with fixed parameters"
+    ],
+    [
+     "2020-12-10",
+     0,
+     571,
+     "Behavior when MINOS finds better minimum than MIGRAD"
+    ],
+    [
+     "2021-04-26",
+     0,
+     643,
+     "[BUG] repeated minos calls fail (only without having called migrad before)"
+    ],
+    [
+     "2025-02-02",
+     0,
+     1072,
+     "Confidence level docstring for minos"
+    ]
+   ]
+  },
+  {
+   "name": "HESSE & state",
+   "note": "A successful search and a usable covariance answer different questions. Check both after HESSE, including when all parameters are fixed.",
+   "issues": [
+    [
+     "2014-01-08",
+     0,
+     111,
+     "Huge values in covariance matrix."
+    ],
+    [
+     "2018-07-05",
+     0,
+     264,
+     "Clarify when running hesse is needed / useful"
+    ],
+    [
+     "2020-06-21",
+     0,
+     424,
+     "Hesse can un-fix parameters"
+    ],
+    [
+     "2020-11-24",
+     0,
+     544,
+     "Segmentation fault when running HESSE without any free parameters"
+    ],
+    [
+     "2022-02-16",
+     0,
+     713,
+     "Migrad vs Hesse results in `Minuit.fmin`"
+    ],
+    [
+     "2022-04-05",
+     0,
+     746,
+     "Do something sensible when running `Minuit.hesse()` turns valid minimum into invalid minimum"
+    ],
+    [
+     "2022-06-10",
+     0,
+     756,
+     "Covariance matrix compatibility with uncertainties"
+    ],
+    [
+     "2022-07-17",
+     0,
+     762,
+     "Step size of fixed parameters changes after v2.12.1 due to heuristic being applied"
+    ],
+    [
+     "2023-10-12",
+     1,
+     13852,
+     "[math] Minuit2 errors out with `Initial matrix not pos.def.` depending on which histograms were fitted before"
+    ]
+   ]
+  },
+  {
+   "name": "Calls & convergence",
+   "note": "Users need to distinguish a call budget, work already done and the reason a fit stopped. Show per-operation changes next to cumulative counters.",
+   "issues": [
+    [
+     "2013-01-28",
+     0,
+     73,
+     "EDM after MIGRAD sometimes not consistent with \"Above EDM\" status field"
+    ],
+    [
+     "2013-01-28",
+     0,
+     75,
+     "`Minuit.ncall` and `Minuit.get_num_call_fcn()` suggestions for improvements"
+    ],
+    [
+     "2014-06-27",
+     0,
+     119,
+     "Migrad fails to converge"
+    ],
+    [
+     "2015-06-13",
+     0,
+     142,
+     "Migrad fails to converge and do not run MINOS"
+    ],
+    [
+     "2017-01-30",
+     0,
+     195,
+     "How to deal with is_above_max_edm=True?"
+    ],
+    [
+     "2018-04-17",
+     0,
+     227,
+     "Migrad makes more calls than given by ncall"
+    ],
+    [
+     "2019-06-19",
+     0,
+     353,
+     "Changing the tolerance to alter EDM goal"
+    ],
+    [
+     "2020-07-12",
+     0,
+     451,
+     "Allow setting `ncall=None` to get default heuristic in .migrad"
+    ],
+    [
+     "2021-04-06",
+     0,
+     637,
+     "Bug in main MIGRAD loop when call limit is exhausted"
+    ],
+    [
+     "2024-05-29",
+     0,
+     994,
+     "Error: IMinuitWarning: MIGRAD fails to converge"
+    ],
+    [
+     "2024-07-27",
+     0,
+     1008,
+     "Pass `ncall` and `iterate` in methods that build profile likelihoods"
+    ]
+   ]
+  },
+  {
+   "name": "Output & logging",
+   "note": "Progress, suppressing messages and notebook output are separate requests. Scoped verbosity would make it easier to follow a single fit.",
+   "issues": [
+    [
+     "2012-12-19",
+     0,
+     7,
+     "Showing progress in console is broken"
+    ],
+    [
+     "2013-01-15",
+     0,
+     55,
+     "Simple fitting progress display"
+    ],
+    [
+     "2013-11-19",
+     0,
+     99,
+     "Silencing Minuit cout complains"
+    ],
+    [
+     "2014-02-16",
+     0,
+     116,
+     "how to turn off standard print statements?"
+    ],
+    [
+     "2015-08-06",
+     0,
+     165,
+     "'print_level=2' doesn't work in python 3"
+    ],
+    [
+     "2018-08-29",
+     0,
+     295,
+     "MINUIT output not shown in Jupyter notebook"
+    ],
+    [
+     "2020-09-23",
+     1,
+     6421,
+     "Proposal to unify logging in Minuit2"
+    ],
+    [
+     "2023-06-05",
+     0,
+     898,
+     "Suppression of Migrad output"
+    ]
+   ]
+  },
+  {
+   "name": "Integration",
+   "note": "Check saved fits across versions, threaded use and a standalone build. ROOT applications and Python wheels exercise different integration paths.",
+   "issues": [
+    [
+     "2022-03-09",
+     0,
+     722,
+     "Saving only the values when pickling m.values"
+    ],
+    [
+     "2022-07-28",
+     0,
+     770,
+     "Cannot pickle MaskedCost objects starting with version 2.12"
+    ],
+    [
+     "2023-06-03",
+     1,
+     12940,
+     "Multithreading problem with Minuit2+RooFit"
+    ],
+    [
+     "2023-12-01",
+     1,
+     14157,
+     "Minuit2 standalone build: StandAlone.cmake looks for the wrong path for VERSION_FILE"
+    ],
+    [
+     "2024-06-18",
+     0,
+     1002,
+     "Strange pickling error"
+    ],
+    [
+     "2025-05-21",
+     1,
+     18816,
+     "[Minuit2] Run time switch for multithreading in minuit2"
+    ],
+    [
+     "2025-06-05",
+     1,
+     18974,
+     "`ROOT/RSpan.hxx` not found error in standalone Minuit2 source package"
+    ],
+    [
+     "2025-12-01",
+     1,
+     20586,
+     "MVSC fails compiling Minuit2 with OpenMP enabled"
+    ]
+   ]
+  }
+ ]
+}

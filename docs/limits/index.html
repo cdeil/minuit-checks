@@ -14,14 +14,24 @@
       <div class="wrap">
         <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
         <nav aria-label="Main">
-          <a href="../">Algorithms</a><a href="../code/">Code & tests</a
-          ><a href="../limits/" aria-current="page">Limits</a><a href="../checks/">Checks</a
-          ><a href="../issues/">Issues</a><a href="../reading/">Reading</a>
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code &amp; tests</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
         </nav>
         <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
       </div>
     </header>
     <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="../transforms/">Basics</a
+        ><a href="./" aria-current="page">Numerical checks</a><a href="#hesse">HESSE</a
+        ><a href="#compare">Compare fits</a><a href="#history">Fortran</a>
+      </div>
       <div class="heading">
         <h1>Why does 1.5 become <span class="hot" style="font: inherit">953.67</span>?</h1>
         <span>Set x = 1.5, a = 0. Increase only the upper bound b.</span
@@ -52,14 +62,18 @@
           </div>
           <div class="readouts">
             <div><small>Guard width</small><span id="width"></span></div>
-            <div><small>Current</small><span id="stock" class="hot"></span></div>
-            <div><small>Proposed</small><span id="fixed" class="cool"></span></div>
+            <div><small>Guarded</small><span id="stock" class="hot"></span></div>
+            <div><small>Narrow patch</small><span id="fixed" class="cool"></span></div>
             <div id="presets" class="choices last">
               <button data-power="6">10⁶</button><button data-power="8">10⁸</button
               ><button data-power="9">10⁹</button><button data-power="12">10¹²</button>
             </div>
           </div>
           <figcaption id="explain"></figcaption>
+          <figcaption>
+            Same sine formula without the guard (Float64) · <output id="unguarded"></output>.
+            <a href="../transforms/#precision">What rounds away?</a>
+          </figcaption>
         </figure>
         <figure class="panel" id="geometry">
           <div class="bar">
@@ -255,7 +269,7 @@
             >initial step and its floor</a
           >
           to 1% of the angular distance to the edge gave 1.47015 and 1.53015 and an error of 0.99999. Smaller
-          steps can amplify noise. This experiment covers one smooth quadratic.
+          steps can amplify noise. The next table tests other cost functions.
         </p>
         <p>
           If only one bound matters, remove the other. Check the profile against the reported error. A
@@ -263,6 +277,65 @@
           numerical differentiation need separate tests.
         </p>
       </details>
+      <div class="heading" id="steps">
+        <h2>Does a smaller step always help?</h2>
+        <span>Native ROOT · Compare each error with the smooth reference of 1</span>
+        <label class="last"
+          >Upper bound
+          <select id="stress-upper">
+            <option value="0">No limits</option>
+            <option value="1e9">10⁹</option>
+            <option value="1e12">10¹²</option>
+            <option value="1e14" selected>10¹⁴</option>
+            <option value="1e16">10¹⁶</option>
+          </select>
+        </label>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Test</th>
+                  <th>Conversion<br />only</th>
+                  <th>+ smaller<br />step</th>
+                  <th>Calls</th>
+                </tr>
+              </thead>
+              <tbody id="stress-rows"></tbody>
+            </table>
+          </div>
+          <p class="note" id="stress-note">
+            Orange = more than 1% from 1. All 50 runs reported a valid state and covariance.
+            <a href="./stress.tsv">Recorded values ↓</a> ·
+            <a
+              href="https://github.com/cdeil/minuit-checks/tree/main/checks/minuit2-limits/hesse#does-the-smaller-step-generalize"
+              >Reproduce ↗</a
+            >
+          </p>
+        </div>
+        <div class="box textblock">
+          <h3>Try the correlated pair at 10¹⁴</h3>
+          <p>
+            Let d = x − 1.5. The pair costs d² + (y − 2d)². Choosing y = 2d leaves the same parabola as
+            before. HESSE must also measure how x and y move together.
+          </p>
+          <ul>
+            <li>The smaller step improves 3.66 to 1.02.</li>
+            <li>Also sampling both signs for the mixed derivative gives 0.99994 at three extra calls.</li>
+            <li>
+              Rounding d² to 0.001 gives a staircase. A smaller step can miss a change entirely. Here the
+              estimate is 0.95.
+            </li>
+          </ul>
+          <p>
+            <b>Recommendation for testing</b> · Check that the samples surround the minimum in x. Compare more
+            than one step size and verify the cost change is large enough to measure. A fixed 1% cap alone is
+            insufficient.
+          </p>
+        </div>
+      </div>
       <div class="heading" id="compare">
         <h2>Where does MIGRAD start?</h2>
         <span>Live fit · F(x) = (x − t)²</span>
@@ -374,7 +447,7 @@
         </li>
         <li>
           The guard appeared during the Fortran era. Its first revision remains unknown.
-          <a href="../code/#history">Timeline</a> ·
+          <a href="../history/#fortran">Timeline</a> ·
           <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/replay.sh"
             >Reproduce all six rows</a
           >

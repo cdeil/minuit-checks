@@ -1,0 +1,127 @@
+// Run with the Playwright setup in README.md. Only uses static resources on the site.
+const assert = require('node:assert/strict')
+const playwright = require('playwright-core')
+const base = process.env.BASE || 'http://127.0.0.1:8000/'
+const paths = ['', 'transforms/', 'code/', 'architecture/', 'history/', 'checks/', 'issues/', 'reading/']
+async function verify(page) {
+  const errors = []
+  page.setDefaultTimeout(15000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.url().startsWith(base)) errors.push(r.url())
+  })
+  const get = (selector) => page.locator(selector)
+  const open = async (path) => {
+    await page.goto(new URL(path, base).href)
+    const nav = await get('header nav a').evaluateAll((nodes) => nodes.map((el) => el.href))
+    assert.deepEqual(
+      nav,
+      paths.map((s) => new URL(s, base).href),
+    )
+    assert.equal(await get('header nav [aria-current]').count(), 1)
+  }
+  async function checkLayout() {
+    assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false, page.url())
+    assert.equal(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('header a')].some(
+          (a) => a.getBoundingClientRect().right > innerWidth + 1,
+        ),
+      ),
+      false,
+      'nav ' + page.url(),
+    )
+  }
+  await open('transforms/')
+  for (const [i, x] of [0, 0, 4, 0].entries()) {
+    await get('#cases button').nth(i).click()
+    await get('#goals button').first().click()
+    assert.equal(await get('#x').innerText(), 'x = ' + x)
+    assert.equal(await get('#internal').innerText(), 'dF/du = ' + (i === 3 ? '−4' : '0'))
+    assert.equal(await get('.stages svg circle').count(), 3)
+    await get('#move').click()
+    const cost = async () => Number((await get('#outcome').innerText()).slice(4))
+    assert.ok((await cost()) < 4)
+    await get('#goals button').last().click()
+    await get('#move').click()
+    assert.ok(i === 3 ? (await cost()) === 0 : (await cost()) > 4)
+    await checkLayout()
+  }
+  await get('[data-test="1"]').click()
+  assert.match(await get('#lesson').innerText(), /Staying/)
+  await get('#swing').click()
+  assert.equal(await get('#swing').innerText(), 'Pause')
+  await get('#turn').click()
+  assert.equal(await get('#swing').innerText(), 'Play')
+  assert.equal(await get('#naive').innerText(), '0')
+  assert.equal(Number(await get('#stable').innerText()), 5e-19)
+  await get('#tiny').press('End')
+  assert.ok(Number(await get('#naive').innerText()) > 0)
+  await open('limits/')
+  await get('#stress-rows tr').first().waitFor()
+  assert.match(await get('#stress-rows').innerText(), /0.99994/)
+  await get('#stress-upper').selectOption('0')
+  assert.match(await get('#stress-rows').innerText(), /1.00859/)
+  await get('#presets button').last().click()
+  assert.ok(Math.abs(Number(await get('#unguarded').innerText()) - 1.5) < 0.0001)
+  await checkLayout()
+  await open('history/')
+  await get('#replay').waitFor()
+  for (const [i, n] of [527, 1533, 289].entries()) {
+    await get('.projects button').nth(i).click()
+    assert.ok((await get('#scope').innerText()).replaceAll(',', '').includes(String(n)))
+    await checkLayout()
+  }
+  await get('#unchanged').check()
+  assert.equal(await get('#fortran-log tbody tr').count(), 63)
+  await get('#limits').check()
+  assert.equal(await get('#events tbody tr:not(.limit):visible').count(), 0)
+  await get('#years button').first().waitFor()
+  const urls = new Set()
+  for (const b of await get('#years button').all()) {
+    await b.click()
+    assert.equal(await b.innerText(), await get('#report-title').innerText())
+    for (const url of await get('#threads a').evaluateAll((as) => as.map((a) => a.href))) urls.add(url)
+  }
+  assert.equal(urls.size, 85)
+  await open('issues/#smoothing')
+  await get('#box-body tr').first().waitFor()
+  for (const [i, n] of [0, 114, 0].entries()) {
+    await get('#boxes button').nth(i).click()
+    assert.equal(Number(await get('#box-body tr').nth(1).locator('td').nth(1).innerText()), n)
+    assert.equal(await get('#box-plot circle[fill="#b64412"]').count(), n)
+    await checkLayout()
+  }
+  await open('architecture/')
+  await get('#members .measure').first().waitFor()
+  await get('#metric button').last().click()
+  assert.match((await get('#layers').innerText()).replaceAll(',', ''), /12287/)
+  const routes = new Set()
+  for (const b of await get('#operation button').all()) {
+    await b.click()
+    routes.add(await get('#route').innerText())
+  }
+  assert.equal(routes.size, 4)
+  await get('#layers button').last().click()
+  assert.ok(await get('#slices').isVisible())
+  await checkLayout()
+  assert.deepEqual(errors, [])
+}
+async function main() {
+  const engine = process.argv[2] || 'chromium'
+  const browser = await playwright[engine].launch()
+  try {
+    for (const width of [1280, 815, 375, 320]) {
+      const page = await browser.newPage({ viewport: { width, height: 820 } })
+      await verify(page)
+      await page.close()
+    }
+    console.log(engine, browser.version(), 'passed')
+  } finally {
+    await browser.close()
+  }
+}
+main().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

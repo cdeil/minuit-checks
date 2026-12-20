@@ -1,0 +1,14 @@
+# MINUIT follow-ups
+
+Each example uses a public source revision and a small calculation with a known answer. The links below are the places to continue the corresponding work. [Run the interactive examples](https://christophdeil.com/minuit-checks/) or see the [build instructions](../README.md).
+
+| Question | Evidence and next step |
+|---|---|
+| Can an interior start move when a limit is far away? | [Replay the conversions](minuit2-limits/replay.sh) and [check HESSE separately](minuit2-limits/hesse/). Compare [iminuit #1106](https://github.com/scikit-hep/iminuit/issues/1106) with the two-sided proposal in [ROOT #24707](https://github.com/root-project/root/pull/24707). The one-sided changes landed in [ROOT #24613](https://github.com/root-project/root/pull/24613) and [Rust #58](https://github.com/machine-made/minuit2-rs/pull/58). |
+| Do the reference workloads detect a missing curvature term? | [Compare two C++ versions with Rust](parity/). Offer a discriminating case for the [planned reference update](https://github.com/machine-made/minuit2-rs/pull/53#discussion_r4918895120). |
+| Why does a stored Rust snapshot differ even when the C++ checks pass? | [Rust #67](https://github.com/machine-made/minuit2-rs/issues/67) covers schema and exact comparisons in the [baseline checker](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/scripts/check_rust_baseline.py). Keep this separate from [#69](https://github.com/machine-made/minuit2-rs/pull/69), which concerns where the differential reports can be written. |
+| Can a Python fit evaluate outside a limit during MINOS? | [Build the wheels and trace every trial](bindings/). The bounded-interval fix is [Rust #59](https://github.com/machine-made/minuit2-rs/pull/59). The same script checks [#68](https://github.com/machine-made/minuit2-rs/pull/68) with a PyO3 consumer and tests covariance and contour levels independently. |
+| Are the vertices on the requested profile contour? | [Measure the level error](profiles/) for the C++ unit circle and for a nuisance parameter in Rust. Review the search in [Rust #64](https://github.com/machine-made/minuit2-rs/pull/64) before proposing another. A C++ report can use the unbounded unit circle, separating the error from [limits](https://github.com/root-project/root/issues/13729). |
+| Is the reported contour level invariant to a constant in the objective? | [Check two offsets through the Python API](bindings/). [Rust #61](https://github.com/machine-made/minuit2-rs/pull/61) fixed this in 0.7.1. The nuisance-parameter example above probes a different effect. |
+
+For the C++ version history, [GooFit #11](https://github.com/GooFit/Minuit2/pull/11) updated the standalone mirror to ROOT 6.42.00. [iminuit #1215](https://github.com/scikit-hep/iminuit/pull/1215) adopted that snapshot. Subsequent changes to ROOT need a separate check against the version each package actually builds.

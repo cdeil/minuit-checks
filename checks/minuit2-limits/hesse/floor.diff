@@ -1,11 +1,12 @@
 --- a/math/minuit2/src/MnHesse.cxx
 +++ b/math/minuit2/src/MnHesse.cxx
-@@ -221,4 +221,9 @@
+@@ -221,4 +221,10 @@
        double dmin = 8. * prec.Eps2() * (std::fabs(xtf) + prec.Eps2());
        double d = std::fabs(gst(i));
-+      // Diagnostic for this one-parameter example on the principal branch.
++      // Diagnostic for two-sided transforms on the principal branch.
 +      const double cap = 0.01 * (2. * std::atan(1.) - std::fabs(xtf));
-+      if (cap > 0.) {
++      const auto &param = trafo.Parameter(trafo.ExtOfInt(i));
++      if (param.HasLowerLimit() && param.HasUpperLimit() && cap > 0.) {
 +         dmin = std::min(cap, dmin);
 +      }
        if (d < dmin)

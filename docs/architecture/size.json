@@ -1,0 +1,1156 @@
+{
+  "pins": {
+    "root": [
+      "root-project/root",
+      "13fa4754e611b6dafe036acd253b5e841ea5b4d2",
+      "math/minuit2/"
+    ],
+    "iminuit": [
+      "scikit-hep/iminuit",
+      "382dc9c54cd93ac9aa3e250bfe1020241637b0a4",
+      ""
+    ]
+  },
+  "groups": {
+    "root": {
+      "Search and derivatives": {
+        "inc/Minuit2/AnalyticalGradientCalculator.h": [
+          55,
+          27
+        ],
+        "inc/Minuit2/BFGSErrorUpdator.h": [
+          31,
+          12
+        ],
+        "inc/Minuit2/DavidonErrorUpdator.h": [
+          31,
+          12
+        ],
+        "inc/Minuit2/ExternalInternalGradientCalculator.h": [
+          47,
+          19
+        ],
+        "inc/Minuit2/HessianGradientCalculator.h": [
+          62,
+          34
+        ],
+        "inc/Minuit2/InitialGradientCalculator.h": [
+          27,
+          10
+        ],
+        "inc/Minuit2/MnLineSearch.h": [
+          59,
+          23
+        ],
+        "inc/Minuit2/MnParabola.h": [
+          68,
+          22
+        ],
+        "inc/Minuit2/MnParabolaFactory.h": [
+          31,
+          14
+        ],
+        "inc/Minuit2/MnPoint.h": [
+          52,
+          16
+        ],
+        "inc/Minuit2/MnSeedGenerator.h": [
+          38,
+          17
+        ],
+        "inc/Minuit2/NegativeG2LineSearch.h": [
+          41,
+          18
+        ],
+        "inc/Minuit2/Numerical2PGradientCalculator.h": [
+          51,
+          25
+        ],
+        "inc/Minuit2/NumericalDerivator.h": [
+          120,
+          73
+        ],
+        "inc/Minuit2/VariableMetricBuilder.h": [
+          67,
+          35
+        ],
+        "inc/Minuit2/VariableMetricEDMEstimator.h": [
+          29,
+          13
+        ],
+        "src/AnalyticalGradientCalculator.cxx": [
+          163,
+          118
+        ],
+        "src/BFGSErrorUpdator.cxx": [
+          140,
+          89
+        ],
+        "src/DavidonErrorUpdator.cxx": [
+          193,
+          69
+        ],
+        "src/ExternalInternalGradientCalculator.cxx": [
+          78,
+          56
+        ],
+        "src/HessianGradientCalculator.cxx": [
+          148,
+          99
+        ],
+        "src/InitialGradientCalculator.cxx": [
+          83,
+          58
+        ],
+        "src/MnLineSearch.cxx": [
+          821,
+          575
+        ],
+        "src/MnParabolaFactory.cxx": [
+          71,
+          43
+        ],
+        "src/MnSeedGenerator.cxx": [
+          288,
+          196
+        ],
+        "src/NegativeG2LineSearch.cxx": [
+          155,
+          91
+        ],
+        "src/Numerical2PGradientCalculator.cxx": [
+          223,
+          139
+        ],
+        "src/NumericalDerivator.cxx": [
+          290,
+          195
+        ],
+        "src/VariableMetricBuilder.cxx": [
+          378,
+          216
+        ],
+        "src/VariableMetricEDMEstimator.cxx": [
+          34,
+          14
+        ]
+      },
+      "HESSE, MINOS and contours": {
+        "inc/Minuit2/ContoursError.h": [
+          77,
+          48
+        ],
+        "inc/Minuit2/MinosError.h": [
+          107,
+          71
+        ],
+        "inc/Minuit2/MnContours.h": [
+          73,
+          33
+        ],
+        "inc/Minuit2/MnCovarianceSqueeze.h": [
+          39,
+          16
+        ],
+        "inc/Minuit2/MnCross.h": [
+          105,
+          76
+        ],
+        "inc/Minuit2/MnFunctionCross.h": [
+          54,
+          28
+        ],
+        "inc/Minuit2/MnGlobalCorrelationCoeff.h": [
+          45,
+          20
+        ],
+        "inc/Minuit2/MnHesse.h": [
+          80,
+          35
+        ],
+        "inc/Minuit2/MnMinos.h": [
+          72,
+          30
+        ],
+        "src/MnContours.cxx": [
+          379,
+          278
+        ],
+        "src/MnCovarianceSqueeze.cxx": [
+          117,
+          82
+        ],
+        "src/MnFunctionCross.cxx": [
+          554,
+          403
+        ],
+        "src/MnGlobalCorrelationCoeff.cxx": [
+          45,
+          28
+        ],
+        "src/MnHesse.cxx": [
+          533,
+          298
+        ],
+        "src/MnMinos.cxx": [
+          214,
+          133
+        ]
+      },
+      "Matrix algebra and precision": {
+        "inc/Minuit2/MnEigen.h": [
+          36,
+          14
+        ],
+        "inc/Minuit2/MnMachinePrecision.h": [
+          67,
+          26
+        ],
+        "inc/Minuit2/MnMatrix.h": [
+          1215,
+          863
+        ],
+        "inc/Minuit2/MnMatrixfwd.h": [
+          28,
+          11
+        ],
+        "inc/Minuit2/MnPosDef.h": [
+          35,
+          15
+        ],
+        "src/MnEigen.cxx": [
+          35,
+          17
+        ],
+        "src/MnMachinePrecision.cxx": [
+          72,
+          39
+        ],
+        "src/MnMatrix.cxx": [
+          718,
+          550
+        ],
+        "src/MnPosDef.cxx": [
+          164,
+          106
+        ]
+      },
+      "SIMPLEX, SCAN, combined": {
+        "inc/Minuit2/CombinedMinimumBuilder.h": [
+          58,
+          36
+        ],
+        "inc/Minuit2/MnParameterScan.h": [
+          53,
+          25
+        ],
+        "inc/Minuit2/ScanBuilder.h": [
+          37,
+          16
+        ],
+        "inc/Minuit2/SimplexBuilder.h": [
+          37,
+          16
+        ],
+        "inc/Minuit2/SimplexParameters.h": [
+          64,
+          34
+        ],
+        "inc/Minuit2/SimplexSeedGenerator.h": [
+          37,
+          17
+        ],
+        "src/CombinedMinimumBuilder.cxx": [
+          56,
+          31
+        ],
+        "src/MnParameterScan.cxx": [
+          79,
+          54
+        ],
+        "src/ScanBuilder.cxx": [
+          72,
+          47
+        ],
+        "src/SimplexBuilder.cxx": [
+          245,
+          178
+        ],
+        "src/SimplexParameters.cxx": [
+          53,
+          33
+        ],
+        "src/SimplexSeedGenerator.cxx": [
+          48,
+          29
+        ]
+      },
+      "FUMILI": {
+        "inc/Minuit2/FumiliBuilder.h": [
+          143,
+          30
+        ],
+        "inc/Minuit2/FumiliChi2FCN.h": [
+          158,
+          30
+        ],
+        "inc/Minuit2/FumiliErrorUpdator.h": [
+          93,
+          19
+        ],
+        "inc/Minuit2/FumiliFCNAdapter.h": [
+          149,
+          84
+        ],
+        "inc/Minuit2/FumiliFCNBase.h": [
+          153,
+          49
+        ],
+        "inc/Minuit2/FumiliGradientCalculator.h": [
+          56,
+          26
+        ],
+        "inc/Minuit2/FumiliMaximumLikelihoodFCN.h": [
+          162,
+          36
+        ],
+        "inc/Minuit2/FumiliMinimizer.h": [
+          107,
+          35
+        ],
+        "inc/Minuit2/FumiliStandardChi2FCN.h": [
+          190,
+          61
+        ],
+        "inc/Minuit2/FumiliStandardMaximumLikelihoodFCN.h": [
+          134,
+          35
+        ],
+        "inc/Minuit2/MnFumiliMinimize.h": [
+          70,
+          27
+        ],
+        "inc/Minuit2/ParametricFunction.h": [
+          173,
+          32
+        ],
+        "src/FumiliBuilder.cxx": [
+          536,
+          307
+        ],
+        "src/FumiliErrorUpdator.cxx": [
+          106,
+          59
+        ],
+        "src/FumiliGradientCalculator.cxx": [
+          129,
+          86
+        ],
+        "src/FumiliMinimizer.cxx": [
+          91,
+          57
+        ],
+        "src/FumiliStandardChi2FCN.cxx": [
+          111,
+          56
+        ],
+        "src/FumiliStandardMaximumLikelihoodFCN.cxx": [
+          165,
+          86
+        ],
+        "src/MnFumiliMinimize.cxx": [
+          36,
+          18
+        ],
+        "src/ParametricFunction.cxx": [
+          48,
+          25
+        ]
+      },
+      "Parameters and transforms": {
+        "inc/Minuit2/MinuitParameter.h": [
+          169,
+          109
+        ],
+        "inc/Minuit2/MnParameterTransformation.h": [
+          85,
+          32
+        ],
+        "inc/Minuit2/MnUserCovariance.h": [
+          88,
+          51
+        ],
+        "inc/Minuit2/MnUserParameterState.h": [
+          165,
+          88
+        ],
+        "inc/Minuit2/MnUserParameters.h": [
+          113,
+          55
+        ],
+        "inc/Minuit2/MnUserTransformation.h": [
+          167,
+          83
+        ],
+        "src/MnParameterTransformation.cxx": [
+          162,
+          103
+        ],
+        "src/MnUserParameterState.cxx": [
+          542,
+          400
+        ],
+        "src/MnUserParameters.cxx": [
+          221,
+          137
+        ],
+        "src/MnUserTransformation.cxx": [
+          553,
+          353
+        ]
+      },
+      "Minimum and state": {
+        "inc/Minuit2/FunctionGradient.h": [
+          71,
+          46
+        ],
+        "inc/Minuit2/FunctionMinimum.h": [
+          131,
+          87
+        ],
+        "inc/Minuit2/MinimumError.h": [
+          108,
+          71
+        ],
+        "inc/Minuit2/MinimumParameters.h": [
+          75,
+          45
+        ],
+        "inc/Minuit2/MinimumSeed.h": [
+          54,
+          33
+        ],
+        "inc/Minuit2/MinimumState.h": [
+          96,
+          58
+        ]
+      },
+      "Entry points and dispatch": {
+        "inc/Minuit2/CombinedMinimizer.h": [
+          46,
+          19
+        ],
+        "inc/Minuit2/GradientCalculator.h": [
+          48,
+          21
+        ],
+        "inc/Minuit2/MinimumBuilder.h": [
+          66,
+          38
+        ],
+        "inc/Minuit2/MinimumErrorUpdator.h": [
+          34,
+          16
+        ],
+        "inc/Minuit2/MinimumSeedGenerator.h": [
+          38,
+          17
+        ],
+        "inc/Minuit2/MnApplication.h": [
+          78,
+          36
+        ],
+        "inc/Minuit2/MnMigrad.h": [
+          58,
+          24
+        ],
+        "inc/Minuit2/MnMinimize.h": [
+          56,
+          24
+        ],
+        "inc/Minuit2/MnScan.h": [
+          62,
+          27
+        ],
+        "inc/Minuit2/MnSimplex.h": [
+          61,
+          24
+        ],
+        "inc/Minuit2/MnStrategy.h": [
+          332,
+          54
+        ],
+        "inc/Minuit2/ModularFunctionMinimizer.h": [
+          63,
+          33
+        ],
+        "inc/Minuit2/ScanMinimizer.h": [
+          43,
+          20
+        ],
+        "inc/Minuit2/SimplexMinimizer.h": [
+          43,
+          20
+        ],
+        "inc/Minuit2/VariableMetricMinimizer.h": [
+          59,
+          29
+        ],
+        "src/GradientCalculator.cxx": [
+          41,
+          23
+        ],
+        "src/MinimumBuilder.cxx": [
+          21,
+          7
+        ],
+        "src/MnApplication.cxx": [
+          78,
+          49
+        ],
+        "src/MnScan.cxx": [
+          34,
+          17
+        ],
+        "src/MnStrategy.cxx": [
+          111,
+          83
+        ],
+        "src/ModularFunctionMinimizer.cxx": [
+          92,
+          56
+        ]
+      },
+      "Objective interfaces": {
+        "inc/Minuit2/FCNAdapter.h": [
+          203,
+          83
+        ],
+        "inc/Minuit2/FCNBase.h": [
+          168,
+          39
+        ],
+        "inc/Minuit2/FCNGradientBase.h": [
+          35,
+          12
+        ],
+        "inc/Minuit2/MnFcn.h": [
+          88,
+          47
+        ],
+        "inc/Minuit2/MnUserFcn.h": [
+          14,
+          9
+        ],
+        "src/MnFcn.cxx": [
+          68,
+          38
+        ]
+      },
+      "ROOT adapter and MPI": {
+        "inc/LinkDef.h": [
+          51,
+          35
+        ],
+        "inc/Minuit2/Minuit2Minimizer.h": [
+          333,
+          95
+        ],
+        "inc/Minuit2/MnConfig.h": [
+          21,
+          9
+        ],
+        "inc/TMinuit2TraceObject.h": [
+          53,
+          29
+        ],
+        "src/MPIProcess.cxx": [
+          331,
+          235
+        ],
+        "src/MPIProcess.h": [
+          155,
+          114
+        ],
+        "src/Minuit2Minimizer.cxx": [
+          1383,
+          991
+        ],
+        "src/TMinuit2TraceObject.cxx": [
+          127,
+          89
+        ]
+      },
+      "Messages, trace and plots": {
+        "inc/Minuit2/MnPlot.h": [
+          54,
+          27
+        ],
+        "inc/Minuit2/MnPrint.h": [
+          206,
+          127
+        ],
+        "inc/Minuit2/MnTraceObject.h": [
+          45,
+          22
+        ],
+        "src/MnPlot.cxx": [
+          65,
+          43
+        ],
+        "src/MnPrint.cxx": [
+          423,
+          319
+        ],
+        "src/MnPrintImpl.cxx": [
+          43,
+          34
+        ],
+        "src/MnTraceObject.cxx": [
+          51,
+          34
+        ],
+        "src/mnbins.cxx": [
+          110,
+          75
+        ],
+        "src/mntplot.cxx": [
+          223,
+          171
+        ]
+      }
+    },
+    "bindings": {
+      "Callback and derivatives": {
+        "src/fcn.cpp": [
+          229,
+          191
+        ],
+        "src/fcn.hpp": [
+          45,
+          28
+        ]
+      },
+      "Algorithms and configuration": {
+        "src/application.cpp": [
+          16,
+          13
+        ],
+        "src/contours.cpp": [
+          22,
+          18
+        ],
+        "src/hesse.cpp": [
+          39,
+          26
+        ],
+        "src/machineprecision.cpp": [
+          36,
+          26
+        ],
+        "src/migrad.cpp": [
+          20,
+          16
+        ],
+        "src/minos.cpp": [
+          39,
+          31
+        ],
+        "src/scan.cpp": [
+          16,
+          12
+        ],
+        "src/simplex.cpp": [
+          20,
+          16
+        ],
+        "src/strategy.cpp": [
+          98,
+          82
+        ]
+      },
+      "Results and serialization": {
+        "src/equal.cpp": [
+          6,
+          5
+        ],
+        "src/equal.hpp": [
+          54,
+          36
+        ],
+        "src/functionminimum.cpp": [
+          66,
+          44
+        ],
+        "src/functionminimum_extra.cpp": [
+          170,
+          135
+        ],
+        "src/functionminimum_pickle.cpp": [
+          50,
+          38
+        ],
+        "src/lasymmatrix.cpp": [
+          17,
+          14
+        ],
+        "src/lasymmatrix.hpp": [
+          14,
+          9
+        ],
+        "src/lavector.cpp": [
+          16,
+          13
+        ],
+        "src/lavector.hpp": [
+          13,
+          9
+        ],
+        "src/minimumstate.cpp": [
+          117,
+          93
+        ]
+      },
+      "Parameters and covariance": {
+        "src/minuitparameter.cpp": [
+          83,
+          68
+        ],
+        "src/usercovariance.cpp": [
+          62,
+          48
+        ],
+        "src/userparameterstate.cpp": [
+          149,
+          123
+        ],
+        "src/usertransformation.cpp": [
+          101,
+          78
+        ]
+      },
+      "Module and output": {
+        "src/main.cpp": [
+          41,
+          38
+        ],
+        "src/print.cpp": [
+          55,
+          43
+        ],
+        "src/printimpl.cpp": [
+          10,
+          8
+        ],
+        "src/pybind11.hpp": [
+          69,
+          48
+        ]
+      }
+    },
+    "python": {
+      "Fit control and SciPy": {
+        "src/iminuit/minimize.py": [
+          169,
+          103
+        ],
+        "src/iminuit/minuit.py": [
+          2972,
+          1566
+        ]
+      },
+      "Models and costs": {
+        "src/iminuit/cost.py": [
+          2704,
+          1291
+        ]
+      },
+      "Views, results and utilities": {
+        "src/iminuit/util.py": [
+          1869,
+          1001
+        ]
+      },
+      "Formatting and widgets": {
+        "src/iminuit/_repr_html.py": [
+          332,
+          278
+        ],
+        "src/iminuit/_repr_text.py": [
+          255,
+          223
+        ],
+        "src/iminuit/ipywidget.py": [
+          296,
+          241
+        ],
+        "src/iminuit/pdg_format.py": [
+          308,
+          165
+        ],
+        "src/iminuit/qtwidget.py": [
+          398,
+          340
+        ]
+      },
+      "Package, types and helpers": {
+        "src/iminuit/__init__.py": [
+          29,
+          5
+        ],
+        "src/iminuit/_deprecated.py": [
+          53,
+          42
+        ],
+        "src/iminuit/_hide_modules.py": [
+          52,
+          40
+        ],
+        "src/iminuit/_optional_dependencies.py": [
+          21,
+          19
+        ],
+        "src/iminuit/_parse_version.py": [
+          22,
+          7
+        ],
+        "src/iminuit/_version.pyi": [
+          1,
+          1
+        ],
+        "src/iminuit/experimental.py": [
+          38,
+          9
+        ],
+        "src/iminuit/testing.py": [
+          64,
+          19
+        ],
+        "src/iminuit/typing.py": [
+          120,
+          55
+        ],
+        "src/iminuit/warnings.py": [
+          21,
+          5
+        ]
+      }
+    },
+    "root_tests": {
+      "Tests and helpers": {
+        "test/MnSim/DemoFumili.cxx": [
+          84,
+          50
+        ],
+        "test/MnSim/DemoGaussSim.cxx": [
+          306,
+          162
+        ],
+        "test/MnSim/FlatRandomGen.h": [
+          41,
+          19
+        ],
+        "test/MnSim/GaussDataGen.cxx": [
+          54,
+          27
+        ],
+        "test/MnSim/GaussDataGen.h": [
+          44,
+          24
+        ],
+        "test/MnSim/GaussFcn.cxx": [
+          35,
+          17
+        ],
+        "test/MnSim/GaussFcn.h": [
+          51,
+          29
+        ],
+        "test/MnSim/GaussFcn2.cxx": [
+          74,
+          45
+        ],
+        "test/MnSim/GaussFcn2.h": [
+          54,
+          32
+        ],
+        "test/MnSim/GaussFunction.h": [
+          44,
+          24
+        ],
+        "test/MnSim/GaussRandomGen.h": [
+          56,
+          27
+        ],
+        "test/MnSim/GaussianModelFunction.h": [
+          174,
+          53
+        ],
+        "test/MnSim/ParallelTest.cxx": [
+          158,
+          92
+        ],
+        "test/MnSim/PaulTest.cxx": [
+          107,
+          79
+        ],
+        "test/MnSim/PaulTest2.cxx": [
+          113,
+          85
+        ],
+        "test/MnSim/PaulTest3.cxx": [
+          133,
+          88
+        ],
+        "test/MnSim/PaulTest4.cxx": [
+          196,
+          149
+        ],
+        "test/MnSim/ReneTest.cxx": [
+          213,
+          93
+        ],
+        "test/MnSim/demoMinimizer.cxx": [
+          98,
+          63
+        ],
+        "test/MnTutorial/Quad12F.h": [
+          49,
+          29
+        ],
+        "test/MnTutorial/Quad12FMain.cxx": [
+          100,
+          30
+        ],
+        "test/MnTutorial/Quad1F.h": [
+          49,
+          24
+        ],
+        "test/MnTutorial/Quad1FMain.cxx": [
+          62,
+          46
+        ],
+        "test/MnTutorial/Quad4F.h": [
+          75,
+          45
+        ],
+        "test/MnTutorial/Quad4FMain.cxx": [
+          113,
+          37
+        ],
+        "test/MnTutorial/Quad8F.h": [
+          44,
+          24
+        ],
+        "test/MnTutorial/Quad8FMain.cxx": [
+          95,
+          26
+        ],
+        "test/testADMinim.cxx": [
+          825,
+          584
+        ],
+        "test/testCovariance.cxx": [
+          93,
+          72
+        ],
+        "test/testMinimizer.cxx": [
+          840,
+          602
+        ],
+        "test/testMinuit2.cxx": [
+          782,
+          530
+        ],
+        "test/testNdimFit.cxx": [
+          278,
+          187
+        ],
+        "test/testUnbinGausFit.cxx": [
+          322,
+          211
+        ],
+        "test/testUserFunc.cxx": [
+          74,
+          39
+        ]
+      }
+    },
+    "iminuit_tests": {
+      "Tests and helpers": {
+        "tests/conftest.py": [
+          27,
+          20
+        ],
+        "tests/qtwidget_example.py": [
+          29,
+          18
+        ],
+        "tests/test_analytical_derivatives.py": [
+          95,
+          66
+        ],
+        "tests/test_core.py": [
+          542,
+          430
+        ],
+        "tests/test_cost.py": [
+          2808,
+          2076
+        ],
+        "tests/test_deprecated.py": [
+          55,
+          41
+        ],
+        "tests/test_describe.py": [
+          426,
+          271
+        ],
+        "tests/test_draw.py": [
+          132,
+          78
+        ],
+        "tests/test_experimental.py": [
+          15,
+          10
+        ],
+        "tests/test_functions.py": [
+          70,
+          50
+        ],
+        "tests/test_hide_modules.py": [
+          51,
+          29
+        ],
+        "tests/test_ipywidget.py": [
+          198,
+          144
+        ],
+        "tests/test_issue.py": [
+          244,
+          171
+        ],
+        "tests/test_minimize.py": [
+          196,
+          139
+        ],
+        "tests/test_minuit.py": [
+          2357,
+          1759
+        ],
+        "tests/test_parse_version.py": [
+          31,
+          24
+        ],
+        "tests/test_pdg_format.py": [
+          267,
+          203
+        ],
+        "tests/test_qtwidget.py": [
+          270,
+          192
+        ],
+        "tests/test_repr.py": [
+          526,
+          423
+        ],
+        "tests/test_repr_pretty.py": [
+          179,
+          139
+        ],
+        "tests/test_scipy.py": [
+          363,
+          291
+        ],
+        "tests/test_tabulate.py": [
+          39,
+          32
+        ],
+        "tests/test_typing.py": [
+          57,
+          34
+        ],
+        "tests/test_util.py": [
+          1019,
+          759
+        ],
+        "tests/test_without_ipywidgets.py": [
+          18,
+          12
+        ],
+        "tests/test_without_matplotlib.py": [
+          18,
+          12
+        ],
+        "tests/test_without_numba.py": [
+          38,
+          27
+        ],
+        "tests/test_without_pyside6.py": [
+          49,
+          30
+        ],
+        "tests/test_without_scipy.py": [
+          58,
+          42
+        ]
+      }
+    }
+  },
+  "root_sections": [
+    [
+      "Search and derivatives",
+      "HESSE, MINOS and contours",
+      "Matrix algebra and precision",
+      "SIMPLEX, SCAN, combined",
+      "FUMILI"
+    ],
+    [
+      "Parameters and transforms",
+      "Minimum and state",
+      "Entry points and dispatch",
+      "Objective interfaces"
+    ],
+    [
+      "ROOT adapter and MPI",
+      "Messages, trace and plots"
+    ]
+  ],
+  "children": {
+    "MnApplication": [
+      "MnFumiliMinimize",
+      "MnMigrad",
+      "MnMinimize",
+      "MnScan",
+      "MnSimplex"
+    ],
+    "ModularFunctionMinimizer": [
+      "CombinedMinimizer",
+      "FumiliMinimizer",
+      "ScanMinimizer",
+      "SimplexMinimizer",
+      "VariableMetricMinimizer"
+    ],
+    "MinimumBuilder": [
+      "CombinedMinimumBuilder",
+      "FumiliBuilder",
+      "ScanBuilder",
+      "SimplexBuilder",
+      "VariableMetricBuilder"
+    ],
+    "MinimumSeedGenerator": [
+      "MnSeedGenerator",
+      "SimplexSeedGenerator"
+    ],
+    "GradientCalculator": [
+      "AnalyticalGradientCalculator",
+      "HessianGradientCalculator",
+      "Numerical2PGradientCalculator"
+    ],
+    "MinimumErrorUpdator": [
+      "BFGSErrorUpdator",
+      "DavidonErrorUpdator",
+      "FumiliErrorUpdator"
+    ]
+  }
+}

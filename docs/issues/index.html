@@ -7,15 +7,21 @@
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script type="module" src="issues.js"></script>
+    <script type="module" src="boxes.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap">
         <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
         <nav aria-label="Main">
-          <a href="../">Algorithms</a><a href="../code/">Code &amp; tests</a><a href="../limits/">Limits</a
-          ><a href="../checks/">Checks</a><a href="./" aria-current="page">Issues</a
-          ><a href="../reading/">Reading</a>
+          <a href="../">Algorithms</a>
+          <a href="../transforms/">Limits</a>
+          <a href="../code/">Code &amp; tests</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/" aria-current="page">Issues</a>
+          <a href="../reading/">Reading</a>
         </nav>
         <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
       </div>
@@ -62,14 +68,32 @@
               </td>
             </tr>
             <tr>
+              <th><a href="#smoothing">Contour smoothing</a></th>
+              <td>Can a valid set of vertices give a curve outside the bounds?</td>
+              <td>
+                <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/profiles/box.py"
+                  >iminuit example</a
+                >
+              </td>
+            </tr>
+            <tr>
               <th><a href="#astronomy">Astronomy fits</a></th>
               <td>Five datasets. The 51 Peg fit and its time plot tell different stories.</td>
               <td><a href="https://github.com/machine-made/minuit2-rs/pull/64">Rust #64</a></td>
             </tr>
             <tr>
-              <th>Bounded MINOS</th>
+              <th><a href="#bindings">Bounded MINOS</a></th>
               <td>Does the interval stop at a physical limit?</td>
               <td><a href="https://github.com/machine-made/minuit2-rs/pull/59">Rust #59</a></td>
+            </tr>
+            <tr>
+              <th><a href="#parity">Analytic curvature</a></th>
+              <td>15 reference checks pass in both versions. One extra point distinguishes them.</td>
+              <td>
+                <a href="https://github.com/machine-made/minuit2-rs/pull/53#discussion_r4918895120"
+                  >Reference update</a
+                >
+              </td>
             </tr>
             <tr>
               <th><a href="#imports">Lazy imports</a></th>
@@ -137,6 +161,202 @@
         </div>
       </div>
 
+      <details>
+        <summary>What happens through Python? · 1,052 vs 4,096 calls</summary>
+        <p>
+          On this same circle, iminuit’s default <code>mncontour</code> returned 24 of 64 points outside the
+          1% threshold in 1,052 cost calls. Using <code>experimental=True</code> returned all 64 inside it in
+          4,096 calls. Counts exclude MIGRAD and the repeated closing vertex is scored only once.
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/architecture/probe.md"
+            >Run the Python comparison ↗</a
+          >
+        </p>
+      </details>
+      <div class="heading" id="smoothing">
+        <h2>Can smoothing cross a limit?</h2>
+        <span>iminuit · F = x² + y² · choose a box</span>
+        <div class="choices last" id="boxes">
+          <button>±0.25</button><button>±0.75</button><button>±1.5</button>
+        </div>
+      </div>
+      <div class="pair contour-pair">
+        <figure class="panel">
+          <div class="bar">
+            <strong>Green · raw vertices</strong><span>Blue · cubic</span
+            ><strong class="hot">Orange · outside</strong>
+          </div>
+          <svg
+            id="box-plot"
+            viewBox="0 0 430 322"
+            role="img"
+            aria-label="Contour vertices and smoothed curve against a box with a unit circle"
+          ></svg>
+          <figcaption>
+            Shading shows the part of the unit disk inside the permitted box. The green line connects raw
+            points directly.
+          </figcaption>
+        </figure>
+        <div>
+          <p>
+            Request 16 points on the contour, then ask <code>mncontour</code> for 201 interpolated samples.
+            The Python wrapper fits a
+            <a
+              href="https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/minuit.py#L2261-L2274"
+              >periodic cubic spline</a
+            >
+            through the vertices returned by C++.
+          </p>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Path</th>
+                  <th>Points</th>
+                  <th>Outside</th>
+                  <th>Max |x| or |y|</th>
+                </tr>
+              </thead>
+              <tbody id="box-body"></tbody>
+            </table>
+          </div>
+          <p class="note">Raw count excludes the repeated endpoint. Both interpolated arrays include it.</p>
+          <div class="box textblock">
+            <h3>Where the difference enters</h3>
+            <p id="box-note" aria-live="polite"></p>
+          </div>
+          <p class="note">
+            <b>Possible change</b> · Flag incomplete results first. If the spline leaves the box, offer
+            straight segments. Keep the cubic for ordinary curves.
+          </p>
+          <p class="note">
+            Recorded on iminuit 2.33.0 and 382dc9c · <a href="boxes.json">Data ↓</a> ·
+            <a
+              href="https://github.com/cdeil/minuit-checks/tree/main/checks/profiles#can-smoothing-take-a-contour-outside-the-box"
+              >Reproduce ↗</a
+            >
+          </p>
+        </div>
+      </div>
+      <div class="heading" id="parity">
+        <h2>What can matching reference fits miss?</h2>
+        <span>Recorded native builds · macOS arm64</span
+        ><a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks">All follow-ups ↗</a>
+      </div>
+      <div class="pair textblock">
+        <div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Solver</th>
+                  <th>Checks vs Rust</th>
+                  <th>Curvature</th>
+                  <th>Exact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>GooFit 6.40.02</th>
+                  <td>15 / 15</td>
+                  <td class="hot">1.5</td>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <th>GooFit 6.42.00</th>
+                  <td>15 / 15</td>
+                  <td class="cool">4</td>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <th>Rust 0.7.1</th>
+                  <td>Reference</td>
+                  <td>4</td>
+                  <td>4</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            The Rust maintainer’s 15 workloads use their original tolerances. The extra check calls the
+            derivative code directly.
+            <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/parity">Run the comparison ↗</a>
+          </p>
+        </div>
+        <div class="box">
+          <h3>Try a point away from the minimum</h3>
+          <p>
+            Take F = (x − 3)² with x = sin u. At x = ½, both the cost and the
+            <a href="../transforms/">coordinate transformation</a> are curved. Both affect the curvature in u.
+          </p>
+          <p class="formula">d²F/du² = F″(x)(dx/du)² + F′(x) d²x/du²</p>
+          <p>
+            The older result includes 1.5 from the first term. The second adds 2.5. Testing only where F′(x)
+            is zero would hide the omission.
+          </p>
+        </div>
+      </div>
+      <div class="heading" id="bindings">
+        <h2>Does MINOS stay inside the limits?</h2>
+        <span>Python bindings · x² + y² · allowed x from −0.3 to 1.5</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/checks/bindings"
+          >Build the wheels ↗</a
+        >
+      </div>
+      <div class="pair textblock">
+        <div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Build</th>
+                  <th>Lowest trial</th>
+                  <th>Interval</th>
+                  <th>Valid</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Rust 0.7.1</th>
+                  <td class="hot">−1.30</td>
+                  <td>[−1, 1]</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <th>Rust <a href="https://github.com/machine-made/minuit2-rs/pull/59">#59</a></th>
+                  <td>−0.30</td>
+                  <td>[−0.3, 1]</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th>iminuit 2.33.0</th>
+                  <td>−0.30</td>
+                  <td>[−0.3, 1]</td>
+                  <td>Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Also tested with the upper limit at 0.3. The
+            <a href="https://github.com/machine-made/minuit2-rs/pull/68">PyO3 update</a> changes dependencies
+            independently of the numerical fix.
+          </p>
+        </div>
+        <div class="box">
+          <h3>A limit can end an interval early</h3>
+          <p>
+            At x = −0.3 the best cost has risen by only 0.09. Reaching the target rise of 1 on that side would
+            require an illegal x. Record the endpoint and the limit flag together.
+          </p>
+          <p>
+            The three Rust wheels also passed checks of the free covariance matrix, both contour axis orders
+            and two cost offsets against iminuit.
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/bindings/check.py"
+              >Python test ↗</a
+            >
+          </p>
+        </div>
+      </div>
       <div class="heading" id="astronomy">
         <h2>Five astronomy fits</h2>
         <span

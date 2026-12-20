@@ -1,0 +1,201 @@
+.flow,
+.equation,
+.calc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.flow {
+  background: #e6f2ec;
+  color: var(--green);
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.flow i {
+  font-size: 20px;
+  font-style: normal;
+  line-height: 1;
+}
+.equation {
+  padding: 9px 14px 5px;
+}
+.equation strong,
+.math,
+.equations td:nth-child(2),
+.equations td:nth-child(3),
+.calc {
+  font-family: var(--mono);
+  color: var(--green);
+}
+.stages .panel,
+.lessons .panel {
+  align-self: stretch;
+}
+.stages .bar,
+.lessons .bar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.stages .readouts {
+  justify-content: space-around;
+  background: var(--paper);
+  padding: 5px;
+  border-radius: 4px;
+}
+.stages svg text {
+  font: 14px system-ui;
+}
+#swing {
+  min-width: 61px;
+}
+#u {
+  min-width: 78px;
+}
+#outcome {
+  font: 600 14px var(--mono);
+}
+.math {
+  font-size: 15px;
+  margin: 9px 0;
+}
+.lessons .box {
+  border: none;
+}
+.lessons > .box {
+  border: 1px solid var(--line);
+}
+.lessons .scroll .note {
+  padding: 0 12px;
+}
+.lessons .controls {
+  padding: 10px 0;
+}
+.calc {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 6px 9px;
+  margin: 0 0 7px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.calc output {
+  text-align: right;
+  font-weight: 650;
+}
+.methods-table th {
+  width: 23%;
+}
+.methods-table td {
+  width: 38.5%;
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .stages .bar {
+    display: grid;
+    gap: 6px;
+  }
+}
+@media (max-width: 850px) {
+  .flow {
+    font-size: 12px;
+  }
+  .flow b {
+    display: block;
+  }
+}
+@media (max-width: 600px) {
+  .flow {
+    display: grid;
+    gap: 3px;
+    padding: 7px 10px;
+  }
+  .flow b {
+    display: inline;
+  }
+  .flow i {
+    display: none;
+  }
+  .flow span::before {
+    content: '→ ';
+    font-weight: bold;
+  }
+  .stages .bar {
+    gap: 6px;
+  }
+  .stages .choices {
+    margin-left: 0;
+  }
+  .stages svg text {
+    font-size: 17px;
+  }
+  .equation {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .equation small {
+    font-size: 11px;
+  }
+  .math {
+    font-size: 13px;
+  }
+  .calc {
+    font-size: 12px;
+  }
+  .cases :is(th, td) {
+    white-space: normal;
+    font-size: 11px;
+    padding: 5px;
+  }
+  .cases button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .methods-table thead,
+  .equations thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .methods-table tr,
+  .equations tr {
+    display: grid;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 9px;
+  }
+  .methods-table :is(td, th),
+  .equations :is(td, th) {
+    width: auto;
+    padding: 2px 0;
+    border: 0;
+  }
+  .methods-table td:last-child {
+    color: var(--green);
+  }
+  .equations td:nth-child(2)::before {
+    content: 'x = ';
+  }
+  .equations td:nth-child(3)::before {
+    content: 'u = ';
+  }
+  .equations td:nth-child(4)::before {
+    content: 'Zero slope · ';
+  }
+}
+@media (max-width: 365px) {
+  .calc {
+    font-size: 11px;
+    gap: 4px;
+    padding: 4px;
+  }
+  #u {
+    min-width: 60px;
+  }
+  .equation small {
+    display: none;
+  }
+  .stages .controls {
+    gap: 5px;
+  }
+}
