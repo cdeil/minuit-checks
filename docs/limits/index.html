@@ -187,6 +187,18 @@
                 <td>1.500022329</td>
               </tr>
               <tr>
+                <th>Fortran 96.03</th>
+                <td>1.5</td>
+                <td class="hot">953.631327</td>
+                <td class="hot">953631.327</td>
+              </tr>
+              <tr>
+                <th>96.03 with double ATAN</th>
+                <td>1.5</td>
+                <td class="hot">953.674013</td>
+                <td class="hot">953674.013</td>
+              </tr>
+              <tr>
                 <th>ROOT C++</th>
                 <td>1.5</td>
                 <td class="hot">953.674013</td>
@@ -208,10 +220,11 @@
           </table>
         </div>
         <p class="note wide">
-          Rounded results from one round trip of 1.5 on Apple silicon. The Fortran run uses gfortran with
-          eight-byte default reals on modern hardware. The narrow result at 10¹² is 1.500000000116077.
+          One round trip of 1.5 on Apple silicon, rounded for display. We used gfortran with eight-byte
+          default reals for ACWH and CERNLIB’s own double-precision configuration for 96.03.
+          The narrow result at 10¹² is 1.500000000116077.
           <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/minuit2-limits/replay.sh"
-            >Reproduce all four rows ↗</a
+            >Reproduce all six rows ↗</a
           >
         </p>
         <div class="timeline">
@@ -235,7 +248,17 @@
                 href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mninit.F#L101-L120"
                 >MNINIT</a
               >
-              defines the offset. This comparison comes from reading the source.
+              defines the offset. At 10⁹ and 10¹² the program printed a lower-limit warning even though
+              the input was strictly inside the interval.
+            </div>
+          </article>
+          <article>
+            <h3>One literal</h3>
+            <div>
+              Why the small difference from ROOT? Fortran 96.03 computes π/2 using
+              <code>2.0*ATAN(1.0)</code>. With this compiler, the argument makes the calculation
+              single precision even though the result goes into a double. Changing just the argument to
+              <code>1.0D0</code> reproduced ROOT’s numbers. The large jump remained in both runs.
             </div>
           </article>
           <article>
@@ -302,7 +325,7 @@
           second.
         </p>
         <p>
-          <a href="https://crates.io/crates/basin/4.2.0">Basin</a> can also
+          <a href="https://docs.rs/basin/4.2.0/basin/">Basin</a> can also
           <a
             href="https://github.com/jolars/basin/blob/09fcaa8c9284e71c5baac3c06ed360b06fb685f8/crates/basin/src/core/parameter_transform.rs#L63-L78"
             >rescale a finite interval</a

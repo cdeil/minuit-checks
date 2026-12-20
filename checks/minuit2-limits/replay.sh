@@ -35,6 +35,45 @@ FORTRAN
 gfortran -std=legacy -fdefault-real-8 -fno-align-commons routines.f driver.f90 -o archive
 ./archive
 
+cernlib=https://raw.githubusercontent.com/apc-llc/cernlib/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit
+mkdir -p code minuit
+for file in code/mn{cler,exin,inex,init,pint,rset,tiny,warn}.F minuit/{pilot.h,d506dp.inc,d506cm.inc}; do
+    curl --retry 3 -fsSL "$cernlib/$file" -o "$file"
+done
+cat > driver.F <<'FORTRAN'
+#include "minuit/pilot.h"
+      program replay
+#include "minuit/d506dp.inc"
+#include "minuit/d506cm.inc"
+      call mninit(5,6,7)
+      npar = 1
+      nexofi(1) = 1
+      nvarl(1) = 4
+      alim(1) = 0
+      do k = 6, 12, 3
+         blim(1) = 10.d0**k
+         u(1) = 1.5d0
+         call mnexin(x)
+         call mninex(x)
+         print *, 'CERNLIB', k, u(1), limset
+      enddo
+      end
+
+C     Tell MNINIT this is a batch job. No terminal detection needed.
+      logical function intrac(dummy)
+      double precision dummy
+      intrac = .false.
+      end
+FORTRAN
+gfortran -std=legacy -I. driver.F code/*.F -o cernlib
+./cernlib
+
+# Isolate the effect of the default-real argument to ATAN in MNINIT.
+sed 's/ATAN(1.0)/ATAN(1.0D0)/' code/mninit.F > init8.F
+echo 'CERNLIB with double-precision ATAN'
+gfortran -std=legacy -I. driver.F init8.F code/mn{cler,exin,inex,pint,rset,tiny,warn}.F -o atan8
+./atan8
+
 root=https://raw.githubusercontent.com/root-project/root/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2
 mkdir -p math/minuit2/{inc/Minuit2,src}
 for name in MnParameterTransformation MnMachinePrecision; do

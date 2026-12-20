@@ -87,7 +87,7 @@ Checked on macOS so far:
 
 ### Follow-up on Linux and macOS
 
-The [interactive comparison](https://cdeil.github.io/minuit-checks/limits/) and
+The [interactive comparison](https://christophdeil.com/minuit-checks/limits/) and
 [compiled replay](checks/minuit2-limits/replay.sh) cover the transform alone.
 The standalone Minuit2 build also includes the minimizer changes from
 [the original patch](https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022).

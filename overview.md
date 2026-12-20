@@ -3,21 +3,31 @@
 ## Release review on 2026-12-20
 
 The [release discussion](https://github.com/scikit-hep/iminuit/issues/1257#issuecomment-7877088210)
-targets Monday evening. The checks below refer to the morning updates.
+targets Monday evening. These results use [`develop` at 382dc9c](https://github.com/scikit-hep/iminuit/commit/382dc9c54cd93ac9aa3e250bfe1020241637b0a4).
 
 - [#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1300](https://github.com/scikit-hep/iminuit/pull/1300),
   [#1301](https://github.com/scikit-hep/iminuit/pull/1301) and [#1302](https://github.com/scikit-hep/iminuit/pull/1302)
-  received positive test reports. The extra change in #1301 handles a mask selecting no data.
+  merged. The extra change in #1301 handles a mask selecting no data.
 - [#1298](https://github.com/scikit-hep/iminuit/pull/1298) now shows how to install the build requirements.
   [#1304](https://github.com/scikit-hep/iminuit/pull/1304) keeps unrelated figures intact during widget redraws.
-  Including #1299–1302 and #1304 together on the snapshot below gave 940 passes and three skips on macOS and Python 3.13.
-- [#1272](https://github.com/scikit-hep/iminuit/pull/1272) is ready for review. In `0421afa`, a keyword-only
+  It includes the first-slider fix from [#1198](https://github.com/scikit-hep/iminuit/pull/1198).
+  Combining these two pending changes with [#1283](https://github.com/scikit-hep/iminuit/pull/1283),
+  [#1292](https://github.com/scikit-hep/iminuit/pull/1292) and [#1303](https://github.com/scikit-hep/iminuit/pull/1303)
+  gave 942 passes and three skips on macOS with Python 3.13.
+- [#1260](https://github.com/scikit-hep/iminuit/pull/1260) should explain the
+  [inward displacement](https://christophdeil.com/minuit-checks/limits/) and name the effective start.
+  Even a representable number like 1.5 can be moved by the guard. Starting exactly at a bound is common.
+- [#1272](https://github.com/scikit-hep/iminuit/pull/1272) needs fixes. In `0421afa`, a keyword-only
   function with `**kwargs` and reordered explicit names can silently attach an annotated bound to the wrong parameter.
   Keyword-only second derivatives and pickling objects with a gradient also need attention.
 - [#1305](https://github.com/scikit-hep/iminuit/pull/1305) needs migration guidance if included in a release.
   The replacements are `jacobi.propagate`, `f._parameters` and `bins`.
 - [#1126](https://github.com/scikit-hep/iminuit/pull/1126) closed. The integration question remains in
   [#1115](https://github.com/scikit-hep/iminuit/issues/1115).
+- [#718](https://github.com/scikit-hep/iminuit/issues/718) already has a working example in the
+  [benchmark guide](https://scikit-hep.org/iminuit/benchmark.html). In the issue's manual split,
+  `len(x) // 8` loses the final observations if the length is not divisible by eight. Use slice boundaries
+  `i * len(x) // 8` and `(i + 1) * len(x) // 8` to include every observation.
 
 ## Earlier snapshot
 

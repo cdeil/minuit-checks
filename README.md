@@ -1,10 +1,10 @@
 # MINUIT Checks
 
-[Explore the visual checks](https://cdeil.github.io/minuit-checks/) for Fortran MINUIT, ROOT Minuit2, iminuit and minuit2-rs.
+[Explore the visual checks](https://christophdeil.com/minuit-checks/) for Fortran MINUIT, ROOT Minuit2, iminuit and minuit2-rs.
 
-- [Replay a fit](https://cdeil.github.io/minuit-checks/#algorithms) with recorded MIGRAD, SIMPLEX, HESSE and MINOS calls.
-- [Why does 1.5 become 953.67?](https://cdeil.github.io/minuit-checks/limits/) compares the actual Fortran, C++ and Rust routines, explains the two-sided guard and shows a narrower fix.
-- [Trace the code](https://cdeil.github.io/minuit-checks/#sources) and [read the papers](https://cdeil.github.io/minuit-checks/#reading).
+- [Replay a fit](https://christophdeil.com/minuit-checks/#algorithms) with recorded MIGRAD, SIMPLEX, HESSE and MINOS calls.
+- [Why does 1.5 become 953.67?](https://christophdeil.com/minuit-checks/limits/) compares the actual Fortran, C++ and Rust routines, explains the two-sided guard and shows a narrower fix.
+- [Trace the code](https://christophdeil.com/minuit-checks/#sources) and [read the papers](https://christophdeil.com/minuit-checks/#reading).
 
 ## Reproduce the checks
 
@@ -23,7 +23,10 @@ checks/minuit2-limits/replay.sh
 
 The replay uses Bash, curl, unzip, gzip, shasum, patch, gfortran, a C++17 compiler and rustc with edition 2024 support.
 It downloads the [publisher's ACWH archive](https://data.mendeley.com/datasets/9xhf4zk3vr/1) and pinned upstream files,
-verifies the compressed deck, and compiles only the transforms. The publisher's licence applies.
+verifies the compressed deck and compiles the transforms and their initialization code.
+It runs [CERNLIB 96.03](https://github.com/apc-llc/cernlib/tree/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit)
+twice, changing only the precision of the argument to `ATAN` in the second run.
+The publisher's licence applies to the ACWH archive.
 Temporary files go under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`) and are removed at exit.
 
 To regenerate [the call traces](docs/calls.json), run `python checks/trace.py` with iminuit installed.
