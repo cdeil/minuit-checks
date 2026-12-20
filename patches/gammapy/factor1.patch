@@ -1,0 +1,61 @@
+diff --git a/gammapy/modeling/parameter.py b/gammapy/modeling/parameter.py
+index eebb2cf..fbded75 100644
+--- a/gammapy/modeling/parameter.py
++++ b/gammapy/modeling/parameter.py
+@@ -529,10 +529,10 @@ class Parameter:
+
+         * ``scale10`` sets ``scale`` to power of 10,
+           so that abs(factor) is in the range 1 to 10
+-        * ``factor1`` sets ``factor, scale = 1, value``
++        * ``factor1`` sets ``scale = abs(value)``, so the factor is 1 or -1.
+
+-        In both cases the sign of value is stored in ``factor``,
+-        i.e. the ``scale`` is always positive.
++        Both methods keep the sign in the factor so that scaled limits
++        stay in order. A transformed value of zero keeps the current scale.
+         If ``scale_method`` is None the scaling is ignored.
+
+         """
+@@ -541,8 +541,8 @@ class Parameter:
+                 exponent = np.floor(np.log10(np.abs(value)))
+                 self._scale = np.power(10.0, exponent)
+
+-        elif self.scale_method == "factor1":
+-            self._scale = value
++        elif self.scale_method == "factor1" and value != 0:
++            self._scale = abs(value)
+
+     def transform(self, value, update_scale=False):
+         """Transform from value to factor (used by the optimizer).
+diff --git a/gammapy/modeling/tests/test_parameter.py b/gammapy/modeling/tests/test_parameter.py
+index 5e6bf6c..cf04865 100644
+--- a/gammapy/modeling/tests/test_parameter.py
++++ b/gammapy/modeling/tests/test_parameter.py
+@@ -105,7 +105,8 @@ def test_parameter_to_dict():
+         ("scale10", 9e35, 9, 1e35),
+         # Checks for the simpler method="factor1"
+         ("factor1", 2e10, 1, 2e10),
+-        ("factor1", -2e10, 1, -2e10),
++        ("factor1", -2e10, -1, 2e10),
++        ("factor1", 0, 0, 1),
+         # Check no scaling
+         (None, 2e10, 2e10, 1),
+     ],
+@@ -118,6 +119,17 @@ def test_parameter_autoscale(method, value, factor, scale):
+     assert isinstance(par.scale, float)
+
+
++@pytest.mark.parametrize("value", [0.3, 1.0])
++def test_parameter_factor1_log(value):
++    par = Parameter(
++        "x", value, min=0.1, max=2.0, scale_method="factor1", scale_transform="log"
++    )
++    par.autoscale()
++    assert_allclose(par.value, value)
++    assert par.scale > 0
++    assert par.factor_min < par.factor < par.factor_max
++
++
+ def test_parameter_scale_method_change():
+     value = 2e10
+     par = Parameter("", value, scale_method="scale10")

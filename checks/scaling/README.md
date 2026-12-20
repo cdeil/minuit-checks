@@ -42,6 +42,8 @@ With a lower bound alone the square-root formula contains a fixed 1. Changing un
 
 Optional nonlinear transforms are a model choice. A log flux cannot express an exact zero and can flatten the search near zero. It changes derivatives, step sizes and how intervals map back. A log transform is inappropriate as an automatic repair for a fit whose null hypothesis is zero flux.
 
+The optional log and square-root transformations need their own step conversion. [A log example and 2,040 trials](../../patches/gammapy/scaling.md) illustrate a failure even after the linear scaling step.
+
 ## After ROOT's one-sided fix
 
 [The native comparison](root.cpp) repeats the same physical flux measurement directly in C++ with starts 1.5 and 0.3 and six units ranging from 10⁻¹⁸ to 10¹². Run [the three builds](../../patches/root/two-sided/run.sh) from the repository root with `patches/root/two-sided/run.sh /path/to/root`.

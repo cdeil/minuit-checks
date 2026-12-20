@@ -1,5 +1,7 @@
 # Return profile results in physical units
 
+Related proposals for [reversed limits and initial steps](scaling.md).
+
 [Proposed patch with tests](profile-units.patch) · [Gammapy base 638746ca9](https://github.com/gammapy/gammapy/tree/638746ca98d685b35f4e2c56152ff719ab315370) · [Flux scaling experiment](../../checks/scaling/)
 
 **With the optional log or square-root transform**, a successful fit can return profile errors and contour coordinates in transformed units. Gammapy’s default linear scaling works for this example.
