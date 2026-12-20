@@ -18,6 +18,7 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 | Gammapy | A constant cost gives an all-NaN covariance labelled successful. | [Check for a missing covariance](gammapy/#missing-covariance) |
 | Gammapy | A signed scale can reverse bounds. A log fit reports success at 0.0016 instead of 1.5. | [Two proposals and 2,040 checks](gammapy/scaling.md) |
 | Gammapy | Nonlinear parameters can produce intervals and contours in transformed units. | [Six regressions and a patch](gammapy/) · [when scaling helps](../checks/scaling/) |
+| minuit2-rs | MINOS can call the model below its lower limit and report −2.28 when x ≥ −0.25. | [Bounded profile search and two grids](minuit2-rs/minos/) |
 | minuit2-rs | The exact checker reports 0/15 on the released code. | [#67 · separate exact snapshots](minuit2-rs/baseline/) |
 | minuit2-rs | A line in the astronomy example can miss a model prediction by 92.59 m/s. | [#64 · plot fitted predictions at observation times](minuit2-rs/astronomy/) |
 

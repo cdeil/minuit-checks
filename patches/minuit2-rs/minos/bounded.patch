@@ -1,0 +1,417 @@
+diff --git a/src/contours/mod.rs b/src/contours/mod.rs
+index 8027c3f..e43c4ad 100644
+--- a/src/contours/mod.rs
++++ b/src/contours/mod.rs
+@@ -49,7 +49,7 @@ impl<'a> MnContours<'a> {
+     /// Compute contour points for parameters `par_x` and `par_y`.
+     ///
+     /// Requests at least four points, beginning with the MINOS cardinal points.
+-    /// Returns an empty vector if either axis has invalid MINOS errors or if a
++    /// Returns an empty vector if an axis has an invalid or clipped MINOS interval or a
+     /// refinement midpoint is more than `1e-15` below the fitted minimum.
+     /// # Examples
+     ///
+@@ -82,7 +82,10 @@ impl<'a> MnContours<'a> {
+
+         let (x_minos, y_minos) = self.minos_errors(par_x, par_y);
+
+-        if !x_minos.is_valid() || !y_minos.is_valid() {
++        if [&x_minos, &y_minos]
++            .iter()
++            .any(|e| !e.is_valid() || e.at_lower_limit() || e.at_upper_limit())
++        {
+             return Vec::new();
+         }
+
+diff --git a/src/minos/cross.rs b/src/minos/cross.rs
+index 952272a..809f6bd 100644
+--- a/src/minos/cross.rs
++++ b/src/minos/cross.rs
+@@ -52,7 +52,14 @@ impl MnCross {
+         }
+     }
+
+-    /// Crossing at a parameter limit.
++    pub(super) fn clipped(value: f64, state: MnUserParameterState, nfcn: usize) -> Self {
++        Self {
++            is_at_limit: true,
++            ..Self::valid(value, state, nfcn)
++        }
++    }
++
++    /// Crossing at a parameter limit without a profiled state.
+     #[must_use]
+     pub fn limit_reached(nfcn: usize) -> Self {
+         Self {
+diff --git a/src/minos/function_cross.rs b/src/minos/function_cross.rs
+index bd92afa..08a3ced 100644
+--- a/src/minos/function_cross.rs
++++ b/src/minos/function_cross.rs
+@@ -61,8 +61,6 @@ pub fn find_crossing(
+     let mgr_tlr = 0.5 * tlr;
+     let tlr = 0.01;
+
+-    let npar = minimum.user_state().len();
+-
+     // Tolerances
+     let tlf = tlr * up;
+     let tla = tlr;
+@@ -70,15 +68,17 @@ pub fn find_crossing(
+
+     // --- Phase 1: Check limits ---
+     let p = minimum.user_state().parameter(par);
+-    let limset = p.has_lower_limit() || p.has_upper_limit() || p.has_limits();
+-    if limset && npar == 1 {
+-        // Single parameter at limit — can't cross
+-        if pdir > 0.0 && p.has_upper_limit() && pmid >= p.upper_limit() {
+-            return MnCross::limit_reached(0);
+-        }
+-        if pdir < 0.0 && p.has_lower_limit() && pmid <= p.lower_limit() {
+-            return MnCross::limit_reached(0);
+-        }
++    if p.has_lower_limit() || p.has_upper_limit() {
++        return bounded_crossing(
++            fcn,
++            minimum,
++            par,
++            pmid,
++            pdir,
++            mgr_tlr,
++            maxcalls,
++            &mgr_strategy,
++        );
+     }
+
+     // --- Phase 2: First Migrad at pmid ---
+@@ -141,17 +141,10 @@ pub fn find_crossing(
+     let mut a_right = a1;
+
+     // On a steep profile both trials can overshoot by more than the crossing
+-    // tolerance. Bracket against the minimum for unbounded parameters. A
+-    // limit can shift the midpoint away from the original error step.
++    // tolerance. Bracket against the minimum.
+     let level = fmin + up;
+     let a_min = (p.value() - pmid) / pdir;
+-    if !p.has_lower_limit()
+-        && !p.has_upper_limit()
+-        && f0 - level > tlf
+-        && f1 - level > tlf
+-        && a_min.is_finite()
+-        && a_min < a1
+-    {
++    if f0 - level > tlf && f1 - level > tlf && a_min.is_finite() && a_min < a1 {
+         let mut inner = (a_min, -up);
+         let mut outer = (a1, f1 - level);
+         for _ in 0..30 {
+@@ -212,11 +205,6 @@ pub fn find_crossing(
+         a_right += 0.2;
+         let p_try = pmid + a_right * pdir;
+
+-        // Check limits
+-        if limset && at_limit(pdir, p, p_try) {
+-            return MnCross::limit_reached(nfcn_total);
+-        }
+-
+         let mgr = run_migrad_fixed(fcn, minimum, par, p_try, &mgr_strategy, mgr_tlr, maxcalls);
+         nfcn_total += mgr.nfcn();
+
+@@ -327,11 +315,6 @@ pub fn find_crossing(
+         // Evaluate at new point
+         let p_try = pmid + a_cross * pdir;
+
+-        // Check limits
+-        if limset && at_limit(pdir, p, p_try) {
+-            return MnCross::limit_reached(nfcn_total);
+-        }
+-
+         let mgr = run_migrad_fixed(fcn, minimum, par, p_try, &mgr_strategy, mgr_tlr, maxcalls);
+         nfcn_total += mgr.nfcn();
+
+@@ -378,6 +361,106 @@ pub fn find_crossing(
+     MnCross::invalid(nfcn_total)
+ }
+
++/// Search from the fitted value outwards. A clipped side is a valid MINOS
++/// endpoint only after profiling the actual bound below the target.
++#[expect(clippy::too_many_arguments, reason = "same inputs as find_crossing")]
++fn bounded_crossing(
++    fcn: &dyn FCN,
++    minimum: &FunctionMinimum,
++    par: usize,
++    pmid: f64,
++    pdir: f64,
++    tolerance: f64,
++    maxcalls: usize,
++    strategy: &MnStrategy,
++) -> MnCross {
++    let p = minimum.user_state().parameter(par);
++    let start = p.value();
++    let up = minimum.up();
++    if !minimum.is_valid()
++        || pdir == 0.0
++        || !pdir.is_finite()
++        || !start.is_finite()
++        || pmid.is_nan()
++        || p.is_fixed()
++        || p.is_const()
++        || (p.has_lower_limit() && start < p.lower_limit())
++        || (p.has_upper_limit() && start > p.upper_limit())
++    {
++        return MnCross::invalid(0);
++    }
++    let limit = if pdir > 0.0 && p.has_upper_limit() {
++        p.upper_limit()
++    } else if pdir < 0.0 && p.has_lower_limit() {
++        p.lower_limit()
++    } else {
++        f64::INFINITY.copysign(pdir)
++    };
++    if (limit - start) == 0.0 {
++        let mut state = minimum.user_state().clone();
++        state.fix(par);
++        return MnCross::clipped(-1.0, state, 0);
++    }
++
++    let mut inner = (start, -up);
++    let mut outer = None;
++    let mut calls = 0;
++    let mut trial = pmid;
++    for _ in 0..60 {
++        let remaining = maxcalls.saturating_sub(calls);
++        if remaining == 0 {
++            return MnCross::call_limit_reached(calls);
++        }
++        let x = if pdir > 0.0 {
++            trial.min(limit)
++        } else {
++            trial.max(limit)
++        };
++        if !x.is_finite() || (x - inner.0) * pdir.signum() <= 0.0 {
++            return MnCross::invalid(calls);
++        }
++        let fit = run_migrad_fixed(fcn, minimum, par, x, strategy, tolerance, remaining);
++        calls += fit.nfcn();
++        if fit.reached_call_limit() {
++            return MnCross::call_limit_reached(calls);
++        }
++        if !fit.is_valid() || !fit.fval().is_finite() {
++            return MnCross::invalid(calls);
++        }
++        if is_new_minimum(fit.fval(), minimum.fval(), 0.01 * up) {
++            return MnCross::new_minimum_found(fit.user_state().clone(), calls);
++        }
++        let delta = (fit.fval() - minimum.fval()) - up;
++        let offset = (x - start) / pdir - 1.0;
++        if (limit - x) == 0.0 && delta < 0.0 {
++            return MnCross::clipped(offset, fit.user_state().clone(), calls);
++        }
++        if delta.abs() < 0.01 * up {
++            return MnCross::valid(offset, fit.user_state().clone(), calls);
++        }
++        if delta < 0.0 {
++            inner = (x, delta);
++        } else {
++            outer = Some((x, delta));
++        }
++        // A quadratic profile is linear in the square root of the cost
++        // increase. Safeguard interpolation for steeper profiles.
++        trial = if let Some((end, high)) = outer {
++            let below = (1.0 + inner.1 / up).max(0.0).sqrt();
++            let above = (1.0 + high / up).sqrt();
++            let fraction = (1.0 - below) / (above - below);
++            if (0.05..=0.95).contains(&fraction) {
++                inner.0 + fraction * (end - inner.0)
++            } else {
++                inner.0.midpoint(end)
++            }
++        } else {
++            x + (x - start)
++        };
++    }
++    MnCross::invalid(calls)
++}
++
+ /// Run Migrad with one parameter fixed at a given value.
+ fn run_migrad_fixed(
+     fcn: &dyn FCN,
+@@ -412,11 +495,6 @@ fn run_migrad_fixed(
+     builder.minimize(fcn)
+ }
+
+-fn at_limit(pdir: f64, p: &MinuitParameter, val: f64) -> bool {
+-    (pdir > 0.0 && p.has_upper_limit() && val > p.upper_limit())
+-        || (pdir < 0.0 && p.has_lower_limit() && val < p.lower_limit())
+-}
+-
+ fn is_new_minimum(fval: f64, fmin: f64, fmin_delta: f64) -> bool {
+     fval < fmin - fmin_delta
+ }
+diff --git a/src/minos/minos_error.rs b/src/minos/minos_error.rs
+index 284e37b..c4649fa 100644
+--- a/src/minos/minos_error.rs
++++ b/src/minos/minos_error.rs
+@@ -52,10 +52,12 @@ impl MinosError {
+
+     /// The lower (negative) MINOS error.
+     ///
+-    /// Returns: -err * (1 + lower.value) if valid, else -`hesse_error`.
++    /// Returns the distance to a profiled limit, otherwise -err * (1 + lower.value) if valid, else -`hesse_error`.
+     #[must_use]
+     pub fn lower_error(&self) -> f64 {
+-        if self.lower.is_valid() {
++        if self.lower.is_valid() && self.lower.at_limit() {
++            self.lower.state().parameter(self.parameter).value() - self.min
++        } else if self.lower.is_valid() {
+             -self.hesse_error * (1.0 + self.lower.value())
+         } else {
+             -self.hesse_error
+@@ -64,10 +66,12 @@ impl MinosError {
+
+     /// The upper (positive) MINOS error.
+     ///
+-    /// Returns: err * (1 + upper.value) if valid, else `hesse_error`.
++    /// Returns the distance to a profiled limit, otherwise err * (1 + upper.value) if valid, else `hesse_error`.
+     #[must_use]
+     pub fn upper_error(&self) -> f64 {
+-        if self.upper.is_valid() {
++        if self.upper.is_valid() && self.upper.at_limit() {
++            self.upper.state().parameter(self.parameter).value() - self.min
++        } else if self.upper.is_valid() {
+             self.hesse_error * (1.0 + self.upper.value())
+         } else {
+             self.hesse_error
+diff --git a/src/minos/mod.rs b/src/minos/mod.rs
+index 072cae3..d6f0a7d 100644
+--- a/src/minos/mod.rs
++++ b/src/minos/mod.rs
+@@ -268,35 +268,6 @@ impl<'a> MnMinos<'a> {
+         // Starting point: current value + step in direction
+         let pmid = val + pdir;
+
+-        // Check limits
+-        if direction > 0.0 && p.has_upper_limit() && pmid > p.upper_limit() {
+-            let pmid = p.upper_limit() - 1e-6 * (p.upper_limit() - val).abs().max(1e-10);
+-            return function_cross::find_crossing(
+-                self.fcn,
+-                self.minimum,
+-                par,
+-                pmid,
+-                pdir,
+-                self.tolerance,
+-                maxcalls,
+-                &self.strategy,
+-            );
+-        }
+-
+-        if direction < 0.0 && p.has_lower_limit() && pmid < p.lower_limit() {
+-            let pmid = p.lower_limit() + 1e-6 * (val - p.lower_limit()).abs().max(1e-10);
+-            return function_cross::find_crossing(
+-                self.fcn,
+-                self.minimum,
+-                par,
+-                pmid,
+-                pdir,
+-                self.tolerance,
+-                maxcalls,
+-                &self.strategy,
+-            );
+-        }
+-
+         function_cross::find_crossing(
+             self.fcn,
+             self.minimum,
+diff --git a/tests/minos.rs b/tests/minos.rs
+index fbe62b1..ece5b8a 100644
+--- a/tests/minos.rs
++++ b/tests/minos.rs
+@@ -151,3 +151,90 @@ fn minos_upper_bound_reports_limit() {
+     assert!(!me.upper_new_min());
+     assert!(me.nfcn() > 0);
+ }
++
++#[test]
++fn bounded_minos_profiles_at_the_limit_and_keeps_trials_feasible() {
++    for unit in [1.0, 1e-24] {
++        for sign in [-1.0, 1.0] {
++            let (lo, hi) = if sign > 0.0 {
++                (-0.25, 2.0)
++            } else {
++                (-2.0, 0.25)
++            };
++            let calls = std::cell::Cell::new(0);
++            let cost = |p: &[f64]| {
++                assert!((lo * unit..=hi * unit).contains(&p[0]));
++                calls.set(calls.get() + 1);
++                let x = sign * p[0] / unit;
++                (2.0 * (0.5 * x).exp_m1()).powi(2) + (p[1] - 1.5 * x).powi(2)
++            };
++            let minimum = MnMigrad::new()
++                .add_limited("x", 0.0, unit, lo * unit, hi * unit)
++                .add("y", 0.0, 1.0)
++                .minimize(&cost);
++            assert!(minimum.is_valid());
++            calls.set(0);
++            let m = MnMinos::new(&cost, &minimum);
++            let e = m.minos(0);
++            assert_eq!(e.nfcn(), calls.get());
++            assert!(e.is_valid());
++            assert_eq!(e.at_lower_limit(), sign > 0.0);
++            assert_eq!(e.at_upper_limit(), sign < 0.0);
++            let (clipped, crossing, side) = if sign > 0.0 {
++                (e.lower_error(), e.upper_error(), -1)
++            } else {
++                (e.upper_error(), e.lower_error(), 1)
++            };
++            assert!((sign * (e.min() + clipped) / unit + 0.25).abs() < 1e-12);
++            assert!((sign * (e.min() + crossing) / unit - 2.0 * 1.5_f64.ln()).abs() < 1e-3);
++            let bound = m.find_cross_value(side, 0, 0, 0.1);
++            assert!(bound.is_valid() && bound.at_limit());
++            assert!(bound.state().parameter(0).is_fixed());
++            assert!((sign * bound.state().parameter(0).value() / unit + 0.25).abs() < 1e-12);
++            assert!((bound.state().parameter(1).value() + 0.375).abs() < 1e-3);
++            let points = minuit2::MnContours::new(&cost, &minimum).points(0, 1, 4);
++            assert_eq!(points, [] as [(f64, f64); 0]);
++        }
++    }
++}
++
++#[test]
++fn bounded_minos_preserves_an_interior_crossing_and_call_limit() {
++    let cost = |p: &[f64]| p[0].powi(2) + 99.0 * p[0].powi(4) + p[1].powi(2);
++    let minimum = MnMigrad::new()
++        .add_limited("x", 0.0, 0.1, -0.75, 0.75)
++        .add("y", 0.0, 0.1)
++        .minimize(&cost);
++    assert!(minimum.is_valid());
++    let m = MnMinos::new(&cost, &minimum);
++    let e = m.minos(0);
++    assert!(e.is_valid());
++    assert!(!e.at_lower_limit() && !e.at_upper_limit());
++    for x in [e.min() + e.lower_error(), e.min() + e.upper_error()] {
++        assert!((cost(&[x, 0.0]) - 1.0).abs() < 1e-3);
++    }
++    let short = m.with_max_calls(1).upper(0);
++    assert!(!short.is_valid());
++    assert!(short.at_max_fcn());
++}
++
++#[test]
++fn minos_at_exact_bound_only_evaluates_the_inward_side() {
++    let calls = std::cell::Cell::new(0);
++    let cost = |p: &[f64]| {
++        calls.set(calls.get() + 1);
++        p[0].powi(2) + p[1].powi(2)
++    };
++    let minimum = MnMigrad::new()
++        .add_lower_limited("x", 1.0, 0.1, 1.0)
++        .add("y", 0.0, 0.1)
++        .minimize(&cost);
++    assert!(minimum.is_valid());
++    calls.set(0);
++    let e = MnMinos::new(&cost, &minimum).minos(0);
++    assert!(e.is_valid() && e.at_lower_limit());
++    assert!(e.lower_error().abs() < f64::EPSILON);
++    assert_eq!(e.lower().nfcn(), 0);
++    assert_eq!(e.upper().nfcn(), calls.get());
++    assert!((e.upper_error() + 1.0 - 2.0_f64.sqrt()).abs() < 1e-3);
++}

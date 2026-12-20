@@ -10,6 +10,8 @@ checks/parity/run.sh
 
 This uses Bash, curl, tar, shasum, CMake, a C++17 compiler, Cargo with Rust 1.86 or later and Python 3.10 or later. [The script](run.sh) downloads and verifies three pinned archives in a temporary directory under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`). It compiles the upstream [C++ runner](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/tools/ref_runner_cpp/main.cpp) against each standalone library, then runs the upstream [Rust runner](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/bin/ref_compare_runner.rs) and [comparison script](https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/scripts/compare_ref_vs_rust.py) with their original tolerances. It checks every CSV status because that script can exit successfully with failing rows. Reports stay in the temporary source tree and are removed on exit.
 
+Arguments after the script name are optional patch files applied in order to the temporary Rust tree. For example, run `checks/parity/run.sh patches/minuit2-rs/minos/bounded.patch` to check the [bounded MINOS proposal](../../patches/minuit2-rs/minos/).
+
 ## One point with an exact answer
 
 Take `F(x) = (x − 3)²` on [−1, 1]. The sine transform is simply `x = sin(t)`. At x = 1/2, t = π/6. The curvature with respect to the internal coordinate t is

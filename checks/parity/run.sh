@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+from=$PWD
 cd "$(dirname "$0")"
 tasks="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
 mkdir -p "$tasks"
@@ -16,6 +17,10 @@ fetch() {
 
 fetch machine-made/minuit2-rs bf6f3680fa36c62ff5e6a6198c731d9e69324828 \
     01261ffe16598ac303af1fc05c7bb8beef83e73ef5fcf5a44eb7a93cc2b25ebb "$work/rs"
+for patch in "$@"; do
+    [[ $patch == /* ]] || patch="$from/$patch"
+    (cd "$work/rs" && git apply --whitespace=error-all "$patch")
+done
 cp curvature.rs "$work/rs/src/bin/curvature.rs"
 (
     cd "$work/rs"
