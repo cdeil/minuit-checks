@@ -24,6 +24,7 @@ extract gammapy gammapy 638746ca98d685b35f4e2c56152ff719ab315370 gammapy/modelin
 extract rust minuit2-rs bf6f3680fa36c62ff5e6a6198c731d9e69324828 \
     src tests CONTRIBUTING.md scripts verification/workloads
 extract astronomy minuit2-rs 815880c43a2d68537b2bad3bd9d9b34cdf08c455 web
+extract minos minuit2-rs fc394c618d2e201dad4547264b4224572d74e340 src/minos tests/bounded_minos.rs
 
 cd "$here"
 count=0
@@ -32,6 +33,7 @@ while IFS= read -r patch; do
         ./iminuit/*|./root/hesse/iminuit-status.patch) base=python ;;
         ./gammapy/*) base=gammapy ;;
         ./minuit2-rs/astronomy/*) base=astronomy ;;
+        ./minuit2-rs/minos/bracket.patch) base=minos ;;
         ./minuit2-rs/*) base=rust ;;
         ./root/hesse/*|./root/two-sided/*) base=draft ;;
         ./root/minos/direction.patch) continue ;;

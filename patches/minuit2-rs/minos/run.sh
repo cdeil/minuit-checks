@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 # Run in a temporary source tree without touching an existing branch.
 set -euo pipefail
-rs=${1:?Usage: run.sh /path/to/minuit2-rs [path/to/base.rows]}
+rs=${1:?Usage: run.sh /path/to/minuit2-rs [--pr59] [path/to/base.rows]}
+revision=bf6f3680fa36c62ff5e6a6198c731d9e69324828
+patch=bounded.patch
+if [[ ${2:-} == --pr59 ]]; then
+    revision=fc394c618d2e201dad4547264b4224572d74e340
+    patch=bracket.patch
+    shift
+fi
 rows=${2:-}
 if [[ -n $rows ]]; then rows="$(cd "$(dirname "$rows")" && pwd)/$(basename "$rows")"; fi
 here=$(cd "$(dirname "$0")" && pwd)
@@ -9,14 +16,15 @@ tasks="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
 mkdir -p "$tasks"
 work=$(mktemp -d "$tasks/rs-minos.XXXXXXXX")
 trap 'rm -r "$work"' EXIT
-git -C "$rs" archive bf6f3680fa36c62ff5e6a6198c731d9e69324828 | tar -xf - -C "$work"
+echo "$revision + $patch"
+git -C "$rs" archive "$revision" | tar -xf - -C "$work"
 cd "$work"
 export CARGO_TARGET_DIR="$work/target"
 cp "$here/profile.rs" src/bin/
 if [[ -n $rows ]]; then cp "$here/photons.rs" src/bin/; fi
 echo 'profiles engine domain cases valid correct outside calls'
 for engine in before after; do
-    if [[ $engine == after ]]; then git apply --whitespace=error-all "$here/bounded.patch"; fi
+    if [[ $engine == after ]]; then git apply --whitespace=error-all "$here/$patch"; fi
     cargo run --locked --quiet --bin profile > "$engine.profile"
     awk -v engine="$engine" '
       NR>1 {
@@ -64,3 +72,4 @@ if [[ -n $rows ]]; then
       }' before.counts after.counts
 fi
 cargo test --locked --test minos --test contours
+if [[ $patch == bracket.patch ]]; then cargo test --locked --test bounded_minos; fi

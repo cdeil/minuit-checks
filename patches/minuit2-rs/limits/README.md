@@ -15,6 +15,17 @@ The current zero check compares |dx/du| with a fixed threshold of about 6 × 10�
 
 The regression fails before the patch and passes after. This is a public covariance conversion helper. MIGRAD does not call it internally. One-sided limits are unchanged.
 
+## A valid fit at the wrong point
+
+On Rust 0.7.1, minimize **z² + (y − 2z)²** with **z = x − 1.5**. The minimum is zero at (1.5, 0). Start at (1.5, 1) with steps of 0.1. Only the upper limit changes.
+
+| x range | First x evaluated | Returned (x, y) | Recomputed cost | Marked valid |
+|---|---:|---|---:|---|
+| [0, 4] | 1.5 | (1.50076, 0.00124) | 0.00000066 | Yes |
+| [0, 10¹⁴] | 95,367,401 | (0, −3) | 2.25 | Yes |
+
+This is an extreme range. It illustrates how a fit can stop at a bound even when moving inward would help. The [grid](fitgrid.rs) includes this case. Select the row starting with `0 2 100000000000000 1 1.5 1 1.5` in the original results. The covariance conversion change is independent.
+
 ## Keep the angle and search experiments separate
 
 [angle.patch](angle.patch) uses the nearer endpoint for the outer 1% of the interval. This number controls the **formula**, not the distance moved. Valid interior inputs retain their position. Exact bounds still get the usual angle offset. [search.patch](search.patch) then restores a separate starting rule for MIGRAD and SIMPLEX. At x = 1.5 in [0, 10⁹] the first numerical MIGRAD call goes from 953.674 to 1.5 with conversion alone, then back to 953.674 with the search rule.

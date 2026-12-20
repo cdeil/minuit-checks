@@ -1,12 +1,12 @@
 # MINUIT review queue
 
-For review only. Each proposal includes its target revision, reproducer and checks. Several are alternatives. Applying every diff together would change unrelated algorithms.
+The 40 patch files target ROOT C++ (20), iminuit (9), minuit2-rs (7) and Gammapy (4). This counts tests, alternatives and follow-ups separately. Several files already belong to the same upstream PR. The [HESSE status test](root/hesse/iminuit-status.patch) lives with the ROOT investigation and targets iminuit.
 
 ## Start here
 
-1. **ROOT [#24707](root/two-sided/).** Review the [1% formula switch and sine test](root/two-sided/band.md) first. Both affected RooFit test files pass unchanged on Linux. Some fits still change relative to the parent. The 1% sets the threshold for switching formulas. The starting rule stays the same.
-2. **Small independent corrections.** [Restore the actual call count](root/boundary/calls.patch), [reapply limits in physical units](root/state/) and [preserve Rust covariance under unit changes](minuit2-rs/limits/). Each has a failing example and can be reviewed independently of the search algorithm.
-3. **Intervals and wrappers.** Review [ROOT MINOS](root/minos/) with the [photon example](https://christophdeil.com/minuit-checks/scaling/photons.html), then [iminuit’s SciPy probes](iminuit/scipy/probes.md) and [Gammapy’s profile units](gammapy/). Keep model units explicit. [Automatic scaling can lose good fits](iminuit/scaling/).
+1. **Already upstream.** [ROOT #24707](https://github.com/root-project/root/pull/24707) covers the two-sided formula, [ROOT #24753](https://github.com/root-project/root/pull/24753) covers MINOS limits and [minuit2-rs #70](https://github.com/machine-made/minuit2-rs/pull/70) covers covariance units.
+2. **Contour fixes.** [iminuit #1311](https://github.com/scikit-hep/iminuit/issues/1311) concerns [Python interpolation](iminuit/contours/). The separate [ROOT comparison](root/contours/#would-a-smaller-change-work) tests the C++ vertices before interpolation.
+3. **Other candidates.** [Rust MINOS follow-up to #59](minuit2-rs/minos/#follow-up-to-59), [iminuit's SciPy probes](iminuit/scipy/probes.md), [ROOT parameter indexing](root/state/) and [Gammapy's profile units](gammapy/).
 4. **Hold search changes.** [Retrying and probing inwards](root/boundary/strategy.md) recovered many fits and lost some. [Changing HESSE steps](root/hesse/) also loses good fits. [Questioning the accuracy flag](root/hesse/resolution.md) preserves numerical results but changes downstream expectations.
 
 [Why precision matters](https://christophdeil.com/minuit-checks/transforms/precision.html) · [Watch a wrong minimum](https://christophdeil.com/minuit-checks/transforms/turn.html) · [Compare solvers](https://christophdeil.com/minuit-checks/transforms/maps.html)
@@ -41,6 +41,6 @@ For review only. Each proposal includes its target revision, reproducer and chec
 
 ## Check the patches
 
-Run [`patches/check.sh`](check.sh) with the parent directory of local ROOT, iminuit, Gammapy and minuit2-rs clones (default `~/code/oss`). It needs the pinned commits, including [ROOT #24707](https://github.com/root-project/root/pull/24707) and [minuit2-rs #64](https://github.com/machine-made/minuit2-rs/pull/64). It verifies clean application to temporary archives and leaves the clones untouched. Follow the individual notes for builds, tests and patch ordering.
+Run [`patches/check.sh`](check.sh) with the parent directory of local ROOT, iminuit, Gammapy and minuit2-rs clones (default `~/code/oss`). It needs the pinned commits, including [ROOT #24707](https://github.com/root-project/root/pull/24707), [minuit2-rs #59](https://github.com/machine-made/minuit2-rs/pull/59) and [minuit2-rs #64](https://github.com/machine-made/minuit2-rs/pull/64). It verifies clean application to temporary archives and leaves the clones untouched. Follow the individual notes for builds, tests and patch ordering.
 
 [Try the limits example](https://christophdeil.com/minuit-checks/transforms/) · [Issue demonstrations](https://christophdeil.com/minuit-checks/issues/) · [Architecture](https://christophdeil.com/minuit-checks/architecture/)

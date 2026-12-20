@@ -41,6 +41,20 @@ On macOS arm64 with Apple Clang 21, the two new GoogleTests fail on the base and
 
 The separate two-parameter grid varies scales, correlations, curvature, box sizes and requested counts. Complete, feasible contours with every point within 1% rose from 326 to 636 of 672 unbounded cases and from 129 to 188 of 336 bounded cases. No previously passing case failed this criterion on this machine. The grid includes boxes with no solution.
 
+## Would a smaller change work?
+
+The [replay](run.sh) tests each change separately. The grid has 1,008 cases. A pass requires the requested number of points, every point inside its limits and every profiled cost within 1% of the target increment. The area columns use a separate unit circle with a nuisance parameter. Its exact area is π.
+
+| Variant | Pass | Gained | Lost | Grid calls | Area at 64 | Area at 128 |
+|---|---:|---:|---:|---:|---:|---:|
+| ROOT C++ | 455 | — | — | 222,825 | 3.15542 | 3.14236 |
+| Return the accepted midpoint | 795 | 345 | 5 | 215,608 | 3.12145 | 3.12145 |
+| Verify the first prediction only | 802 | 347 | 0 | 236,757 | 3.12907 | 3.13947 |
+| Change the normal length only | 785 | 331 | 1 | 200,149 | 3.13655 | 3.14033 |
+| Both changes | **824** | **369** | **0** | 221,483 | 3.13655 | 3.14033 |
+
+The five losses with the one-line midpoint change all had limits. Verifying the prediction alone preserved all previous passes on macOS arm64. Adding the geometry change raised the pass count by 22 and saved 15,274 calls across this grid. The same combined patch also applied to [ROOT #24753 at c6a3d0a](https://github.com/root-project/root/commit/c6a3d0a48c3f404e0210a5c2acbd8b008cd20b13). Both new tests failed there before the patch, all 15 passed afterwards and the grid again went from 455 to 824 passes.
+
 ## Limits of this proposal
 
 - More samples can cost more. The 128-point profiled circle used 1,564 → 2,076 calls. The clipped 64-point case also shows an existing accounting discrepancy. `ContoursError::NFcn()` reports 688 → 1,104, below the actual counts above.
