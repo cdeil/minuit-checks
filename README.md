@@ -1,7 +1,42 @@
-# iminuit checks
+# MINUIT Checks
 
-Review of [iminuit](https://github.com/scikit-hep/iminuit) in December 2026: what is open, what can be cleaned up, and new measurements.
-These are working notes, not an official document of the project. Nothing in here has been submitted yet unless it links to a pull request.
+[Explore the visual checks](https://cdeil.github.io/minuit-checks/) for Fortran MINUIT, ROOT Minuit2, iminuit and minuit2-rs.
+
+- [Replay a fit](https://cdeil.github.io/minuit-checks/#algorithms) with recorded MIGRAD, SIMPLEX, HESSE and MINOS calls.
+- [Why does 1.5 become 953.67?](https://cdeil.github.io/minuit-checks/limits/) compares the actual Fortran, C++ and Rust routines, explains the two-sided guard and shows a narrower fix.
+- [Trace the code](https://cdeil.github.io/minuit-checks/#sources) and [read the papers](https://cdeil.github.io/minuit-checks/#reading).
+
+## Reproduce the checks
+
+GitHub Pages serves `docs/` from `main`. There is no build step. From the repository root, run
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open [the local site](http://127.0.0.1:8000/). To run the numerical tests and compiled comparison, use
+
+```sh
+node --test checks/minuit2-limits/math.test.mjs
+checks/minuit2-limits/replay.sh
+```
+
+The replay uses Bash, curl, unzip, gzip, shasum, patch, gfortran, a C++17 compiler and rustc with edition 2024 support.
+It downloads the [publisher's ACWH archive](https://data.mendeley.com/datasets/9xhf4zk3vr/1) and pinned upstream files,
+verifies the compressed deck, and compiles only the transforms. The publisher's licence applies.
+Temporary files go under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`) and are removed at exit.
+
+To regenerate [the call traces](docs/calls.json), run `python checks/trace.py` with iminuit installed.
+The recording used a [development snapshot](https://github.com/scikit-hep/iminuit/commit/29e8c2f39c88085285e9d91cfe26d3a91a77ad69)
+with the changes in [#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1300](https://github.com/scikit-hep/iminuit/pull/1300),
+[#1301](https://github.com/scikit-hep/iminuit/pull/1301), [#1302](https://github.com/scikit-hep/iminuit/pull/1302)
+and [#1304](https://github.com/scikit-hep/iminuit/pull/1304), Minuit2 6.42.00, Python 3.13 and Apple silicon.
+Evaluation order and rounding can vary across builds.
+
+## iminuit working notes
+
+These independent review notes are snapshots from December 2026. See the [current pull requests](https://github.com/scikit-hep/iminuit/pulls)
+and [issues](https://github.com/scikit-hep/iminuit/issues) for live status.
 
 | Document | Content |
 |---|---|
@@ -15,22 +50,3 @@ These are working notes, not an official document of the project. Nothing in her
 | [minuit2-limits.md](minuit2-limits.md) | The Minuit2 limits fix: why the ROOT tests fail with it and which way to go |
 | [code-notes.md](code-notes.md) | Seventeen questions from reading the code, each with an answer |
 | [checks/](checks), [data/](data) | Scripts and timings behind the statements |
-
-## In short
-
-- **16 pull requests are open, 5 of them from contributors.** 43 were merged since 2026-12-17. Eight small ones for the last items of the review were opened on 2026-12-20. Every item of the review that describes wrong behaviour is now merged or has an open pull request: [status](overview.md#status-of-the-review-in-1192).
-- **[#1175](https://github.com/scikit-hep/iminuit/pull/1175) is merged.** `UnbinnedNLL` fits with many points were 5–6 times slower than in 2022. The sum without the sort is as precise as before: [summation.md](summation.md).
-- **The start value that moves near a limit comes from Minuit2.** The fix submitted there as [root-project/root#24707](https://github.com/root-project/root/pull/24707) fails tests of ROOT and is a draft; a narrower fix is evaluated in [minuit2-limits.md](minuit2-limits.md). State: [overview](overview.md#the-moved-start-value-1106-and-1260).
-- **7 of 14 issues can be closed soon**, most by merging something or with a short answer. Two were closed on 2026-12-18 and two on 2026-12-19.
-- **The release is already automatic.** It starts when `main` is moved forward to `develop`; there is no button and no manual tag.
-- **The core is well tested**: of the mistakes put in on purpose, the tests noticed 79 % in Python and 85 % in C++. Plots, widgets, threads and the published wheels are the weak spots.
-
-## Decisions needed
-
-1. Custom integrators: close [#1126](https://github.com/scikit-hep/iminuit/pull/1126) and keep [#1115](https://github.com/scikit-hep/iminuit/issues/1115) open, as a maintainer suggested on 2026-12-18?
-2. May the [old API](ideas.md#1-remove-old-api), deprecated since 2020–2023, be removed?
-3. [iOS](ideas.md#why-is-there-an-ios-build): test it, reduce it or drop it?
-4. [Pyrefly or ty](ideas.md#type-checking) instead of mypy?
-5. Close the old feature requests that nobody works on ([#309](https://github.com/scikit-hep/iminuit/issues/309), [#660](https://github.com/scikit-hep/iminuit/issues/660), [#661](https://github.com/scikit-hep/iminuit/issues/661), [#695](https://github.com/scikit-hep/iminuit/issues/695))?
-
-State: 2026-12-20, `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f). The review was done with the help of AI (Claude Code).

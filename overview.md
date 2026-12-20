@@ -1,4 +1,25 @@
-# Open pull requests and issues
+# iminuit pull requests and issues
+
+## Release review on 2026-12-20
+
+The [release discussion](https://github.com/scikit-hep/iminuit/issues/1257#issuecomment-7877088210)
+targets Monday evening. The checks below refer to the morning updates.
+
+- [#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1300](https://github.com/scikit-hep/iminuit/pull/1300),
+  [#1301](https://github.com/scikit-hep/iminuit/pull/1301) and [#1302](https://github.com/scikit-hep/iminuit/pull/1302)
+  received positive test reports. The extra change in #1301 handles a mask selecting no data.
+- [#1298](https://github.com/scikit-hep/iminuit/pull/1298) now shows how to install the build requirements.
+  [#1304](https://github.com/scikit-hep/iminuit/pull/1304) keeps unrelated figures intact during widget redraws.
+  Including #1299–1302 and #1304 together on the snapshot below gave 940 passes and three skips on macOS and Python 3.13.
+- [#1272](https://github.com/scikit-hep/iminuit/pull/1272) is ready for review. In `0421afa`, a keyword-only
+  function with `**kwargs` and reordered explicit names can silently attach an annotated bound to the wrong parameter.
+  Keyword-only second derivatives and pickling objects with a gradient also need attention.
+- [#1305](https://github.com/scikit-hep/iminuit/pull/1305) needs migration guidance if included in a release.
+  The replacements are `jacobi.propagate`, `f._parameters` and `bins`.
+- [#1126](https://github.com/scikit-hep/iminuit/pull/1126) closed. The integration question remains in
+  [#1115](https://github.com/scikit-hep/iminuit/issues/1115).
+
+## Earlier snapshot
 
 State of 2026-12-20, 03:00 CET, against `develop` at [`29e8c2f`](https://github.com/scikit-hep/iminuit/commit/29e8c2f).
 

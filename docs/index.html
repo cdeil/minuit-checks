@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MINUIT Checks · Visual experiments in fitting</title>
+    <meta
+      name="description"
+      content="Replay a fit, explore numerical limits and trace the code from Fortran MINUIT through ROOT, iminuit and Rust."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="trace.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"><img src="mark.svg" width="38" alt="" /> MINUIT Checks</a>
+        <a href="limits/">Limits</a><a href="#sources">Source code</a><a href="#reading">Papers</a
+        ><a href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero" id="algorithms">
+        <div>
+          <p class="kicker">01 &nbsp; / &nbsp; Inside a fit</p>
+          <h1>How does MINUIT find the minimum?</h1>
+          <p>
+            Follow each call to the same two-parameter function. Switch methods to see how MINUIT searches for
+            a fit and estimates its uncertainty.
+          </p>
+          <div class="choices" aria-label="Algorithm" role="group">
+            <button aria-pressed="true">MIGRAD</button><button aria-pressed="false">SIMPLEX</button
+            ><button aria-pressed="false">HESSE</button><button aria-pressed="false">MINOS</button>
+          </div>
+          <p id="caption">
+            MIGRAD measures the slope and updates its estimate of curvature. Watch the long trial step to the
+            right, then the smaller steps along the valley.
+          </p>
+        </div>
+        <figure class="panel">
+          <div class="bar"><strong id="method">MIGRAD</strong><span id="counter"></span></div>
+          <svg
+            id="map"
+            viewBox="0 0 600 368"
+            role="img"
+            aria-label="Function calls plotted over contours of equal cost"
+          ></svg>
+          <div class="controls">
+            <button id="play">Replay</button
+            ><input id="frame" aria-label="Function call" type="range" min="1" value="1" /><output
+              id="cost"
+            ></output>
+          </div>
+          <figcaption id="legend">
+            Orange dots mark evaluations, including rejected trials. Each blue curve joins points of equal
+            cost.
+          </figcaption>
+        </figure>
+      </section>
+      <details>
+        <summary>Function, coordinates and recording method</summary>
+        <p>
+          F(x, y) = x² + [(y − 0.45x − 0.18x²) / 0.55]². The minimum is (0, 0). Each contour has constant √F.
+          MIGRAD and SIMPLEX start at (−2.7, 1.6). HESSE and MINOS start from the result of MIGRAD. The HESSE
+          view magnifies offsets from that fit.
+        </p>
+        <p>
+          These are <a href="calls.json">recorded calls</a> from a development build of iminuit with Minuit2
+          6.42.00. The connecting lines show evaluation order. The animation uses equal time per call.
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/trace.py">Recording script ↗</a>
+        </p>
+      </details>
+      <a class="feature" href="limits/">
+        <div>
+          <p class="kicker">02 &nbsp; / &nbsp; Parameter limits</p>
+          <h2>Why does 1.5 become <em>953.67</em>?</h2>
+          <p>
+            Widen a bound and a starting value jumps before the fit begins. Trace the sine transform back to
+            Fortran and test a narrower fix.
+          </p>
+          <strong>Explore the jump →</strong>
+        </div>
+        <svg
+          viewBox="0 0 350 165"
+          role="img"
+          aria-label="The returned value jumps at a critical range width."
+        >
+          <path
+            stroke="#334858"
+            stroke-dasharray="3 5"
+            d="M25 42H330M25 88H330M25 134H330M88 10V146M164 10V146M240 10V146"
+          />
+          <path stroke="#61e3cf" stroke-width="3" d="M25 134H330" />
+          <path stroke="#ffb167" fill="none" stroke-width="3" d="M25 134H164M164 88L294 10" />
+          <path stroke="#ffb167" stroke-dasharray="4 4" d="M164 134V88" />
+          <circle cx="164" cy="88" r="5" fill="#ffb167" />
+          <text x="179" y="106" class="hot">64× at the jump</text>
+          <text x="274" y="156" class="cool">1.5</text>
+        </svg></a
+      >
+      <section id="sources" class="chapter">
+        <p class="kicker">03 &nbsp; / &nbsp; Source trail</p>
+        <h2>One family, different implementations</h2>
+        <p>
+          The
+          <a href="https://repository.cern/records/g64tm-4s433/files/CM-P00059682.pdf#page=6">1975 paper</a>
+          dates work at CERN to 1967. The earliest source verified here is the published ACWH deck. Follow one
+          operation through the code, from an external value to an internal angle and back.
+        </p>
+        <div class="timeline">
+          <article>
+            <h3>Fortran <small>ACWH</small></h3>
+            <div>
+              Shared <code>COMMON</code> blocks hold limits and parameter arrays. <code>PINTF</code> converts
+              one value. <code>INTOEX</code> loops over the external parameters. See cards 2108–2159 and
+              1090–1123 in the <a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">archived source</a>.
+            </div>
+          </article>
+          <article>
+            <h3>Fortran <small>96.03</small></h3>
+            <div>
+              <a
+                href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
+                >MNPINT</a
+              >
+              now moves nearby values and issues a warning.
+              <a
+                href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mninex.F#L19-L22"
+                >MNINEX</a
+              >
+              still uses sine. The corresponding method in
+              <a
+                href="https://github.com/root-project/root/blob/bef891eb70912f55e81891724581170b78f0bdad/math/minuit/src/TMinuit.cxx#L6011-L6045"
+                >TMinuit</a
+              >, the earlier C++ port, keeps that warning.
+            </div>
+          </article>
+          <article>
+            <h3>ROOT <small>Minuit2</small></h3>
+            <div>
+              The C++ rewrite separates
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnUserParameterState.cxx"
+                >parameter state</a
+              >
+              from
+              <a
+                href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnParameterTransformation.cxx"
+                >transform classes</a
+              >
+              with derivatives. Converting a state can move a value even when no minimizer runs.
+            </div>
+          </article>
+          <article>
+            <h3>Python <small>iminuit</small></h3>
+            <div>
+              The
+              <a
+                href="https://github.com/scikit-hep/iminuit/blob/29e8c2f39c88085285e9d91cfe26d3a91a77ad69/src/iminuit/minuit.py"
+                >Python interface</a
+              >
+              calls compiled Minuit2. This
+              <a
+                href="https://github.com/scikit-hep/iminuit/tree/29e8c2f39c88085285e9d91cfe26d3a91a77ad69/extern"
+                >development snapshot</a
+              >
+              uses
+              <a
+                href="https://github.com/GooFit/Minuit2/blob/035820a70b41c3e29dafa1ea564b884b56ef0599/src/MnParameterTransformation.cxx"
+                >GooFit 6.42.00</a
+              >. A fix in ROOT reaches this path only after a dependency update.
+            </div>
+          </article>
+          <article>
+            <h3>Rust <small>minuit2-rs</small></h3>
+            <div>
+              An independent implementation uses a
+              <a
+                href="https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/transform/mod.rs"
+                >ParameterTransform trait</a
+              >. Its
+              <a
+                href="https://github.com/machine-made/minuit2-rs/blob/bf6f3680fa36c62ff5e6a6198c731d9e69324828/src/transform/sin.rs#L34-L56"
+                >sine implementation</a
+              >
+              performs the same guard in <code>f64</code>. See the
+              <a href="https://crates.io/crates/minuit2">published crate</a>.
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="chapter" id="reading">
+        <p class="kicker">04 &nbsp; / &nbsp; Reading list</p>
+        <h2>Algorithms and error estimates</h2>
+        <div class="links">
+          <a href="https://repository.cern/records/g64tm-4s433"
+            >James &amp; Roos · The original MINUIT paper <small>1975 ↗</small></a
+          >
+          <a href="https://root.cern/download/minuit.pdf"
+            >James · Fortran MINUIT manual <small>1994 ↗</small></a
+          >
+          <a href="https://root.cern.ch/root/htmldoc/guides/minuit2/Minuit2.html"
+            >James &amp; Winkler · Minuit2 guide <small>§2, §6 ↗</small></a
+          >
+          <a href="https://scikit-hep.org/iminuit/notebooks/hesse_and_minos.html"
+            >iminuit · HESSE and MINOS explained <small>Tutorial ↗</small></a
+          >
+          <a href="https://doi.org/10.1093/comjnl/7.4.308"
+            >Nelder &amp; Mead · Simplex minimization <small>1965 ↗</small></a
+          >
+          <a href="https://doi.org/10.1093/comjnl/13.3.317"
+            >Fletcher · Variable metric algorithms <small>1970 ↗</small></a
+          >
+          <a href="https://doi.org/10.1016/0010-4655(80)90103-4"
+            >Likelihood shape near a minimum <small>1980 ↗</small></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      Independent checks · <a href="https://github.com/cdeil/minuit-checks">Code and measurements</a> ·
+      <a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review notes</a>
+    </footer>
+  </body>
+</html>

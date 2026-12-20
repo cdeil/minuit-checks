@@ -85,7 +85,25 @@ Checked on macOS so far:
 | `MnHesse` next to a limit | As with the submitted version inside the band |
 | iminuit `develop` built against it | 877 tests pass. The example of [#1106](https://github.com/scikit-hep/iminuit/issues/1106) keeps 1.5 after `hesse()` for upper limits of 10⁹ and 10¹² |
 
-Not done yet: Linux, a ROOT build with RooFit to run the two failing tests themselves, clang-format.
+### Follow-up on Linux and macOS
+
+The [interactive comparison](https://cdeil.github.io/minuit-checks/limits/) and
+[compiled replay](checks/minuit2-limits/replay.sh) cover the transform alone.
+The standalone Minuit2 build also includes the minimizer changes from
+[the original patch](https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022).
+The narrower version passed all 14 GoogleTest cases and 14 CTests on Apple silicon
+(Apple Clang 21, C++17) and Linux x86-64 (GCC 16.2.1, C++20).
+The extended round-trip test failed against both stock and the original patch on Linux.
+
+On Linux, [rt.cxx](checks/minuit2-limits/rt.cxx) produced matching stock and narrow checksums
+for 7,719,419 sampled values outside the band. Within the band, 75.00% of 4,280,581
+samples came back exactly, up from 0.00%. Exact fractions differ by platform.
+The random fit sweep showed a small difference on Linux. For each of four starting
+bands between 10⁻¹⁶ and 10⁻⁸·⁹ of the interval, the number of fits flagged valid
+with cost greater than 0.01 above the true minimum stayed at 85 out of 3000.
+Invalid fits went from one to zero, and mean calls from 76.2 to 76.3.
+
+The full RooFit tests and Intel macOS remain unverified for the narrower patch.
 
 ## Open points
 
