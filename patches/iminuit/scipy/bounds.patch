@@ -1,0 +1,93 @@
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 83a715d..39329b6 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -1284,7 +1284,8 @@ class Minuit:
+                         "LinearConstraint or NonlinearConstraint from scipy.optimize."
+                     )
+
+-        pr = self._mnprecision()
++        eps = min(self._mnprecision().eps2, 0.25)
++        trafo = self._last_state.trafo
+
+         # Limits for scipy need to be a little bit tighter than the ones for Minuit
+         # so that the Jacobian of the transformation is not zero or infinite.
+@@ -1299,18 +1300,23 @@ class Minuit:
+             # ensure lower < x < upper for Minuit
+             ai = -np.inf if p.lower_limit is None else p.lower_limit
+             bi = np.inf if p.upper_limit is None else p.upper_limit
+-            if ai > 0:
+-                ai *= 1 + pr.eps2
+-            elif ai < 0:
+-                ai *= 1 - pr.eps2
+-            else:
+-                ai = pr.eps2
+-            if bi > 0:
+-                bi *= 1 - pr.eps2
+-            elif bi < 0:
+-                bi *= 1 + pr.eps2
+-            else:
+-                bi = -pr.eps2
++            # Limit the inward shift to a fraction of the interval and step.
++            scale = min(bi - ai, p.error)
++            if p.has_lower_limit:
++                margin = eps * min(abs(ai) or 1.0, scale)
++                ai = max(ai + margin, np.nextafter(ai, bi))
++            if p.has_upper_limit:
++                margin = eps * min(abs(bi) or 1.0, scale)
++                bi = min(bi - margin, np.nextafter(bi, ai))
++            if ai >= bi:
++                raise ValueError(f"limits of {p.name} leave too few interior values")
++            # A one-sided transform can still round a small distance to zero.
++            if p.has_lower_limit and not p.has_upper_limit:
++                if trafo.ext2int(p.number, ai) == 0:
++                    ai += np.finfo(float).eps
++            elif p.has_upper_limit and not p.has_lower_limit:
++                if trafo.ext2int(p.number, bi) == 0:
++                    bi -= np.finfo(float).eps
+             xi = np.clip(p.value, ai, bi)
+             lower_bound.append(ai)
+             upper_bound.append(bi)
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 474730e..1c94b62 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -361,3 +361,38 @@ def test_covariance_updated_with_strategy_0():
+     m.scipy()
+     assert m._last_state.has_covariance
+     assert not np.array_equal(np.array(m.covariance), cov1)
++
++
++@pytest.mark.parametrize(
++    "low, high, start, step",
++    [
++        (0, 4e-12, 1.5e-12, 1e-13),
++        (-4e-12, 0, -1.5e-12, 1e-13),
++        (0, None, 1.5e-12, 1e-13),
++        (None, 0, -1.5e-12, 1e-13),
++        (1e8, 1e8 + 4, 1e8 + 1.5, 0.1),
++    ],
++)
++def test_scipy_small_interval(low, high, start, step):
++    calls = []
++
++    def f(x):
++        calls.append(x)
++        return ((x - start) / step) ** 2
++
++    m = Minuit(f, start, grad=lambda x: [2 * (x - start) / step**2])
++    m.limits[0] = (low, high)
++    m.errors[0] = step
++    m.strategy = 0  # Isolate the SciPy call from subsequent Hesse steps.
++    m.scipy()
++    assert calls[0] == start
++    assert m.valid
++    assert_allclose(m.values[0], start, rtol=1e-4, atol=0)
++    assert m.fval == 0
++
++
++def test_scipy_no_interior():
++    m = Minuit(lambda x: x, 1)
++    m.limits[0] = (1, np.nextafter(1.0, 2.0))
++    with pytest.raises(ValueError, match="limits of x"):
++        m.scipy()

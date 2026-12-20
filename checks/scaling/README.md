@@ -52,6 +52,8 @@ The optional log and square-root transformations need their own step conversion.
 - With two limits [0, 10⁹], all six unit choices still make MIGRAD start at 953.674, even with #24707.
 - With free or lower-bounded X expressed as 10¹² times the flux, MIGRAD can mark 0.3 valid without approaching 1.5. [Two ROOT proposals and 2,160 additional fits](../../patches/root/scaling/) show when changing units, adjusting the initial inverse Hessian or preserving small positive curvature helps.
 
+The [Minuit.scipy experiment](../../patches/iminuit/scipy/) separates bounds passed to SciPy, the transfer back to ROOT and the steps used for HESSE. Even when all three work, choosing the scale still matters for the search.
+
 ## Regenerate the [Scaling page](https://christophdeil.com/minuit-checks/scaling/)
 
 Run from minuit-checks with uv, Node, CMake, Git, Bash and a C++17 compiler. The ROOT clone needs both public commits listed [here](../../patches/root/two-sided/). The committed measurements are from macOS arm64. Inspect any differences in the recorded counts and labels when updating them.
