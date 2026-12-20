@@ -1,0 +1,15 @@
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 83a715d..4f457d2 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -2514,8 +2514,8 @@ class Minuit:
+
+         Examples
+         --------
+-        .. plot:: plots/interactive.py
+-            :include-source:
++        .. literalinclude:: /plots/interactive.py
++            :language: python
+
+         See Also
+         --------

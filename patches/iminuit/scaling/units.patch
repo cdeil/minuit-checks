@@ -1,0 +1,45 @@
+diff --git a/doc/faq.rst b/doc/faq.rst
+index ca7f58b..7f33890 100644
+--- a/doc/faq.rst
++++ b/doc/faq.rst
+@@ -56,4 +56,40 @@ flags alongside the scan validity flags when interpreting the result. A scan
+ can report success after reaching a parameter limit before the target rise.
+
++How can I fit a very small or very large parameter?
++---------------------------------------------------
++
++Try changing units. For example, suppose a flux measurement is
++:math:`(1.5 \pm 0.1) \times 10^{-12}`. Fit the flux in units of
++:math:`10^{-12}` and choose a starting step comparable to its uncertainty.
++This also works when the starting value is zero.
++
++.. code-block:: python
++
++    from iminuit import Minuit
++
++    unit = 1e-12
++
++
++    def chi2(factor):
++        flux = factor * unit
++        return ((flux - 1.5e-12) / 1e-13) ** 2
++
++
++    m = Minuit(chi2, factor=0)
++    m.errordef = Minuit.LEAST_SQUARES
++    m.limits["factor"] = (0, None)
++    m.errors["factor"] = 1e-13 / unit
++    m.migrad().hesse()
++    assert m.valid and m.accurate
++    flux = m.values["factor"] * unit
++    variance = m.covariance["factor", "factor"] * unit**2
++
++Express limits and starting steps in the same units as the parameter.
++Multiply MINOS errors by the unit to convert them back. If you supply a
++gradient, differentiate with respect to the factor.
++
++Changing units preserves the relative position between two limits. If you
++only need a lower limit, leave the upper limit open.
++
+ I want to cite iminuit in my paper. Help?
+ ------------------------------------------------

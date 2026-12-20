@@ -12,6 +12,8 @@ Candidate changes for review. Each link gives the upstream revision, a small exa
 | ROOT C++ | Setting [0, 4] twice moves 1.5 to 0.01. Two direct HESSE calls can lose an error. | [Three small fixes](root/state/) |
 | ROOT C++ | A test passes even with a tenfold covariance error. | [Covariance tests and fixes](root/covariance/) |
 | ROOT C++ | 24 of 64 contour points miss on a circle. | [A correction with a wider comparison](root/contours/) |
+| iminuit | Should iminuit choose the scale? | [FAQ and 1,440 correlated fits per choice](iminuit/scaling/) |
+| iminuit | A documentation build can wait for an interactive Qt window. | [Display the example source](iminuit/docs/) |
 | iminuit | An extra evaluation after Nelder-Mead can exceed a limit and go uncounted. | [Bound and count the derivative probes](iminuit/scipy/probes.md) |
 | iminuit | The SciPy adapter can reverse tiny bounds or seed HESSE with an enormous step. | [Two changes and 2,016 trials per variant](iminuit/scipy/) |
 | iminuit | Joining partial contours or smoothing past a bound can draw an invalid region. | [Two independent fixes](iminuit/contours/) |
