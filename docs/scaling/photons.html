@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photon fit · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="./scaling.css" />
+    <script type="module" src="./photons.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="../transforms/">Basics</a><a href="./">Scaling</a
+        ><a href="./angle.html">Local angle</a><a aria-current="page" href="./photons.html">Photon fit</a
+        ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
+        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>What if the best flux is zero?</h1>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/minos"
+          >ROOT C++ patch &amp; tests ↗</a
+        >
+      </div>
+      <p>
+        A control region has <b>50 photons</b> in five times the exposure. Expect about
+        <b>10 background photons</b> in the source region. Each unit of flux x adds 10 more. Fit x and the
+        background together.
+      </p>
+      <div class="heading photon-controls">
+        <label
+          >Source region
+          <select id="on">
+            <option>3</option>
+            <option>10</option>
+            <option>11</option>
+            <option>25</option>
+            <option>40</option>
+            <option>55</option>
+          </select></label
+        >
+        <label
+          >Flux limits
+          <select id="range">
+            <option value="none">x ≥ 0</option>
+            <option value="4">[0, 4]</option>
+            <option value="1000000000">[0, 10⁹]</option>
+          </select></label
+        >
+        <label
+          >Scale
+          <select id="scale">
+            <option value="step">Initial step</option>
+            <option value="power">Gammapy default</option>
+          </select></label
+        >
+        <button class="last" id="example">Try a failed fit</button>
+      </div>
+      <div class="pair">
+        <figure class="box sample">
+          <div class="bar"><strong>1 · Profile the flux</strong><b id="reference" class="last"></b></div>
+          <div id="profile"></div>
+          <figcaption>
+            At each x, refit the background. Green marks allowed values within one cost unit of the minimum.
+            The orange line marks Δcost = 1.
+          </figcaption>
+        </figure>
+        <section class="panel">
+          <div class="bar"><strong>2 · Check MINUIT</strong><span class="last" id="first"></span></div>
+          <div class="conversion" id="estimate" aria-live="polite"></div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Interval</th>
+                  <th>Low</th>
+                  <th>High</th>
+                  <th>Calls</th>
+                </tr>
+              </thead>
+              <tbody id="intervals"></tbody>
+            </table>
+          </div>
+          <p class="explain" id="result" aria-live="polite"></p>
+        </section>
+      </div>
+      <p class="note">
+        Synthetic counts · Flux in units of 10⁻¹² · Start 0 · Step 0.1 · Calls count extra MINOS evaluations.
+        Intervals describe a cost threshold. Their coverage near a limit needs separate study.
+      </p>
+      <div class="pair">
+        <section>
+          <div class="heading" id="scale-choice">
+            <h2><a class="permalink" href="#scale-choice">Which number does MIGRAD see?</a></h2>
+          </div>
+          <p id="units"></p>
+          <p class="note">
+            With an upper limit of 10⁹, both scales give the same
+            <a href="../transforms/#guard">first trial</a>. They preserve the fraction of the interval.
+          </p>
+        </section>
+        <section>
+          <div class="heading"><h2>Which numbers are measured?</h2></div>
+          <p>
+            <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/scaling/onoff.py"
+              >Native fits ↗</a
+            >
+            recorded on macOS arm64 with Gammapy 2.2 and iminuit e030ff1. The patch changes only the outward
+            MINOS scan at an exact limit. MIGRAD finds the same minimum in both builds.
+          </p>
+        </section>
+      </div>
+      <details class="box">
+        <summary>How to check the green interval independently</summary>
+        <p>
+          Let n be the source-region count. For a fixed signal s = 10x, fit the expected background b. The
+          Poisson means are s + b and 5b. Use the positive root of 6b² + (6s − n − 50)b − 50s = 0.
+        </p>
+        <p>
+          For each count k and mean μ, add 2(μ − k + k log(k/μ)) to the cost. The browser draws this curve in
+          JavaScript. The reference endpoints come from solving Δcost = 1 in Python with SciPy, stopping at a
+          bound if necessary. The calculation also agrees with
+          <a href="https://docs.gammapy.org/dev/user-guide/stats/fit_statistics.html">Gammapy WStat ↗</a> at
+          the minimum and endpoints.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

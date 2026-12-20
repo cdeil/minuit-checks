@@ -77,3 +77,5 @@ The second command takes an optional output directory for raw rows. It downloads
 
 - Both patches passed 13 GoogleTests, 14 standalone CTests and four covariance cases on macOS arm64 (Clang 21, Release) and Linux x86-64 (GCC 16.2, Debug). The two new tests also passed with ROOT #24707.
 - With both changes in the pinned iminuit engine on macOS, 904 tests passed and 14 skipped. Full ROOT, RooFit and Intel macOS remain untested.
+
+Rebuild the [photon example](https://christophdeil.com/minuit-checks/scaling/photons.html) from saved rows on macOS with `node patches/root/minos/record.mjs /path/to/rows > docs/scaling/photons.json`. The selection fixes the flux unit at 10⁻¹², the start at zero and the physical step at 0.1. The curve is computed in the browser. The fitted values, intervals and counts are recorded.

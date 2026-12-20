@@ -100,3 +100,22 @@
   font-weight: 650;
   color: var(--green);
 }
+.photon-controls {
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  font-size: 13px;
+}
+.photon-controls label {
+  white-space: nowrap;
+}
+#intervals td {
+  font-variant-numeric: tabular-nums;
+}
+#profile svg {
+  max-width: 470px;
+}
+@media (max-width: 650px) {
+  .photon-controls .last {
+    margin-left: 0;
+  }
+}

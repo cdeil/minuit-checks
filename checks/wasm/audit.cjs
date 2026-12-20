@@ -114,6 +114,32 @@ async function verify(page) {
     await checkLayout()
   }
   assert.match(await get('#reason').innerText(), /Rounding matters/)
+  await open('scaling/photons.html')
+  await get('#profile svg').waitFor()
+  assert.equal(await get('.subnav [aria-current]').count(), 1)
+  assert.deepEqual(await get('#intervals tr').last().locator('td').allTextContents(), ['0', '0.074271', '24'])
+  assert.match(await get('#intervals tr').nth(1).innerText(), /Invalid.*212/)
+  await get('#example').click()
+  assert.match(await get('#estimate').innerText(), /6.5528/)
+  assert.match(await get('#result').innerText(), /missed the minimum/)
+  assert.equal(await get('#intervals td[colspan]').count(), 2)
+  await get('#scale').selectOption('step')
+  assert.match(await get('#estimate').innerText(), /4.4999/)
+  await get('#range').selectOption('4')
+  assert.match(await get('#result').innerText(), /upper limit/)
+  for (const n of ['3', '10', '11', '25', '40', '55']) {
+    await get('#on').selectOption(n)
+    for (const range of ['none', '4', '1000000000']) {
+      await get('#range').selectOption(range)
+      for (const scale of ['power', 'step']) {
+        await get('#scale').selectOption(scale)
+        assert.equal(await get('#profile polyline').count(), 1)
+        assert.doesNotMatch(await get('#profile').innerHTML(), /NaN|undefined|Infinity/)
+        if (range === '1000000000') assert.match(await get('#first').innerText(), /953.67/)
+        await checkLayout()
+      }
+    }
+  }
   await open('code/')
   await get('#counts button').first().waitFor()
   assert.deepEqual(await get('#counts button').allTextContents(), [
