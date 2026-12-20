@@ -114,12 +114,12 @@ index a40506f..8075507 100644
        print.Info("Computing seed using full Hessian");
     }
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index c947909..e0e31c6 100644
+index c947909..3fde7cf 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -494,6 +494,37 @@ private:
-
- } // namespace
+@@ -569,6 +569,37 @@ public:
+    }
+ };
 
 +TEST(Minuit2, SeedWithLargeParameterUnits)
 +{
@@ -152,6 +152,6 @@ index c947909..e0e31c6 100644
 +   }
 +}
 +
- TEST(Minuit2, MigradNearOneSidedLimit)
+ TEST(Minuit2, ScanCountsFunctionCalls)
  {
     using namespace ROOT::Minuit2;
