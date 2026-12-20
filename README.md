@@ -7,6 +7,9 @@
 | [Algorithms](https://christophdeil.com/minuit-checks/) | How do MIGRAD and SIMPLEX search? What do HESSE and MINOS measure after MIGRAD? |
 | [Code](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
 | [Limits](https://christophdeil.com/minuit-checks/transforms/) | How does a flux limit in iminuit become a sine or square root inside MIGRAD? |
+| [Precision](https://christophdeil.com/minuit-checks/transforms/precision.html) | Can a better formula in ordinary double precision beat extra bits? Try the live C++ calculation. |
+| [Alternatives](https://christophdeil.com/minuit-checks/transforms/maps.html) | Could a parabola, sigmoid or bound-aware solver replace the sine? |
+| [Scaling](https://christophdeil.com/minuit-checks/scaling/) | What does Gammapy send to iminuit when a flux is tiny? |
 | [Architecture](https://christophdeil.com/minuit-checks/architecture/) | Which C++ components reach a fit? How does Python call them? What could be simpler? |
 | [History](https://christophdeil.com/minuit-checks/history/) | Who changed which components? Which requests recur? |
 | [Numerical checks](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
