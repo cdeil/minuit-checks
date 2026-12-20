@@ -1,0 +1,21 @@
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -49,16 +49,16 @@
+       const double x = trafo.Int2ext(i, u);
+       double scale = par.Error();
+       if (par.HasLowerLimit() && par.HasUpperLimit())
+          scale = std::min(scale, par.UpperLimit() - par.LowerLimit());
+-      const double margin = std::min(0.01, std::sqrt(trafo.Precision().Eps2())) * scale;
++      const double margin = 0.1 * scale;
+       const bool lower = par.HasLowerLimit() && x - par.LowerLimit() <= margin;
+       const bool upper = par.HasUpperLimit() && par.UpperLimit() - x <= margin;
+       if (!lower && !upper)
+          continue;
+
+       const double jac = trafo.DInt2Ext(i, u);
+-      const double dx = (lower ? 0.01 : -0.01) * scale;
++      const double dx = (lower ? 0.1 : -0.1) * scale;
+       if (dx * grad.Grad()(i) * jac > 0. || !std::isfinite(x + dx) || x + dx == x)
+          continue;
+
+       // Preserve the local branch of the transformation. Reject a step

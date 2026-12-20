@@ -2,6 +2,8 @@
 #include "Minuit2/FunctionMinimum.h"
 #include "Minuit2/MnMigrad.h"
 
+#include "probe.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -14,14 +16,14 @@ using namespace ROOT::Minuit2;
 
 struct Curve : FCNBase {
    double goal, sigma, slope, shift, sign;
-   bool analytic, box;
+   bool analytic, box, curved;
    mutable int calls = 0;
    double Up() const override { return 1.; }
    bool HasGradient() const override { return analytic; }
    double cost(double x, double y) const
    {
       const auto z = (x - goal) / sigma;
-      const auto r = y - slope * z;
+      const auto r = y - slope * (curved ? std::asinh(z) : z);
       return z * z + r * r;
    }
    double operator()(const std::vector<double> &p) const override
@@ -35,17 +37,22 @@ struct Curve : FCNBase {
    std::vector<double> Gradient(const std::vector<double> &p) const override
    {
       const auto z = (sign * p[1] - goal) / sigma;
-      const auto r = p[2] - slope * z;
-      return {0., sign * 2 * (z - slope * r) / sigma, 2 * r};
+      const auto r = p[2] - slope * (curved ? std::asinh(z) : z);
+      const auto derivative = curved ? slope / std::hypot(1., z) : slope;
+      return {0., sign * 2 * (z - derivative * r) / sigma, 2 * r};
    }
 };
 
 int main(int argc, char **argv)
 {
+   const bool curved = argc > 2 && std::string(argv[2]) == "--curved";
+   const bool verify = curved || (argc > 2 && std::string(argv[2]) == "--verify");
+   checks::ProbeReport report;
    std::mt19937_64 rng(argc > 1 ? std::stoul(argv[1]) : 24709);
    auto draw = [&]() { return std::ldexp(static_cast<double>(rng() >> 11), -53); };
    for (int i = 0; i < 25000; ++i) {
       Curve c;
+      c.curved = curved;
       c.box = draw() < .5;
       c.sign = draw() < .5 ? 1. : -1.;
       c.analytic = draw() < .5;
@@ -79,11 +86,20 @@ int main(int argc, char **argv)
             excess = c.cost(s.Value(1) * c.sign, s.Value(2)) - std::pow(std::min(0., c.goal / c.sigma), 2);
             valid = m.IsValid();
             consistent = c.calls == m.NFcn();
+            if (verify && valid) {
+               auto cost = [&](double x) { return c.cost(x, s.Value(2)) - c.shift; };
+               const double width = c.box ? 1. : std::numeric_limits<double>::infinity();
+               report.check(cost, s.Value(1) * c.sign, step, width, m.Fval(), excess);
+            }
          } catch (const std::domain_error &) {
             domain = false;
          }
+         if (verify)
+            continue;
          std::printf("%d %d %d %d %d %d %d %d %d %.14g %d\n", i, j, c.box, c.analytic, strategy,
                      valid && excess >= -1.e-7 && excess <= .01, valid, domain, consistent, excess, c.calls);
       }
    }
+   if (verify)
+      report.print();
 }

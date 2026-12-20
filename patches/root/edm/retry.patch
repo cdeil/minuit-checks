@@ -1,5 +1,5 @@
 diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
-index 4235951..18c09f1 100644
+index 4235951..1e1f89f 100644
 --- a/math/minuit2/src/NegativeG2LineSearch.cxx
 +++ b/math/minuit2/src/NegativeG2LineSearch.cxx
 @@ -58,7 +58,27 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
@@ -19,8 +19,8 @@ index 4235951..18c09f1 100644
 +   };
 +
     do {
-+      // Retain every usable seed. Only try another step if MIGRAD would
-+      // stop before its first iteration, despite downhill progress.
++      // A negative diagonal estimate can stop MIGRAD before its first
++      // iteration. Higher strategies may still recover with an initial HESSE.
 +      const bool retry = iter > 2 * n;
 +      if (retry) {
 +         const auto seed = currentState();
@@ -77,13 +77,13 @@ index 4235951..18c09f1 100644
 
  bool NegativeG2LineSearch::HasNegativeG2(const FunctionGradient &grad, const MnMachinePrecision & /*prec */) const
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 1185a03..fe904d4 100644
+index 1185a03..59e2f57 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -286,6 +286,35 @@ TEST(Minuit2, NoG2CallsWhenFCHasNoG2)
- // external gradient. Without it, the seed covariance is corrupted and, for this
- // configuration, Migrad silently diverges to a completely wrong minimum while
- // still reporting validity.
+@@ -275,6 +275,35 @@ TEST(Minuit2, NoG2CallsWhenFCHasNoG2)
+       << "The G2() method was called, even though we claim to not implement it!";
+ }
+
 +TEST(Minuit2, MigradFromNegativeCurvature)
 +{
 +   using namespace ROOT::Minuit2;
@@ -113,6 +113,6 @@ index 1185a03..fe904d4 100644
 +   }
 +}
 +
- class BindingKineticsFCN : public ROOT::Minuit2::FCNBase {
- public:
-    explicit BindingKineticsFCN(bool hasHessian) : fHasHessian(hasHessian) {}
+ // Least-squares fit of a simplified, piecewise binding-kinetics model with an
+ // optional analytical Hessian. The model gradient and Hessian are exact. The
+ // two rate parameters (ka, kd) have a physical lower limit of zero and are

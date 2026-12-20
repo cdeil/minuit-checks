@@ -109,10 +109,11 @@ m.errordef = 0.5
 m.errors["x"] = 0.6
 m.limits["x"] = (-3, 3)
 m.migrad()
-print(m.values["x"], m.valid)</code></pre>
+print(m.values["x"], m.valid)
+print(cost(2.994) - m.fval)</code></pre>
           <p class="note">
             iminuit 2.33.0 on this Mac gives ≈3 and True. Remove <code>− 16</code> to recover ≈1.5. The
-            denominator is 0.02, so the offset is 800. Results can vary by build.
+            last line gives ≈−0.8982 for the failed fit. A negative value means we found a better point. Results vary by build.
           </p>
         </section>
         <section>
@@ -155,6 +156,22 @@ print(m.values["x"], m.valid)</code></pre>
           With analytic gradients the check brought the draft from 542 to 544 passes out of 544 ordinary
           starts on Mac, Linux and WebAssembly. In a separate set of 100,000 coupled fits it recovered four on
           Mac and seven on Linux. Many failures remained. <a href="./maps.html#fits">Compare other solvers</a>
+        </p>
+      </details>
+      <details id="after">
+        <summary>Can I check the answer without changing the fit?</summary>
+        <p>
+          Take a small step into the allowed region. If the cost drops by more than the tolerance and
+          numerical noise, investigate. A useful next test is to take two steps, fit a parabola through
+          the three points and evaluate the actual cost at its predicted minimum.
+        </p>
+        <p>
+          On 600,000 coupled quadratics, the ROOT draft on Mac marked 4,580 wrong results valid.
+          One step caught 93. The parabola caught 827. Neither catches every problem. Sometimes the
+          other parameter needs to move too.
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/boundary/strategy.md#after-the-search"
+            >Compare the checks on two models ↗</a
+          >
         </p>
       </details>
     </main>

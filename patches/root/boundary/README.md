@@ -24,6 +24,8 @@ The distance cutoff is the smaller of 1% and √Eps2, in units of the capped sta
 
 ## Results
 
+[Follow-up with more seeds](strategy.md) · The wider check lost 33 / 36 previously good fits. A separate physical check can find a better point without changing the search.
+
 [100,000 coupled fits](sweep.cpp) per seed. The first parameter is fixed. The second has a lower, upper or two-sided bound. The third is free. The exact constrained optimum is known. Starts include zero, targets include inside, outside and exactly on the limit. Test strategies 0 to 2 with numerical or analytic derivatives. Half the costs start at zero. Pass if the result is valid with excess cost in [−10⁻⁷, 0.01]. The second seed was reserved for checking the proposal.
 
 | Seed 24710 | Pass Mac / Linux | Accepted miss Mac / Linux | Wrong call count Mac / Linux |

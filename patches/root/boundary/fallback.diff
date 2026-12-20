@@ -1,0 +1,42 @@
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -19,6 +19,7 @@
+ #include "Math/Util.h"
+
+ #include <cmath>
++#include <optional>
+
+ namespace ROOT {
+
+@@ -70,6 +71,7 @@
+       return MinimumState(pa, err, dgrad, edm, fcn.NumOfCalls());
+    };
+
++   std::optional<MinimumState> fallback;
+    do {
+       // A negative diagonal estimate can stop MIGRAD before its first
+       // iteration. Higher strategies may still recover with an initial HESSE.
+@@ -78,6 +80,7 @@
+          const auto seed = currentState();
+          if (!(seed.Edm() < 0. && std::isfinite(seed.Edm()) && pa.Fval() < st.Fval()))
+             return seed;
++         fallback = seed;
+       }
+       iterate = false;
+       for (unsigned int i = 0; i < n; i++) {
+@@ -153,7 +156,14 @@
+       }
+    } while (iterate && iter++ <= 2 * n);
+
+-   return currentState();
++   const auto state = currentState();
++   // If the extra search failed, let the caller use the original seed
++   // and account for all evaluations made during the attempt.
++   if (fallback && !(state.Fval() < fallback->Fval() && state.Edm() >= 0. && std::isfinite(state.Edm()))) {
++      return MinimumState(fallback->Parameters(), fallback->Error(), fallback->Gradient(), fallback->Edm(),
++                          fcn.NumOfCalls());
++   }
++   return state;
+ }
+
+ bool NegativeG2LineSearch::HasNegativeG2(const FunctionGradient &grad, const MnMachinePrecision & /*prec */) const
