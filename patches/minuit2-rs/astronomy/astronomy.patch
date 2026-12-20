@@ -1,0 +1,325 @@
+diff --git a/web/README.md b/web/README.md
+index 777582c..35bb8e7 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -14,7 +14,8 @@ Cases: 3C 454.3 gamma-ray spectrum (`blazar`), WASP-18 b transit
+ - Fitted data plot with smooth WASM-evaluated model curves, synced
+   normalized residuals `(y - model) / sigma`, DDO154 component breakdown
+   (gas, scaled disk, Burkert halo), and phase-folded / time-series toggle
+-  for 51 Peg b.
++  for 51 Peg b. Phase shows one continuous orbit. Time shows model ticks
++  at the observation dates, each with its instrument's fitted zero point.
+ - Per-case Browser = Native parity badge comparing live WASM results
+   against the committed native reference JSONs (`0 ULP` / relative diff).
+ - Interactive parameter deck with start sliders, fix/free switches,
+diff --git a/web/src/App.tsx b/web/src/App.tsx
+index ff81045..4d262c1 100644
+--- a/web/src/App.tsx
++++ b/web/src/App.tsx
+@@ -34,28 +34,13 @@ const animationOff =
+   pageParams.get("anim") === "0" ||
+   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+-function buildDenseXs(
+-  caseId: string,
+-  result: FitResult,
+-  rvPhaseFolded: boolean,
+-): number[] | null {
+-  if (caseId === "rotation") return null;
++function buildDenseXs(caseId: string, result: FitResult): number[] {
+   if (caseId === "radial_velocity") {
+-    if (rvPhaseFolded) {
+-      const period = result.parameters[0]?.value ?? 4.23;
+-      const count = 180;
+-      return Array.from(
+-        { length: count },
+-        (_, idx) => (idx / (count - 1)) * period,
+-      );
+-    }
+-    const xs = result.data.map((r) => r[0] ?? 0);
+-    const minX = Math.min(...xs);
+-    const maxX = Math.max(...xs);
+-    const count = 240;
++    const period = result.parameters[0]?.value ?? 4.23;
++    const count = 180;
+     return Array.from(
+       { length: count },
+-      (_, idx) => minX + (idx / (count - 1)) * (maxX - minX),
++      (_, idx) => (idx / (count - 1)) * period,
+     );
+   }
+   const xs = result.data
+@@ -120,9 +105,6 @@ export function App() {
+   const [curvePoints, setCurvePoints] = useState<[number, number][] | null>(
+     null,
+   );
+-  const [hiresCurvePoints, setHiresCurvePoints] = useState<
+-    [number, number][] | null
+-  >(null);
+   const [rvPhaseFolded, setRvPhaseFolded] = useState(true);
+
+   const meta = caseMeta(caseId);
+@@ -309,14 +291,18 @@ export function App() {
+     return () => controls.stop();
+   }, [result?.case]);
+
+-  // Dense smooth curve evaluation in Rust/WASM
++  // The RV time series spans hundreds of orbits. Use the per-observation
++  // predictions from the fit, reserving a smooth curve for one folded orbit.
++  const needsCurve =
++    result !== null &&
++    result.case !== "rotation" &&
++    (result.case !== "radial_velocity" || rvPhaseFolded);
+   useEffect(() => {
+-    if (result === null) return;
+-    const xs = buildDenseXs(result.case, result, rvPhaseFolded);
+-    if (!xs) {
++    if (!result || !needsCurve) {
+       setCurvePoints(null);
+       return;
+     }
++    const xs = buildDenseXs(result.case, result);
+     let cancelled = false;
+     const values = result.parameters.map((p) => p.value);
+     const pairs = (ys: number[] | undefined): [number, number][] =>
+@@ -335,29 +321,10 @@ export function App() {
+       .catch(() => {
+         if (!cancelled) setCurvePoints(null);
+       });
+-    const wantHires = result.case === "radial_velocity" && !rvPhaseFolded;
+-    if (!wantHires) {
+-      setHiresCurvePoints(null);
+-    } else {
+-      void callWorker({
+-        type: "curve",
+-        caseId: result.case,
+-        values,
+-        xs,
+-        instrument: 1,
+-      })
+-        .then((reply) => {
+-          if (cancelled || !reply.ys) return;
+-          setHiresCurvePoints(pairs(reply.ys));
+-        })
+-        .catch(() => {
+-          if (!cancelled) setHiresCurvePoints(null);
+-        });
+-    }
+     return () => {
+       cancelled = true;
+     };
+-  }, [result, rvPhaseFolded, callWorker]);
++  }, [result, needsCurve, callWorker]);
+
+   // Live 1D likelihood profile scan in Rust/WASM
+   useEffect(() => {
+@@ -560,7 +527,7 @@ export function App() {
+   const fullPlotReady =
+     result !== null &&
+     profile !== null &&
+-    (result.case === "rotation" || curvePoints !== null);
++    (!needsCurve || curvePoints !== null);
+
+   return (
+     <div className="min-h-screen bg-[#080d17] text-slate-50">
+@@ -717,7 +684,6 @@ export function App() {
+                       result={result}
+                       meta={meta}
+                       curvePoints={curvePoints}
+-                      hiresCurvePoints={hiresCurvePoints}
+                       rvPhaseFolded={rvPhaseFolded}
+                       onToggleRvPhase={setRvPhaseFolded}
+                     />
+diff --git a/web/src/components/MainChart.test.tsx b/web/src/components/MainChart.test.tsx
+new file mode 100644
+index 0000000..3be9fb5
+--- /dev/null
++++ b/web/src/components/MainChart.test.tsx
+@@ -0,0 +1,62 @@
++import { expect, test } from "bun:test";
++import { renderToStaticMarkup } from "react-dom/server";
++import { caseMeta } from "../cases.ts";
++import { NATIVE_REFS } from "../nativeRefs.ts";
++import type { FitResult } from "../types.ts";
++import { MainChart } from "./MainChart.tsx";
++
++function chart(folded: boolean) {
++  const ref = NATIVE_REFS.radial_velocity;
++  const result: FitResult = {
++    ...ref,
++    data_points: 3,
++    // Two instruments at the first epoch, then another APF observation.
++    data: [
++      [10136, 0, 1, 0],
++      [10136, 0, 1, 1],
++      [10500, 0, 1, 0],
++    ],
++    model: [4, 4 + ref.parameters[6].value, 0],
++    trace: [],
++    covariance: null,
++    specs: [],
++  };
++  return renderToStaticMarkup(
++    <MainChart
++      result={result}
++      meta={caseMeta(result.case)}
++      curvePoints={[
++        [0, 0],
++        [1, 10],
++      ]}
++      rvPhaseFolded={folded}
++      onToggleRvPhase={() => {}}
++    />,
++  );
++}
++
++test("time view uses unconnected predictions even while a phase curve is cached", () => {
++  const marks: { x: number; y: number }[] = [];
++  new HTMLRewriter()
++    .on(".model-line", {
++      element(el) {
++        expect(el.tagName).toBe("line");
++        const x1 = Number(el.getAttribute("x1"));
++        const x2 = Number(el.getAttribute("x2"));
++        expect(x2).toBeGreaterThan(x1);
++        expect(el.getAttribute("y1")).toBe(el.getAttribute("y2"));
++        marks.push({ x: (x1 + x2) / 2, y: Number(el.getAttribute("y1")) });
++      },
++    })
++    .transform(chart(false));
++  expect(marks).toHaveLength(3);
++  const [apf, hires, later] = marks;
++  expect(apf.x).toBe(hires.x);
++  expect(apf.x).toBeLessThan(later.x);
++  expect(apf.y).toBeLessThan(later.y);
++  expect(hires.y).toBeGreaterThan(later.y);
++});
++
++test("phase view keeps the connected model", () => {
++  expect(chart(true)).toMatch(/<path d="M[^"]+ L[^"]+" class="model-line"/);
++});
+diff --git a/web/src/components/MainChart.tsx b/web/src/components/MainChart.tsx
+index 627a488..5e70799 100644
+--- a/web/src/components/MainChart.tsx
++++ b/web/src/components/MainChart.tsx
+@@ -8,7 +8,6 @@ interface MainChartProps {
+   result: FitResult;
+   meta: CaseMeta;
+   curvePoints: [number, number][] | null;
+-  hiresCurvePoints: [number, number][] | null;
+   rvPhaseFolded: boolean;
+   onToggleRvPhase: (phaseFolded: boolean) => void;
+ }
+@@ -27,12 +26,12 @@ export function MainChart({
+   result,
+   meta,
+   curvePoints,
+-  hiresCurvePoints,
+   rvPhaseFolded,
+   onToggleRvPhase,
+ }: MainChartProps) {
+   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+   const isRv = meta.id === "radial_velocity";
++  const rvTime = isRv && !rvPhaseFolded;
+   const isRotation = meta.id === "rotation";
+
+   const period = result.parameters[0]?.value ?? 4.23;
+@@ -95,16 +94,11 @@ export function MainChart({
+   for (const p of points) {
+     yValues.push(p.y - p.sigma, p.y + p.sigma, p.model);
+   }
+-  if (curvePoints) {
++  if (curvePoints && !rvTime) {
+     for (const pair of curvePoints) {
+       if (Number.isFinite(pair[1])) yValues.push(pair[1]);
+     }
+   }
+-  if (hiresCurvePoints && !rvPhaseFolded) {
+-    for (const pair of hiresCurvePoints) {
+-      if (Number.isFinite(pair[1])) yValues.push(pair[1]);
+-    }
+-  }
+   if (rotationComponents) {
+     for (const c of rotationComponents) {
+       yValues.push(c.vGas, c.vDisk, c.vHalo);
+@@ -153,16 +147,6 @@ export function MainChart({
+       )
+       .join(" ");
+
+-  const modelPath = toLinePath(rawCurve);
+-  const hiresPath =
+-    isRv && !rvPhaseFolded && hiresCurvePoints && hiresCurvePoints.length > 1
+-      ? toLinePath(
+-          hiresCurvePoints
+-            .filter((pair) => Number.isFinite(pair[1]))
+-            .sort((a, b) => a[0] - b[0]),
+-        )
+-      : "";
+-
+   // Residuals scale
+   const maxAbsRes = Math.max(
+     2.6,
+@@ -187,7 +171,9 @@ export function MainChart({
+         <div className="flex flex-wrap items-center gap-3 text-slate-300">
+           <span className="inline-flex items-center gap-1.5">
+             <span className="h-0.5 w-4 rounded bg-sky-400" />
+-            <span>Minuit2 model</span>
++            <span>
++              {rvTime ? "Model at observation times" : "Minuit2 model"}
++            </span>
+           </span>
+           {isRv ? (
+             <>
+@@ -199,12 +185,6 @@ export function MainChart({
+                 <span className="h-2 w-2 rotate-45 bg-amber-400" />
+                 <span>HIRES {rvPhaseFolded ? "(−Δ offset)" : ""}</span>
+               </span>
+-              {!rvPhaseFolded ? (
+-                <span className="inline-flex items-center gap-1.5">
+-                  <span className="h-0.5 w-4 border-t border-dashed border-amber-400" />
+-                  <span>HIRES model</span>
+-                </span>
+-              ) : null}
+             </>
+           ) : (
+             <span className="inline-flex items-center gap-1.5">
+@@ -346,16 +326,9 @@ export function MainChart({
+           );
+         })}
+
+-        <path d={modelPath} className="model-line" fill="none" />
+-        {hiresPath ? (
+-          <path
+-            d={hiresPath}
+-            fill="none"
+-            stroke="#fbbf24"
+-            strokeWidth={1.6}
+-            strokeDasharray="5 4"
+-          />
+-        ) : null}
++        {!rvTime && (
++          <path d={toLinePath(rawCurve)} className="model-line" fill="none" />
++        )}
+
+         {points.map((p) => {
+           const cx = scaleX(p.x);
+@@ -389,6 +362,19 @@ export function MainChart({
+           );
+         })}
+
++        {rvTime &&
++          points.map((p) => (
++            <line
++              key={`prediction-${p.index}`}
++              className="model-line"
++              x1={scaleX(p.x) - 5}
++              x2={scaleX(p.x) + 5}
++              y1={scaleY(p.model)}
++              y2={scaleY(p.model)}
++              pointerEvents="none"
++            />
++          ))}
++
+         {activePoint ? (
+           <line
+             x1={scaleX(activePoint.x)}

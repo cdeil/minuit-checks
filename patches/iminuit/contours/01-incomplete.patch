@@ -1,0 +1,148 @@
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 83a715d..1d5717d 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -2225,8 +2225,10 @@ class Minuit:
+         -------
+         array of float (N x 2)
+             Contour points of the form [[x1, y1]...[xn, yn]].
+-            Note that N = size + 1, the last point [xn, yn] is identical to [x1, y1].
+-            This makes it easier to draw a closed contour.
++            The first point is repeated at the end to close the contour. Normally
++            N = size + 1, or N = interpolated if interpolation is used.
++            If Minuit2 finds fewer than size points, a warning is issued and the
++            available points are returned without closing or interpolating the contour.
+
+         See Also
+         --------
+@@ -2262,6 +2264,15 @@ class Minuit:
+                 ce = mnc(ix, iy, size)[2]
+
+         pts = np.asarray(ce)
++        if len(pts) < size:
++            warnings.warn(
++                f"Incomplete contour for {xname} and {yname}: "
++                f"found {len(pts)} of {size} points",
++                mutil.IMinuitWarning,
++                stacklevel=2,
++            )
++            return pts.reshape(-1, 2)
++
+         # add starting point at end to close the contour
+         pts = np.append(pts, pts[:1], axis=0)
+
+@@ -2288,7 +2299,8 @@ class Minuit:
+         Draw 2D Minos confidence region (requires matplotlib).
+
+         See :meth:`mncontour` for details on the interpretation of the region
+-        and for the parameters accepted by this function.
++        and for the parameters accepted by this function. Raises RuntimeError
++        if a contour is incomplete.
+
+         Examples
+         --------
+@@ -2329,6 +2341,8 @@ class Minuit:
+                 interpolated=interpolated,
+                 experimental=experimental,
+             )
++            if len(pts) < size:
++                raise RuntimeError("Cannot draw an incomplete contour")
+             n_lineto = len(pts) - 2
+             if mpl_version < (3, 5):
+                 n_lineto -= 1  # pragma: no cover
+@@ -2357,7 +2371,7 @@ class Minuit:
+         This draws a matrix of Minos likelihood scans, meaning that the likelihood is
+         minimized with respect to the parameters that are not scanned over. The diagonal
+         cells of the matrix show the 1D scan, the off-diagonal cells show 2D scans for
+-        all unique pairs of parameters.
++        all unique pairs of parameters. Incomplete contours are shown as points.
+
+         The projected edges of the 2D contours do not align with the 1D intervals,
+         because of Wilks' theorem. The levels for 2D confidence regions are higher. For
+@@ -2460,7 +2474,8 @@ class Minuit:
+                         bar += 1
+                         if len(pts) > 0:
+                             x, y = np.transpose(pts)
+-                            plt.plot(y, x, color=f"C{k}")
++                            fmt = "." if len(pts) < size else ""
++                            plt.plot(y, x, fmt, color=f"C{k}")
+                             for r, p in ((x, par1), (y, par2)):
+                                 a, b = prange[p]
+                                 a = min(np.min(r), a)
+diff --git a/tests/test_draw.py b/tests/test_draw.py
+index 5fb56e3..58c41ce 100644
+--- a/tests/test_draw.py
++++ b/tests/test_draw.py
+@@ -1,5 +1,6 @@
+ import pytest
+ from iminuit import Minuit
++from iminuit.warnings import IMinuitWarning
+ from pathlib import Path
+ import numpy as np
+
+@@ -73,6 +74,21 @@ def test_mncontour_5(fig, minuit):
+     minuit.draw_mncontour("x", "y", size=20, interpolated=10)
+
+
++def test_draw_incomplete_contour(fig):
++    m = Minuit(lambda x, y: x**2 + y**2, 0, 0)
++    m.limits = (-0.25, 0.25)
++    m.migrad()
++
++    with pytest.warns(IMinuitWarning, match="Incomplete contour"):
++        with pytest.raises(RuntimeError, match="Cannot draw"):
++            m.draw_mncontour("x", "y", size=16)
++
++    with pytest.warns(IMinuitWarning, match="Incomplete contour"):
++        matrix, ax = m.draw_mnmatrix(size=16)
++    plt.close(matrix)
++    assert ax[1, 0].lines[-1].get_marker() == "."
++
++
+ def test_contour_1(fig, minuit):
+     minuit.draw_contour("x", "y")
+
+diff --git a/tests/test_minuit.py b/tests/test_minuit.py
+index 9e90165..9a18508 100644
+--- a/tests/test_minuit.py
++++ b/tests/test_minuit.py
+@@ -848,6 +848,30 @@ def test_mncontour_limits(experimental):
+     assert np.all(cont[:, 1] >= 0)
+
+
++@pytest.mark.parametrize("interpolated", (0, 201))
++def test_mncontour_incomplete(interpolated):
++    # The entire box is inside the confidence region.
++    m = Minuit(lambda x, y: x**2 + y**2, 0, 0)
++    m.limits = (-0.25, 0.25)
++    m.migrad()
++
++    with pytest.warns(IMinuitWarning, match="found 4 of 16 points"):
++        pts = m.mncontour("x", "y", size=16, interpolated=interpolated)
++    assert pts.shape == (4, 2)
++    assert_allclose(np.max(np.abs(pts), axis=1), 0.25)
++    assert not np.array_equal(pts[0], pts[-1])
++
++
++def test_mncontour_empty():
++    # The cost stays below the requested level even at infinity.
++    m = Minuit(lambda x, y: 1 - np.exp(-(x**2) - y**2), 0, 0)
++    m.migrad()
++
++    with pytest.warns(IMinuitWarning, match="found 0 of 16 points"):
++        pts = m.mncontour("x", "y", size=16, interpolated=201)
++    assert pts.shape == (0, 2)
++
++
+ def test_mncontour_no_fmin():
+     m = Minuit(func0, x=0, y=0)
+
+@@ -2262,6 +2286,7 @@ def test_mncontour_experimental_per_param_limits():
+     assert np.all(cont[:, 0] >= -0.3 - 1e-9)
+     assert np.all(cont[:, 1] <= 0.3 + 1e-9)
+
+-    cont0 = m.mncontour(0, 1, size=30, experimental=False)
++    with pytest.warns(IMinuitWarning, match="Incomplete contour"):
++        cont0 = m.mncontour(0, 1, size=30, experimental=False)
+     assert np.all(cont0[:, 0] >= -0.3 - 1e-9)
+     assert np.all(cont0[:, 1] <= 0.3 + 1e-9)

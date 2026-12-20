@@ -1,0 +1,761 @@
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 53c5f1f..70d0a3a 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -13,9 +13,17 @@ cargo test --locked --no-default-features
+ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
+ cargo deny check
+ cargo test --locked --features parallel --test parallel_determinism
++python3 -I scripts/test_rust_baseline.py
+ python3 -I scripts/check_rust_baseline.py
+ ```
+
++The exact Rust check uses `verification/workloads/rust_baseline.json`, recorded with
++Rust 1.100.1 in release mode. Linux x86-64 (GNU) and macOS arm64 share 13 cases.
++The two doubly bounded fits have separate snapshots because their last bits differ.
++Other targets report a missing baseline. For intentional changes, review the output
++of `cargo run --locked --release --bin ref_compare_runner -- --workload ID` on both
++targets before updating the snapshot. Keep the ROOT comparison reports separate.
++
+ Run the selected house checks from outside the repository, using a local copy of the standards audit:
+
+ ```sh
+diff --git a/scripts/check_rust_baseline.py b/scripts/check_rust_baseline.py
+index 348a92b..d42c455 100644
+--- a/scripts/check_rust_baseline.py
++++ b/scripts/check_rust_baseline.py
+@@ -3,10 +3,12 @@
+
+ import json
+ import subprocess
++import sys
+ from pathlib import Path
+ from typing import cast
+
+ ROOT = Path(__file__).resolve().parents[1]
++WORKLOADS = ROOT / "verification/workloads"
+
+
+ def differences(expected: object, actual: object, path: str = "$") -> list[str]:
+@@ -16,11 +18,11 @@ def differences(expected: object, actual: object, path: str = "$") -> list[str]:
+     if isinstance(expected, dict):
+         left = cast("dict[str, object]", expected)
+         right = cast("dict[str, object]", actual)
+-        if left.keys() != right.keys():
+-            return [path]
+-        return [
++        changed = [f"{path}.{key}" for key in sorted(left.keys() ^ right.keys())]
++        return changed + [
+             p
+             for key in left
++            if key in right
+             for p in differences(left[key], right[key], f"{path}.{key}")
+         ]
+     if isinstance(expected, list):
+@@ -38,25 +40,47 @@ def differences(expected: object, actual: object, path: str = "$") -> list[str]:
+     return [] if expected == actual else [path]
+
+
++def baseline(target: str) -> dict[str, object]:
++    """Keep the exact snapshots independent of regenerated ROOT comparison reports."""
++    snapshots = cast(
++        "dict[str, dict[str, object]]",
++        json.loads((WORKLOADS / "rust_baseline.json").read_text()),
++    )
++    common = snapshots.pop("common")
++    if target not in snapshots:
++        raise ValueError(
++            f"No exact Rust baseline for {target}. Available: {', '.join(snapshots)}"
++        )
++    return common | snapshots[target]
++
++
+ def main() -> int:
++    target = subprocess.check_output(
++        ["rustc", "--print", "host-tuple"], cwd=ROOT, text=True
++    ).strip()
++    try:
++        expected = baseline(target)
++    except ValueError as error:
++        print(error, file=sys.stderr)
++        return 2
+     spec = cast(
+         "dict[str, list[dict[str, str]]]",
+-        json.loads(
+-            (ROOT / "verification/workloads/root_minuit2_v6_36_08.json").read_text()
+-        ),
++        json.loads((WORKLOADS / "root_minuit2_v6_36_08.json").read_text()),
+     )
++    names = [workload["id"] for workload in spec["workloads"]]
++    if not names or len(names) != len(expected) or set(names) != expected.keys():
++        print("Rust baseline and workload IDs differ", file=sys.stderr)
++        return 2
+     passed = 0
+-    for workload in spec["workloads"]:
+-        name = workload["id"]
+-        committed = subprocess.check_output(
+-            ["git", "show", f"HEAD:reports/verification/raw/rust/{name}.json"],
+-            cwd=ROOT,
+-            text=True,
+-        )
++    for name in names:
+         output = subprocess.check_output(
+             [
+                 "cargo",
+                 "run",
++                "--locked",
++                "--quiet",
++                "--target",
++                target,
+                 "--release",
+                 "--bin",
+                 "ref_compare_runner",
+@@ -67,15 +91,13 @@ def main() -> int:
+             cwd=ROOT,
+             text=True,
+         )
+-        changed = differences(
+-            cast("object", json.loads(committed)), cast("object", json.loads(output))
+-        )
++        changed = differences(expected[name], cast("object", json.loads(output)))
+         if changed:
+             print(f"FAIL {name}: {', '.join(changed)}")
+         else:
+             passed += 1
+-    print(f"{passed} of {len(spec['workloads'])} equal")
+-    return int(passed != len(spec["workloads"]))
++    print(f"{passed} of {len(names)} equal")
++    return int(passed != len(names))
+
+
+ if __name__ == "__main__":
+diff --git a/scripts/test_rust_baseline.py b/scripts/test_rust_baseline.py
+new file mode 100644
+index 0000000..d27a88c
+--- /dev/null
++++ b/scripts/test_rust_baseline.py
+@@ -0,0 +1,55 @@
++"""Check the exact Rust snapshots without compiling the runner."""
++
++import json
++import math
++import sys
++import unittest
++from pathlib import Path
++from typing import cast
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from scripts.check_rust_baseline import WORKLOADS, baseline, differences
++
++
++class RustBaselineTests(unittest.TestCase):
++    def test_both_targets_cover_the_manifest(self) -> None:
++        spec = json.loads((WORKLOADS / "root_minuit2_v6_36_08.json").read_text())
++        names = {workload["id"] for workload in spec["workloads"]}
++        linux = baseline("x86_64-unknown-linux-gnu")
++        mac = baseline("aarch64-apple-darwin")
++        for snapshots in (linux, mac):
++            self.assertEqual(snapshots.keys(), names)
++            for name, result in snapshots.items():
++                fields = cast("dict[str, object]", result)
++                self.assertEqual(fields["workload"], name)
++                self.assertIn("points", fields)
++                self.assertIn("contour", fields)
++                if fields["has_minos"]:
++                    self.assertIn("nfcn", cast("dict[str, object]", fields["minos"]))
++        self.assertEqual(
++            {name for name in names if differences(linux[name], mac[name])},
++            {"quadratic2_limited_migrad", "quadratic2_scan_p1_limited"},
++        )
++
++    def test_unknown_target_has_no_fallback(self) -> None:
++        with self.assertRaisesRegex(ValueError, "No exact Rust baseline"):
++            baseline("unknown")
++
++    def test_new_fields_are_named_even_when_null(self) -> None:
++        old = {"minos": {}}
++        new = {"points": None, "contour": None, "minos": {"nfcn": 48}}
++        self.assertEqual(
++            differences(old, new), ["$.contour", "$.points", "$.minos.nfcn"]
++        )
++
++    def test_one_bit_and_signed_zero_still_matter(self) -> None:
++        expected = {"points": [[1.0, -0.0]]}
++        actual = {"points": [[math.nextafter(1.0, 2.0), 0.0]]}
++        self.assertEqual(
++            differences(expected, actual), ["$.points[0][0]", "$.points[0][1]"]
++        )
++
++
++if __name__ == "__main__":
++    _ = unittest.main()
+diff --git a/verification/workloads/rust_baseline.json b/verification/workloads/rust_baseline.json
+new file mode 100644
+index 0000000..ac5e8e9
+--- /dev/null
++++ b/verification/workloads/rust_baseline.json
+@@ -0,0 +1,563 @@
++{
++  "common": {
++    "quadratic3_fixx_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic3_fixx_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": 0.8739837398373984,
++      "edm": 1.0728106302933562e-25,
++      "nfcn": 29,
++      "params": [1.0, -0.09349593495933195, -0.01626016260160948],
++      "errors": [0.1, 0.31878835653164755, 0.10080972982196638],
++      "has_covariance": true,
++      "covariance": [
++        [0.10162601626014883, -0.0040650406496427795],
++        [-0.0040650406496427795, 0.010162601626777857]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic3_fixx_hesse": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic3_fixx_hesse",
++      "algorithm": "migrad+hesse",
++      "valid": true,
++      "fval": 0.8739837398373984,
++      "edm": 1.0728106309527962e-25,
++      "nfcn": 39,
++      "params": [1.0, -0.09349593495933195, -0.01626016260160948],
++      "errors": [0.1, 0.3187883580907555, 0.10080972988648484],
++      "has_covariance": true,
++      "covariance": [
++        [0.10162601725419977, -0.004065040776614837],
++        [-0.004065040776614837, 0.010162601639786035]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "rosenbrock2_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "rosenbrock2_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": 3.4597475385170615e-05,
++      "edm": 3.45185070887908e-05,
++      "nfcn": 140,
++      "params": [0.994149185775194, 0.9882721512580899],
++      "errors": [0.9988214702275395, 1.9884955956100445],
++      "has_covariance": true,
++      "covariance": [
++        [0.9976443293875036, 1.9836390041007739],
++        [1.9836390041007739, 3.9541147337605453]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_minos_p0": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_minos_p0",
++      "algorithm": "migrad+hesse+minos",
++      "valid": true,
++      "fval": -0.6995269602629307,
++      "edm": 3.3064878609280166e-05,
++      "nfcn": 38,
++      "params": [1.312746182766847, -2.048209238569294],
++      "errors": [1.0028244239493156, 0.5014122105282199],
++      "has_covariance": true,
++      "covariance": [
++        [1.0056568252692766, -0.03771213157072396],
++        [-0.03771213157072396, 0.25141420486679594]
++      ],
++      "has_minos": true,
++      "minos": {
++        "valid": true,
++        "parameter": 0,
++        "lower": -1.008233237837562,
++        "upper": 0.9974487592364916,
++        "nfcn": 48
++      },
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_simplex": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_simplex",
++      "algorithm": "simplex",
++      "valid": true,
++      "fval": -0.6747499999999998,
++      "edm": 0.03348873519897433,
++      "nfcn": 19,
++      "params": [1.1499999999999997, -2.0500000000000016],
++      "errors": [0.44719268330370093, 0.401566222179042],
++      "has_covariance": false,
++      "covariance": null,
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "rosenbrock2_minimize": {
++      "runner": "minuit2-rs",
++      "workload": "rosenbrock2_minimize",
++      "algorithm": "minimize",
++      "valid": true,
++      "fval": 3.4597475385170615e-05,
++      "edm": 3.45185070887908e-05,
++      "nfcn": 140,
++      "params": [0.994149185775194, 0.9882721512580899],
++      "errors": [0.9988214702275395, 1.9884955956100445],
++      "has_covariance": true,
++      "covariance": [
++        [0.9976443293875036, 1.9836390041007739],
++        [1.9836390041007739, 3.9541147337605453]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_minos_p1": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_minos_p1",
++      "algorithm": "migrad+hesse+minos",
++      "valid": true,
++      "fval": -0.6995269602629307,
++      "edm": 3.3064878609280166e-05,
++      "nfcn": 38,
++      "params": [1.312746182766847, -2.048209238569294],
++      "errors": [1.0028244239493156, 0.5014122105282199],
++      "has_covariance": true,
++      "covariance": [
++        [1.0056568252692766, -0.03771213157072396],
++        [-0.03771213157072396, 0.25141420486679594]
++      ],
++      "has_minos": true,
++      "minos": {
++        "valid": true,
++        "parameter": 1,
++        "lower": -0.5022384042151457,
++        "upper": 0.5006052561112967,
++        "nfcn": 16
++      },
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_lower_limited_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_lower_limited_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": -0.6995599061088412,
++      "edm": 1.1903211855952452e-07,
++      "nfcn": 45,
++      "params": [1.3070916392122118, -2.0489034012021934],
++      "errors": [0.9771509803323658, 0.47359375238978707],
++      "has_covariance": true,
++      "covariance": [
++        [1.005682654855859, -0.03771537912686034],
++        [-0.03771537912686034, 0.2513968869504156]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "rosenbrock2_migrad_strategy2": {
++      "runner": "minuit2-rs",
++      "workload": "rosenbrock2_migrad_strategy2",
++      "algorithm": "migrad_s2",
++      "valid": true,
++      "fval": 2.975822649457578e-06,
++      "edm": 2.980639540357252e-06,
++      "nfcn": 162,
++      "params": [0.9983234976410743, 0.9966091657540735],
++      "errors": [1.0008002661706636, 2.0007698220244836],
++      "has_covariance": true,
++      "covariance": [
++        [1.0016011727672713, 1.9998683685398966],
++        [1.9998683685398966, 4.003079880723884]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_scan_p0": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_scan_p0",
++      "algorithm": "migrad+scan",
++      "valid": true,
++      "fval": -0.6995269602629307,
++      "edm": 3.3064878494976634e-05,
++      "nfcn": 28,
++      "params": [1.312746182766847, -2.048209238569294],
++      "errors": [1.0028244212325437, 0.501412210612369],
++      "has_covariance": true,
++      "covariance": [
++        [1.0056568198203863, -0.037712130767081097],
++        [-0.037712130767081097, 0.25141420495118266]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": [
++        [-0.6929026596982404, 3.300978826654052],
++        [-0.6271436812567621, 3.042249526745669],
++        [-0.5613847028152839, 2.792168713328619],
++        [-0.49562572437380553, 2.550736386402903],
++        [-0.42986674593232727, 2.3179525459685206],
++        [-0.364107767490849, 2.093817192025472],
++        [-0.2983487890493707, 1.8783303245737561],
++        [-0.2325898106078924, 1.6714919436133746],
++        [-0.16683083216641414, 1.4733020491443265],
++        [-0.10107185372493588, 1.2837606411666123],
++        [-0.03531287528345761, 1.1028677196802315],
++        [0.030446103158020654, 0.9306232846851844],
++        [0.09620508159949903, 0.7670273361814706],
++        [0.1619640600409773, 0.6120798741690906],
++        [0.22772303848245556, 0.4657808986480443],
++        [0.29348201692393383, 0.3281304096183316],
++        [0.3592409953654121, 0.1991284070799525],
++        [0.42499997380689036, 0.07877489103290697],
++        [0.49075895224836863, -0.032930138522804964],
++        [0.5565179306898469, -0.13598668158718322],
++        [0.6222769091313252, -0.23039473816022796],
++        [0.6880358875728034, -0.316154308241939],
++        [0.7537948660142817, -0.3932653918323165],
++        [0.81955384445576, -0.4617279889313604],
++        [0.8853128228972384, -0.5215420995390708],
++        [0.9510718013387167, -0.5727077236554475],
++        [1.016830779780195, -0.6152248612804905],
++        [1.0825897582216732, -0.6490935124142],
++        [1.1483487366631515, -0.6743136770565757],
++        [1.2141077151046298, -0.690885355207618],
++        [1.279866693546108, -0.6988085468673266],
++        [1.3456256719875863, -0.6980832520357015],
++        [1.4113846504290646, -0.688709470712743],
++        [1.4771436288705428, -0.6706872028984507],
++        [1.5429026073120211, -0.6440164485928249],
++        [1.6086615857534994, -0.6086972077958654],
++        [1.6744205641949776, -0.5647294805075723],
++        [1.740179542636456, -0.5121132667279459],
++        [1.8059385210779342, -0.45084856645698546],
++        [1.8716974995194124, -0.3809353796946917],
++        [1.9374564779608907, -0.3023737064410642],
++        [2.003215456402369, -0.21516354669610283],
++        [2.068974434843847, -0.1193049004598088],
++        [2.1347334132853257, -0.014797767732179778],
++        [2.2004923917268036, 0.09835785148678133],
++        [2.2662513701682823, 0.22016195719707765],
++        [2.33201034860976, 0.35061454939870607],
++        [2.397769327051239, 0.4897156280916697],
++        [2.4635283054927175, 0.637465193275967],
++        [2.5292872839341953, 0.7938632449515959],
++        [2.595046262375674, 0.9589097831185602],
++        [2.660805240817152, 1.1326048077768562],
++        [2.7265642192586306, 1.3149483189264886],
++        [2.7923231977001084, 1.5059403165674514],
++        [2.858082176141587, 1.7055808006997508],
++        [2.923841154583065, 1.9138697713233812],
++        [2.9896001330245436, 2.1308072284383477],
++        [3.0553591114660215, 2.356393172044646],
++        [3.1211180899075, 2.5906276021422796],
++        [3.186877068348978, 2.833510518731244],
++        [3.2526360467904567, 3.0850419218115457],
++        [3.3183950252319345, 3.3452218113831766]
++      ],
++      "contour": null
++    },
++    "quadratic2_contours_01": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_contours_01",
++      "algorithm": "migrad+hesse+contours",
++      "valid": true,
++      "fval": -0.6995269602629307,
++      "edm": 3.3064878609280166e-05,
++      "nfcn": 38,
++      "params": [1.312746182766847, -2.048209238569294],
++      "errors": [1.0028244239493156, 0.5014122105282199],
++      "has_covariance": true,
++      "covariance": [
++        [1.0056568252692766, -0.03771213157072396],
++        [-0.03771213157072396, 0.25141420486679594]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": {
++        "points": [
++          [2.3101949420033385, -2.048209238569294],
++          [1.9887243794656624, -1.7089454566953322],
++          [1.312746182766847, -1.5476039824579972],
++          [0.9092826881825387, -1.5751544707314606],
++          [0.5721701190126187, -1.680500402803545],
++          [0.36062786449185014, -1.8480145586773962],
++          [0.30451294492928493, -2.048209238569294],
++          [0.6246554246744138, -2.3909727890357892],
++          [1.312746182766847, -2.5504476427844396],
++          [1.7103424244820444, -2.5219860458396335],
++          [2.042659182297176, -2.415737231065483],
++          [2.2542949158337335, -2.248541053225448]
++        ],
++        "xMinosValid": true,
++        "yMinosValid": true
++      }
++    },
++    "quadratic2_no_g2_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_no_g2_migrad",
++      "algorithm": "migrad_no_g2",
++      "valid": true,
++      "fval": 0.0,
++      "edm": 0.0,
++      "nfcn": 2,
++      "params": [1.0, -2.0],
++      "errors": [1.0, 1.0],
++      "has_covariance": true,
++      "covariance": [
++        [1.0, 0.0],
++        [0.0, 1.0]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_upper_limited_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_upper_limited_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": -0.6995249872412845,
++      "edm": 3.49271547317864e-05,
++      "nfcn": 61,
++      "params": [1.3014331553714826, -2.049016037394378],
++      "errors": [0.8150871563405115, 0.481813806662563],
++      "has_covariance": true,
++      "covariance": [
++        [1.0024607923901416, -0.037592088360353444],
++        [-0.037592088360353444, 0.25138522200337965]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    }
++  },
++  "x86_64-unknown-linux-gnu": {
++    "quadratic2_limited_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_limited_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": -0.699560025075284,
++      "edm": 6.610323661920747e-11,
++      "nfcn": 74,
++      "params": [1.3073601961286148, -2.0490234439125685],
++      "errors": [1.3358972229538342, 0.48061530818778286],
++      "has_covariance": true,
++      "covariance": [
++        [1.005660564710037, -0.03771662364965911],
++        [-0.03771662364965911, 0.2514145135619382]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_scan_p1_limited": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_scan_p1_limited",
++      "algorithm": "migrad+scan",
++      "valid": true,
++      "fval": -0.699560025075284,
++      "edm": 6.610323661920747e-11,
++      "nfcn": 74,
++      "params": [1.3073601961286148, -2.0490234439125685],
++      "errors": [1.3358972229538342, 0.48061530818778286],
++      "has_covariance": true,
++      "covariance": [
++        [1.005660564710037, -0.03771662364965911],
++        [-0.03771662364965911, 0.2514145135619382]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": [
++        [-3.0, 2.9178461136484675],
++        [-2.9686523414350328, 2.683290352233653],
++        [-2.9373046828700655, 2.456595996398885],
++        [-2.9059570243050983, 2.2377630461441624],
++        [-2.8746093657401315, 2.0267915014694893],
++        [-2.8432617071751642, 1.8236813623748596],
++        [-2.811914048610197, 1.6284326288602757],
++        [-2.7805663900452298, 1.4410453009257378],
++        [-2.7492187314802625, 1.2615193785712462],
++        [-2.7178710729152953, 1.0898548617968007],
++        [-2.6865234143503285, 0.9260517506024033],
++        [-2.6551757557853612, 0.77011004498805],
++        [-2.623828097220394, 0.6220297449537426],
++        [-2.5924804386554268, 0.4818108504994816],
++        [-2.5611327800904595, 0.3494533616252664],
++        [-2.5297851215254923, 0.22495727833109747],
++        [-2.498437462960525, 0.10832260061697452],
++        [-2.4670898043955583, -0.0004506715171006537],
++        [-2.435742145830591, -0.1013625380711316],
++        [-2.4043944872656238, -0.19441299904511622],
++        [-2.3730468287006565, -0.2796020544390546],
++        [-2.3416991701356893, -0.35692970425294723],
++        [-2.3103515115707225, -0.4263959484867926],
++        [-2.2790038530057553, -0.4880007871405929],
++        [-2.247656194440788, -0.5417442202143472],
++        [-2.2163085358758208, -0.5876262477080552],
++        [-2.1849608773108535, -0.6256468696217172],
++        [-2.1536132187458863, -0.6558060859553331],
++        [-2.122265560180919, -0.6781038967089028],
++        [-2.090917901615952, -0.6925403018824265],
++        [-2.059570243050985, -0.6991153014759041],
++        [-2.0282225844860178, -0.6978288954893356],
++        [-1.9968749259210505, -0.688681083922721],
++        [-1.9655272673560833, -0.6716718667760604],
++        [-1.9341796087911163, -0.6468012440493537],
++        [-1.902831950226149, -0.6140692157426009],
++        [-1.8714842916611818, -0.573475781855802],
++        [-1.8401366330962148, -0.5250209423889572],
++        [-1.8087889745312475, -0.4687046973420661],
++        [-1.7774413159662803, -0.40452704671512885],
++        [-1.746093657401313, -0.33248799050814554],
++        [-1.714745998836346, -0.2525875287211167],
++        [-1.6833983402713788, -0.16482566135404114],
++        [-1.6520506817064116, -0.0692023884069195],
++        [-1.6207030231414445, 0.034282290120247416],
++        [-1.5893553645764773, 0.14562837422746122],
++        [-1.55800770601151, 0.26483586391472114],
++        [-1.526660047446543, 0.3919047591820263],
++        [-1.4953123888815758, 0.5268350600293782],
++        [-1.4639647303166086, 0.6696267664567765],
++        [-1.4326170717516415, 0.8202798784642197],
++        [-1.4012694131866743, 0.97879439605171],
++        [-1.369921754621707, 1.1451703192192466],
++        [-1.33857409605674, 1.3194076479668277],
++        [-1.3072264374917728, 1.5015063822944565],
++        [-1.2758787789268056, 1.6914665222021312],
++        [-1.2445311203618385, 1.8892880676898507],
++        [-1.2131834617968713, 2.094971018757618],
++        [-1.181835803231904, 2.3085153754054306],
++        [-1.1504881446669368, 2.52992113763329],
++        [-1.1191404861019698, 2.759188305441193],
++        [-1.0877928275370026, 2.9963168788291448]
++      ],
++      "contour": null
++    }
++  },
++  "aarch64-apple-darwin": {
++    "quadratic2_limited_migrad": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_limited_migrad",
++      "algorithm": "migrad",
++      "valid": true,
++      "fval": -0.6995600250752839,
++      "edm": 6.610323186280892e-11,
++      "nfcn": 74,
++      "params": [1.3073601961285792, -2.0490234439125774],
++      "errors": [1.335897222974135, 0.4806153081839979],
++      "has_covariance": true,
++      "covariance": [
++        [1.005660565091309, -0.037716623528744844],
++        [-0.037716623528744844, 0.25141451355760824]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": null,
++      "contour": null
++    },
++    "quadratic2_scan_p1_limited": {
++      "runner": "minuit2-rs",
++      "workload": "quadratic2_scan_p1_limited",
++      "algorithm": "migrad+scan",
++      "valid": true,
++      "fval": -0.6995600250752839,
++      "edm": 6.610323186280892e-11,
++      "nfcn": 74,
++      "params": [1.3073601961285792, -2.0490234439125774],
++      "errors": [1.335897222974135, 0.4806153081839979],
++      "has_covariance": true,
++      "covariance": [
++        [1.005660565091309, -0.037716623528744844],
++        [-0.037716623528744844, 0.25141451355760824]
++      ],
++      "has_minos": false,
++      "minos": null,
++      "points": [
++        [-3.0, 2.9178461136484772],
++        [-2.968652341435157, 2.683290352234578],
++        [-2.937304682870314, 2.4565959964006616],
++        [-2.9059570243054713, 2.2377630461467293],
++        [-2.8746093657406284, 2.026791501472781],
++        [-2.8432617071757855, 1.8236813623788157],
++        [-2.8119140486109426, 1.6284326288648343],
++        [-2.7805663900460997, 1.4410453009308368],
++        [-2.749218731481257, 1.2615193785768233],
++        [-2.717871072916414, 1.0898548618027935],
++        [-2.6865234143515706, 0.9260517506087451],
++        [-2.6551757557867277, 0.7701100449946827],
++        [-2.623828097221885, 0.6220297449606043],
++        [-2.592480438657042, 0.4818108505065093],
++        [-2.561132780092199, 0.34945336163239826],
++        [-2.529785121527356, 0.22495727833827106],
++        [-2.4984374629625132, 0.10832260062412746],
++        [-2.4670898043976703, -0.0004506715100324188],
++        [-2.4357421458328274, -0.10136253806420847],
++        [-2.4043944872679845, -0.1944129990384008],
++        [-2.3730468287031417, -0.27960205443260944],
++        [-2.3416991701382988, -0.35692970424683435],
++        [-2.3103515115734554, -0.4263959484810763],
++        [-2.2790038530086125, -0.48800078713533357],
++        [-2.2476561944437696, -0.5417442202096071],
++        [-2.2163085358789267, -0.5876262477038969],
++        [-2.184960877314084, -0.6256468696182029],
++        [-2.153613218749241, -0.6558060859525252],
++        [-2.122265560184398, -0.6781038967068638],
++        [-2.090917901619555, -0.6925403018812185],
++        [-2.0595702430547123, -0.6991153014755895],
++        [-2.0282225844898694, -0.6978288954899767],
++        [-1.9968749259250265, -0.6886810839243803],
++        [-1.9655272673601836, -0.6716718667788002],
++        [-1.9341796087953407, -0.6468012440532362],
++        [-1.9028319502304978, -0.6140692157476886],
++        [-1.8714842916656549, -0.5734757818621571],
++        [-1.8401366331008118, -0.5250209423966415],
++        [-1.8087889745359689, -0.46870469735114256],
++        [-1.777441315971126, -0.40452704672565987],
++        [-1.746093657406283, -0.3324879905201934],
++        [-1.7147459988414402, -0.2525875287347432],
++        [-1.6833983402765973, -0.1648256613693092],
++        [-1.6520506817117544, -0.06920238842389159],
++        [-1.6207030231469113, 0.03428229010151074],
++        [-1.5893553645820684, 0.1456283742068959],
++        [-1.5580077060172255, 0.2648358638922649],
++        [-1.5266600474523826, 0.3919047591576177],
++        [-1.4953123888875397, 0.5268350600029541],
++        [-1.4639647303226968, 0.6696267664282742],
++        [-1.432617071757854, 0.8202798784335783],
++        [-1.401269413193011, 0.9787943960188661],
++        [-1.3699217546281681, 1.1451703191841374],
++        [-1.338574096063325, 1.3194076479293941],
++        [-1.307226437498482, 1.5015063822546328],
++        [-1.2758787789336392, 1.691466522159856],
++        [-1.2445311203687963, 1.889288067645062],
++        [-1.2131834618039534, 2.0949710187102526],
++        [-1.1818358032391105, 2.3085153753554266],
++        [-1.1504881446742676, 2.529921137580584],
++        [-1.1191404861094245, 2.7591883053857273],
++        [-1.0877928275445816, 2.9963168787708527]
++      ],
++      "contour": null
++    }
++  }
++}

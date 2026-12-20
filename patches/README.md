@@ -1,0 +1,13 @@
+# MINUIT review queue
+
+Candidate changes for review. Each link gives the upstream revision, a small example and verification instructions. No changes here have been sent upstream as part of this review.
+
+| Project | Problem | Review |
+|---|---|---|
+| ROOT C++ | HESSE moves the requested point. MIGRAD and HESSE need separate policies. | [What #24707 fixes](root/two-sided/) · [narrow arithmetic](../checks/minuit2-limits/narrow.diff) |
+| iminuit | Joining partial contours or smoothing past a bound can draw an invalid region. | [Two independent fixes](iminuit/contours/) |
+| Gammapy | Nonlinear parameters can produce intervals and contours in transformed units. | [Six regressions and a patch](gammapy/) · [when scaling helps](../checks/scaling/) |
+| minuit2-rs | The exact checker reports 0/15 on the released code. | [#67 · separate exact snapshots](minuit2-rs/baseline/) |
+| minuit2-rs | A line in the astronomy example can miss a model prediction by 92.59 m/s. | [#64 · plot fitted predictions at observation times](minuit2-rs/astronomy/) |
+
+[Try the limits example](https://christophdeil.com/minuit-checks/transforms/) · [Issue demonstrations](https://christophdeil.com/minuit-checks/issues/) · [Architecture](https://christophdeil.com/minuit-checks/architecture/)

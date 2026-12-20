@@ -16,6 +16,8 @@
 | [HESSE probes](https://christophdeil.com/minuit-checks/limits/#hesse) | Why can HESSE return to the correct minimum and still underestimate the error? |
 | [Reading](https://christophdeil.com/minuit-checks/reading/) | Which papers, manuals and issues explain the results? |
 
+[Review proposed upstream patches and run their regression cases](patches/)
+
 ## What runs where
 
 - **Live WebAssembly.** [ROOT C++](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [Fortran MINUIT](checks/wasm/fortran) run locally in the browser. The Fortran build uses version 96.03 from CERNLIB via f2c. See [ROOT C++ source verification](https://christophdeil.com/minuit-checks/checks/#root-source). JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
