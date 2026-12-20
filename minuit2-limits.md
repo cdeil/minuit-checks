@@ -5,18 +5,22 @@ Its first run of the full ROOT test suite on 2026-12-18 failed. This page looks 
 Nothing here is decided, and nothing was posted on the pull request.
 Background: [the moved start value](overview.md#the-moved-start-value-1106-and-1260).
 
-## In short
+## Update after testing the fits
+
+Both [smaller bands](patches/root/two-sided/band.md) passed 141/141 Linux RooFit tests. I would now review the outer 1% first. The original narrow prototype preserved the most earlier results. It also left a rounding problem just outside its threshold and more fits claiming success at the wrong point on the small two-parameter grid. The [Intel follow-up](patches/root/two-sided/ci.md) is independent.
+
+## Initial assessment
 
 - **Why the tests fail:** the submitted formulas are used for half of the parameter range, not only next to a limit,
   and there they round the last bit differently from the old ones.
 - **The tests ask for more than Minuit2 promises.** One expects a value to come back bit for bit after a conversion to
   internal coordinates and back. The old formulas do that for only 55 to 72 % of all values; the test passes because
   of the two numbers it uses. So adapting the tests would be defensible.
-- **A narrower fix is still the better way.** Use the new formulas only inside the band next to a limit, where the old
+- **Original proposal.** Use the new formulas only inside the band next to a limit, where the old
   code moved the value, and leave everything else untouched. A prototype gives results that are bit for bit those of
   the old code outside the band, on 7.7 million values, and it fixes the reported problem just as well.
 - **What the narrow fix gives up:** better precision for distances just outside the band, between 1.5·10⁻⁸ and about
-  10⁻³ of the range. Nobody asked for that.
+  10⁻³ of the range.
 
 ## What failed
 

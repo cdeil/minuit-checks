@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the three Minuit2 libraries. Run unchanged RooFit tests with the same ROOT 6.42.02 host.
+# Rebuild the Minuit2 libraries. Run unchanged RooFit tests with the same ROOT 6.42.02 host.
 set -euo pipefail
 repo=${1:?Usage: roofit.sh /path/to/root [--pack] or roofit.sh -}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -25,6 +25,8 @@ else
     fi
 fi
 cd "$work"
+cp -R draft/math/minuit2 percent-src
+(cd percent-src && git apply -p3 --whitespace=error-all "$here/percent.patch")
 cp -R draft/math/minuit2 narrow-src
 cp parent/math/minuit2/src/MnParameterTransformation.cxx narrow-src/src/
 (cd narrow-src && git apply -p3 --whitespace=error-all ../narrow.diff)
@@ -46,8 +48,8 @@ g++ --version | head -1
 diff -rq parent/math/minuit2/inc/Minuit2 "$ROOTSYS/include/Minuit2"
 retry=${ROOFIT_RETRY:-0}
 if [[ $retry == 1 ]]; then
-    # Compile RooFit and all three Minuit2 builds with the same changed header.
-    for tree in parent/math/minuit2 draft/math/minuit2 narrow-src; do
+    # Compile RooFit and all Minuit2 builds with the same changed header.
+    for tree in parent/math/minuit2 draft/math/minuit2 narrow-src percent-src; do
         (cd "$tree" && git apply -p3 --exclude='test/*' --whitespace=error-all \
             "$here/../edm/seed.patch" "$here/../edm/retry.patch")
         grep -q 'seed.State(), 1' "$tree/inc/Minuit2/FunctionMinimum.h"
@@ -119,11 +121,12 @@ check() (
         test "$status" -eq 0
     fi
 )
-for v in stock submitted narrow; do
+for v in stock submitted narrow percent; do
     case $v in
         stock) build "$v" parent/math/minuit2 ;;
         submitted) build "$v" draft/math/minuit2 ;;
         narrow) build "$v" narrow-src ;;
+        percent) build "$v" percent-src ;;
     esac
     if [[ $full == 1 ]]; then
         check "$v" empty '*' 41

@@ -1,13 +1,14 @@
 # ROOT #24707 · two separate CI failures
 
-**Recommendation.** Keep the [narrow conversion](../../../checks/minuit2-limits/narrow.diff) for the two RooFit failures. Also apply [a test-only change](sine-test.patch) to compare the same sine overload on Intel. The tolerance stays at 10⁻¹⁴. No RooFit assertion changes. Keep search and uncertainty changes separate.
+**Recommendation.** Compare [the outer 1%](band.md) with the [old guard only](../../../checks/minuit2-limits/narrow.diff). Both avoid the two RooFit failures. The 1% choice gives smaller rounding errors and the old guard gives fewer changes to previous fits. Also apply [a test-only change](sine-test.patch) to compare the same sine overload on Intel. The tolerance stays at 10⁻¹⁴. No RooFit assertion changes. Keep search and uncertainty changes separate.
 
 | Source | Empty data | Gaussian, 12 configurations | Large angles, Linux x87 experiment |
 |---|---:|---:|---:|
 | [Parent](https://github.com/root-project/root/commit/13fa4754e611b6dafe036acd253b5e841ea5b4d2) | Pass | 12 pass | Test absent |
 | [Draft](https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022) | Fail | 11 pass | 3 mismatches |
 | Draft with narrow conversion | Pass | 12 pass | 3 mismatches |
-| Same conversion and same-precision test | Unchanged | Unchanged | Pass |
+| Draft with outer 1% | Pass | 12 pass | 3 mismatches |
+| Either smaller band and same-precision test | Unchanged | Unchanged | Pass |
 
 ## RooFit · actual fits
 
@@ -24,6 +25,7 @@
 | Parent | 41/41 | 100/100 | 141/141 |
 | Draft | 40/41 | 99/100 | 139/141 |
 | Narrow | 41/41 | 100/100 | 141/141 |
+| Outer 1% | 41/41 | 100/100 | 141/141 |
 
 [Run on Linux x86-64](roofit.sh) with Bash, uv, Git, GCC, GNU tools and GoogleTest with GoogleMock installed. The ROOT checkout must contain the parent and draft revisions.
 
@@ -55,9 +57,11 @@ Use a long-double loop variable for the reference as well. This checks equivalen
 patches/root/two-sided/x87.sh /path/to/root
 ```
 
-[The script](x87.sh) needs Linux x86-64, GCC, CMake and GoogleTest. It links [two x87 instructions](x87.cpp) only into its diagnostic executables. The native tests with the test patch passed 14/14 for both source variants on Linux. On Apple silicon the narrow build with the test change also passed 14/14 and 14 standalone CTests. Intel macOS and full ROOT CI remain unverified.
+[The script](x87.sh) needs Linux x86-64, GCC, CMake and GoogleTest. It links [two x87 instructions](x87.cpp) only into its diagnostic executables. The native tests with the test patch passed 14/14 for all three variants on Linux. On Apple silicon the narrow build with the test change also passed 14/14 and 14 standalone CTests. Intel macOS and full ROOT CI remain unverified.
 
 ## Review the changes
+
+For the 1% version, apply [percent.patch](percent.patch) and [sine-test.patch](sine-test.patch) directly to the draft. The alternative below uses the old guard.
 
 The narrow diff is relative to the **parent's transformation file**. The test patch applies to the **draft**. In a disposable checkout of 69784e8, with `checks` pointing to the absolute path of minuit-checks, the candidate can be reconstructed as follows.
 

@@ -105,6 +105,7 @@ async function verify(page) {
   await checkLayout()
   await open('transforms/maps.html')
   await get('#engine tr').first().waitFor()
+  assert.deepEqual(await get('#engine tr:last-child td').allTextContents(), ['Outer 1% · double', '542', '542', '542'])
   assert.equal(await get('#maps tr').count(), 7)
   assert.equal(await get('#direct tr').count(), 5)
   assert.match(await get('#counts').innerText(), /466 \/ 474 \/ 474/)

@@ -76,11 +76,11 @@ root="$HOME/code/oss/root"
 base="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks/maps"
 mkdir -p "$base"
 uv run --python 3.14 checks/maps/methods.py > "$base/python-mac"
-checks/maps/native.sh "$root" "$base/mac"
-WASM=1 checks/maps/native.sh "$root" "$base/wasm"
+BANDS=1 checks/maps/native.sh "$root" "$base/mac"
+WASM=1 BANDS=1 checks/maps/native.sh "$root" "$base/wasm"
 ```
 
-Repeat the first two runs on Linux with output names python-linux and linux. Bring both sets of results into the same directory. To regenerate the site data
+[BANDS=1](../../patches/root/two-sided/band.md) adds the 1% candidate and precision sweep. Repeat the first two runs on Linux with output names python-linux and linux. Bring both sets of results into the same directory. To regenerate the site data
 
 ```sh
 node checks/maps/record.mjs "$base"/{python-mac,python-linux,mac,linux,wasm} > docs/transforms/maps.json

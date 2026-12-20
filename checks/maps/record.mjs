@@ -27,7 +27,7 @@ function methods(file) {
 }
 function precision(dir) {
   const data = {}
-  for (const rev of ['base', 'draft', 'narrow']) {
+  for (const rev of ['base', 'draft', 'narrow', 'percent']) {
     for (const flags of ['native', 'double']) {
       const k = rev + '-' + flags
       const rows = read(join(dir, k + '.txt')).filter((row) => row[0] === 'result')

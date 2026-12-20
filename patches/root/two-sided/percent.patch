@@ -1,0 +1,53 @@
+diff --git a/math/minuit2/src/MnParameterTransformation.cxx b/math/minuit2/src/MnParameterTransformation.cxx
+index d7f3c3c..f8dcf1e 100644
+--- a/math/minuit2/src/MnParameterTransformation.cxx
++++ b/math/minuit2/src/MnParameterTransformation.cxx
+@@ -19,6 +19,10 @@ namespace Minuit2 {
+
+ namespace {
+
++// In the outer 1% of the interval, forming 1 - |sin(u)| can lose
++// more than two decimal digits. Use the same switch in both directions.
++constexpr double kSinSwitch = 0.98;
++
+ long double ExternalDistanceFromLimit(long double internal)
+ {
+    // Rationalize sqrt(internal^2 + 1) - 1 to keep small distances to the limit.
+@@ -39,7 +43,7 @@ long double SinParameterTransformation::Int2ext(long double Value, long double U
+ {
+    // transformation from  to internal (unlimited) to external values (limited by Lower/Upper )
+    const long double sine = std::sin(Value);
+-   if (std::fabs(sine) < 0.5)
++   if (std::fabs(sine) < kSinSwitch)
+       return Lower + 0.5 * (Upper - Lower) * (sine + 1.);
+    // Use 1 - |sin(x)| = cos^2(x) / (1 + |sin(x)|) to keep small distances to the nearer limit.
+    const long double cosine = std::cos(Value);
+@@ -66,7 +70,7 @@ long double SinParameterTransformation::Ext2int(long double Value, long double U
+
+    const long double range = Upper - Lower;
+    const long double yy = 2. * (Value - Lower) / range - 1.;
+-   if (std::fabs(yy) < 0.5)
++   if (std::fabs(yy) < kSinSwitch)
+       return std::asin(yy);
+    // Use asin(1 - 2 d) = pi/2 - 2 asin(sqrt(d)) to keep small distances d to the limit.
+    return yy < 0. ? 2. * std::asin(std::sqrt((Value - Lower) / range)) - piby2
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 7782cf1..1de21dc 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -557,6 +557,15 @@ TEST(Minuit2, TwoSidedTransformationNearLimit)
+       EXPECT_NEAR(trafo.DInt2Ext(upInternal, 0., -range) / derivative, 1., tolerance);
+    }
+
++   // Use the double precision angle stored by MnUserParameterState.
++   // At this distance the old guard did not trigger, but 1 - |sin(u)|
++   // can already lose about six digits in double precision.
++   constexpr double d = 1.e-6;
++   const double low = trafo.Ext2int(d, 1., 0., prec);
++   const double high = trafo.Ext2int(-d, 0., -1., prec);
++   EXPECT_NEAR(trafo.Int2ext(low, 1., 0.) / d, 1., 1.e-12);
++   EXPECT_NEAR(trafo.Int2ext(high, 0., -1.) / d, -1., 1.e-12);
++
+    // The derivative vanishes at the limits, so values on or outside them map to a point slightly inside.
+    const long double inside = 2. * std::atan(1.) - 8. * std::sqrt(prec.Eps2());
+    for (double value : {0., -1.})

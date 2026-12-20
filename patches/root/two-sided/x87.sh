@@ -27,10 +27,15 @@ testfile=math/minuit2/test/testMinuit2.cxx
 g++ "${flags[@]}" -c "$testfile" -o mixed.o
 git apply "$here/sine-test.patch"
 g++ "${flags[@]}" -c "$testfile" -o same.o
-for variant in draft narrow; do
+cp "$file" draft.cxx
+for variant in draft narrow percent; do
     if [[ $variant == narrow ]]; then
         cp parent.cxx "$file"
         git apply "$here/../../../checks/minuit2-limits/narrow.diff"
+    elif [[ $variant == percent ]]; then
+        cp draft.cxx "$file"
+        git apply --whitespace=error-all "$here/percent.patch"
+        g++ "${flags[@]}" -c "$testfile" -o same.o
     fi
     # Link this object ahead of the archive to select just this variant.
     g++ "${flags[@]}" -c "$file" -o trafo.o

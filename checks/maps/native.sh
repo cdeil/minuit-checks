@@ -3,6 +3,8 @@
 set -euo pipefail
 repo=${1:?Usage: native.sh /path/to/root [output-directory]}
 here=$(cd "$(dirname "$0")" && pwd)
+study="$here/../../patches/root/two-sided"
+if [[ ${BANDS:-0} == 1 ]]; then source "$study/band.sh"; fi
 tasks="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
 mkdir -p "$tasks"
 work=$(mktemp -d "$tasks/precision-root.XXXXXXXX")
@@ -38,14 +40,18 @@ if [[ ${WASM:-0} == 1 ]]; then
     runner=(node "$here/wasi.mjs" probe.wasm)
 fi
 "${cmaker[@]}" -S math/minuit2 -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release >&2
-run() {
-    cmake --build build --parallel "${JOBS:-4}" --target Minuit2 >&2
+compile() {
     "${CXX:-c++}" -std=c++17 -O3 -DNDEBUG -DMATHCORE_STANDALONE -DROOT_Math_VecTypes \
         -Imath/minuit2/inc -Imath/mathcore/inc -Icore/foundation/inc \
-        "$here/native.cpp" build/lib/libMinuit2{,Math}.a -o "$output"
+        "$1" build/lib/libMinuit2{,Math}.a -o "$output"
+}
+run() {
+    cmake --build build --parallel "${JOBS:-4}" --target Minuit2 >&2
+    compile "$here/native.cpp"
     "${runner[@]}" > "$out/$1.txt"
     echo "$1"
     grep -E '^(result |bits )' "$out/$1.txt"
+    if [[ ${BANDS:-0} == 1 ]]; then measure_band "$1"; fi
 }
 rounds() {
     run "$1-native"
@@ -59,6 +65,13 @@ rounds() {
 rounds base
 patch -p1 < pr.diff >&2
 rounds draft
+cp "$file" draft.cxx
 cp base.cxx "$file"
 patch -p1 < narrow.diff >&2
 rounds narrow
+if [[ ${BANDS:-0} == 1 ]]; then
+    cp draft.cxx "$file"
+    git apply --whitespace=error-all "$study/percent.patch"
+    rounds percent
+    report_bands
+fi

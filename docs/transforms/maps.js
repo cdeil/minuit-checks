@@ -188,7 +188,8 @@ const labels = {
   'base-double': 'Parent · double',
   'draft-native': 'Draft · long double',
   'draft-double': 'Draft · double',
-  'narrow-double': 'Narrow · double',
+  'narrow-double': 'Old band · double',
+  'percent-double': 'Outer 1% · double',
 }
 el('engine').innerHTML = Object.entries(labels)
   .map(([k, label]) =>
