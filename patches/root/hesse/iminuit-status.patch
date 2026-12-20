@@ -1,0 +1,21 @@
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 474730e..717f4b1 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -127,11 +127,13 @@ def test_scipy_bounded(stra, grad, lower, upper):
+     m.limits["a"] = (lower, upper)
+     m.strategy = stra
+     m.scipy()
+-    if stra == 1:
+-        assert m.valid
+-        assert m.accurate
+     lower = -np.inf if lower is None else lower
+     upper = np.inf if upper is None else upper
++    if stra == 1:
++        assert m.valid
++        assert m.fmin.has_posdef_covar
++        # For an active bound both HESSE samples land on the same side.
++        assert m.accurate == (lower < 0 < upper)
+     assert_allclose(m.values, [np.clip(0, lower, upper), 1], atol=1e-3)
+     if stra == 1:
+         assert_allclose(m.errors[1], 2, atol=3e-2)

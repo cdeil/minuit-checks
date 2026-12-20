@@ -1,0 +1,13 @@
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 474730e..2433e71 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -12,7 +12,7 @@ def fcn(a, b):
+
+
+ def grad(a, b):
+-    return 2 * a, b - 1
++    return 2 * a, (b - 1) / 2
+
+
+ def hess(a, b):

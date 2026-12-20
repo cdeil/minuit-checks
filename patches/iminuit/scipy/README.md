@@ -10,6 +10,10 @@
 
 See also [uncounted evaluations beyond the limits](probes.md), an independent proposal for derivative-free methods.
 
+## Independent test correction
+
+[gradient.patch](gradient.patch) fixes the b derivative in the [SciPy test helper](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/tests/test_scipy.py#L10-L19). For (b − 1)²/4 the derivative is (b − 1)/2. At b = 2 a central difference gives 0.5. The helper supplied 1 while the Hessian already used the correct 0.5. All 114 SciPy tests passed on macOS and Linux with the corrected derivative. No library change.
+
 ## Reproduce the first failure
 
 ```python

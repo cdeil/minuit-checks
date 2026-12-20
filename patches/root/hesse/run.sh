@@ -32,6 +32,13 @@ run_build() {
     done
 }
 run_build pr
+git apply --whitespace=error-all "$here/resolution.patch"
+run_build diagnostic
+echo "suite n downgraded wrong_before wrong_after accurate_kept accurate_lost"
+for suite in curvature fitgrid; do
+    awk -v suite="$suite" -f "$here/resolution.awk" "pr.$suite" "diagnostic.$suite"
+done
+git apply -R "$here/resolution.patch"
 git apply "$here/spacing.patch"
 run_build candidate
 for suite in curvature fitgrid; do

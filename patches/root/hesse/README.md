@@ -2,6 +2,8 @@
 
 **Experiment only. Hold this patch.** [The change](spacing.patch) gives much better errors at known interior minima. Inside MIGRAD it also changes the path of the search. On the [published #24707 draft](https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022) it loses 20 previously passing fits on macOS and 15 on Linux. All losses occur at width 10¹⁶. Keep it separate from the conversion fix.
 
+**Separate decision.** [Flag an unresolved covariance](resolution.md) without changing the numbers. This catches 918 incorrect errors labelled accurate on the direct grid. It would also change eight downstream test expectations.
+
 ## A physical ruler for HESSE
 
 For F = (x − 1.5)² inside [0, 10¹⁴], the answer is 1.5 ± 1. The draft gets the centre right, but the left probe crosses the sine turn. Both samples land to the right. HESSE returns σ = 0.54737 with covariance status 3. The experiment gives σ = 1 for both the original and reflected examples. It uses 12 calls instead of 10.
