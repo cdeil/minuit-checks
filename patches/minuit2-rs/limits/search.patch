@@ -1,0 +1,81 @@
+diff --git a/src/migrad/seed.rs b/src/migrad/seed.rs
+index a80afa2..04899e2 100644
+--- a/src/migrad/seed.rs
++++ b/src/migrad/seed.rs
+@@ -48,7 +48,7 @@ impl MigradSeedGenerator {
+         let eps = trafo.precision().eps();
+
+         // 1. Get initial internal parameter values
+-        let int_values = trafo.initial_internal_values();
++        let int_values = trafo.search_start();
+         let int_vec = DVector::from_vec(int_values.clone());
+
+         // 2. Evaluate FCN at starting point
+@@ -119,7 +119,7 @@ impl MigradSeedGenerator {
+         let eps = trafo.precision().eps();
+
+         // 1. Get initial internal parameter values
+-        let int_values = trafo.initial_internal_values();
++        let int_values = trafo.search_start();
+         let int_vec = DVector::from_vec(int_values.clone());
+
+         // 2. Evaluate FCN at starting point (needed for EDM calculation)
+diff --git a/src/simplex/seed.rs b/src/simplex/seed.rs
+index c924895..d7a0747 100644
+--- a/src/simplex/seed.rs
++++ b/src/simplex/seed.rs
+@@ -40,7 +40,7 @@ impl SimplexSeedGenerator {
+         let n = trafo.variable_parameters();
+
+         // Get initial internal parameter values
+-        let int_values = trafo.initial_internal_values();
++        let int_values = trafo.search_start();
+         let int_vec = DVector::from_vec(int_values.clone());
+
+         // Evaluate FCN at starting point (MnFcn handles int→ext transform)
+diff --git a/src/user_transformation.rs b/src/user_transformation.rs
+index 6888e2c..85a3384 100644
+--- a/src/user_transformation.rs
++++ b/src/user_transformation.rs
+@@ -476,6 +476,19 @@ impl MnUserTransformation {
+             .collect()
+     }
+
++    /// Avoid the flat sine turn when starting a search. Conversion of
++    /// stored values and calculation of derivative steps stay independent.
++    pub(crate) fn search_start(&self) -> Vec<f64> {
++        let mut start = self.initial_internal_values();
++        let eps2 = self.precision.eps2();
++        for (&ext, u) in self.int_of_ext.iter().zip(&mut start) {
++            if self.parameters[ext].has_limits() && u.cos().powi(2) < eps2 {
++                *u = (std::f64::consts::FRAC_PI_2 - 8.0 * eps2.sqrt()).copysign(*u);
++            }
++        }
++        start
++    }
++
+     /// Build internal error vector from current external errors.
+     #[must_use]
+     pub fn initial_internal_errors(&self) -> Vec<f64> {
+@@ -528,6 +541,21 @@ mod tests {
+         assert!((back - 5.0).abs() < 1e-12);
+     }
+
++    #[test]
++    fn search_start_is_separate_from_parameter_conversion() {
++        let mut t = MnUserTransformation::new(vec![
++            MinuitParameter::new(0, "fixed", 42.0, 0.1),
++            MinuitParameter::with_limits(1, "x", 1.5, 0.1, 0.0, 1e9),
++            MinuitParameter::new(2, "y", -std::f64::consts::FRAC_PI_2, 1.0),
++        ]);
++        t.fix(0);
++        let point = t.initial_internal_values();
++        let start = t.search_start();
++        assert!((t.int2ext(1, point[0]) - 1.5).abs() < 1e-8);
++        assert!(t.int2ext(1, start[0]) > 900.0);
++        assert_eq!(start[1], point[1]);
++    }
++
+     #[test]
+     fn unbounded_passthrough() {
+         let pi = std::f64::consts::PI;

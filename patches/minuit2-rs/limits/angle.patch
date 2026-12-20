@@ -1,0 +1,87 @@
+diff --git a/src/transform/sin.rs b/src/transform/sin.rs
+index 8a4ea40..017121c 100644
+--- a/src/transform/sin.rs
++++ b/src/transform/sin.rs
+@@ -3,13 +3,15 @@ use std::f64::consts::FRAC_PI_2;
+ use super::ParameterTransform;
+ use crate::precision::MnMachinePrecision;
+
++// Use the distance to the closer limit in the outer 1% of the range.
++const SIN_SWITCH: f64 = 0.98;
++
+ /// Sine transform for doubly-bounded parameters.
+ ///
+ /// Maps a bounded external parameter `x in [lower, upper]` to an internal
+ /// angle `theta` with
+ /// `x = lower + (upper - lower) * (sin(theta) + 1) / 2`.
+-/// Near exact bounds, the inverse is clamped away from `+/- pi/2` so the
+-/// derivative remains numerically usable.
++/// Only values on or beyond a bound map to a displaced internal angle.
+ /// # Examples
+ ///
+ /// ```
+@@ -34,19 +36,36 @@ impl SinTransform {
+ impl ParameterTransform for SinTransform {
+     fn int2ext(&self, angle: f64, upper: f64, lower: f64) -> f64 {
+         let width = upper - lower;
+-        lower + 0.5 * width * (angle.sin() + 1.0)
++        let sine = angle.sin();
++        if sine.abs() < SIN_SWITCH {
++            return lower + 0.5 * width * (sine + 1.0);
++        }
++        // 1 - |sin(u)| = cos²(u) / (1 + |sin(u)|).
++        let cosine = angle.cos();
++        let distance = 0.5 * width * cosine * cosine / (1.0 + sine.abs());
++        if sine < 0.0 {
++            lower + distance
++        } else {
++            upper - distance
++        }
+     }
+
+     fn ext2int(&self, value: f64, upper: f64, lower: f64, prec: &MnMachinePrecision) -> f64 {
+         let width = upper - lower;
+         let normalized = 2.0 * (value - lower) / width - 1.0;
+
+-        // ROOT tests the squared sine coordinate. The safety margin is an angle.
+-        if normalized * normalized > 1.0 - prec.eps2() {
+-            let boundary_margin = 8.0 * prec.eps2().sqrt();
+-            (FRAC_PI_2 - boundary_margin).copysign(normalized)
++        if value <= lower || value >= upper {
++            return (FRAC_PI_2 - 8.0 * prec.eps2().sqrt()).copysign(normalized);
++        }
++        if normalized.abs() < SIN_SWITCH {
++            return normalized.asin();
++        }
++
++        // asin(1 - 2d) = pi/2 - 2 asin(sqrt(d)).
++        if normalized < 0.0 {
++            2.0 * ((value - lower) / width).sqrt().asin() - FRAC_PI_2
+         } else {
+-            normalized.asin()
++            FRAC_PI_2 - 2.0 * ((upper - value) / width).sqrt().asin()
+         }
+     }
+
+@@ -95,6 +114,21 @@ mod tests {
+         assert!(d > 0.0);
+     }
+
++    #[test]
++    fn small_interior_distances_survive_both_orientations() {
++        let prec = MnMachinePrecision::new();
++        for d in [1e-3, 1e-6, 1e-9, 1e-12] {
++            for (x, lo, hi) in [(d, 0.0, 1.0), (-d, -1.0, 0.0)] {
++                let u = SinTransform.ext2int(x, hi, lo, &prec);
++                let back = SinTransform.int2ext(u, hi, lo);
++                let dx = SinTransform.dint2ext(u, hi, lo);
++                let tolerance = 8.0 * f64::EPSILON / d.sqrt();
++                assert!((back / x - 1.0).abs() < tolerance);
++                assert!((dx / (d * (1.0 - d)).sqrt() - 1.0).abs() < tolerance);
++            }
++        }
++    }
++
+     #[test]
+     fn near_boundary() {
+         let t = SinTransform;
