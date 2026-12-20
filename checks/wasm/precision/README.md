@@ -12,6 +12,8 @@ How many times can you halve a step starting at 1 while adding it to 1 still cha
 
 [WebAssembly](https://webassembly.github.io/spec/core/bikeshed/#number-types) provides f32 and f64. Clang can lower wider operations to software routines. This measurement is for this toolchain. JavaScript supplies a double and receives a double, so the page caps the displayed agreement at 15 digits. The probe tests the arithmetic inside the module separately.
 
+[Full MIGRAD fits in WebAssembly and native C++](../../maps/) confirm that stable formulas help even when the transformation is restricted to double.
+
 ## What survives a round trip?
 
 Take x = 10⁻¹⁸ in [0, 1]. Each entry below is the returned x divided by the input. One would be perfect. The first three rows isolate **formulas**. No displacement of the start. The last row uses [the draft source](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnParameterTransformation.cxx#L38-L78) with [ROOT’s storage precision](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnUserTransformation.cxx#L205-L218). No MIGRAD or HESSE.

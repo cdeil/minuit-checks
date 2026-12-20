@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Other ways to handle limits · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../scaling/scaling.css" />
+    <script type="module" src="./maps.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="./">Basics</a><a href="./precision.html">Precision</a
+        ><a aria-current="page" href="./maps.html">Alternatives</a><a href="../scaling/">Scaling</a
+        ><a href="../scaling/angle.html">Local angle</a><a href="../scaling/photons.html">Photon fit</a
+        ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
+        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>Could we replace the sine?</h1>
+        <a class="last" href="#fits">Compare fits ↓</a><a href="#precision">Test double precision ↓</a>
+      </div>
+      <p>
+        <b>Yes.</b> A parabola can turn at zero too. But every smooth curve that touches a limit must flatten
+        there. A solver that works directly in x can ask a different question.
+        <b>Is there an allowed step that lowers the cost?</b>
+      </p>
+      <div class="heading">
+        <h2>1 · What is the trade-off?</h2>
+        <div class="choices last" role="group" aria-label="Allowed interval" id="limits">
+          <button aria-pressed="true">0 to 4</button><button aria-pressed="false">0 and up</button>
+        </div>
+      </div>
+      <div class="pair">
+        <figure class="panel">
+          <div class="bar"><strong id="formula"></strong><span class="last">Formula illustration</span></div>
+          <svg
+            id="mapplot"
+            role="img"
+            aria-label="Physical parameter x as a function of unconstrained coordinate u"
+            viewBox="0 0 450 203"
+          ></svg>
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <div class="panel">
+          <div class="bar">
+            <strong>Choose a curve</strong><span class="last">u is internal, x goes to the model</span>
+          </div>
+          <div id="options" class="map-options" role="group" aria-label="Coordinate transformation"></div>
+          <p class="conversion">
+            <b>Direct bounds</b> &nbsp; Skip u. At zero, a slope down to the right means move. A slope up to
+            the right means stay. <a href="./precision.html#slope">Example</a>
+          </p>
+        </div>
+      </div>
+      <div class="heading" id="fits">
+        <h2><a class="permalink" href="#fits">2 · Which searches work?</a></h2>
+        <select id="platform" class="last" aria-label="Machine">
+          <option>Mac</option>
+          <option>Linux</option>
+        </select>
+        <select id="grad" aria-label="Derivatives">
+          <option>Analytic gradient</option>
+          <option>Numerical gradient</option>
+        </select>
+      </div>
+      <p>
+        Fit x and a second correlated parameter. The exact answer for x is known. Try starts between
+        <b>0 and 4</b>, then cross from the far end of an interval of width <b>10⁹ or 10¹⁴</b>. Counts show
+        successful fits that also found the minimum.
+      </p>
+      <div class="pair">
+        <section>
+          <div class="heading"><h3>Same MIGRAD, different coordinates</h3></div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Mapping</th>
+                  <th>Start 0–4 / 544</th>
+                  <th>Far / 128</th>
+                  <th>False OK¹</th>
+                </tr>
+              </thead>
+              <tbody id="maps"></tbody>
+            </table>
+          </div>
+          <p class="note" id="interpretation"></p>
+        </section>
+        <section>
+          <div class="heading"><h3>Solvers that handle bounds directly</h3></div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Solver</th>
+                  <th>Start 0–4 / 544</th>
+                  <th>Far / 128</th>
+                  <th>False OK¹</th>
+                </tr>
+              </thead>
+              <tbody id="direct"></tbody>
+            </table>
+          </div>
+          <p class="note">
+            <a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-lbfgsb.html">L-BFGS-B</a>
+            checks the projected gradient. Allowing 60 line-search steps instead of 20 helped on long
+            searches.
+            <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html"
+              >TRF</a
+            >
+            considers reflected steps and uses the individual residuals.
+            <a href="https://nlopt.readthedocs.io/en/latest/NLopt_Algorithms/#bobyqa">BOBYQA</a> builds a
+            quadratic model without gradients.
+          </p>
+        </section>
+      </div>
+      <p class="conversion">
+        ¹ <b>False OK</b> counts fits the solver accepted that missed our cost threshold, across both groups.
+        A rejected fit does not count. These examples test the search only. Solver inputs and stopping rules
+        differ.
+        <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/maps"
+          >Source, thresholds and limitations ↗</a
+        >
+      </p>
+      <details>
+        <summary>What exactly did we change?</summary>
+        <p>
+          All counts are recorded. iminuit 2.33.0 runs one MIGRAD pass. The alternative curves convert inside
+          the model, bypassing MINUIT’s own limit handling. They also change the starting step. The limit
+          buttons change the curves only. The table pools one- and two-sided cases.
+        </p>
+        <p>
+          The sigmoid uses softplus for one limit. It needs a rule when the input is exactly zero. We start at
+          least 10⁻¹² steps inside, then try 0.1 steps. This choice alone affects the result. A linear fold
+          has a corner with no unique derivative. The analytic trial takes a one-sided slope.
+        </p>
+        <p>
+          We require a valid fit within 0.01 of the minimum cost. The two analytic misses in the first row at
+          ordinary starts were just over that threshold. Use these counts to find counterexamples. They say
+          little about typical failure rates.
+        </p>
+      </details>
+      <div class="heading" id="precision">
+        <h2><a class="permalink" href="#precision">3 · Can stable formulas replace extra precision?</a></h2>
+        <span class="last">Native ROOT C++ and WebAssembly · analytic gradient</span>
+      </div>
+      <div class="pair">
+        <div class="scroll">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th>Transform / 544</th>
+                <th>Mac</th>
+                <th>Linux</th>
+                <th>Wasm</th>
+              </tr>
+            </thead>
+            <tbody id="engine"></tbody>
+          </table>
+        </div>
+        <div class="box advice">
+          <p>
+            <b>Yes, on these 544 starts.</b> Replace only the C++ transformation’s long doubles with doubles
+            and rebuild. On Linux and in Wasm, the old formula needs extra bits to get close to the draft.
+            With the new formula the pass counts agree.
+          </p>
+          <p>
+            <b>Limits still matter.</b> Using numerical gradients with the draft gave
+            <span id="counts"></span> passes. Starting steps and curvature estimates still need attention.
+            <a href="./precision.html">Try the arithmetic</a> ·
+            <a href="../scaling/angle.html">See HESSE’s steps</a>
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        <a href="https://github.com/root-project/root/pull/24707">ROOT #24707</a> includes the change to the
+        starting rule. The narrow candidate only changes the formula very close to a limit.
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/two-sided/ci.md"
+          >Why keep the change small?</a
+        >
+      </p>
+    </main>
+  </body>
+</html>

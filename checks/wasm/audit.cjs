@@ -103,6 +103,35 @@ async function verify(page) {
   assert.equal((await converted())[0], 0)
   assert.equal((await converted())[2], 1e-36)
   await checkLayout()
+  await open('transforms/maps.html')
+  await get('#engine tr').first().waitFor()
+  assert.equal(await get('#maps tr').count(), 7)
+  assert.equal(await get('#direct tr').count(), 5)
+  assert.match(await get('#counts').innerText(), /466 \/ 474 \/ 474/)
+  for (const n of [0, 1]) {
+    await get('#limits button').nth(n).click()
+    for (let i = 0; i < 4; i++) {
+      const curve = get('#options button').nth(i)
+      await curve.click()
+      assert.equal(await curve.getAttribute('aria-pressed'), 'true')
+      assert.equal(await get('#mapplot polyline').count(), 4)
+      assert.doesNotMatch(await get('#mapplot').innerHTML(), /NaN|undefined|Infinity/)
+      assert.ok((await get('#formula').innerText()).includes(await curve.locator('b').innerText()))
+      await checkLayout()
+    }
+  }
+  for (const [platform, gradient, expected] of [
+    ['Mac', 'Analytic gradient', '446'],
+    ['Mac', 'Numerical gradient', '426'],
+    ['Linux', 'Analytic gradient', '534'],
+    ['Linux', 'Numerical gradient', '470'],
+  ]) {
+    await get('#platform').selectOption({ label: platform })
+    await get('#grad').selectOption({ label: gradient })
+    assert.equal(await get('#maps tr:first-child td').nth(1).innerText(), expected)
+    assert.equal(await get('#direct tr:nth-child(3) td').nth(2).innerText(), '128')
+    await checkLayout()
+  }
   await open('scaling/')
   await get('#root tr').first().waitFor()
   assert.equal(await get('.subnav [aria-current]').count(), 1)

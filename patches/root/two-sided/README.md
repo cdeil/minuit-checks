@@ -11,6 +11,8 @@
 
 **CI follow-up.** [The two RooFit failures and the Intel mismatch](ci.md) need different changes. The narrow formula passed all 141 active tests in both RooFit files on Linux. The draft passed 139. The large-angle test needs the [same sine overload](sine-test.patch).
 
+[Precision comparison](../../../checks/maps/). With analytic gradients on Linux, switching the transformation to double reduces the parent's passing fits from 534 to 442 out of 544. Both draft builds get 542. On the Mac the narrow variant recovers eight and loses 12 numerical-gradient cases relative to the draft across 672 inputs. Review this trade-off before changing the PR.
+
 ## Direct test of the actual PR
 
 In [this C++ probe](probe.cpp) the cost is (x − 1.5)² with limits [0, b]. The start is optimal. A move of 1 in either direction increases the cost by 1. HESSE and MIGRAD use independent copies of the input. Numerical gradients, initial step 0.1, Apple Clang 21 on macOS arm64.
