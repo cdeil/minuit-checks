@@ -1,6 +1,6 @@
 # Keep Rust MINOS trials within the physical range
 
-Two alternatives with different bases. Use [bracket.patch](bracket.patch) on [PR #59](https://github.com/machine-made/minuit2-rs/pull/59) or [bounded.patch](bounded.patch) on [minuit2-rs 0.7.1](https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828). Apply only one.
+[PR #59](https://github.com/machine-made/minuit2-rs/pull/59) includes the [bracket fix](https://github.com/machine-made/minuit2-rs/pull/59/commits/6d79f76c2e96530a58908b72f9d82cd1e83cb162). The replay applies [bracket.patch](bracket.patch) to its parent fc394c6. The separate [bounded.patch](bounded.patch) is an alternative for [minuit2-rs 0.7.1](https://github.com/machine-made/minuit2-rs/tree/bf6f3680fa36c62ff5e6a6198c731d9e69324828).
 
 ## Follow-up to #59
 
@@ -10,10 +10,10 @@ For **[2(exp(−x/2) − 1)]² + y²** on [−2, 0.25], the lower crossing is **
 
 | macOS arm64 | Interior correct | Clipped correct | Outside | Calls |
 |---|---:|---:|---:|---:|
-| #59 | 384/384 | 900/912 | 0 | 85,392 |
-| #59 + bracket | 384/384 | 912/912 | 0 | 84,384 |
+| #59 at fc394c6 | 384/384 | 900/912 | 0 | 85,392 |
+| #59 at 6d79f76 | 384/384 | 912/912 | 0 | 84,384 |
 
-No previous pass was lost. Twelve previously passing intervals shifted by about 0.00032 in rescaled units, within the 0.01 criterion. The new regression failed before the change. With the patch, 271 library and integration tests passed and one was ignored. The photon comparison below covers the separate 0.7.1 proposal.
+No previous pass was lost. Twelve previously passing intervals shifted by about 0.00032 in rescaled units, within the 0.01 criterion. Linux x86-64 also passed all 1,296 cases with the patch. The new regression failed before the change. On macOS, 351 tests passed with all features and 345 without default features, with one ignored in each run. All 15 ROOT 6.42.00 comparisons passed and the raw Rust results were byte-identical across the change. The separate [exact snapshot discrepancy](../baseline/) remains. The photon comparison below covers the 0.7.1 proposal.
 
 ```sh
 rs="$HOME/code/oss/minuit2-rs"

@@ -104,6 +104,8 @@ int main()
    for (unsigned n : {8, 16, 32, 128, 256})
       check(shapes[0], n);
    check(shapes[8], 128);
+   for (const auto &s : shapes)
+      check(s, 100); // Default size in iminuit.
 
    // A deterministic grid. Leave z out to isolate the geometry from refits.
    for (double sx : {1., .1, .01, .001, 10., 100., 1000.})

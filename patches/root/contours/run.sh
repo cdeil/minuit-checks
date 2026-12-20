@@ -56,7 +56,7 @@ for stage in stock midpoint verify geometry patched; do
     fi
     ./probe > "$stage.txt"
     echo "$stage"
-    if [[ $stage == stock || $stage == patched ]]; then head -18 "$stage.txt"; fi
+    if [[ $stage == stock || $stage == patched ]]; then head -29 "$stage.txt"; fi
 done
 
 python3 - <<'PY'

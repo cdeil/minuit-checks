@@ -4,6 +4,23 @@
 
 When a SciPy method returns no gradient, iminuit estimates one for the EDM calculation. The evaluations happen after the optimizer reports its count. A forward difference can cross an upper limit, even when all of the solver's own evaluations respected it.
 
+## Can a small overstep matter?
+
+Yes. Minimize the squared angular distance to a direction, using its cosine as the parameter. All inputs in [0, 1] are valid. Even a small excursion above 1 makes the angle undefined.
+
+```python
+from math import acos
+from iminuit import Minuit
+
+m = Minuit(lambda x: acos(x)**2, 0.8)
+m.limits[0] = (0, 1)
+m.scipy(method="Nelder-Mead")
+```
+
+With the default step and strategy, Nelder–Mead succeeds in eight calls. Its final x is 0.9999999404. The Python wrapper then tries 1.0000000204, raising `ValueError`. The finite difference step here is 0.008 × 10⁻⁵. This is a deliberate displacement, much larger than the rounding error at 1. With the patch the fit succeeds and all 20 calls, including HESSE, are counted on macOS arm64 with SciPy 1.18.0.
+
+## What if the model accepts values beyond the bound?
+
 ```python
 from iminuit import Minuit
 

@@ -2,6 +2,20 @@
 
 [Review patch](contours.patch) for [ROOT 13fa475](https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2). The Minuit2 tree also matches [b20684f](https://github.com/root-project/root/tree/b20684f4eb9675ce53cd568907f5441e289fed15/math/minuit2). This concerns the raw C++ vertices, before any Python interpolation.
 
+## Is it worth the extra calls?
+
+For a quick plot of a circle, the difference is small. A 1.55% error in the profiled cost increment means about 0.77% in radius here. The 1% criterion is an internal stopping test. It gives no general guarantee about contour accuracy or statistical coverage.
+
+At [iminuit's default of 100 points](https://github.com/scikit-hep/iminuit/blob/e030ff15a06f50a7f15a3da3422aaa91869c427e/src/iminuit/minuit.py#L2149-L2158), these are actual cost calls after MIGRAD, including refits of the third parameter. The error is the largest absolute deviation in the profiled cost increment as a fraction of the target.
+
+| Profile | Worst error before → after | Calls before → after | Change |
+|---|---:|---:|---:|
+| Unit circle | 1.55% → below 10⁻¹²% | 1,340 → 1,628 | +21% |
+| Narrow ellipse, ρ = 0.95 | 5.43% → 0.042% | 2,104 → 1,788 | −15% |
+| Circle cut by [−0.8, 0.8]² | 0.566% → 0.566% | 1,328 → 2,032 | +53% |
+
+The narrow ellipse makes the strongest case for the change. The clipped circle needs more work. It spends 704 extra calls with no improvement in the worst error. Keep this proposal under review, especially for costly likelihoods. The independent [Python interpolation fix](../../iminuit/contours/) costs no extra model evaluations.
+
 ## Why the circle misses
 
 In the [three-parameter example](../../../checks/profiles/README.md), minimizing over z leaves a unit circle. The midpoint between neighbouring vertices of the 32-point circle has radius `r = cos(π/32)`. Its cost `r² ≈ 0.990393` already passes the 1% test. [MnFunctionCross](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnFunctionCross.cxx#L139-L145) accepts the midpoint's cost but returns the fractional radial correction `1/r − 1`. [MnContours](https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnContours.cxx#L313-L365) multiplies that fraction by a normal scaled to the full contour widths. The new point can overshoot. All 24 misses at 64 points were unevaluated.
