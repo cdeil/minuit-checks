@@ -1,0 +1,15 @@
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 7782cf1..7ffeb07 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -566,5 +566,8 @@ TEST(Minuit2, TwoSidedTransformationNearLimit)
+
+-   // Any internal value is valid. Away from the limits the plain formula is accurate.
+-   for (double internal : {-2e9, -7., -1.2, 0.3, 1.2, 4., 1e8, 1e12})
++   // Compare with the plain formula away from the limits. Use the same sine
++   // overload as Int2ext since argument reduction can differ for large angles.
++   for (long double internal : {-2e9, -7., -1.2, 0.3, 1.2, 4., 1e8, 1e12}) {
++      SCOPED_TRACE(internal);
+       EXPECT_NEAR(trafo.Int2ext(internal, 3., -1.), 1. + 2. * std::sin(internal), 1e-14);
++   }
+ }

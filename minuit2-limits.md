@@ -29,8 +29,9 @@ Background: [the moved start value](overview.md#the-moved-start-value-1106-and-1
 Four more failures on one macOS runner are graphics tests and unrelated.
 
 Both RooFit tests depend on the same property: a value that is converted to internal coordinates and back comes out
-unchanged. The Intel macOS failure is separate: the new formula needs the sine and the cosine of a huge
-`long double` argument to be consistent with each other, and on that platform they are not.
+unchanged. The Intel macOS failure is separate. The reference uses the double sine and the implementation
+uses the long-double sine. An [x87 experiment](patches/root/two-sided/ci.md#intel--different-sine-overloads)
+reproduces all three differences even with the narrow formula, which uses no cosine for these inputs.
 
 ## Why results change away from the limits
 
@@ -103,7 +104,9 @@ bands between 10⁻¹⁶ and 10⁻⁸·⁹ of the interval, the number of fits f
 with cost greater than 0.01 above the true minimum stayed at 85 out of 3000.
 Invalid fits went from one to zero, and mean calls from 76.2 to 76.3.
 
-The full RooFit tests and Intel macOS remain unverified for the narrower patch.
+A [Linux RooFit replay](patches/root/two-sided/ci.md) reproduced both failures on the submitted version
+and passed all 13 target cases with the narrow patch. A [separate test change](patches/root/two-sided/sine-test.patch)
+addresses the large-angle mismatch at the original tolerance. Full ROOT CI and Intel macOS remain unverified.
 
 ### A separate HESSE problem
 
