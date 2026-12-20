@@ -119,3 +119,15 @@
     margin-left: 0;
   }
 }
+.kept {
+  display: inline-block;
+  min-width: 62px;
+  padding-right: 4px;
+  background: linear-gradient(to right, #addccc var(--pct), #f0f3f1 var(--pct));
+}
+#rounding {
+  min-height: 58px;
+}
+#wasm td {
+  font-weight: 650;
+}

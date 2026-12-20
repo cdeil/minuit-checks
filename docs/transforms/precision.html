@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Precision at a limit · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../scaling/scaling.css" />
+    <script type="module" src="./precision.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../transforms/" aria-current="page">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="subnav">
+        <strong>Limits</strong><a href="./">Basics</a
+        ><a aria-current="page" href="./precision.html">Precision</a><a href="../scaling/">Scaling</a
+        ><a href="../scaling/angle.html">Local angle</a><a href="../scaling/photons.html">Photon fit</a
+        ><a href="../limits/">Numerical checks</a><a href="../limits/#hesse">HESSE</a
+        ><a href="../limits/#compare">Compare fits</a><a href="../limits/#history">Fortran MINUIT</a>
+      </div>
+      <div class="heading">
+        <h1>Where did the small number go?</h1>
+        <a class="last" href="#bits">How many digits? ↓</a>
+        <a href="#slope">Why a sine? ↓</a>
+      </div>
+      <p>
+        Choose a tiny positive x. Convert it to MINUIT’s internal coordinate and back.
+        <b>We should get the same x.</b> No search, gradients or data are involved.
+      </p>
+      <div class="heading" id="round-trip">
+        <h2><a href="#round-trip" class="permalink">1 · Try the arithmetic</a></h2>
+        <div class="choices last" id="range" role="group" aria-label="Limits">
+          <button aria-pressed="true">0 to 1</button><button aria-pressed="false">0 and up</button>
+        </div>
+        <label
+          >Formula precision
+          <select id="type">
+            <option>float</option>
+            <option selected>double</option>
+            <option>long double</option>
+          </select>
+        </label>
+      </div>
+      <div class="pair">
+        <section class="panel">
+          <div class="controls">
+            <label for="power">Nearer zero</label
+            ><input id="power" min="-36" max="-1" type="range" value="-18" step="1" />
+            <output id="input" for="power"></output>
+          </div>
+          <div id="rounding" class="conversion" aria-live="polite">Loading the C++ formulas…</div>
+          <div class="scroll">
+            <table class="numbers">
+              <thead>
+                <tr>
+                  <th>Formula</th>
+                  <th>Returned x</th>
+                  <th>Digits kept</th>
+                </tr>
+              </thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+          <p class="conversion" id="finding"></p>
+        </section>
+        <section class="panel">
+          <div class="bar">
+            <strong id="formula-title"></strong><span class="last">Same math, different rounding</span>
+          </div>
+          <div class="conversion advice" id="formulas"></div>
+          <p class="explain" id="analogy"></p>
+        </section>
+      </div>
+      <p class="note">
+        Digits kept estimates −log₁₀(relative error) against the double input, capped at 15. Live C++ in WebAssembly. The last row runs the actual
+        <a
+          href="https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnParameterTransformation.cxx"
+          >ROOT draft</a
+        >
+        with its own precision. The other rows isolate the formulas.
+        <a href="https://github.com/cdeil/minuit-checks/tree/main/checks/wasm/precision"
+          >Source &amp; tests ↗</a
+        >
+      </p>
+
+      <div class="heading" id="bits">
+        <h2><a class="permalink" href="#bits">2 · How many digits do we have?</a></h2>
+        <span>Significant binary digits measured by adding ever smaller numbers to 1</span>
+      </div>
+      <div class="pair">
+        <div class="scroll">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th>C++ build</th>
+                <th>float</th>
+                <th>double</th>
+                <th>long double</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Apple silicon</td>
+                <td>24</td>
+                <td>53</td>
+                <td>53</td>
+              </tr>
+              <tr>
+                <td>Linux x86-64</td>
+                <td>24</td>
+                <td>53</td>
+                <td>64</td>
+              </tr>
+              <tr id="wasm">
+                <td>Wasm · live</td>
+                <td>…</td>
+                <td>…</td>
+                <td>…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box advice">
+          <p>
+            <b>24, 53, 64 and 113 bits</b> give about 7, 16, 19 and 34 decimal digits. The exponent sets the
+            range separately. A double can store 10⁻¹⁸, but adding it to 1 gives exactly 1.
+          </p>
+          <p>
+            <a href="https://webassembly.github.io/spec/core/bikeshed/#number-types">WebAssembly</a> has f32
+            and f64. Our Emscripten build uses software for wider arithmetic. ROOT still
+            <a
+              href="https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/math/minuit2/src/MnUserTransformation.cxx#L205-L218"
+              >stores the angle in a double</a
+            >. A later calculation cannot recover bits already lost.
+          </p>
+        </div>
+      </div>
+      <details>
+        <summary>Why did a sine test fail on Intel?</summary>
+        <p>
+          The new test compared two math functions. For an angle of 10¹² radians each must first subtract an
+          enormous number of turns. Small differences in that step can change the sine by much more than the
+          test tolerance. A Linux experiment reproduced all three discrepancies.
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/two-sided/ci.md"
+            >Compare the same precision and keep the independent small-distance checks.</a
+          >
+        </p>
+      </details>
+
+      <div class="heading" id="slope">
+        <h2><a class="permalink" href="#slope">3 · Why use a sine at all?</a></h2>
+        <span>Even with exact arithmetic</span>
+      </div>
+      <div class="pair">
+        <div class="box advice">
+          <p>
+            <b>MIGRAD can try an unrestricted step.</b> The sine stays inside both limits, reaches both ends
+            and is smooth. A square works for a lower limit. Both turn around at the edge.
+          </p>
+          <p>
+            At a smooth turn the slope must be zero. Otherwise a step in one direction would leave the
+            interval. This is true for every smooth map that reaches the boundary at a finite input.
+          </p>
+        </div>
+        <div class="box advice">
+          <p>
+            <b>Try moving inwards.</b> At x = 0, the internal slope vanishes for both examples. Only one
+            should stop.
+          </p>
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th>Cost F</th>
+                <th>F(0)</th>
+                <th>F(0.1)</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>(x − 2)²</td>
+                <td>4</td>
+                <td>3.61</td>
+                <td>Move</td>
+              </tr>
+              <tr>
+                <td>(x + 2)²</td>
+                <td>4</td>
+                <td>4.41</td>
+                <td>Stay</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">
+        A sigmoid approaches both ends without reaching them at finite input in exact arithmetic. That makes a
+        best fit of exactly zero difficult. <a href="./#explore">Move the point</a> ·
+        <a href="../scaling/angle.html">Test a local angle</a> ·
+        <a href="../limits/#compare">Compare bounded solvers</a>
+      </p>
+    </main>
+  </body>
+</html>
