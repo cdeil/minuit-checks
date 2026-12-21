@@ -410,11 +410,11 @@ How it works today is in the [maintainer intro](maintainer-intro.md#how-a-releas
 
 ## Reports for Minuit2
 
-Found with Minuit2 6.42. Each would remove a workaround here. Not reported yet.
+Found with Minuit2 6.42. Each would remove a workaround here. State of 2026-12-22; the first three are open pull requests, see the [overview](overview.md#minuit2-pull-requests-in-root).
 
-1. `MnHesse` crashes when all parameters are fixed.
-2. `MnUserParameterState::SetLimits` converts a value that is already converted.
-3. The precision gets lost when a `MnUserParameterState` is created from a `MinimumState`.
-4. Constructors should raise an error for wrong sizes; today they only have asserts.
-5. A public constructor for `MnUserParameterState` with a covariance status would remove the last memory trick in the pickling code.
-6. A public way to build a `FunctionMinimum` from a user state, without a `MinimumSeed`. `Minuit.scan()` runs its grid in Python and then needs a `FunctionMinimum` for the result. Today the only way is through `MnSeedGenerator` ([`functionminimum_extra.cpp`](https://github.com/scikit-hep/iminuit/blob/1b4dabc/src/functionminimum_extra.cpp)), which computes the gradient and G2 at the best point (the implementation note in `Minuit.scan`, from 2021). Still true in 6.42: `FunctionMinimum` only has constructors that take a `MinimumSeed`. Related: `MnScan` scans one parameter after the other with a fixed 41 steps, so it cannot replace the grid scan in iminuit.
+1. `MnHesse` crashes when all parameters are fixed. Submitted as [ROOT #24775](https://github.com/root-project/root/pull/24775).
+2. `MnUserParameterState::SetLimits` converts a value that is already converted. Submitted as [ROOT #24773](https://github.com/root-project/root/pull/24773).
+3. The precision gets lost when a `MnUserParameterState` is created from a `MinimumState`. Submitted as [ROOT #24774](https://github.com/root-project/root/pull/24774).
+4. Constructors should raise an error for wrong sizes; today they only have asserts. Not started. Related: [ROOT #24776](https://github.com/root-project/root/pull/24776) fixes a crash with correct sizes.
+5. A public constructor for `MnUserParameterState` with a covariance status would remove the last memory trick in the pickling code. Not written. [#1340](https://github.com/scikit-hep/iminuit/pull/1340) removes the other five without any change in Minuit2.
+6. A public way to build a `FunctionMinimum` from a user state, without a `MinimumSeed`. `Minuit.scan()` runs its grid in Python and then needs a `FunctionMinimum` for the result. Today the only way is through `MnSeedGenerator` ([`functionminimum_extra.cpp`](https://github.com/scikit-hep/iminuit/blob/1b4dabc/src/functionminimum_extra.cpp)), which computes the gradient and G2 at the best point (the implementation note in `Minuit.scan`, from 2021). Still true in 6.42: `FunctionMinimum` only has constructors that take a `MinimumSeed`. Related: `MnScan` scans one parameter after the other with a fixed 41 steps, so it cannot replace the grid scan in iminuit. Little to gain: `scan` needs the derivatives for the EDM anyway, and [#1341](https://github.com/scikit-hep/iminuit/pull/1341) simplified the code and its comment.

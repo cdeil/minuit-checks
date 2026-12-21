@@ -8,6 +8,27 @@ One of [ROOT #24707](https://github.com/root-project/root/pull/24707)'s CI failu
 2. **[Try one more downhill search](retry.patch).** Only after the ordinary attempts have lowered the cost but still produced a finite negative EDM. Use the magnitude of the Newton step in the downhill direction, with the existing line search. With strategy 2 an initial HESSE may still recover the original seed. [Compare the regressions](../boundary/strategy.md) before considering this retry.
 3. **[Test convergence in RooFit](roofit.patch).** Replace the expected failure message in the two 1D comparisons with successful statuses, an estimate near the sample mean and errors near 0.01. Keep the existing comparisons and tolerances.
 
+## Status: held back
+
+State of 2026-12-22. **Not submitted. Send it after [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged.** The first part of `seed.patch`, reusing the state of the seed, is right on its own. On today's ROOT master it makes one RooFit test fail, and with the current #24707 it does not.
+
+`Gaussian1DAlsoWithLikelihoodJob/1workers_seed3_WithOffsetting` in `testLikelihoodGradientJob.cxx` compares the EDMs of two failed fits with an absolute tolerance of 10⁻⁵. Without the fix both contain the function value and agree. With it the real EDMs show up. All 100 tests of the file, Linux x86-64, RooFit from the ROOT 6.42.02 wheel, only Minuit2 rebuilt:
+
+| Minuit2 | EDMs in this test | Result |
+|---|---|---|
+| master + EDM fix | −26783.657742 and −26783.657806 | 1 fails |
+| master + EDM fix + the eight open pull requests other than #24707 | same | 1 fails |
+| master + EDM fix + older version of #24707 (`8f63cde5e7`) | same | 1 fails |
+| master + EDM fix + #24707 (`0d1afb1c02`) | equal | all pass |
+| master + EDM fix + all nine open pull requests | equal | all pass |
+
+Both fits still fail in this test. They only fail in the same way now, so the result depends on rounding. **Repeat the check if #24707 changes before it is merged.**
+
+- **Prepared.** The local branch `edm-of-seed` in the ROOT clone (`5ded10987c`, not pushed) has only the constructor change and the test `EdmWithoutFreeParameters`. The standalone tests pass, and it merges cleanly with all nine open pull requests. If the branch is gone, take the constructor part of [seed.patch](seed.patch). The branch leaves out the change of `IsAboveMaxEdm`, because that changes which fits count as valid.
+- **If #24707 is not merged as it is.** Either use a relative tolerance in this comparison (the difference is 2.4 × 10⁻⁹ relative; the RooFit maintainers have to agree), or first make both fits converge with [retry.patch](retry.patch) and [roofit.patch](roofit.patch), which changes the search.
+- **Check on Linux x86-64.** On macOS arm64 all 100 tests pass even with the fix alone, so a pass on a Mac proves nothing here.
+- **Check which library is loaded.** Build `libMinuit2.so` against the wheel as in [roofit.sh](../two-sided/roofit.sh). With the RooFit libraries of the wheel, the test loaded the wheel's own Minuit2 in spite of `LD_LIBRARY_PATH`. Copying the new library over it in a throwaway container worked. Compare the file shown by `ldd` with the build.
+
 ## What happened in RooFit?
 
 [Original test](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx#L513-L591) · [Data generation](https://github.com/root-project/root/blob/69784e8243adead44187addc5d2a9c233203d022/roofit/roofitcore/test/test_lib.h) · Linux x86-64, 10,000 observations, width 1, start −2.9 in [−3, 3]. One worker, seed 3.

@@ -2,6 +2,8 @@
 
 Each patch targets [ROOT 13fa475](https://github.com/root-project/root/tree/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2) independently. All three tests failed on that revision. They also apply without #24707.
 
+**State of 2026-12-22.** Limits: submitted as [ROOT #24773](https://github.com/root-project/root/pull/24773). Parameter order: merged as [ROOT #24754](https://github.com/root-project/root/pull/24754). Gradient only: submitted as [ROOT #24781](https://github.com/root-project/root/pull/24781).
+
 | Direct C++ operation | Before | With patch |
 |---|---|---|
 | Set the same limits [0, 4] again at 1.5 | Next evaluation sees 0.01 | 1.5 |

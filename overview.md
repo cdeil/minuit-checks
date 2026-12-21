@@ -1,11 +1,76 @@
 # iminuit pull requests and issues
 
-## Minuit2 pull requests in ROOT, state of 2026-12-21
+**Start here: state of 2026-12-22, 00:45 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
-- Merged on 2026-12-21: [root-project/root#24753](https://github.com/root-project/root/pull/24753) (MINOS scans at exact limits and in small units) and [root-project/root#24754](https://github.com/root-project/root/pull/24754) (external index for HESSE step limits).
-- Still open: [root-project/root#24707](https://github.com/root-project/root/pull/24707) (small two-sided limit distances, see below).
-- Earlier merged: [#24612](https://github.com/root-project/root/pull/24612), [#24613](https://github.com/root-project/root/pull/24613), [#24614](https://github.com/root-project/root/pull/24614).
-- All of them reach iminuit with the next update of the bundled Minuit2.
+## Next steps
+
+1. **Fix the test in [ROOT #24775](https://github.com/root-project/root/pull/24775).** Its debug CI job fails with `-Werror=dangling-else` at `testMinuit2.cxx:811`: put braces around the body of `if (minimize)`. The other submitted Minuit2 tests do not have this pattern. Local builds with Apple Clang did not show it.
+2. **Wait for [#1332](https://github.com/scikit-hep/iminuit/pull/1332).** It is approved, but stays open for at least a day (until 2026-12-22, 22:33 UTC). After the merge, update [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (keep the type hint of #1332 in `src/pybind11.hpp` and regenerate `_core.pyi`) and [#1340](https://github.com/scikit-hep/iminuit/pull/1340), which conflict with it.
+3. **Release**, planned for 2026-12-22 in [#1257](https://github.com/scikit-hep/iminuit/issues/1257). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and still needs a line for [#1333](https://github.com/scikit-hep/iminuit/pull/1333) if that is merged before. [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer) comes right after the release.
+4. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
+
+## Minuit2 pull requests in ROOT
+
+Nine are open. None has a review yet. The full ROOT test suite was not run locally for any of the eight newer ones; CI had not finished on 2026-12-22.
+
+| PR | What it fixes | Patch and notes here |
+|---|---|---|
+| [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | [two-sided](patches/root/two-sided/). Reworked after the first CI run, review requested on 2026-12-21. The current version is `0d1afb1c02`; the local branch `preserve-two-sided-limit-distances` is an older one, use `two-sided-rounding`. The macOS 26 ARM job is red; the cause was not looked at |
+| [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | [state](patches/root/state/) |
+| [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | none, found through a workaround in iminuit |
+| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | none, found through a workaround in iminuit. **Test needs braces, see above** |
+| [ROOT #24776](https://github.com/root-project/root/pull/24776) | Two state constructors read an empty covariance and crash | [covariance](patches/root/covariance/) |
+| [ROOT #24778](https://github.com/root-project/root/pull/24778) | `testCovariance` passes with a wrong covariance (test only) | [covariance](patches/root/covariance/) |
+| [ROOT #24779](https://github.com/root-project/root/pull/24779) | The initial covariance uses the values of the wrong parameters if one is fixed | [covariance](patches/root/covariance/), only the one-line part |
+| [ROOT #24780](https://github.com/root-project/root/pull/24780) | MIGRAD reports too few calls | [boundary](patches/root/boundary/) |
+| [ROOT #24781](https://github.com/root-project/root/pull/24781) | HESSE fails for a user state if there is a gradient but no Hessian | [state](patches/root/state/) |
+
+- **Checked together.** With the current heads of all nine merged into master, RooFit's `testLikelihoodGradientJob` passes 100 of 100 tests on Linux x86-64 (RooFit from the ROOT 6.42.02 wheel, only Minuit2 rebuilt). Standalone unit tests and CTests pass on macOS arm64. All branches merge cleanly with each other.
+- **Held back:** the wrong EDM of a fit that returns its starting point. It breaks one RooFit test on master, but not together with #24707, so it waits for that merge. [Status and measurements](patches/root/edm/README.md#status-held-back).
+- **Not ready:** [contours](patches/root/contours/) (some clipped contours need more calls for nothing), [MIGRAD search](patches/root/boundary/strategy.md) and [HESSE steps](patches/root/hesse/) (both also lose good fits).
+- **Not written:** a [public constructor with a covariance status](ideas.md#reports-for-minuit2).
+- **Merged:** [ROOT #24612](https://github.com/root-project/root/pull/24612), [ROOT #24613](https://github.com/root-project/root/pull/24613), [ROOT #24614](https://github.com/root-project/root/pull/24614), [ROOT #24753](https://github.com/root-project/root/pull/24753) (MINOS at limits and in small units) and [ROOT #24754](https://github.com/root-project/root/pull/24754) (HESSE step limits).
+- All of them reach iminuit with the next update of the bundled Minuit2. Then the workarounds for #24773, #24774 and #24775 can go.
+
+## iminuit pull requests: 16 open
+
+`develop` is at [`42e35c6`](https://github.com/scikit-hep/iminuit/commit/42e35c6). Merged since the snapshot of 2026-12-20 below: 33, five on 2026-12-20 and 28 on 2026-12-21. Among them are the ruff and typing clean-up ([#1317](https://github.com/scikit-hep/iminuit/pull/1317) to [#1327](https://github.com/scikit-hep/iminuit/pull/1327)), [#1305](https://github.com/scikit-hep/iminuit/pull/1305) (removed deprecated functions), [#1306](https://github.com/scikit-hep/iminuit/pull/1306) (100 % coverage), [#1307](https://github.com/scikit-hep/iminuit/pull/1307) (gradient of `Template`), [#1312](https://github.com/scikit-hep/iminuit/pull/1312) and [#1313](https://github.com/scikit-hep/iminuit/pull/1313) (contours and SciPy inside the limits), [#1329](https://github.com/scikit-hep/iminuit/pull/1329) and [#1330](https://github.com/scikit-hep/iminuit/pull/1330) (docs) and [#1341](https://github.com/scikit-hep/iminuit/pull/1341) (simpler `scan` and `hesse_failed`).
+
+| PR | What it does | State | Next step |
+|---|---|---|---|
+| [#1331](https://github.com/scikit-hep/iminuit/pull/1331) | Type information for the C++ module | CI green, no review | Update after #1332 |
+| [#1332](https://github.com/scikit-hep/iminuit/pull/1332) | Bindings modernized for pybind11 3 (item 90) | Approved on 2026-12-21, two optional suggestions | Merge after a day |
+| [#1333](https://github.com/scikit-hep/iminuit/pull/1333) | Removes four old names and `method="hpd"` from `iminuit.cost` (item 81) | No review. The text has dates and downstream use | Needs an approval |
+| [#1340](https://github.com/scikit-hep/iminuit/pull/1340) | Unpickles five of six classes with public constructors. `MnUserParameterState` keeps its memory trick | No review. 1296 states give the same content with old and new code | Update after #1332 |
+| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) | Changelog of the next release | No review | Add #1333, then merge for the release |
+| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | Conflicts resolved on 2026-12-21 | Merge after the release |
+| [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Conflicts resolved on 2026-12-21 | After the release |
+| [#1334](https://github.com/scikit-hep/iminuit/pull/1334), [#1335](https://github.com/scikit-hep/iminuit/pull/1335), [#1336](https://github.com/scikit-hep/iminuit/pull/1336), [#1337](https://github.com/scikit-hep/iminuit/pull/1337), [#1339](https://github.com/scikit-hep/iminuit/pull/1339) (drafts), [#1338](https://github.com/scikit-hep/iminuit/pull/1338) | Clean-up for [#1192](https://github.com/scikit-hep/iminuit/issues/1192), see the next table | New on 2026-12-21, not reviewed here yet | Review when they leave draft |
+| [#1260](https://github.com/scikit-hep/iminuit/pull/1260) | Warns when a start value is moved away from a limit | Open points as [below](#from-contributors) | Wait for the author |
+| [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | No longer a draft. Conflicts with `develop` | Author resolves the conflict, then review |
+| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (draft) | Lazy imports | Approved, but conflicts with import sorting in eight files | Wait for its author |
+
+## Open items of the review in [#1192](https://github.com/scikit-hep/iminuit/issues/1192)
+
+Compared on 2026-12-21 with the author's own list of what is left. No open item is a serious bug.
+
+| Items | State |
+|---|---|
+| 65, 67, 82, 83, 84, 90, 91 | In open pull requests: [#1339](https://github.com/scikit-hep/iminuit/pull/1339), [#1334](https://github.com/scikit-hep/iminuit/pull/1334), [#1337](https://github.com/scikit-hep/iminuit/pull/1337), [#1336](https://github.com/scikit-hep/iminuit/pull/1336), [#1338](https://github.com/scikit-hep/iminuit/pull/1338), [#1332](https://github.com/scikit-hep/iminuit/pull/1332), [#1335](https://github.com/scikit-hep/iminuit/pull/1335) |
+| 81 | [#1333](https://github.com/scikit-hep/iminuit/pull/1333) |
+| 33 and the rest of 40 | **Real, worth a small pull request, not started.** A model with `*args` gives an empty `StopIteration` (also without `name=`). A `name` list of the wrong length together with annotated limits gives a bare `KeyError` |
+| 74 | Real. The loop of `mnprofile` is in iminuit, not in ROOT. A contributor has offered to do it |
+| 87 | Only import sorting is left: 68 findings in 48 files, all fixed automatically. Do it after #1332 and #1331 and ask the author of #1216 first. `TRY004` stays off, because it would change exception types |
+| 39 | `print_level` is per thread. A sentence in the docs is enough |
+| 75, 79, 80 | Small clean-ups, after the release |
+| 77 | Careful: the two key functions raise different exceptions, so merging them changes behaviour |
+| 71, 72, 73 | Measured, not worth it: 1.6 of 17.5 µs per call without numba, 0.2 µs per call, 10 µs per fit with 10 parameters |
+| 48 | Left as it is on purpose |
+| 86, 89 | Style, not looked at closely |
+
+## iminuit issues: 8 open
+
+[#1296](https://github.com/scikit-hep/iminuit/issues/1296) (licence header), [#1257](https://github.com/scikit-hep/iminuit/issues/1257) (release), [#1192](https://github.com/scikit-hep/iminuit/issues/1192) (review), [#1115](https://github.com/scikit-hep/iminuit/issues/1115) (custom integrator), [#1106](https://github.com/scikit-hep/iminuit/issues/1106) (huge limits), [#981](https://github.com/scikit-hep/iminuit/issues/981) (keyword-only), [#695](https://github.com/scikit-hep/iminuit/issues/695) (MCMC tutorial) and [#309](https://github.com/scikit-hep/iminuit/issues/309) (JOSS paper). Closed since 2026-12-20: [#1311](https://github.com/scikit-hep/iminuit/issues/1311), [#1297](https://github.com/scikit-hep/iminuit/issues/1297), [#1243](https://github.com/scikit-hep/iminuit/issues/1243), [#982](https://github.com/scikit-hep/iminuit/issues/982), [#718](https://github.com/scikit-hep/iminuit/issues/718), [#661](https://github.com/scikit-hep/iminuit/issues/661) and [#660](https://github.com/scikit-hep/iminuit/issues/660). The assessments are in the [older table](#issues-14-open).
 
 ## Release review on 2026-12-20
 

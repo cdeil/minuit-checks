@@ -10,6 +10,8 @@
 - [Covariance](covariance/) · start with the round-trip test and constructor. Discuss the matrix layout separately.
 - [Profile contours](contours/) · a candidate for the 24 missed points, with cost and accuracy comparisons.
 
+The [overview](../../overview.md#minuit2-pull-requests-in-root) lists what is submitted, merged and held back.
+
 ## Reproduce
 
 From the minuit-checks root, with Bash, a C++17 compiler, Git, CMake, curl and shasum
