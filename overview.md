@@ -4,7 +4,7 @@
 
 ## Next steps
 
-1. **Fix the test in [ROOT #24775](https://github.com/root-project/root/pull/24775).** Its debug CI job fails with `-Werror=dangling-else` at `testMinuit2.cxx:811`: put braces around the body of `if (minimize)`. The other submitted Minuit2 tests do not have this pattern. Local builds with Apple Clang did not show it.
+1. **Look at the new CI run of [ROOT #24775](https://github.com/root-project/root/pull/24775).** The first one failed with `-Werror=dangling-else` in the new test. Fixed on 2026-12-22 with `a4f7502cf7`. GCC 14 gives the error without the fix and none with it. The tests of the other open Minuit2 pull requests and of `edm-of-seed` compile without it. Apple Clang did not show it, so compile new ROOT tests with GCC too.
 2. **Wait for [#1332](https://github.com/scikit-hep/iminuit/pull/1332).** It is approved, but stays open for at least a day (until 2026-12-22, 22:33 UTC). After the merge, update [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (keep the type hint of #1332 in `src/pybind11.hpp` and regenerate `_core.pyi`) and [#1340](https://github.com/scikit-hep/iminuit/pull/1340), which conflict with it.
 3. **Release**, planned for 2026-12-22 in [#1257](https://github.com/scikit-hep/iminuit/issues/1257). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and still needs a line for [#1333](https://github.com/scikit-hep/iminuit/pull/1333) if that is merged before. [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer) comes right after the release.
 4. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
@@ -18,7 +18,7 @@ Nine are open. None has a review yet. The full ROOT test suite was not run local
 | [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | [two-sided](patches/root/two-sided/). Reworked after the first CI run, review requested on 2026-12-21. The current version is `0d1afb1c02`; the local branch `preserve-two-sided-limit-distances` is an older one, use `two-sided-rounding`. The macOS 26 ARM job is red; the cause was not looked at |
 | [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | [state](patches/root/state/) |
 | [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | none, found through a workaround in iminuit |
-| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | none, found through a workaround in iminuit. **Test needs braces, see above** |
+| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | none, found through a workaround in iminuit. CI failure in the test fixed, see above |
 | [ROOT #24776](https://github.com/root-project/root/pull/24776) | Two state constructors read an empty covariance and crash | [covariance](patches/root/covariance/) |
 | [ROOT #24778](https://github.com/root-project/root/pull/24778) | `testCovariance` passes with a wrong covariance (test only) | [covariance](patches/root/covariance/) |
 | [ROOT #24779](https://github.com/root-project/root/pull/24779) | The initial covariance uses the values of the wrong parameters if one is fixed | [covariance](patches/root/covariance/), only the one-line part |
