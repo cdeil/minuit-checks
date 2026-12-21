@@ -1,5 +1,12 @@
 # iminuit pull requests and issues
 
+## Minuit2 pull requests in ROOT, state of 2026-12-21
+
+- Merged on 2026-12-21: [root-project/root#24753](https://github.com/root-project/root/pull/24753) (MINOS scans at exact limits and in small units) and [root-project/root#24754](https://github.com/root-project/root/pull/24754) (external index for HESSE step limits).
+- Still open: [root-project/root#24707](https://github.com/root-project/root/pull/24707) (small two-sided limit distances, see below).
+- Earlier merged: [#24612](https://github.com/root-project/root/pull/24612), [#24613](https://github.com/root-project/root/pull/24613), [#24614](https://github.com/root-project/root/pull/24614).
+- All of them reach iminuit with the next update of the bundled Minuit2.
+
 ## Release review on 2026-12-20
 
 The [release discussion](https://github.com/scikit-hep/iminuit/issues/1257#issuecomment-7877088210)
