@@ -1,6 +1,6 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 00:10 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 23:40 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
