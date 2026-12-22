@@ -1,11 +1,11 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:41 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 23:44 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release 2.34.0** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. The failing `ty` check on `develop` is fixed with [#1355](https://github.com/scikit-hep/iminuit/pull/1355); [#1356](https://github.com/scikit-hep/iminuit/pull/1356) did the same and is closed. Prepared: branch `contributor-setup` (contributor guide with the submodule) and branch `fetch-submodule` (the build fetches a missing submodule by itself).
+2. **On hold: release 2.34.0**, until the open pull requests of the other maintainer are decided. Then update the changelog once ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. The failing `ty` check on `develop` is fixed with [#1355](https://github.com/scikit-hep/iminuit/pull/1355); [#1356](https://github.com/scikit-hep/iminuit/pull/1356) did the same and is closed. Prepared: branch `contributor-setup` (contributor guide with the submodule) and branch `fetch-submodule` (the build fetches a missing submodule by itself).
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
@@ -49,7 +49,7 @@ Two points of the review matter for later:
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 4 open
+## iminuit pull requests: 9 open
 
 Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminuit/pull/1355) (absolute names in the lazy import lists), [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (lazy imports on Python 3.15), [#1352](https://github.com/scikit-hep/iminuit/pull/1352) (a test tolerance that was tighter than the numerical reference), [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
 
@@ -58,30 +58,28 @@ Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminu
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) | Changelog, version 2.34.0 and date | Complete, no conflict | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
+| [#1357](https://github.com/scikit-hep/iminuit/pull/1357) | Contributor guide: submodule and simpler setup | No conflict | Needs a review |
+| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354), [#1358](https://github.com/scikit-hep/iminuit/pull/1358), [#1359](https://github.com/scikit-hep/iminuit/pull/1359) (drafts) | Items of the review in #1192, see [below](#open-items-of-the-review-in-1192) | Work of the other maintainer | Review when they are ready |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
 
 macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
 
 ## Open items of the review in [#1192](https://github.com/scikit-hep/iminuit/issues/1192)
 
-Compared on 2026-12-22 with the author's own list of what is left. No open item is a serious bug.
+The author of the review listed on 2026-12-22 what is left, and is opening the pull requests for it. We do not work on these items in parallel. Nothing on the list is urgent. Checked against `develop` at `e08ffe1`:
 
-| Items | State |
-|---|---|
-| 65, 67, 81, 83, 84, 90, 91 | Merged: [#1339](https://github.com/scikit-hep/iminuit/pull/1339), [#1334](https://github.com/scikit-hep/iminuit/pull/1334), [#1333](https://github.com/scikit-hep/iminuit/pull/1333), [#1336](https://github.com/scikit-hep/iminuit/pull/1336), [#1338](https://github.com/scikit-hep/iminuit/pull/1338), [#1332](https://github.com/scikit-hep/iminuit/pull/1332), [#1335](https://github.com/scikit-hep/iminuit/pull/1335) |
-| 82 | [#1337](https://github.com/scikit-hep/iminuit/pull/1337) |
-| 33 and the rest of 40 | [#1345](https://github.com/scikit-hep/iminuit/pull/1345). The `KeyError` also hit valid code: a function of one array with annotated limits, `def f(x: Annotated[np.ndarray, Gt(0)])`. With one element the limit is applied now, with several there is a clear error |
-| 86 | `MErrors` in [#1346](https://github.com/scikit-hep/iminuit/pull/1346). The rest is style |
-| 74 | Real. The loop of `mnprofile` is in iminuit, not in ROOT. A contributor has offered to do it |
-| 87 | Only import sorting is left, see [next steps](#next-steps). `TRY004` stays off, because it would change exception types |
-| 39 | `print_level` is per thread. A sentence in the docs is enough |
-| 75, 79, 80 | Small clean-ups, after the release |
-| 77 | Careful: the two key functions raise different exceptions, so merging them changes behaviour |
-| 71, 72, 73 | Measured, not worth it: 1.6 of 17.5 µs per call without numba, 0.2 µs per call, 10 µs per fit with 10 parameters |
-| 48 | Left as it is on purpose |
-| 89 | `cmake-format` still works, optional |
+| Items | State | Our assessment |
+|---|---|---|
+| 39 | [#1353](https://github.com/scikit-hep/iminuit/pull/1353) (draft) | Agree, a real bug. `print_level` set on one object changes all others, and is lost in another thread. This changes behaviour, so it needs a changelog entry |
+| 73 | [#1354](https://github.com/scikit-hep/iminuit/pull/1354) (draft) | Agree. Matters only with very many parameters |
+| 75, 76, 77 | [#1358](https://github.com/scikit-hep/iminuit/pull/1358) (draft) | Agree. We had marked 77 as risky, because the two key functions raise different exceptions. 85 calls with usual and unusual keys give the same results and messages as before |
+| 79 | [#1359](https://github.com/scikit-hep/iminuit/pull/1359) (draft) | Agree, not checked further |
+| 71 | Open | Worth it for fits with many bins. With numba, storing log(n) halves the time of the chi2 loop for 10,000 bins (75 to 36 µs). We had only looked at the case without numba |
+| 74 | Open, a contributor has offered to do it | Agree. Starting each point from the last result needed 14 % and 30 % fewer calls in two tests, with the same profile |
+| 80, 86, 87, 89 | Open | Small clean-up. 87 is import sorting: do it when no other pull request is open, because it touches most files |
+| 48, 72 | Dropped by the author | Agree. 72 improves with a later pybind11 |
 
-Typing: after [#1331](https://github.com/scikit-hep/iminuit/pull/1331) and [#1347](https://github.com/scikit-hep/iminuit/pull/1347), the largest gap in the public API are 67 parameters without a type. Asserts: [22 are left and can stay](ideas.md#3-no-assert-in-library-code).
+Not on that list, but on [ours](ideas.md#what-is-left-checked-on-2026-12-22): contours at 8 sigma or more, limits lost with string annotations, `precision` in some paths, and `copy.copy(m)`.
 
 ## iminuit issues: 9 open
 
