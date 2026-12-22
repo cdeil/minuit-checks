@@ -1,0 +1,247 @@
+diff --git a/math/minuit2/inc/Minuit2/MnUserParameterState.h b/math/minuit2/inc/Minuit2/MnUserParameterState.h
+index c46cc4ee254..9c80dfb5a83 100644
+--- a/math/minuit2/inc/Minuit2/MnUserParameterState.h
++++ b/math/minuit2/inc/Minuit2/MnUserParameterState.h
+@@ -53,6 +53,16 @@ public:
+    /// construct from internal parameters (after minimization)
+    MnUserParameterState(const MinimumState &, double, const MnUserTransformation &);
+ 
++   /// Restore a state from the values that its getters return, for example to read it back from a file.
++   /// The arguments are in the order Parameters(), IntParameters(), Covariance(), IntCovariance(),
++   /// HasCovariance(), CovarianceStatus(), Fval(), Edm(), NFcn(), IsValid().
++   /// Throws std::invalid_argument if the number of internal parameters is not the number of free parameters,
++   /// if there is a covariance and one of the matrices does not have that size, or if the covariance status is
++   /// not in the range from -1 to 3.
++   MnUserParameterState(const MnUserParameters &parameters, std::span<const double> intParameters,
++                        const MnUserCovariance &covariance, const MnUserCovariance &intCovariance, bool hasCovariance,
++                        int covarianceStatus, double fval, double edm, unsigned int nfcn, bool isValid);
++
+    // user external representation
+    const MnUserParameters &Parameters() const { return fParameters; }
+    const MnUserCovariance &Covariance() const { return fCovariance; }
+diff --git a/math/minuit2/inc/Minuit2/MnUserParameters.h b/math/minuit2/inc/Minuit2/MnUserParameters.h
+index a77559a9c14..42cf62d55b7 100644
+--- a/math/minuit2/inc/Minuit2/MnUserParameters.h
++++ b/math/minuit2/inc/Minuit2/MnUserParameters.h
+@@ -40,6 +40,9 @@ public:
+ 
+    MnUserParameters(std::span<const double>, std::span<const double>);
+ 
++   /// Construct from a transformation, which holds the parameters and the precision.
++   explicit MnUserParameters(const MnUserTransformation &trafo) : fTransformation(trafo) {}
++
+    MnUserParameters(const MnUserParameters &par) = default;
+ 
+    MnUserParameters &operator=(const MnUserParameters &par) = default;
+diff --git a/math/minuit2/inc/Minuit2/MnUserTransformation.h b/math/minuit2/inc/Minuit2/MnUserTransformation.h
+index a416ae65284..c8b607b6d55 100644
+--- a/math/minuit2/inc/Minuit2/MnUserTransformation.h
++++ b/math/minuit2/inc/Minuit2/MnUserTransformation.h
+@@ -42,6 +42,10 @@ public:
+ 
+    MnUserTransformation(std::span<const double>, std::span<const double>);
+ 
++   /// Construct from existing parameters, for example to restore a transformation. The number of each parameter
++   /// has to be its position, and the names have to differ. Throws std::invalid_argument otherwise.
++   explicit MnUserTransformation(std::span<const MinuitParameter> parameters);
++
+    MnUserTransformation(const MnUserTransformation &trafo) = default;
+ 
+    MnUserTransformation &operator=(const MnUserTransformation &trafo) = default;
+diff --git a/math/minuit2/src/MnUserParameterState.cxx b/math/minuit2/src/MnUserParameterState.cxx
+index 0d22da9527a..731031fbc60 100644
+--- a/math/minuit2/src/MnUserParameterState.cxx
++++ b/math/minuit2/src/MnUserParameterState.cxx
+@@ -12,6 +12,8 @@
+ #include "Minuit2/MinimumState.h"
+ #include "Minuit2/MnPrint.h"
+ 
++#include <stdexcept>
++
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+@@ -151,6 +153,34 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+ 
+ }
+ 
++MnUserParameterState::MnUserParameterState(const MnUserParameters &parameters, std::span<const double> intParameters,
++                                           const MnUserCovariance &covariance, const MnUserCovariance &intCovariance,
++                                           bool hasCovariance, int covarianceStatus, double fval, double edm,
++                                           unsigned int nfcn, bool isValid)
++   : fValid(isValid),
++     fCovarianceValid(hasCovariance),
++     fCovStatus(covarianceStatus),
++     fFVal(fval),
++     fEDM(edm),
++     fNFcn(nfcn),
++     fParameters(parameters),
++     fCovariance(covariance),
++     fIntParameters(intParameters.begin(), intParameters.end()),
++     fIntCovariance(intCovariance)
++{
++   // restore a state from the values that its getters return
++
++   const unsigned int n = VariableParameters();
++   if (fIntParameters.size() != n)
++      throw std::invalid_argument("MnUserParameterState: the number of internal parameters is not the number of free "
++                                  "parameters");
++   if (hasCovariance && (covariance.Nrow() != n || intCovariance.Nrow() != n))
++      throw std::invalid_argument("MnUserParameterState: the size of the covariance is not the number of free "
++                                  "parameters");
++   if (covarianceStatus < -1 || covarianceStatus > 3)
++      throw std::invalid_argument("MnUserParameterState: the covariance status has to be between -1 and 3");
++}
++
+ MnUserCovariance MnUserParameterState::Hessian() const
+ {
+    // invert covariance matrix and return Hessian
+diff --git a/math/minuit2/src/MnUserTransformation.cxx b/math/minuit2/src/MnUserTransformation.cxx
+index 0d3820a40b0..d2af8bd2cb0 100644
+--- a/math/minuit2/src/MnUserTransformation.cxx
++++ b/math/minuit2/src/MnUserTransformation.cxx
+@@ -13,6 +13,7 @@
+ 
+ #include <algorithm>
+ #include <cstdio>
++#include <stdexcept>
+ #include <string>
+ #include <sstream>
+ 
+@@ -55,6 +56,28 @@ MnUserTransformation::MnUserTransformation(std::span<const double> par, std::spa
+    }
+ }
+ 
++MnUserTransformation::MnUserTransformation(std::span<const MinuitParameter> parameters)
++   : fParameters(parameters.begin(), parameters.end())
++{
++   // constructor from existing parameters: the index conversion and the cache of the values follow from them
++
++   fExtOfInt.reserve(fParameters.size());
++   fCache.reserve(fParameters.size());
++   for (unsigned int i = 0; i < fParameters.size(); i++) {
++      const MinuitParameter &par = fParameters[i];
++      if (par.Number() != i)
++         throw std::invalid_argument("MnUserTransformation: the number of parameter " + par.GetName() +
++                                     " is not its position");
++      for (unsigned int j = 0; j < i; j++) {
++         if (fParameters[j].GetName() == par.GetName())
++            throw std::invalid_argument("MnUserTransformation: the name " + par.GetName() + " is used twice");
++      }
++      if (!par.IsConst() && !par.IsFixed())
++         fExtOfInt.push_back(i);
++      fCache.push_back(par.Value());
++   }
++}
++
+ //#ifdef MINUIT2_THREAD_SAFE
+ //  this if a thread-safe implementation needed if want to share transformation object between the threads
+ std::vector<double> MnUserTransformation::operator()(const MnAlgebraicVector &pstates) const
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 0fddb3f00d0..073314a0da7 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -28,6 +28,7 @@
+ #include <cmath>
+ #include <limits>
+ #include <random>
++#include <stdexcept>
+ #include <vector>
+ 
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+@@ -252,6 +253,95 @@ TEST(Minuit2, InitialErrorsFromCovariance)
+    }
+ }
+ 
++// A user state can be restored from what its getters return, for example after it was written to a file.
++TEST(Minuit2, RestoreUserParameterState)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Fcn final : FCNBase {
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double a = p[0] - 1.;
++         const double b = p[2] - 2.;
++         return a * a / 4. + 25. * b * b + 2. * a * b + p[1] + p[3];
++      }
++   } fcn;
++
++   MnUserParameterState start;
++   start.Add("a", 0., 0.1, -10., 10.);
++   start.Add("fixed", 3., 0.1, 0., 5.);
++   start.Fix(1);
++   start.Add("b", 0., 0.1);
++   start.Add("constant", 7.);
++   FunctionMinimum min = MnMigrad(fcn, start)();
++   MnHesse{}(fcn, min);
++   MnUserParameterState state = min.UserState();
++   state.SetPrecision(1.e-10);
++   ASSERT_TRUE(state.HasCovariance());
++
++   MnUserTransformation trafo(state.MinuitParameters());
++   trafo.SetPrecision(state.Precision().Eps());
++   const MnUserParameterState restored(MnUserParameters(trafo), state.IntParameters(), state.Covariance(),
++                                       state.IntCovariance(), state.HasCovariance(), state.CovarianceStatus(),
++                                       state.Fval(), state.Edm(), state.NFcn(), state.IsValid());
++
++   EXPECT_EQ(restored.IsValid(), state.IsValid());
++   EXPECT_EQ(restored.HasCovariance(), state.HasCovariance());
++   EXPECT_EQ(restored.CovarianceStatus(), 3);
++   EXPECT_EQ(restored.Fval(), state.Fval());
++   EXPECT_EQ(restored.Edm(), state.Edm());
++   EXPECT_EQ(restored.NFcn(), state.NFcn());
++   EXPECT_EQ(restored.Precision().Eps(), 1.e-10);
++   EXPECT_EQ(restored.IntParameters(), state.IntParameters());
++   EXPECT_EQ(restored.Covariance().Data(), state.Covariance().Data());
++   EXPECT_EQ(restored.IntCovariance().Data(), state.IntCovariance().Data());
++   ASSERT_EQ(restored.MinuitParameters().size(), 4u);
++   EXPECT_EQ(restored.VariableParameters(), 2u);
++   EXPECT_EQ(restored.Trafo().ExtOfInt(1), 2u);
++   for (unsigned int i = 0; i < 4; i++) {
++      SCOPED_TRACE(i);
++      const MinuitParameter &expected = state.Parameter(i);
++      const MinuitParameter &par = restored.Parameter(i);
++      EXPECT_EQ(par.GetName(), expected.GetName());
++      EXPECT_EQ(par.Value(), expected.Value());
++      EXPECT_EQ(par.Error(), expected.Error());
++      EXPECT_EQ(par.IsFixed(), expected.IsFixed());
++      EXPECT_EQ(par.IsConst(), expected.IsConst());
++      EXPECT_EQ(par.HasLowerLimit(), expected.HasLowerLimit());
++      EXPECT_EQ(par.HasUpperLimit(), expected.HasUpperLimit());
++      EXPECT_EQ(par.LowerLimit(), expected.LowerLimit());
++      EXPECT_EQ(par.UpperLimit(), expected.UpperLimit());
++      EXPECT_EQ(restored.Trafo().InitialParValues()[i], expected.Value());
++   }
++
++   // A fit from the restored state takes the same path.
++   const FunctionMinimum again = MnMigrad(fcn, state)();
++   const FunctionMinimum againRestored = MnMigrad(fcn, restored)();
++   EXPECT_EQ(againRestored.NFcn(), again.NFcn());
++   EXPECT_EQ(againRestored.Fval(), again.Fval());
++
++   // Arguments that do not fit together are rejected.
++   const MnUserParameters parameters(trafo);
++   const std::vector<double> tooFew{0.};
++   EXPECT_THROW(
++      MnUserParameterState(parameters, tooFew, state.Covariance(), state.IntCovariance(), true, 3, 0., 0., 0, true),
++      std::invalid_argument);
++   EXPECT_THROW(MnUserParameterState(parameters, state.IntParameters(), MnUserCovariance(3), state.IntCovariance(),
++                                     true, 3, 0., 0., 0, true),
++                std::invalid_argument);
++   EXPECT_THROW(MnUserParameterState(parameters, state.IntParameters(), state.Covariance(), state.IntCovariance(), true,
++                                     4, 0., 0., 0, true),
++                std::invalid_argument);
++   EXPECT_NO_THROW(MnUserParameterState(parameters, state.IntParameters(), MnUserCovariance(), MnUserCovariance(),
++                                        false, -1, 0., 0., 0, true));
++
++   std::vector<MinuitParameter> wrongNumber{MinuitParameter(1, "a", 0., 1.)};
++   EXPECT_THROW(MnUserTransformation{wrongNumber}, std::invalid_argument);
++   std::vector<MinuitParameter> sameName{MinuitParameter(0, "a", 0., 1.), MinuitParameter(1, "a", 0., 1.)};
++   EXPECT_THROW(MnUserTransformation{sameName}, std::invalid_argument);
++}
++
+ // Verify that the G2() method is not called when we don't claim to implement
+ // it in the FCN (HasG2() returns false).
+ //

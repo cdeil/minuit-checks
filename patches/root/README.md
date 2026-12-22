@@ -9,6 +9,7 @@
 - [Parameter state and HESSE](state/) · small independent corrections with failing examples.
 - [Covariance](covariance/) · start with the round-trip test and constructor. Discuss the matrix layout separately.
 - [Profile contours](contours/) · a candidate for the 24 missed points, with cost and accuracy comparisons.
+- [Interface additions](interface/) · restore a user state, build a minimum from a user state, compare values. Developed and held back.
 
 The [overview](../../overview.md#minuit2-pull-requests-in-root) lists what is submitted, merged and held back.
 

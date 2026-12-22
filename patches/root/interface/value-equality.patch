@@ -1,0 +1,388 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionGradient.h b/math/minuit2/inc/Minuit2/FunctionGradient.h
+index b85a652eaac..b05e137b789 100644
+--- a/math/minuit2/inc/Minuit2/FunctionGradient.h
++++ b/math/minuit2/inc/Minuit2/FunctionGradient.h
+@@ -51,6 +51,16 @@ public:
+    const MnAlgebraicVector &G2() const { return fPtr->fG2ndDerivative; }
+    const MnAlgebraicVector &Gstep() const { return fPtr->fGStepSize; }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const FunctionGradient &a, const FunctionGradient &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fGradient == y.fGradient && x.fG2ndDerivative == y.fG2ndDerivative && x.fGStepSize == y.fGStepSize &&
++             x.fValid == y.fValid && x.fAnalytical == y.fAnalytical && x.fHasG2 == y.fHasG2;
++   }
++   friend bool operator!=(const FunctionGradient &a, const FunctionGradient &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MnAlgebraicVector fGradient;
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index 6b03cead4ba..42f2bc3f5ef 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -111,6 +111,16 @@ public:
+       fPtr->fUserState = MnUserParameterState(State(), up, Seed().Trafo());
+    }
+ 
++   /// Two objects are equal if all their members are equal, apart from the user state, which is only a cache.
++   friend bool operator==(const FunctionMinimum &a, const FunctionMinimum &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fSeed == y.fSeed && x.fStates == y.fStates && x.fErrorDef == y.fErrorDef &&
++             x.fAboveMaxEdm == y.fAboveMaxEdm && x.fReachedCallLimit == y.fReachedCallLimit;
++   }
++   friend bool operator!=(const FunctionMinimum &a, const FunctionMinimum &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MinimumSeed fSeed;
+diff --git a/math/minuit2/inc/Minuit2/MinimumError.h b/math/minuit2/inc/Minuit2/MinimumError.h
+index 9b312975591..6261f994148 100644
+--- a/math/minuit2/inc/Minuit2/MinimumError.h
++++ b/math/minuit2/inc/Minuit2/MinimumError.h
+@@ -90,6 +90,15 @@ public:
+    bool HasReachedCallLimit() const { return GetStatus() == MnReachedCallLimit; }
+    bool IsAvailable() const { return GetStatus() != MnUnset; }
+ 
++   /// Two objects are equal if all their members are equal, apart from the Hessian, which is only a cache.
++   friend bool operator==(const MinimumError &a, const MinimumError &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fMatrix == y.fMatrix && x.fDCovar == y.fDCovar && x.fStatus == y.fStatus;
++   }
++   friend bool operator!=(const MinimumError &a, const MinimumError &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MnAlgebraicSymMatrix fMatrix;
+diff --git a/math/minuit2/inc/Minuit2/MinimumParameters.h b/math/minuit2/inc/Minuit2/MinimumParameters.h
+index e738bc6fadb..05cca441598 100644
+--- a/math/minuit2/inc/Minuit2/MinimumParameters.h
++++ b/math/minuit2/inc/Minuit2/MinimumParameters.h
+@@ -56,6 +56,16 @@ public:
+    bool IsValid() const { return fPtr->fValid; }
+    bool HasStepSize() const { return fPtr->fHasStep; }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MinimumParameters &a, const MinimumParameters &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fParameters == y.fParameters && x.fStepSize == y.fStepSize && x.fFVal == y.fFVal &&
++             x.fValid == y.fValid && x.fHasStep == y.fHasStep;
++   }
++   friend bool operator!=(const MinimumParameters &a, const MinimumParameters &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MnAlgebraicVector fParameters;
+diff --git a/math/minuit2/inc/Minuit2/MinimumSeed.h b/math/minuit2/inc/Minuit2/MinimumSeed.h
+index ed9a35243d0..33ce4793831 100644
+--- a/math/minuit2/inc/Minuit2/MinimumSeed.h
++++ b/math/minuit2/inc/Minuit2/MinimumSeed.h
+@@ -37,6 +37,15 @@ public:
+    unsigned int NFcn() const { return State().NFcn(); }
+    bool IsValid() const { return fPtr->fValid; }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MinimumSeed &a, const MinimumSeed &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fState == y.fState && x.fTrafo == y.fTrafo && x.fValid == y.fValid;
++   }
++   friend bool operator!=(const MinimumSeed &a, const MinimumSeed &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MinimumState fState;
+diff --git a/math/minuit2/inc/Minuit2/MinimumState.h b/math/minuit2/inc/Minuit2/MinimumState.h
+index 8b3aacc2bac..c85687397bb 100644
+--- a/math/minuit2/inc/Minuit2/MinimumState.h
++++ b/math/minuit2/inc/Minuit2/MinimumState.h
+@@ -77,6 +77,16 @@ public:
+    bool HasParameters() const { return Parameters().IsValid(); }
+    bool HasCovariance() const { return Error().IsAvailable(); }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MinimumState &a, const MinimumState &b)
++   {
++      const Data &x = *a.fPtr;
++      const Data &y = *b.fPtr;
++      return x.fParameters == y.fParameters && x.fError == y.fError && x.fGradient == y.fGradient && x.fEDM == y.fEDM &&
++             x.fNFcn == y.fNFcn;
++   }
++   friend bool operator!=(const MinimumState &a, const MinimumState &b) { return !(a == b); }
++
+ private:
+    struct Data {
+       MinimumParameters fParameters;
+diff --git a/math/minuit2/inc/Minuit2/MinuitParameter.h b/math/minuit2/inc/Minuit2/MinuitParameter.h
+index 52dcbe8eafa..968ca1e1368 100644
+--- a/math/minuit2/inc/Minuit2/MinuitParameter.h
++++ b/math/minuit2/inc/Minuit2/MinuitParameter.h
+@@ -141,6 +141,15 @@ public:
+    double LowerLimit() const { return fLoLimit; }
+    double UpperLimit() const { return fUpLimit; }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MinuitParameter &a, const MinuitParameter &b)
++   {
++      return a.fNum == b.fNum && a.fValue == b.fValue && a.fError == b.fError && a.fConst == b.fConst &&
++             a.fFix == b.fFix && a.fLoLimit == b.fLoLimit && a.fUpLimit == b.fUpLimit &&
++             a.fLoLimValid == b.fLoLimValid && a.fUpLimValid == b.fUpLimValid && a.fName == b.fName;
++   }
++   friend bool operator!=(const MinuitParameter &a, const MinuitParameter &b) { return !(a == b); }
++
+ private:
+    unsigned int fNum;
+    double fValue;
+diff --git a/math/minuit2/inc/Minuit2/MnMachinePrecision.h b/math/minuit2/inc/Minuit2/MnMachinePrecision.h
+index 2ed1c0dece0..b8b86563f20 100644
+--- a/math/minuit2/inc/Minuit2/MnMachinePrecision.h
++++ b/math/minuit2/inc/Minuit2/MnMachinePrecision.h
+@@ -51,6 +51,13 @@ public:
+    /// of using default values from std::numeric_limits
+    void ComputePrecision();
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnMachinePrecision &a, const MnMachinePrecision &b)
++   {
++      return a.fEpsMac == b.fEpsMac && a.fEpsMa2 == b.fEpsMa2;
++   }
++   friend bool operator!=(const MnMachinePrecision &a, const MnMachinePrecision &b) { return !(a == b); }
++
+ private:
+    double One() const;
+    double Tiny(double epsp1) const;
+diff --git a/math/minuit2/inc/Minuit2/MnMatrix.h b/math/minuit2/inc/Minuit2/MnMatrix.h
+index 3c97af27e10..b397229bf03 100644
+--- a/math/minuit2/inc/Minuit2/MnMatrix.h
++++ b/math/minuit2/inc/Minuit2/MnMatrix.h
+@@ -14,6 +14,7 @@
+ 
+ #include <ROOT/RSpan.hxx>
+ 
++#include <algorithm>
+ #include <cassert>
+ #include <cstdlib>
+ #include <cstring>
+@@ -791,6 +792,14 @@ public:
+    }
+ 
+    LASymMatrix &operator=(const ABObj<sym, VectorOuterProduct<ABObj<vec, LAVector, double>, double>, double> &);
++
++public:
++   /// Two objects are equal if they have the same size and the same elements.
++   friend bool operator==(const LASymMatrix &a, const LASymMatrix &b)
++   {
++      return a.fNRow == b.fNRow && std::equal(a.fData, a.fData + a.fSize, b.fData, b.fData + b.fSize);
++   }
++   friend bool operator!=(const LASymMatrix &a, const LASymMatrix &b) { return !(a == b); }
+ };
+ 
+ inline ABObj<sym, ABSum<ABObj<sym, LASymMatrix>, ABObj<sym, LASymMatrix>>>
+@@ -1137,6 +1146,14 @@ public:
+       (*this) *= prod.f();
+       return *this;
+    }
++
++public:
++   /// Two objects are equal if they have the same size and the same elements.
++   friend bool operator==(const LAVector &a, const LAVector &b)
++   {
++      return std::equal(a.fData, a.fData + a.fSize, b.fData, b.fData + b.fSize);
++   }
++   friend bool operator!=(const LAVector &a, const LAVector &b) { return !(a == b); }
+ };
+ 
+ inline ABObj<vec, ABSum<ABObj<vec, LAVector>, ABObj<vec, LAVector>>>
+diff --git a/math/minuit2/inc/Minuit2/MnStrategy.h b/math/minuit2/inc/Minuit2/MnStrategy.h
+index dafa4d108e6..2f875555c32 100644
+--- a/math/minuit2/inc/Minuit2/MnStrategy.h
++++ b/math/minuit2/inc/Minuit2/MnStrategy.h
+@@ -301,6 +301,16 @@ public:
+    // 0 = store only last iterations 1 = full storage (default)
+    void SetStorageLevel(unsigned int level) { fStoreLevel = level; }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnStrategy &a, const MnStrategy &b)
++   {
++      return a.fStrategy == b.fStrategy && a.fGradNCyc == b.fGradNCyc && a.fGradTlrStp == b.fGradTlrStp &&
++             a.fGradTlr == b.fGradTlr && a.fHessNCyc == b.fHessNCyc && a.fHessTlrStp == b.fHessTlrStp &&
++             a.fHessTlrG2 == b.fHessTlrG2 && a.fHessGradNCyc == b.fHessGradNCyc && a.fHessCFDG2 == b.fHessCFDG2 &&
++             a.fHessForcePosDef == b.fHessForcePosDef && a.fStoreLevel == b.fStoreLevel;
++   }
++   friend bool operator!=(const MnStrategy &a, const MnStrategy &b) { return !(a == b); }
++
+ private:
+    friend class MnFunctionCross;
+    friend class MnContours;
+diff --git a/math/minuit2/inc/Minuit2/MnUserCovariance.h b/math/minuit2/inc/Minuit2/MnUserCovariance.h
+index 631fc5d0af0..60adce99630 100644
+--- a/math/minuit2/inc/Minuit2/MnUserCovariance.h
++++ b/math/minuit2/inc/Minuit2/MnUserCovariance.h
+@@ -76,6 +76,13 @@ public:
+    // VC 7.1 warning: conversion from size_t to unsigned int
+    unsigned int size() const { return static_cast<unsigned int>(fData.size()); }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnUserCovariance &a, const MnUserCovariance &b)
++   {
++      return a.fNRow == b.fNRow && a.fData == b.fData;
++   }
++   friend bool operator!=(const MnUserCovariance &a, const MnUserCovariance &b) { return !(a == b); }
++
+ private:
+    std::vector<double> fData;
+    unsigned int fNRow = 0;
+diff --git a/math/minuit2/inc/Minuit2/MnUserParameterState.h b/math/minuit2/inc/Minuit2/MnUserParameterState.h
+index c46cc4ee254..481d73f7432 100644
+--- a/math/minuit2/inc/Minuit2/MnUserParameterState.h
++++ b/math/minuit2/inc/Minuit2/MnUserParameterState.h
+@@ -143,6 +143,16 @@ public:
+    const MnMachinePrecision &Precision() const;
+    void SetPrecision(double eps);
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnUserParameterState &a, const MnUserParameterState &b)
++   {
++      return a.fValid == b.fValid && a.fCovarianceValid == b.fCovarianceValid && a.fCovStatus == b.fCovStatus &&
++             a.fFVal == b.fFVal && a.fEDM == b.fEDM && a.fNFcn == b.fNFcn && a.fParameters == b.fParameters &&
++             a.fCovariance == b.fCovariance && a.fIntParameters == b.fIntParameters &&
++             a.fIntCovariance == b.fIntCovariance;
++   }
++   friend bool operator!=(const MnUserParameterState &a, const MnUserParameterState &b) { return !(a == b); }
++
+ private:
+    bool fValid;
+    bool fCovarianceValid = false;
+diff --git a/math/minuit2/inc/Minuit2/MnUserParameters.h b/math/minuit2/inc/Minuit2/MnUserParameters.h
+index a77559a9c14..5d242e4e4c0 100644
+--- a/math/minuit2/inc/Minuit2/MnUserParameters.h
++++ b/math/minuit2/inc/Minuit2/MnUserParameters.h
+@@ -102,6 +102,13 @@ public:
+    const MnMachinePrecision &Precision() const;
+    void SetPrecision(double eps) { fTransformation.SetPrecision(eps); }
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnUserParameters &a, const MnUserParameters &b)
++   {
++      return a.fTransformation == b.fTransformation;
++   }
++   friend bool operator!=(const MnUserParameters &a, const MnUserParameters &b) { return !(a == b); }
++
+ private:
+    MnUserTransformation fTransformation;
+ };
+diff --git a/math/minuit2/inc/Minuit2/MnUserTransformation.h b/math/minuit2/inc/Minuit2/MnUserTransformation.h
+index a416ae65284..3632f99f2f1 100644
+--- a/math/minuit2/inc/Minuit2/MnUserTransformation.h
++++ b/math/minuit2/inc/Minuit2/MnUserTransformation.h
+@@ -147,6 +147,14 @@ public:
+    // maintain interface with const char * for backward compatibility
+    const char *Name(unsigned int) const;
+ 
++   /// Two objects are equal if all their members are equal.
++   friend bool operator==(const MnUserTransformation &a, const MnUserTransformation &b)
++   {
++      return a.fPrecision == b.fPrecision && a.fParameters == b.fParameters && a.fExtOfInt == b.fExtOfInt &&
++             a.fCache == b.fCache;
++   }
++   friend bool operator!=(const MnUserTransformation &a, const MnUserTransformation &b) { return !(a == b); }
++
+ private:
+    MnMachinePrecision fPrecision;
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 0fddb3f00d0..cc58fd6157a 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -569,6 +569,82 @@ TEST(Minuit2, MinosInSmallUnits)
+    }
+ }
+ 
++// The classes that hold parameters and results compare equal if all their members are equal.
++TEST(Minuit2, ValueEquality)
++{
++   using namespace ROOT::Minuit2;
++
++   EXPECT_TRUE(MnStrategy(1) == MnStrategy(1));
++   EXPECT_TRUE(MnStrategy(1) != MnStrategy(2));
++   MnStrategy strategy(1);
++   strategy.SetStorageLevel(0);
++   EXPECT_FALSE(strategy == MnStrategy(1));
++
++   MnMachinePrecision precision;
++   EXPECT_TRUE(precision == MnMachinePrecision());
++   precision.SetPrecision(1.e-10);
++   EXPECT_TRUE(precision != MnMachinePrecision());
++
++   MinuitParameter parameter(0, "a", 1., 0.1);
++   EXPECT_TRUE(parameter == MinuitParameter(0, "a", 1., 0.1));
++   EXPECT_TRUE(parameter != MinuitParameter(0, "b", 1., 0.1));
++   EXPECT_TRUE(parameter != MinuitParameter(0, "a", 1., 0.1, 0., 2.));
++
++   const std::vector<double> packed{1., 0.5, 2.};
++   MnUserCovariance covariance(packed, 2);
++   EXPECT_TRUE(covariance == MnUserCovariance(packed, 2));
++   covariance(0, 1) = 0.6;
++   EXPECT_TRUE(covariance != MnUserCovariance(packed, 2));
++
++   MnAlgebraicVector vector(2);
++   vector(0) = 1.;
++   MnAlgebraicVector sameVector(2);
++   sameVector(0) = 1.;
++   EXPECT_TRUE(vector == sameVector);
++   EXPECT_TRUE(vector != MnAlgebraicVector(2));
++   EXPECT_TRUE(vector != MnAlgebraicVector(3));
++   EXPECT_TRUE(MnAlgebraicSymMatrix(2) == MnAlgebraicSymMatrix(2));
++   EXPECT_TRUE(MnAlgebraicSymMatrix(2) != MnAlgebraicSymMatrix(3));
++
++   // Two identical fits are equal on every level.
++   QuadraticFCNNoHessian fcn;
++   MnUserParameterState start;
++   start.Add("x", 1., 0.1, -10., 10.);
++   start.Add("y", 1., 0.1);
++   start.Add("z", 1., 0.1);
++   start.Fix(1);
++   const FunctionMinimum first = MnMigrad(fcn, start)();
++   FunctionMinimum second = MnMigrad(fcn, start)();
++   EXPECT_TRUE(first == second);
++   EXPECT_TRUE(first.Seed() == second.Seed());
++   EXPECT_TRUE(first.State() == second.State());
++   EXPECT_TRUE(first.Parameters() == second.Parameters());
++   EXPECT_TRUE(first.Error() == second.Error());
++   EXPECT_TRUE(first.Grad() == second.Grad());
++   EXPECT_TRUE(first.UserState() == second.UserState());
++   EXPECT_TRUE(first.UserParameters() == second.UserParameters());
++   EXPECT_TRUE(first.UserState().Trafo() == second.UserState().Trafo());
++
++   // The cached Hessian and the cached user state do not count.
++   first.Error().Hessian();
++   EXPECT_TRUE(first == second);
++
++   MnHesse{}(fcn, second);
++   EXPECT_TRUE(first != second);
++   EXPECT_TRUE(first.State() != second.State());
++   EXPECT_TRUE(first.Error() != second.Error());
++   EXPECT_TRUE(first.Seed() == second.Seed());
++
++   MnUserParameterState changed = first.UserState();
++   EXPECT_TRUE(changed == first.UserState());
++   changed.SetValue(2, 5.);
++   EXPECT_TRUE(changed != first.UserState());
++   changed = first.UserState();
++   changed.Fix(0);
++   EXPECT_TRUE(changed != first.UserState());
++   EXPECT_TRUE(changed.Trafo() != first.UserState().Trafo());
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
+    using namespace ROOT::Minuit2;

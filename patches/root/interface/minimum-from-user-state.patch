@@ -1,0 +1,148 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index 6b03cead4ba..502423a7306 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -59,6 +59,17 @@ public:
+    {
+    }
+ 
++   /// Constructor from a result in external coordinates, for example from another minimizer or from a scan.
++   /// The values, the errors and, if there is one, the covariance are taken from the state, and its parameters
++   /// have to be inside their limits. The covariance counts as approximate. The gradient is not known: run
++   /// MnHesse on the minimum to get it, together with an accurate covariance.
++   FunctionMinimum(const MnUserParameterState &state, double fval, double edm, double up, Status status = MnValid)
++   {
++      const MinimumSeed seed = SeedFromUserState(state, fval, edm, up);
++      fPtr = std::make_shared<Data>(
++         Data{seed, {seed.State()}, up, status == MnAboveMaxEdm, status == MnReachedCallLimit, {}});
++   }
++
+    /// add latest minimization state (for example add Hesse result after Migrad)
+    void Add(const MinimumState &state, Status status = MnValid)
+    {
+@@ -112,6 +123,37 @@ public:
+    }
+ 
+ private:
++   // The inverse of the conversion in MnUserParameterState, where the external covariance is 2 * up * J * V * J
++   // for the internal error matrix V and the derivatives J of the external with respect to the internal values.
++   static MinimumSeed SeedFromUserState(const MnUserParameterState &state, double fval, double edm, double up)
++   {
++      const MnUserTransformation &trafo = state.Trafo();
++      const unsigned int n = state.VariableParameters();
++      MnAlgebraicVector x(n);
++      MnAlgebraicVector derivative(n);
++      for (unsigned int i = 0; i < n; i++) {
++         x(i) = state.IntParameters()[i];
++         derivative(i) = trafo.DInt2Ext(i, x(i));
++      }
++      MnAlgebraicVector dirin(n);
++      MinimumError error(n);
++      if (state.HasCovariance()) {
++         MnAlgebraicSymMatrix matrix(n);
++         for (unsigned int i = 0; i < n; i++) {
++            for (unsigned int j = 0; j <= i; j++)
++               matrix(i, j) = state.Covariance()(i, j) / (2. * up * derivative(i) * derivative(j));
++            dirin(i) = std::sqrt(2. * up * matrix(i, i));
++         }
++         error = MinimumError(matrix, 1.);
++      } else {
++         for (unsigned int i = 0; i < n; i++)
++            dirin(i) = state.Error(trafo.ExtOfInt(i)) / std::fabs(derivative(i));
++      }
++      const MinimumState minimumState(MinimumParameters(x, dirin, fval), error, FunctionGradient(n), edm,
++                                      static_cast<int>(state.NFcn()));
++      return MinimumSeed(minimumState, trafo);
++   }
++
+    struct Data {
+       MinimumSeed fSeed;
+       std::vector<MinimumState> fStates;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 0fddb3f00d0..4e575b37636 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -711,6 +711,83 @@ TEST(Minuit2, ScanCountsFunctionCalls)
+    EXPECT_DOUBLE_EQ(min.Fval(), fcn(min.UserState().Params()));
+ }
+ 
++// A FunctionMinimum can be built from a result in external coordinates, for example from another minimizer.
++// HESSE and MINOS then give the same as after MIGRAD.
++TEST(Minuit2, FunctionMinimumFromUserState)
++{
++   using namespace ROOT::Minuit2;
++
++   // Two correlated parameters, the first one with limits, and a fixed one in between.
++   struct Fcn final : FCNBase {
++      double up = 1.;
++      double Up() const override { return up; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double a = p[0] - 1.;
++         const double b = p[2] - 2.;
++         return a * a / 4. + 25. * b * b + 2. * a * b + p[1];
++      }
++   } fcn;
++
++   for (double up : {1., 0.5}) {
++      SCOPED_TRACE(up);
++      fcn.up = up;
++      MnUserParameterState start;
++      start.Add("a", 0., 0.1, -10., 10.);
++      start.Add("fixed", 3., 0.1);
++      start.Fix(1);
++      start.Add("b", 0., 0.1);
++
++      const MnStrategy strategy(2);
++      FunctionMinimum reference = MnMigrad(fcn, start, strategy)();
++      ASSERT_TRUE(reference.IsValid());
++      MnHesse{strategy}(fcn, reference);
++      const MnUserParameterState result = reference.UserState();
++      const MinosError minos = MnMinos(fcn, reference).Minos(0);
++      ASSERT_TRUE(minos.IsValid());
++      const double tol = 1.e-3;
++
++      // From the values and errors only. HESSE has to compute the covariance.
++      FunctionMinimum fromValues(MnUserParameterState(result.Parameters()), reference.Fval(), reference.Edm(), up);
++      EXPECT_TRUE(fromValues.IsValid());
++      EXPECT_FALSE(fromValues.HasCovariance());
++      EXPECT_EQ(fromValues.Up(), up);
++      EXPECT_EQ(fromValues.Fval(), reference.Fval());
++      EXPECT_EQ(fromValues.Edm(), reference.Edm());
++      for (unsigned int i = 0; i < 3; i++)
++         EXPECT_NEAR(fromValues.UserState().Value(i), result.Value(i), 1.e-12);
++      MnHesse{strategy}(fcn, fromValues);
++      EXPECT_EQ(fromValues.UserState().CovarianceStatus(), 3);
++      for (unsigned int i : {0u, 2u})
++         EXPECT_NEAR(fromValues.UserState().Error(i), result.Error(i), tol * result.Error(i));
++      const MinosError minosFromValues = MnMinos(fcn, fromValues).Minos(0);
++      EXPECT_TRUE(minosFromValues.IsValid());
++      EXPECT_NEAR(minosFromValues.Lower(), minos.Lower(), tol * minos.Upper());
++      EXPECT_NEAR(minosFromValues.Upper(), minos.Upper(), tol * minos.Upper());
++
++      // With the covariance, MINOS can run directly.
++      FunctionMinimum fromCovariance(result, reference.Fval(), reference.Edm(), up);
++      EXPECT_TRUE(fromCovariance.IsValid());
++      ASSERT_TRUE(fromCovariance.HasCovariance());
++      EXPECT_EQ(fromCovariance.UserState().CovarianceStatus(), 1);
++      for (unsigned int i = 0; i < 2; i++) {
++         for (unsigned int j = 0; j <= i; j++) {
++            const double expected = result.Covariance()(i, j);
++            EXPECT_NEAR(fromCovariance.UserState().Covariance()(i, j), expected, 1.e-12 * std::abs(expected));
++         }
++      }
++      const MinosError minosFromCovariance = MnMinos(fcn, fromCovariance).Minos(0);
++      EXPECT_TRUE(minosFromCovariance.IsValid());
++      EXPECT_NEAR(minosFromCovariance.Lower(), minos.Lower(), tol * minos.Upper());
++      EXPECT_NEAR(minosFromCovariance.Upper(), minos.Upper(), tol * minos.Upper());
++
++      // The status is taken over.
++      const FunctionMinimum limited(result, reference.Fval(), reference.Edm(), up, FunctionMinimum::MnReachedCallLimit);
++      EXPECT_TRUE(limited.HasReachedCallLimit());
++      EXPECT_FALSE(limited.IsValid());
++   }
++}
++
+ namespace {
+ 
+ /// Minimize, run MnHesse explicitly, and report the number of FCN calls that

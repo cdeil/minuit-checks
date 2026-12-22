@@ -1,6 +1,6 @@
 # Minuit2 and iminuit: review of the API and of state handling
 
-Review of 2026-12-22. Five fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and two for ROOT ([#24784](https://github.com/root-project/root/pull/24784) and [#24789](https://github.com/root-project/root/pull/24789)). The current state of all pull requests is in the [overview](../overview.md).
+Review of 2026-12-22. Six fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and three for ROOT ([#24784](https://github.com/root-project/root/pull/24784), [#24789](https://github.com/root-project/root/pull/24789) and [#24791](https://github.com/root-project/root/pull/24791)). Three additions to the Minuit2 interface are developed and held back, see section 10. The current state of all pull requests is in the [overview](../overview.md).
 
 **What was reviewed.** Minuit2 in ROOT `master` at `3ed7ebb667a` (2026-12-21, includes our five merged pull requests), iminuit `develop` at `9a236302`, the notes and patches in minuit-checks, and for comparison FORTRAN MINUIT 96.03, minuit2-rs, ganesh, basin, argmin, Ceres, NLopt, GSL, SciPy, lmfit, Optim.jl and RooFit's result class. Six research agents each wrote detailed notes with file and line references; they are in [`notes/`](notes/), and their test programs in [`probes/`](probes/).
 
@@ -77,7 +77,7 @@ Not in our log and not covered by an open pull request. A search of ROOT issues 
 
 | # | Defect | Where | Evidence |
 |---|---|---|---|
-| M1 | **HESSE makes a failed minimum valid.** Rosenbrock stopped by a call limit of 30: invalid. After `MnHesse`: valid, with an EDM of 0.45. Also for a fit above the EDM limit | `MnHesse.cxx:81`, `FunctionMinimum.h:63` | re-run |
+| M1 | **HESSE makes a failed minimum valid.** Rosenbrock stopped by a call limit of 30: invalid. After `MnHesse`: valid, with an EDM of 0.45. Also for a fit above the EDM limit | `MnHesse.cxx:81`, `FunctionMinimum.h:63` | re-run; fix in [ROOT #24791](https://github.com/root-project/root/pull/24791) |
 | M2 | **HESSE counts earlier calls against its budget.** After a fit with 176 calls, `MnHesse(fcn, min, 100)` stops after 3 calls and replaces the good covariance by a failed one | `MnHesse.cxx:52,79,297` | re-run |
 | M3 | HESSE on a user state with analytical derivatives reports EDM 0 and 0 calls far from the minimum; the numerical path gives 14.5 at the same point. [#24781](https://github.com/root-project/root/pull/24781) leaves this path unchanged | `MnHesse.cxx:57-61` | re-run |
 | M4 | A fixed parameter with limits can be evaluated outside them: after `SetValue(5)` in [0, 1], `Value()` is 1 and the FCN gets 5 | `MnUserTransformation.cxx:398` | re-run |
@@ -147,14 +147,14 @@ Each has a reproducer in [`probes/`](probes/).
 | # | Addition | Removes in iminuit | Size |
 |---|---|---|---|
 | A1 | `MnStrategy::Level()` | `PyStrategy` | S |
-| A2 | Restoring constructor of `MnUserParameterState` ([section 1](#1-the-constructor-question)) | last layout copy | S |
-| A3 | `MnUserTransformation` and `MnUserParameters` from a list of parameters | rebuild code of #1340 | S |
-| A4 | `FunctionMinimum` from a user state | `init`, `init2` | M |
+| A2 | Restoring constructor of `MnUserParameterState` ([section 1](#1-the-constructor-question)) | last layout copy | S, developed, held back |
+| A3 | `MnUserTransformation` and `MnUserParameters` from a list of parameters | rebuild code of #1340 | S, developed with A2, held back |
+| A4 | `FunctionMinimum` from a user state | `init`, `init2` | M, developed, held back |
 | A5 | `MinimumError::Status FunctionMinimum::ErrorStatus() const` and `bool HasFailedCovariance() const`; leave `HesseFailed` as it is | `hesse_failed` | S |
 | A6 | `MnHesse::operator()(fcn, min, maxcalls, maxEdm)` that applies MIGRAD's rule | `update_fmin` | S |
 | A7 | Error level as an argument of `MnMinos::Minos` and `MnContours` | `_TemporaryErrordef`, which changes `Up()` of the user function during the call and triggers a warning | S |
 | A8 | `MnUserParameterState::FullCovariance()` over all parameters, zeros for fixed ones | expansion loop; `Minuit2Minimizer` has it four times | S |
-| A9 | `operator==` for the value classes | `equal.hpp` and friends | M |
+| A9 | `operator==` for the value classes | `equal.hpp` and friends | M, developed, held back |
 | A10 | `AddCovariance(cov, up)` | M7 | S |
 | A11 | Exceptions instead of asserts in public constructors, name lookup and `IntOfExt`; MINOS refuses a minimum without covariance | size checks, M15 | M |
 | A12 | `FunctionMinimum::Termination()` as one enum plus `Message()`, computed from the existing flags | part of `FMin` | S |
@@ -306,6 +306,26 @@ Not run again: M13 (the sanitizer build of that probe was not kept; I re-read th
 - **Standalone Minuit2:** without the fix AddressSanitizer reports a heap buffer overflow in `ExternalInternalGradientCalculator::operator()` in the new tests; with the fix the sanitizer run is clean, and a GCC 16 debug build passes. Merged with the seven open pull requests, 27 unit tests pass.
 - **Side effect:** RooFit now also computes the derivative of the parameter that Minuit2 fixed, which Minuit2 ignores. That costs function calls during MINOS. Avoiding them needs a way to tell the FCN which parameters are fixed.
 - **Not run:** the full ROOT suite, and RooFit builds other than the minimal one.
+
+### Fourth pass: the HESSE status fix and three additions
+
+**M1 is fixed in [ROOT #24791](https://github.com/root-project/root/pull/24791).** `MnHesse` on a `FunctionMinimum` now keeps the status of the minimum, and sets the call limit flag if HESSE itself runs out of calls. FORTRAN MINUIT does the same: its HESSE leaves the convergence flag alone.
+
+- The change is 12 lines with documentation, plus a 50-line test that fails without it in three cases: a minimum at the call limit, one above the maximum EDM, and HESSE running out of calls.
+- **Example:** Rosenbrock function, MIGRAD stopped after 30 calls at (−0.91, 0.79) with an EDM of 0.18. After `MnHesse` it was valid with an EDM of 0.56; now it stays invalid.
+- **RooFit:** with the change, all tests of the minimal ROOT build give the same result as without it, on macOS arm64 (719 tests) and Linux x86-64 (723 tests). The one failure, `testHistFactory`, fails the same ten cases on unmodified `master`.
+- **Limit of the fix:** `MnHesse` does not know the EDM goal, so a minimum that was above the maximum EDM stays invalid even if the EDM after HESSE is within the goal. Storing the goal in the minimum (proposal S1) would decide that case. MIGRAD is not affected; it decides the status itself.
+- It merges cleanly with the eight pull requests that were open.
+
+**Three additions are developed and held back.** They are local branches on ROOT `master`, with tests, and are not submitted, to leave the ROOT maintainers room and to wait for feedback in [iminuit #1351](https://github.com/scikit-hep/iminuit/issues/1351). The patches and what their tests show are in [patches/root/interface](../patches/root/interface/).
+
+| Branch | Adds | Lines, with test |
+|---|---|---:|
+| `restore-user-state` | Constructor of `MnUserParameterState` from everything its getters return; `MnUserTransformation` from a list of parameters; `MnUserParameters` from a transformation | 160 |
+| `minimum-from-user-state` | `FunctionMinimum(state, fval, edm, up, status)` | 119 |
+| `value-equality` | `operator==` and `operator!=` for 15 classes | 209 |
+
+All three pass the standalone tests with Apple Clang, GCC 16 in a debug build and the sanitizers. Merged with each other, with the HESSE fix and with the eight other open pull requests, 31 unit tests pass.
 
 ## 11. Limits of this review
 
