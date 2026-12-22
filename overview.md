@@ -1,11 +1,11 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:59 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 00:10 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release 2.34.0** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. Before it: the `ty` check in pre-commit fails on `develop` since [#1216](https://github.com/scikit-hep/iminuit/pull/1216). Branch `absolute-imports` fixes it, prepared and not submitted yet. Branch `contributor-setup` explains the submodule in the contributor guide, also prepared.
+2. **Release 2.34.0** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. Before it: the `ty` check in pre-commit fails on `develop` since [#1216](https://github.com/scikit-hep/iminuit/pull/1216). Two pull requests fix it, [#1355](https://github.com/scikit-hep/iminuit/pull/1355) and [#1356](https://github.com/scikit-hep/iminuit/pull/1356), only one is needed. [#1355](https://github.com/scikit-hep/iminuit/pull/1355) is smaller and lets the hook write the names itself. Prepared: branch `contributor-setup` (contributor guide with the submodule) and branch `fetch-submodule` (the build fetches a missing submodule by itself).
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
