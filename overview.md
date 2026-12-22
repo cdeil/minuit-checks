@@ -5,7 +5,7 @@
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, complete for everything merged on 2026-12-22. It also lists [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which is approved, no longer a draft and has no conflict: merge it or remove its entry. Then set version and date.
+2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, complete for everything merged on 2026-12-22. It also lists [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which works but needs one more run of its hook before the merge. Then set version and date.
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
@@ -55,7 +55,7 @@ Merged in the evening of 2026-12-22: [#1352](https://github.com/scikit-hep/iminu
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) | Lazy imports with Python 3.15 | Approved, no conflict | Merge before the release |
+| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) | Lazy imports with Python 3.15 | Approved, no conflict. Tested on macOS on top of `develop`: 975 tests pass with Python 3.15, also with PySide6 6.12.1 imported first, which broke it in September. The pull requests merged since then added imports, so its own pre-commit hook would now change six files | Run the hook again on the branch, then merge |
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | Complete, no conflict | Set version and date, merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
