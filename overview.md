@@ -1,17 +1,16 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 21:45 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 22:00 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **[#1331](https://github.com/scikit-hep/iminuit/pull/1331) conflicts with `develop`** since [#1340](https://github.com/scikit-hep/iminuit/pull/1340) was merged, only in the includes of `src/functionminimum_extra.cpp`: keep `#include <stdexcept>` and drop `<type_traits>`. The review found the types fine and points out that array arguments now accept any list, which the text has to say. It still needs an approval.
-3. **Merge [#1337](https://github.com/scikit-hep/iminuit/pull/1337).** It is approved and has no conflict.
-4. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and is a draft. Add entries for [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350). Remove [#1216](https://github.com/scikit-hep/iminuit/pull/1216) and [#1331](https://github.com/scikit-hep/iminuit/pull/1331) if they are not merged. Then set version and date.
-5. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
-6. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
-7. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-8. **Import sorting** (66 findings, all fixed automatically) after [#1216](https://github.com/scikit-hep/iminuit/pull/1216), because both change the imports.
+2. **[#1331](https://github.com/scikit-hep/iminuit/pull/1331) needs an approval.** The conflict with `develop` is resolved, 991 tests pass and the type file is still current. Its text has to say that array arguments now accept any list, as the review points out.
+3. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and is a draft. Add entries for [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350). Remove [#1216](https://github.com/scikit-hep/iminuit/pull/1216) and [#1331](https://github.com/scikit-hep/iminuit/pull/1331) if they are not merged. Then set version and date.
+4. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
+5. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
+6. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
+7. **Import sorting** (66 findings, all fixed automatically) after [#1216](https://github.com/scikit-hep/iminuit/pull/1216), because both change the imports.
 
 ## Minuit2 pull requests in ROOT
 
@@ -40,7 +39,7 @@ CI: [ROOT #24773](https://github.com/root-project/root/pull/24773) and [ROOT #24
 
 ### Changes requested for ROOT #24791
 
-The review confirms the direction and the example, and finds a case that the pull request makes worse: if HESSE runs out of calls on a converged minimum, the flag stays, so a second HESSE that succeeds leaves the minimum invalid. Reproduced here. The revision, a second commit that is not pushed yet, keeps only the status that the minimizer set, tests this case and adds the release note that was asked for. 718 of 719 tests of a ROOT build with RooFit pass on macOS arm64, `testHistFactory` fails as on `master`.
+The review confirms the direction and the example, and finds a case that the pull request makes worse: if HESSE runs out of calls on a converged minimum, the flag stays, so a second HESSE that succeeds leaves the minimum invalid. Reproduced here. The same happens after a HESSE that gets an EDM of NaN, which the code suggested in the review does not cover: 9 of 36 probed cases. The revision, a second commit that is not pushed yet, handles both, tests them and adds the release note that was asked for. 718 of 719 tests of a ROOT build with RooFit pass on macOS arm64, `testHistFactory` fails as on `master`.
 
 Two points of the review matter for later:
 
@@ -51,14 +50,13 @@ Two points of the review matter for later:
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 7 open
+## iminuit pull requests: 6 open
 
-`develop` is at [`ab3d738`](https://github.com/scikit-hep/iminuit/commit/ab3d738). Merged in the evening of 2026-12-22: [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
+Merged in the evening of 2026-12-22: [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1337](https://github.com/scikit-hep/iminuit/pull/1337) | Simplifies four small code paths (item 82) | Approved, no conflict | Merge |
-| [#1331](https://github.com/scikit-hep/iminuit/pull/1331) | Type information for the C++ module | Conflicts with `develop`. Reviewed without an approval. One macOS job never got a machine | Resolve the conflict, describe the change of accepted arguments, ask for an approval |
+| [#1331](https://github.com/scikit-hep/iminuit/pull/1331) | Type information for the C++ module | Conflict resolved, 991 tests pass, 3 skipped. Reviewed without an approval | Describe the change of accepted arguments, ask for an approval |
 | [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (draft) | Lazy imports with Python 3.15 | Approved, no conflict | Its author runs the hook again and removes the draft status |
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | No conflict, three entries missing | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
