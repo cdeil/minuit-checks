@@ -17,6 +17,8 @@ Scripts: [checks/summation/](checks/summation).
   for a million terms. This is known at numba and not fixed: [numba#10412](https://github.com/numba/numba/issues/10412).
 - **The other jitted cost functions pay off only for small arrays.** Below 1000 points they are 1.4 to 14 times faster
   than NumPy, from 10 000 points on they are slower and less precise.
+- **NumPy could offer a precise sum at twice the time of `np.sum`**, for every axis. A prototype and the comparison with
+  other languages and libraries are in [numpy-sum-accuracy](https://github.com/cdeil/numpy-sum-accuracy) (December 22, 2026).
 - **What limits the precision is the size of the total.** A sum of 1.8 million cannot be known better than 2·10⁻¹⁰,
   whatever the algorithm. RooFit and zfit subtract an offset for this reason.
 
@@ -139,7 +141,8 @@ NumPy version, and was 265 ulp off.
 | Sherpa | [Kahan sum](https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/include/sherpa/utils.hh#L214-L230) in C++ |
 | Stan, numba | Plain loop |
 | Julia, Arrow, PyTorch | Pairwise or blocked sums |
-| pandas, DuckDB | Kahan in group and rolling sums |
+| pandas, Polars | Kahan in group and rolling sums. pandas 3.1 uses a pairwise sum for sorted groups ([pandas#65103](https://github.com/pandas-dev/pandas/pull/65103)) |
+| DuckDB | Plain `sum`, and a separate function `fsum` (Neumaier). Kahan was the default for two days in 2021 and was too slow ([duckdb#2517](https://github.com/duckdb/duckdb/pull/2517)) |
 | Boost.Histogram | Neumaier accumulator, [documented as 3 to 5 times slower](https://github.com/boostorg/histogram/blob/dd8498eee7ec2196e2ba8239e269d88fd4534972/include/boost/histogram/accumulators/sum.hpp#L20-L28) |
 
 Compensated sums (Kahan, Neumaier) cost 4 to 7 operations per element and need a loop, so they are only available
@@ -154,7 +157,7 @@ with a compiler. With numba they work only without `fastmath`, which iminuit doe
 | [numba#10898](https://github.com/numba/numba/issues/10898) | A float `np.sum` is 4 to 5 times slower in numba than in NumPy | Open since October 2026. Two open pull requests cover parts of the speed; neither changes the order of the additions |
 | [numba#2869](https://github.com/numba/numba/pull/2869), [numba#3046](https://github.com/numba/numba/pull/3046) | Pairwise summation for numba | Not merged. The second was closed in 2023 as abandoned |
 | [numba#8485](https://github.com/numba/numba/issues/8485) | `math.fsum` inside jitted code | Open since 2022 |
-| [numpy#8786](https://github.com/numpy/numpy/issues/8786) | A compensated or exact sum for arrays (Kahan, Neumaier, `fsum`) | Open since 2017. In 2025 a maintainer called it a reasonable request and a new function the simplest way |
+| [numpy#8786](https://github.com/numpy/numpy/issues/8786) | A compensated or exact sum for arrays (Kahan, Neumaier, `fsum`) | Open since 2017. In 2025 a maintainer called it a reasonable request and a new function the simplest way. A prototype, test cases and benchmarks are in [numpy-sum-accuracy](https://github.com/cdeil/numpy-sum-accuracy) |
 | [numpy#14909](https://github.com/numpy/numpy/issues/14909) | Stable summation for `cumsum` | Open since 2019 |
 
 ## Suggestions
