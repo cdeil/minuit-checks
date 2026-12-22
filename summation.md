@@ -157,7 +157,7 @@ with a compiler. With numba they work only without `fastmath`, which iminuit doe
 | [numba#10898](https://github.com/numba/numba/issues/10898) | A float `np.sum` is 4 to 5 times slower in numba than in NumPy | Open since October 2026. Two open pull requests cover parts of the speed; neither changes the order of the additions |
 | [numba#2869](https://github.com/numba/numba/pull/2869), [numba#3046](https://github.com/numba/numba/pull/3046) | Pairwise summation for numba | Not merged. The second was closed in 2023 as abandoned |
 | [numba#8485](https://github.com/numba/numba/issues/8485) | `math.fsum` inside jitted code | Open since 2022 |
-| [numpy#8786](https://github.com/numpy/numpy/issues/8786) | A compensated or exact sum for arrays (Kahan, Neumaier, `fsum`) | Open since 2017. In 2025 a maintainer called it a reasonable request and a new function the simplest way. A prototype, test cases and benchmarks are in [numpy-sum-accuracy](https://github.com/cdeil/numpy-sum-accuracy) |
+| [numpy#8786](https://github.com/numpy/numpy/issues/8786) | A compensated or exact sum for arrays (Kahan, Neumaier, `fsum`) | Open since 2017. In 2025 a maintainer called it a reasonable request and a new function the simplest way. A prototype, test cases and benchmarks are in [numpy-sum-accuracy](https://github.com/cdeil/numpy-sum-accuracy). [Asked on December 22, 2026](https://github.com/numpy/numpy/issues/8786#issuecomment-7952376325) if NumPy wants it, no answer yet |
 | [numpy#14909](https://github.com/numpy/numpy/issues/14909) | Stable summation for `cumsum` | Open since 2019 |
 
 ## Suggestions
