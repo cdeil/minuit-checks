@@ -1,0 +1,3 @@
+      LOGICAL FUNCTION INTRAC(D)
+      INTRAC=.FALSE.
+      END

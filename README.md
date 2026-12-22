@@ -22,6 +22,8 @@
 
 [Review proposed upstream patches and run their regression cases](patches/)
 
+[Review of the Minuit2 interface and of state handling](minuit2-review/report.md): what iminuit works around, new defects with reproducers, and proposals for small upstream changes.
+
 ## What runs where
 
 - **Live WebAssembly.** [ROOT C++](checks/wasm/goofit), [minuit2-rs](checks/wasm/rust) and [Fortran MINUIT](checks/wasm/fortran) run locally in the browser. The Fortran build uses version 96.03 from CERNLIB via f2c. See [ROOT C++ source verification](https://christophdeil.com/minuit-checks/checks/#root-source). JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
