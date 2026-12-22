@@ -1,11 +1,11 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:44 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 00:13 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **On hold: release 2.34.0**, until the open pull requests of the other maintainer are decided. Then update the changelog once ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. The failing `ty` check on `develop` is fixed with [#1355](https://github.com/scikit-hep/iminuit/pull/1355); [#1356](https://github.com/scikit-hep/iminuit/pull/1356) did the same and is closed. Prepared: branch `contributor-setup` (contributor guide with the submodule) and branch `fetch-submodule` (the build fetches a missing submodule by itself).
+2. **On hold: release 2.34.0**, until the open pull requests of the other maintainer are decided. Then update the changelog once ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)) and correct the date if needed. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. The failing `ty` check on `develop` is fixed with [#1355](https://github.com/scikit-hep/iminuit/pull/1355); [#1356](https://github.com/scikit-hep/iminuit/pull/1356) did the same and is closed. Prepared: branch `contributor-setup` (contributor guide with the submodule) and branch `fetch-submodule` (the build fetches a missing submodule by itself).
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
@@ -59,10 +59,25 @@ Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminu
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
 | [#1357](https://github.com/scikit-hep/iminuit/pull/1357) | Contributor guide: submodule and simpler setup | No conflict | Needs a review |
-| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354), [#1358](https://github.com/scikit-hep/iminuit/pull/1358), [#1359](https://github.com/scikit-hep/iminuit/pull/1359) (drafts) | Items of the review in #1192, see [below](#open-items-of-the-review-in-1192) | Work of the other maintainer | Review when they are ready |
+| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354), [#1358](https://github.com/scikit-hep/iminuit/pull/1358), [#1359](https://github.com/scikit-hep/iminuit/pull/1359), [#1360](https://github.com/scikit-hep/iminuit/pull/1360) | Items of the review in #1192 | No longer drafts, reviewed, see [below](#review-of-five-pull-requests-on-2026-12-23) | [#1358](https://github.com/scikit-hep/iminuit/pull/1358), [#1359](https://github.com/scikit-hep/iminuit/pull/1359), [#1360](https://github.com/scikit-hep/iminuit/pull/1360): merge. [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354): one small fix each first |
+| [#1361](https://github.com/scikit-hep/iminuit/pull/1361) (draft) | Faster `Template` predictions, builds on [#1359](https://github.com/scikit-hep/iminuit/pull/1359) | Not reviewed | Review when it is ready |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
 
 macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
+
+## Review of five pull requests on 2026-12-23
+
+Each one was compared with `develop` at `e08ffe1`. All five merge without conflicts, also all together. The merged state passes 1012 tests on Python 3.13, 898 on Python 3.10 with NumPy 1.21.3 (the macOS job that got no machine in CI), and all pre-commit hooks.
+
+| PR | Result |
+|---|---|
+| [#1353](https://github.com/scikit-hep/iminuit/pull/1353) | Fixes the bug. One side effect: with `print_level` 1 or more, the warning "result is NaN" is no longer printed in `profile`, `contour`, `draw_profile` and the grid part of `scan`, because these call the cost function outside the new print level block. Three `with` statements repair it |
+| [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | Same covariance, and faster (200 parameters: 4.1 ms to 0.02 ms). One regression: the notebook display of an integer or boolean matrix, such as `m.covariance > 0`, raises `UFuncTypeError`. `Matrix.correlation()` divides in place; dividing into a new array repairs it |
+| [#1358](https://github.com/scikit-hep/iminuit/pull/1358) | Ready. 224 comparisons of derivatives, keys, plots and text: only the run time in the output differs |
+| [#1359](https://github.com/scikit-hep/iminuit/pull/1359) | Ready. 916 comparisons of costs, predictions and copies: identical. Pickles from before and after can be read by both versions |
+| [#1360](https://github.com/scikit-hep/iminuit/pull/1360) | Ready. Builds with warnings as errors |
+
+Both repairs were tried on the merged state: tests and hooks pass, and the differences are gone. A direct call of `m.fcn` still prints no NaN warning, which is acceptable.
 
 ## Open items of the review in [#1192](https://github.com/scikit-hep/iminuit/issues/1192)
 
@@ -70,13 +85,14 @@ The author of the review listed on 2026-12-22 what is left, and is opening the p
 
 | Items | State | Our assessment |
 |---|---|---|
-| 39 | [#1353](https://github.com/scikit-hep/iminuit/pull/1353) (draft) | Agree, a real bug. `print_level` set on one object changes all others, and is lost in another thread. This changes behaviour, so it needs a changelog entry |
-| 73 | [#1354](https://github.com/scikit-hep/iminuit/pull/1354) (draft) | Agree. Matters only with very many parameters |
-| 75, 76, 77 | [#1358](https://github.com/scikit-hep/iminuit/pull/1358) (draft) | Agree. We had marked 77 as risky, because the two key functions raise different exceptions. 85 calls with usual and unusual keys give the same results and messages as before |
-| 79 | [#1359](https://github.com/scikit-hep/iminuit/pull/1359) (draft) | Agree, not checked further |
-| 71 | Open | Worth it for fits with many bins. With numba, storing log(n) halves the time of the chi2 loop for 10,000 bins (75 to 36 µs). We had only looked at the case without numba |
+| 39 | [#1353](https://github.com/scikit-hep/iminuit/pull/1353) | Agree, a real bug. `print_level` set on one object changes all others, and is lost in another thread. This changes behaviour, so it needs a changelog entry |
+| 73 | [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | Agree. Matters only with very many parameters |
+| 75, 76, 77 | [#1358](https://github.com/scikit-hep/iminuit/pull/1358) | Agree. We had marked 77 as risky, because the two key functions raise different exceptions. 85 calls with usual and unusual keys give the same results and messages as before |
+| 79 | [#1359](https://github.com/scikit-hep/iminuit/pull/1359) | Agree. 916 results are identical |
+| 71 | [#1361](https://github.com/scikit-hep/iminuit/pull/1361) (draft) for the `Template` part | The other part, storing log(n), halves the time of the chi2 loop for 10,000 bins with numba (75 to 36 µs). Its author does not want it: counts may be changed in place, and a stored value would then be wrong. We had missed that |
 | 74 | Open, a contributor has offered to do it | Agree. Starting each point from the last result needed 14 % and 30 % fewer calls in two tests, with the same profile |
-| 80, 86, 87, 89 | Open | Small clean-up. 87 is import sorting: do it when no other pull request is open, because it touches most files |
+| 80 | [#1360](https://github.com/scikit-hep/iminuit/pull/1360) | Agree |
+| 86, 87, 89 | Open | Small clean-up. 87 is import sorting: do it when no other pull request is open, because it touches most files |
 | 48, 72 | Dropped by the author | Agree. 72 improves with a later pybind11 |
 
 Not on that list, but on [ours](ideas.md#what-is-left-checked-on-2026-12-22): contours at 8 sigma or more, limits lost with string annotations, `precision` in some paths, and `copy.copy(m)`.
