@@ -5,7 +5,7 @@
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **[#1331](https://github.com/scikit-hep/iminuit/pull/1331) needs an approval.** The conflict with `develop` is resolved, 991 tests pass and the type file is still current. Its text has to say that array arguments now accept any list, as the review points out.
+2. **Merge [#1331](https://github.com/scikit-hep/iminuit/pull/1331).** It is approved and has no conflict. The reviewer leaves it open whether the runtime change goes in with it.
 3. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and is a draft. Add entries for [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350). Remove [#1216](https://github.com/scikit-hep/iminuit/pull/1216) and [#1331](https://github.com/scikit-hep/iminuit/pull/1331) if they are not merged. Then set version and date.
 4. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 5. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
@@ -56,7 +56,7 @@ Merged in the evening of 2026-12-22: [#1337](https://github.com/scikit-hep/iminu
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1331](https://github.com/scikit-hep/iminuit/pull/1331) | Type information for the C++ module | Conflict resolved, 991 tests pass, 3 skipped. Reviewed without an approval | Describe the change of accepted arguments, ask for an approval |
+| [#1331](https://github.com/scikit-hep/iminuit/pull/1331) | Type information for the C++ module | Approved, no conflict, 991 tests pass. It also changes a constructor that only `Minuit.scipy` uses: arrays of the wrong size now raise a `ValueError`. Before, too long ones were cut off silently | Name this in the text, then merge |
 | [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (draft) | Lazy imports with Python 3.15 | Approved, no conflict | Its author runs the hook again and removes the draft status |
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | No conflict, three entries missing | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
