@@ -1,15 +1,15 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:20 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 23:59 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). Nothing is left to merge before it. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the complete changelog. Set version and date there, then merge it.
+2. **Release 2.34.0** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)), planned for 2026-12-23. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. Before it: the `ty` check in pre-commit fails on `develop` since [#1216](https://github.com/scikit-hep/iminuit/pull/1216). Branch `absolute-imports` fixes it, prepared and not submitted yet. Branch `contributor-setup` explains the submodule in the contributor guide, also prepared.
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-6. **Import sorting** (66 findings, all fixed automatically) after the release. [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which it waited for, is merged. Run the `flake8-lazy` hook afterwards.
+6. **Import sorting** (70 findings, all fixed automatically) after the release. [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which it waited for, is merged. Run the `flake8-lazy` hook afterwards.
 
 ## Minuit2 pull requests in ROOT
 
@@ -55,7 +55,7 @@ Merged in the evening of 2026-12-22: [#1216](https://github.com/scikit-hep/iminu
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | Complete, no conflict | Set version and date, merge last before the release |
+| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) | Changelog, version 2.34.0 and date | Complete, no conflict | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |

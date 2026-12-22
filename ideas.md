@@ -16,6 +16,30 @@ Nothing here is decided or submitted. Line numbers refer to `develop` at [`3535e
 - [Release and CI](#release-and-ci): uv and Python, mold, iOS
 - [Reports for Minuit2](#reports-for-minuit2)
 
+## What is left, checked on 2026-12-22
+
+Compared with `develop` at `58e0555`. The tables below are older, many of their rows are done.
+
+**Bugs that users can hit**
+
+- Contours with `cl=8` or more: 8 sigma gives the level 68.678 instead of 68.641, 9 sigma gives infinity.
+- With `from __future__ import annotations`, limits from an own alias such as `Positive = Annotated[float, Gt(0)]` get lost without a warning.
+- `precision` is ignored in the seed of `hesse()` and `scan()` without a fit. For `minos()` and `mncontour()` it waits for ROOT #24774.
+- `copy.copy(m)` shares its views with the original. Needs a decision: a real copy or an error.
+
+**Clean-up**
+
+- Import sorting: 70 findings, all fixed automatically. Run the `flake8-lazy` hook afterwards.
+- 16 times `zip(..., strict=False)`, 2 times `constrained_layout=True`, two context manager classes in `minuit.py`, no include guard in `fcn.hpp`, unused bindings `MnScan` and `set_print_level`, `experimental.expanded` with `eval`.
+- One method in `Minuit` that installs a result, see the [review](minuit2-review/report.md#6-proposals-for-iminuit-alone).
+
+**Typing**
+
+- mypy, ty and Pyrefly pass. Missing types of public parameters are the largest gap.
+- With `scipy-stubs`, Pyrefly reports 12 errors, ty 10 and mypy 6, in `Minuit.scipy` and `iminuit.minimize`.
+
+**Tests:** see [missing tests](#missing-tests-most-important-first).
+
 ## The plan: small pull requests
 
 The current state of all pull requests is in the [overview](overview.md).
