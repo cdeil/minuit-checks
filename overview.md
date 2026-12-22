@@ -1,6 +1,6 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 00:49 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 00:52 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
@@ -59,7 +59,6 @@ Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminu
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
 | [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | `print_level` per object; faster covariance | One small fix each requested, see [below](#review-of-five-pull-requests-on-2026-12-23) | Merge after the fix |
-| [#1361](https://github.com/scikit-hep/iminuit/pull/1361) | Faster `Template` predictions | Reviewed, see [below](#review-of-1361) | Replace the matrix product by `np.einsum`, then merge |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
 
 macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
@@ -82,11 +81,11 @@ Both repairs were tried on the merged state: tests and hooks pass, and the diffe
 
 ## Review of #1361
 
-[#1361](https://github.com/scikit-hep/iminuit/pull/1361) replaces the loop over the templates by the matrix product `a @ self._templates`. Checked at `a79a9b3`; the later rebase changed no line of `Template`.
+Merged. [#1361](https://github.com/scikit-hep/iminuit/pull/1361) replaces the loop over the templates by the matrix product `a @ self._templates`. Checked at `a79a9b3`; the later rebase changed no line of `Template`.
 
 - **Results:** the same up to rounding in 432 cost functions and 288 fits. float32 templates get better: the old code multiplied in float32.
 - **Speed:** all six rows of its table hold on a Mac with NumPy 2.5.5. A fit with 10 templates and 1000 bins takes 4.4 instead of 6.6 ms.
-- **Problem:** with NumPy 1.21.3 and 1.26.4 the matrix product uses several OpenBLAS threads from about 10 x 1000 on. On an idle machine that costs little. When other programs use the processor, for example with several fits at once, the threads wait for each other:
+- **Known limit, accepted:** with NumPy 1.21.3 and 1.26.4 the matrix product uses several OpenBLAS threads from about 10 x 1000 on. On an idle machine that costs little. When other programs use the processor, for example with several fits at once, the threads wait for each other:
 
 | 10 templates, 1000 bins, busy machine | Loop (before) | Matrix product | `np.einsum` |
 |---|---|---|---|
@@ -94,8 +93,8 @@ Both repairs were tried on the merged state: tests and hooks pass, and the diffe
 | One product, Linux, NumPy 1.26.4 | 11 µs | 614 µs | 2.3 µs |
 | One product, Linux, NumPy 2.4.0 | 9 µs | 1.3 µs | 2.4 µs |
 
-- **Repair:** `np.einsum("i,ij->j", a, self._templates)`, twice. It uses no threads. The tests of `test_cost.py` pass, and fits are about as fast as with the matrix product. NumPy 2.0.2 on a Mac also prints false `RuntimeWarning`s for the matrix product, not for `einsum`.
-- **Rare changes, acceptable:** a pickled `Template` cannot be read by the other version, and one-element arrays as yields raise a `ValueError`.
+- **If someone reports it:** `np.einsum("i,ij->j", a, self._templates)`, twice. It uses no threads. The tests of `test_cost.py` pass, and fits are about as fast as with the matrix product. NumPy 2.0.2 on a Mac also prints false `RuntimeWarning`s for the matrix product, not for `einsum`.
+- **Rare change, acceptable:** one-element arrays as yields raise a `ValueError`.
 - **Tests:** 18 of 18 deliberate errors in the code are caught.
 
 ## Open items of the review in [#1192](https://github.com/scikit-hep/iminuit/issues/1192)
@@ -108,7 +107,7 @@ The author of the review listed on 2026-12-22 what is left, and is opening the p
 | 73 | [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | Agree. Matters only with very many parameters |
 | 75, 76, 77 | [#1358](https://github.com/scikit-hep/iminuit/pull/1358) | Agree. We had marked 77 as risky, because the two key functions raise different exceptions. 85 calls with usual and unusual keys give the same results and messages as before |
 | 79 | [#1359](https://github.com/scikit-hep/iminuit/pull/1359) | Agree. 916 results are identical |
-| 71 | [#1361](https://github.com/scikit-hep/iminuit/pull/1361) for the `Template` part | The other part, storing log(n), halves the time of the chi2 loop for 10,000 bins with numba (75 to 36 µs). Its author does not want it: counts may be changed in place, and a stored value would then be wrong. We had missed that |
+| 71 | [#1361](https://github.com/scikit-hep/iminuit/pull/1361) for the `Template` part, merged | The other part, storing log(n), halves the time of the chi2 loop for 10,000 bins with numba (75 to 36 µs). Its author does not want it: counts may be changed in place, and a stored value would then be wrong. We had missed that |
 | 74 | Open, a contributor has offered to do it | Agree. Starting each point from the last result needed 14 % and 30 % fewer calls in two tests, with the same profile |
 | 80 | [#1360](https://github.com/scikit-hep/iminuit/pull/1360) | Agree |
 | 86, 87, 89 | Open | Small clean-up. 87 is import sorting: do it when no other pull request is open, because it touches most files |
