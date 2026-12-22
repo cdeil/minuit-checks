@@ -129,7 +129,9 @@ Needs a decision, because other projects may still use them. A minor release (2.
 
 ### 3. No assert in library code
 
-To be handled later, in separate pull requests. `assert` disappears with `python -O` and gives users no helpful message. 25 are in the library: 11 cannot fail, 14 are listed here.
+**State of 2026-12-22: done as far as it helps users.** None of the six cases in the table ends in an `assert` any more ([#1299](https://github.com/scikit-hep/iminuit/pull/1299), [#1302](https://github.com/scikit-hep/iminuit/pull/1302), [#1322](https://github.com/scikit-hep/iminuit/pull/1322)). 22 asserts are left in `develop`. They check internal assumptions or help the type checkers, and many kinds of wrong input did not trigger any of them. Better leave them. The text below is from 2026-12-17.
+
+`assert` disappears with `python -O` and gives users no helpful message. 25 are in the library: 11 cannot fail, 14 are listed here.
 
 Users can hit these six:
 
@@ -152,7 +154,7 @@ Only what is not mentioned above.
 |---|---|
 | `minuit.py` | 2900 lines. Plots and the SciPy wrapper could move to their own files, but that makes `git blame` harder. Better leave it |
 | `minuit.py` | `constrained_layout=True` is now `layout="constrained"` ([`minuit.py:2371`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/minuit.py#L2371), [`minuit.py:2835`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/minuit.py#L2835)) |
-| `util.py` | `MErrors` does not need `OrderedDict` ([`util.py:952`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/util.py#L952)); `ImportError` covers `ModuleNotFoundError` ([`util.py:1850`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/util.py#L1850)) |
+| `util.py` | `MErrors` does not need `OrderedDict`, submitted as [#1346](https://github.com/scikit-hep/iminuit/pull/1346) ([`util.py:952`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/util.py#L952)); `ImportError` covers `ModuleNotFoundError` ([`util.py:1850`](https://github.com/scikit-hep/iminuit/blob/3535e3e1273c7f00b92d8748f7a7923c01253a64/src/iminuit/util.py#L1850)) |
 | `cost.py` | After [#1175](https://github.com/scikit-hep/iminuit/issues/1175), `_unbinned_nll` needs no numba version |
 | `experimental.py` | `expanded` is not documented and uses `eval`. Remove it or document it |
 | `_hide_modules.py` | Only the tests use it, but users get it too. Move it to `tests/` |
@@ -336,6 +338,8 @@ Latest posts:
 Array shapes need Python 3.12 and separate type files for NumPy (beta), so try them in a branch only.
 
 ### Types for the C++ module
+
+Submitted as [#1331](https://github.com/scikit-hep/iminuit/pull/1331). The return types of the Python API are separate, in [#1347](https://github.com/scikit-hep/iminuit/pull/1347). The text below is from 2026-12-17.
 
 No checker looks inside `_core`. For them everything that comes from C++ is unknown, unless there is a file `_core.pyi`. Two tools can write it:
 
