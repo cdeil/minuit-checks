@@ -1,6 +1,6 @@
 # Minuit2 and iminuit: review of the API and of state handling
 
-Review of 2026-12-22. Five fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and two for ROOT ([#24784](https://github.com/root-project/root/pull/24784), and one for gradients in internal coordinates that is prepared). The current state of all pull requests is in the [overview](../overview.md).
+Review of 2026-12-22. Five fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and two for ROOT ([#24784](https://github.com/root-project/root/pull/24784) and [#24789](https://github.com/root-project/root/pull/24789)). The current state of all pull requests is in the [overview](../overview.md).
 
 **What was reviewed.** Minuit2 in ROOT `master` at `3ed7ebb667a` (2026-12-21, includes our five merged pull requests), iminuit `develop` at `9a236302`, the notes and patches in minuit-checks, and for comparison FORTRAN MINUIT 96.03, minuit2-rs, ganesh, basin, argmin, Ceres, NLopt, GSL, SciPy, lmfit, Optim.jl and RooFit's result class. Six research agents each wrote detailed notes with file and line references; they are in [`notes/`](notes/), and their test programs in [`probes/`](probes/).
 
@@ -89,7 +89,7 @@ Not in our log and not covered by an open pull request. A search of ROOT issues 
 | M10 | `UserState().IsValid()` is true for a failed state, because `Add` overwrites the flag. The one-line fix has side effects on a cache check and an assert | `MnUserParameterState.cxx:97,221` | re-run |
 | M11 | Call counts and limits: contours at a limit report 278 of 562 calls; two more MIGRAD exits and `MnScan::Scan` drop calls; the HESSE of the seed ignores the limit (125 calls with limit 50); with no free parameters nothing is counted | `MnContours.cxx:95-105`, `VariableMetricBuilder.cxx:304,317`, `MnSeedGenerator.cxx:114` | re-run |
 | M12 | `MnMinimize` at the call limit returns the SIMPLEX result from the original start (655.6) and discards MIGRAD's point (1.28) | `CombinedMinimumBuilder.cxx:29-46` | re-run |
-| M13 | Out-of-bounds access with a gradient in internal coordinates and a parameter fixed inside Minuit2. Only RooFit's multi-process gradient uses this path. MINOS fails there: status 30 and a missing error for a simple Gaussian | `ExternalInternalGradientCalculator.cxx:53-68` | run in RooFit on two platforms; fix prepared (section 10) |
+| M13 | Out-of-bounds access with a gradient in internal coordinates and a parameter fixed inside Minuit2. Only RooFit's multi-process gradient uses this path. MINOS fails there: status 30 and a missing error for a simple Gaussian | `ExternalInternalGradientCalculator.cxx:53-68` | run in RooFit on two platforms; fix in [ROOT #24789](https://github.com/root-project/root/pull/24789) (section 10) |
 | M14 | MINOS and contours drop custom strategy settings: `NextLower()` builds a new strategy from the level alone | `MnStrategy.cxx:95-98` | read |
 | M15 | MINOS on a minimum without covariance (after SIMPLEX) divides by zero and calls the FCN with NaN. The result is invalid, but `Lower()` and `Upper()` still return numbers | `MnMinos.cxx:146-156` | run; iminuit avoids it with [#1350](https://github.com/scikit-hep/iminuit/pull/1350) |
 | M16 | Move assignment of `LASymMatrix` and `LAVector` leaks, and a moved-from object crashes on assignment. No leak seen in a normal fit | `MnMatrix.h:467-498,845-880` | crash re-run, leak run |
@@ -138,7 +138,7 @@ Each has a reproducer in [`probes/`](probes/).
 | F8 | `Minuit2Minimizer`: chain the status conditions, one covariance status mapping | R3 | S | Changes status codes to the documented ones |
 | F9 | `Minuit2Minimizer::Contour`: restore the print level on scope exit | R5 | S | |
 | F10 | `MnMinimize` returns the better point at the call limit | M12 | S | |
-| F11 | Pass one entry per parameter to gradients in internal coordinates | M13 | S | **Developed**, tested in RooFit, see section 10 |
+| F11 | Pass one entry per parameter to gradients in internal coordinates | M13 | S | [ROOT #24789](https://github.com/root-project/root/pull/24789), tested in RooFit, see section 10 |
 | F12 | `MnPosDef` reports the diagonal shift | M9 | S | Changes status numbers, needs the RooFit tests |
 | F13 | Matrix and vector move assignment | M16 | S | |
 
@@ -297,9 +297,9 @@ Not run again: M13 (the sanitizer build of that probe was not kept; I re-read th
 - Checks, standalone Minuit2 on macOS arm64: 14 CTests and 18 unit tests pass with Apple Clang, with GCC 16.2 in a debug build, and with the address and undefined behaviour sanitizers. Merged with the six open pull requests, 25 unit tests pass. The changed lines need no reformatting.
 - Not run: RooFit and the full ROOT suite.
 
-**M13: my first assessment was wrong, and a fix is developed.** I first wrote that it needs a change on both sides. Reading RooFit more closely shows that RooFit is already consistent: it reads and writes one entry per parameter in every array (`MinuitFcnGrad.cxx:212-218`, `LikelihoodGradientJob.cxx:267-284`). Only Minuit2 has to change, to pass exactly that, with the internal value of a fixed parameter.
+**M13: my first assessment was wrong, and the fix is [ROOT #24789](https://github.com/root-project/root/pull/24789).** I first wrote that it needs a change on both sides. Reading RooFit more closely shows that RooFit is already consistent: it reads and writes one entry per parameter in every array (`MinuitFcnGrad.cxx:212-218`, `LikelihoodGradientJob.cxx:267-284`). Only Minuit2 has to change, to pass exactly that, with the internal value of a fixed parameter.
 
-- **Change:** one commit on `master` at `55aea242e38`, pull request prepared. It changes `ExternalInternalGradientCalculator.cxx` (+37 −17 lines), states the convention in the class documentation, and adds two tests to `testMinuit2` and one to RooFit's `testLikelihoodGradientJob`.
+- **Change:** one commit on `master` at `55aea242e38`, submitted as [ROOT #24789](https://github.com/root-project/root/pull/24789). It changes `ExternalInternalGradientCalculator.cxx` (+37 −17 lines), states the convention in the class documentation, and adds two tests to `testMinuit2` and one to RooFit's `testLikelihoodGradientJob`.
 - **The defect is real in RooFit.** ROOT `master` built from source with RooFit, new test `LikelihoodGradientJob.Minos`: a Gaussian with free mean and width, MIGRAD, HESSE and MINOS with two workers. Without the fix `minos()` returns status 30 and no lower error for the width; the standard minimizer gives −0.0257. Identical on macOS arm64 (Apple Clang 21) and Linux x86-64 (GCC 16.2). With the fix the errors agree within 0.001.
 - **The user-facing call:** `pdf.fitTo(data, Parallelize(2), Minos(true))` returns status 30, no lower error for the width and an upper error of 0.0262 without the fix. With it, status and errors are identical to the fit without `Parallelize` (−0.0257, +0.0267). Run on macOS.
 - **Suites with the fix, on both machines:** `testLikelihoodGradientJob` 101 of 101, `testMinuit2` 19 of 19. Of the 158 RooFit, RooStats and Minuit2 tests of the minimal build, 157 pass; `testHistFactory` fails with and without the fix, also on unmodified `master`.
