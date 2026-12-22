@@ -61,7 +61,7 @@ CI of [#1331](https://github.com/scikit-hep/iminuit/pull/1331), [#1345](https://
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | Rewritten on 2026-12-22, see [next steps](#next-steps) | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | Up to date with `develop` | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
-| [#1260](https://github.com/scikit-hep/iminuit/pull/1260) | Warns when a start value is moved away from a limit | On hold until [ROOT #24707](https://github.com/root-project/root/pull/24707) is decided. It also warns for a harmless start at a limit | Wait |
+| [#1260](https://github.com/scikit-hep/iminuit/pull/1260) | Warns when a start value is moved away from a limit | On hold until [ROOT #24707](https://github.com/root-project/root/pull/24707) is decided. It warns in `migrad` and `simplex` only, not in `hesse` and `scipy`, where the wrong results of [#1106](https://github.com/scikit-hep/iminuit/issues/1106) come from. It also warns for a harmless start at a limit, in 7 of iminuit's own tests | Suggested: close it, the fix belongs in Minuit2 |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | On hold, conflicts with `develop` | After the release |
 
 [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) come from a review of how Minuit2 and iminuit handle state. The three together pass 978 tests. The report is not published yet.
@@ -204,6 +204,16 @@ A value exactly on a limit is still evaluated slightly inside.
 An independent review of the fix found a regression for a start exactly on a limit; it is fixed and covered by a test.
 
 **The draft had three relevant CI failures.** The new formulas change rounding in the outer half of the interval. Two RooFit tests failed. A [narrower formula](minuit2-limits.md) keeps existing arithmetic outside the old guard band. It passed all 141 active cases in the two RooFit files on Linux. The draft passed 139. A separate Intel macOS failure comes from comparing different sine overloads at very large angles. A [same-precision test](patches/root/two-sided/ci.md) passed a Linux x87 reproduction without relaxing the tolerance. The draft remains unchanged pending review. Full ROOT CI and Intel macOS still need verification.
+
+**Checked again on 2026-12-22**, iminuit `develop` with Minuit2 from ROOT `master` (`ba4b294`), without and with #24707. Limits (0, 10⁹), start 1.5, minimum at 3:
+
+| | first call, without | first call, with | result without | result with |
+|---|---:|---:|---|---|
+| `hesse` | 953.67 | 1.5 | error at the wrong point | error at 1.5 |
+| `scipy` | 1.5 | 1.5 | 953.67, invalid | 3, valid |
+| `migrad` | 953.67 | 953.67 | 3.0003, valid | 3.0003, valid |
+
+iminuit's tests pass with it (800 passed, 120 skipped for optional packages). In 2,400 one-parameter fits with upper limits from 10³ to 10¹², MIGRAD succeeds equally often: all fits up to 10¹⁰, 317 and 315 of 400 at 10¹¹, 136 of 400 at 10¹². No fit was valid but wrong. So limits wider than about 10¹⁰ times the scale of the parameter stay a problem with the fix.
 
 ### Prepared and tested, not submitted
 
