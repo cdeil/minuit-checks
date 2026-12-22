@@ -1,15 +1,15 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:15 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 23:20 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, complete for everything merged on 2026-12-22. It also lists [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which works but needs one more run of its hook before the merge. Then set version and date.
+2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). Nothing is left to merge before it. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the complete changelog. Set version and date there, then merge it.
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-6. **Import sorting** (66 findings, all fixed automatically) after [#1216](https://github.com/scikit-hep/iminuit/pull/1216), because both change the imports.
+6. **Import sorting** (66 findings, all fixed automatically) after the release. [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which it waited for, is merged. Run the `flake8-lazy` hook afterwards.
 
 ## Minuit2 pull requests in ROOT
 
@@ -49,13 +49,12 @@ Two points of the review matter for later:
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 5 open
+## iminuit pull requests: 4 open
 
-Merged in the evening of 2026-12-22: [#1352](https://github.com/scikit-hep/iminuit/pull/1352) (a test tolerance that was tighter than the numerical reference), [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
+Merged in the evening of 2026-12-22: [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (lazy imports on Python 3.15), [#1352](https://github.com/scikit-hep/iminuit/pull/1352) (a test tolerance that was tighter than the numerical reference), [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) | Lazy imports with Python 3.15 | Approved, no conflict. Tested on macOS on top of `develop`: 975 tests pass with Python 3.15, also with PySide6 6.12.1 imported first, which broke it in September. The pull requests merged since then added imports, so its own pre-commit hook would now change six files | Run the hook again on the branch, then merge |
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | Complete, no conflict | Set version and date, merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
