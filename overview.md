@@ -1,11 +1,11 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-22, 23:00 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-22, 23:15 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog and is a draft. Add entries for [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350). Remove [#1216](https://github.com/scikit-hep/iminuit/pull/1216) if it is not merged. Then set version and date.
+2. **Release** ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)). [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, complete for everything merged on 2026-12-22. It also lists [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which is approved, no longer a draft and has no conflict: merge it or remove its entry. Then set version and date.
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
@@ -51,12 +51,12 @@ Two points of the review matter for later:
 
 ## iminuit pull requests: 5 open
 
-Merged in the evening of 2026-12-22: [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
+Merged in the evening of 2026-12-22: [#1352](https://github.com/scikit-hep/iminuit/pull/1352) (a test tolerance that was tighter than the numerical reference), [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (draft) | Lazy imports with Python 3.15 | Approved, no conflict | Its author runs the hook again and removes the draft status |
-| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | No conflict, three entries missing | Merge last before the release |
+| [#1216](https://github.com/scikit-hep/iminuit/pull/1216) | Lazy imports with Python 3.15 | Approved, no conflict | Merge before the release |
+| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) (draft) | Changelog of the next release | Complete, no conflict | Set version and date, merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
