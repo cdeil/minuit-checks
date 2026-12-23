@@ -6,7 +6,7 @@
 
 1. **Post the replies to the four ROOT reviews.** [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) are revised, tested and pushed (2026-12-23, 15:22 CET), each as one commit on `master`, with the commit trailer that ROOT asks for. [Patches, probes and results](patches/root/revisions/). The replies and the new descriptions are written and not posted yet.
 2. **One decision in [ROOT #24791](https://github.com/root-project/root/pull/24791).** The revision adds a small method to `FunctionMinimum` instead of taking the code from the review, because that code keeps a NaN of HESSE on the minimum. [The table](patches/root/revisions/#what-the-probes-show) shows the difference.
-3. **[#1261](https://github.com/scikit-hep/iminuit/pull/1261)** (Python 3.11 or newer) is rebased on `develop` as one commit, with a changelog entry and a shorter description. Its CI needs one job to run again, see [below](#iminuit-pull-requests-3-open).
+3. **[#1261](https://github.com/scikit-hep/iminuit/pull/1261)** (Python 3.11 or newer) is rebased on `develop` as one commit, with a changelog entry and a shorter description. Two macOS jobs of its CI were started again after GitHub found no runner for them, see [below](#iminuit-pull-requests-3-open).
 4. **README images on PyPI.** Four images use paths relative to the repository and never show on PyPI. A small pull request with absolute addresses fixes it for the next release.
 5. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
 6. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 12 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
@@ -84,7 +84,7 @@ All others were merged or closed before the release. The merges of 2026-12-22 an
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | Rebased on `develop` on 2026-12-23 as one commit, `c0dcab0`. CI at 15:27 CET: 51 checks passed and one macOS wheel build was still waiting. The iOS wheel job was cancelled after 2.5 hours without running a step; it takes 8 minutes on `main`, so it is the runner and has to run again | Merge when CI is through |
+| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | Rebased on `develop` on 2026-12-23 as one commit, `c0dcab0`. CI at 15:42 CET: 51 checks passed. The two macOS arm64 wheel jobs (iOS, and CPython 3.11 to 3.13) were cancelled after 2.5 and 3 hours because no hosted runner took them; GitHub reports capacity limits for these runners. Both were started again at 15:42 CET | Merge when CI is through |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Open | After #1261 |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Conflicts with `develop` | Its author has to update it |
 
