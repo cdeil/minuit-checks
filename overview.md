@@ -11,7 +11,7 @@
 5. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
 6. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 12 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
 7. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-8. **Two candidates for new ROOT pull requests,** both named in the reviews: storing the EDM goal in the `FunctionMinimum`, so that HESSE can judge its new EDM, and the contradiction in MIGRAD between "Edm is limited by machine accuracy" and "above tolerance".
+8. **Two candidates for new ROOT pull requests,** both named in the reviews: storing the EDM goal in the `FunctionMinimum`, so that HESSE can judge its new EDM, and the contradiction in MIGRAD between "Edm is limited by machine accuracy" and "above tolerance". The first is [developed and held back](patches/root/edm-goal/): one commit on the revision of ROOT #24791, tested, with a measurement on 31,500 fits. It makes 5.6 % of the valid minima invalid after HESSE, mostly with strategy 0, and 46 % of the minima above the maximum EDM valid. [Seven design points](patches/root/edm-goal/#open-design-points) are open.
 
 ## Release 2.34.0
 

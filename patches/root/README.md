@@ -3,6 +3,7 @@
 - [Two-sided limits and #24707](two-sided/) · compare the draft with its parent, the old guard and [an outer 1% switch](two-sided/band.md).
 - [Stopping at the wrong limit](boundary/) · physical direction check, [post-fit tests](boundary/strategy.md) and a separate call counter fix.
 - [Failed fits that agree](edm/) · status and search proposals plus a stronger RooFit comparison.
+- [EDM goal in the minimum](edm-goal/) · MIGRAD stores its goal, so that HESSE on a `FunctionMinimum` can judge its new EDM. Follow-up of #24791, developed and held back.
 - [MINOS](minos/) · handle a minimum on a limit and very small step units.
 - [HESSE spacing](hesse/) · experiment on #24707. Hold pending regressions in full fits. A [diagnostic](hesse/resolution.md) changes only the reported quality.
 - [Scaling](scaling/) · test the same fit in different units and preserve small positive curvature.
