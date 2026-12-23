@@ -1,6 +1,6 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 00:52 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 01:36 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
@@ -9,7 +9,7 @@
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-6. **Import sorting** (70 findings, all fixed automatically) after the release. [#1216](https://github.com/scikit-hep/iminuit/pull/1216), which it waited for, is merged. Run the `flake8-lazy` hook afterwards.
+6. **Import sorting** is open as [#1363](https://github.com/scikit-hep/iminuit/pull/1363).
 
 ## Minuit2 pull requests in ROOT
 
@@ -58,7 +58,8 @@ Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminu
 | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) | Changelog, version 2.34.0 and date | Complete, no conflict | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
-| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | `print_level` per object; faster covariance | One small fix each requested, see [below](#review-of-five-pull-requests-on-2026-12-23) | Merge after the fix |
+| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | `print_level` per object; faster covariance | The requested fixes are in and work. Together: 1027 tests and all hooks pass | Merge first |
+| [#1363](https://github.com/scikit-hep/iminuit/pull/1363) | Import sorting with Ruff | 49 Python files compared: same imports and same code, only the order differs. 994 tests and all hooks pass. Conflicts with [#1353](https://github.com/scikit-hep/iminuit/pull/1353) in the two widget files | Merge after [#1353](https://github.com/scikit-hep/iminuit/pull/1353), once the conflict is resolved |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
 
 macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
@@ -98,6 +99,8 @@ Merged. [#1361](https://github.com/scikit-hep/iminuit/pull/1361) replaces the lo
 - **Tests:** 18 of 18 deliberate errors in the code are caught.
 
 ## Open items of the review in [#1192](https://github.com/scikit-hep/iminuit/issues/1192)
+
+The issue was closed on 2026-12-23. Item 74 is deferred, item 89 can wait.
 
 The author of the review listed on 2026-12-22 what is left, and is opening the pull requests for it. We do not work on these items in parallel. Nothing on the list is urgent. Checked against `develop` at `e08ffe1`:
 
