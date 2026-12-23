@@ -16,6 +16,9 @@ if [[ ! -d $here/gtest-build ]]; then
 fi
 rm -rf "$work/src" && mkdir -p "$work/src"
 git -C "$root" archive "$ref" math/minuit2 math/mathcore/inc math/mathcore/src core/foundation/inc LICENSE LGPL2_1.txt | tar -xf - -C "$work/src"
+# git archive gives every file the date of its commit. Without this, a build directory that is used again for
+# another ref keeps objects that look newer than the new sources, and the tests run against the old library.
+find "$work/src" -type f -exec touch {} +
 cd "$work"
 cmake -S src/math/minuit2 -B build -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON -DCMAKE_CXX_FLAGS="$flags" >/dev/null
 cmake --build build --parallel 8 2>&1 | grep -E "error|warning: unused|Error" | head -20 || true

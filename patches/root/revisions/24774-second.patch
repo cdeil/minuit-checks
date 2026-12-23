@@ -1,0 +1,236 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index ab370ef831..6fec375b67 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -25,6 +25,7 @@
+ #include "Minuit2/MinosError.h"
+ #include "Minuit2/MnHesse.h"
+ #include "Minuit2/MinuitParameter.h"
++#include "Minuit2/MnMachinePrecision.h"
+ #include "Minuit2/MnPrint.h"
+ #include "Minuit2/VariableMetricMinimizer.h"
+ #include "Minuit2/SimplexMinimizer.h"
+@@ -81,6 +82,27 @@ int ControlPrintLevel()
+ void RestoreGlobalPrintLevel(int) {}
+ #endif
+ 
++namespace {
++
++// Gives the state the precision option for the duration of one operation of the minimizer, and the default
++// precision afterwards. Between the operations the state then always has the default: an option <= 0, which
++// leaves the choice to Minuit2, brings it back, and the setters of the variables do not convert a value next
++// to a limit with the precision of the last fit.
++class PrecisionGuard {
++public:
++   PrecisionGuard(MnUserParameterState &state, double precision) : fState(state)
++   {
++      if (precision > 0)
++         fState.SetPrecision(precision);
++   }
++   ~PrecisionGuard() { fState.SetPrecision(MnMachinePrecision().Eps()); }
++
++private:
++   MnUserParameterState &fState;
++};
++
++} // namespace
++
+ Minuit2Minimizer::Minuit2Minimizer(ROOT::Minuit2::EMinimizerType type) : fDim(0)
+ {
+    // Default constructor implementation depending on minimizer type
+@@ -510,9 +532,7 @@ bool Minuit2Minimizer::Minimize()
+    const int prev_level = (printLevel <= 0) ? TurnOffPrintInfoLevel() : -2;
+    const int prevGlobalLevel = MnPrint::SetGlobalLevel(printLevel);
+ 
+-   // set the precision if needed
+-   if (Precision() > 0)
+-      fState.SetPrecision(Precision());
++   const PrecisionGuard precisionGuard(fState, Precision());
+ 
+    // add extra options if needed
+    const ROOT::Math::IOptions *minuit2Opt = fOptions.ExtraOptions();
+@@ -959,9 +979,7 @@ int Minuit2Minimizer::RunMinosError(unsigned int i, double &errLow, double &errU
+    const int prev_level = (debugLevel <= 0) ? TurnOffPrintInfoLevel() : -2;
+    const int prevGlobalLevel = MnPrint::SetGlobalLevel(debugLevel);
+ 
+-   // set the precision if needed
+-   if (Precision() > 0)
+-      fState.SetPrecision(Precision());
++   const PrecisionGuard precisionGuard(fState, Precision());
+ 
+    ROOT::Minuit2::MnMinos minos(*fMinuitFCN, *fMinimum);
+ 
+@@ -1136,9 +1154,7 @@ bool Minuit2Minimizer::Scan(unsigned int ipar, unsigned int &nstep, double *x, d
+    const int prev_level = (PrintLevel() <= 0) ? TurnOffPrintInfoLevel() : -2;
+    const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel());
+ 
+-   // set the precision if needed
+-   if (Precision() > 0)
+-      fState.SetPrecision(Precision());
++   const PrecisionGuard precisionGuard(fState, Precision());
+ 
+    MnParameterScan scan(*fMinuitFCN, fState.Parameters());
+    double amin = scan.Fval(); // fcn value of the function before scan
+@@ -1203,9 +1219,7 @@ bool Minuit2Minimizer::Contour(unsigned int ipar, unsigned int jpar, unsigned in
+    const int prev_level = (PrintLevel() <= 1) ? TurnOffPrintInfoLevel() : -2;
+    const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel() - 1);
+ 
+-   // set the precision if needed
+-   if (Precision() > 0)
+-      fState.SetPrecision(Precision());
++   const PrecisionGuard precisionGuard(fState, Precision());
+ 
+    // eventually one should specify tolerance in contours
+    MnContours contour(*fMinuitFCN, *fMinimum, Strategy());
+@@ -1263,9 +1277,7 @@ bool Minuit2Minimizer::Hesse()
+    const int prev_level = (PrintLevel() <= 0) ? TurnOffPrintInfoLevel() : -2;
+    const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel());
+ 
+-   // set the precision if needed
+-   if (Precision() > 0)
+-      fState.SetPrecision(Precision());
++   const PrecisionGuard precisionGuard(fState, Precision());
+ 
+    ROOT::Minuit2::MnHesse hesse(customizedStrategy(Strategy(), fOptions));
+ 
+diff --git a/math/minuit2/src/MnUserParameterState.cxx b/math/minuit2/src/MnUserParameterState.cxx
+index 0d22da9527..7a0cc3814e 100644
+--- a/math/minuit2/src/MnUserParameterState.cxx
++++ b/math/minuit2/src/MnUserParameterState.cxx
+@@ -124,6 +124,10 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+       }
+    }
+ 
++   // Keep the precision set by the user. Only now: the loop above recomputes the internal values of the
++   // parameters with limits, and with a coarse precision that would move a value at a limit away from it.
++   fParameters.SetPrecision(trafo.Precision().Eps());
++
+    // need to be set afterwards because becore the ::Add method set fCovarianceValid to false
+    fCovarianceValid = st.Error().IsValid();
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 5934c73312..8f2694c997 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -7,6 +7,7 @@
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
++#include <Minuit2/MnSimplex.h>
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
+@@ -657,6 +658,113 @@ TEST(Minuit2, MinosAtExactLimit)
+    }
+ }
+ 
++// The precision set by the user must survive a fit, because MINOS, HESSE and
++// further calls of the same MnApplication start from the resulting state.
++TEST(Minuit2, KeepPrecisionAfterFit)
++{
++   using namespace ROOT::Minuit2;
++
++   const double eps = 1.e-10;
++   QuadraticFCNBase fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   state.Add("y", 1., 0.1, -2., 2.);
++   state.Add("z", 1., 0.1);
++   state.SetPrecision(eps);
++
++   MnMigrad migrad(fcn, state);
++   FunctionMinimum min = migrad();
++   ASSERT_TRUE(min.IsValid());
++   EXPECT_DOUBLE_EQ(min.UserState().Precision().Eps(), eps);
++   EXPECT_DOUBLE_EQ(migrad.State().Precision().Eps(), eps);
++
++   MnHesse{}(fcn, min);
++   EXPECT_DOUBLE_EQ(min.UserState().Precision().Eps(), eps);
++   struct NumericFCN : QuadraticFCNBase {
++      bool HasGradient() const override { return false; }
++   } numeric;
++   EXPECT_DOUBLE_EQ(MnHesse{}(numeric, state).Precision().Eps(), eps);
++
++   // the states that MINOS returns, and a state without a covariance
++   EXPECT_DOUBLE_EQ(MnMinos(fcn, min).Loval(0).State().Precision().Eps(), eps);
++   EXPECT_DOUBLE_EQ(MnSimplex(fcn, state)().UserState().Precision().Eps(), eps);
++}
++
++// The state of a fit stores the point where the fit ended, also at a two-sided
++// limit and with a coarse precision. HESSE on that state is computed there.
++TEST(Minuit2, KeepPointAtLimitWithCoarsePrecision)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Fcn : FCNBase {
++      double operator()(const std::vector<double> &p) const override
++      {
++         return (p[0] - 1) * (p[0] - 1) + (p[1] - 2) * (p[1] - 2);
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0.5, 0.1);
++   state.Add("y", 0.5, 0.1, 0., 1.); // the minimum is at y = 2, outside the limits
++   state.SetPrecision(1.e-7);
++
++   const FunctionMinimum min = MnMigrad(fcn, state)();
++   const MnUserParameterState hesse = MnHesse{}(fcn, min.UserState());
++   EXPECT_DOUBLE_EQ(hesse.Precision().Eps(), 1.e-7);
++   EXPECT_NEAR(hesse.Value("y"), min.UserState().Value("y"), 1.e-6);
++   EXPECT_NEAR(hesse.Fval(), min.Fval(), 1.e-6);
++}
++
++// The precision option of the minimizer applies while Minimize, Hesse, Minos, Contour or Scan run. In between the
++// state has the default precision: an option <= 0 means the default again, and the setters store a value next to
++// a limit as it is.
++TEST(Minuit2, MinimizerPrecisionBackToDefault)
++{
++   const double defaultPrecision = ROOT::Minuit2::MnMachinePrecision().Eps();
++
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   double precisionInCall = 0.;
++   ROOT::Math::Functor fcn(
++      [&](const double *x) {
++         precisionInCall = minimizer.State().Precision().Eps();
++         return x[0] * x[0] + 0.25 * x[1] * x[1];
++      },
++      2);
++   minimizer.SetFunction(fcn);
++   minimizer.SetLimitedVariable(0, "x", 5., 0.1, -10., 10.);
++   minimizer.SetVariable(1, "y", 1., 0.1);
++   auto expectPrecision = [&](double duringCall) {
++      EXPECT_DOUBLE_EQ(precisionInCall, duringCall);
++      EXPECT_DOUBLE_EQ(minimizer.State().Precision().Eps(), defaultPrecision);
++      precisionInCall = 0.;
++   };
++
++   minimizer.SetPrecision(1.e-7);
++   ASSERT_TRUE(minimizer.Minimize());
++   expectPrecision(1.e-7);
++
++   // With the precision 1e-7 this value would count as at the limit, and the next fit would start 0.1 below it.
++   minimizer.SetVariableValue(0, 9.9999);
++   EXPECT_NEAR(minimizer.State().Int2ext(0, minimizer.State().IntParameters()[0]), 9.9999, 1.e-8);
++
++   minimizer.SetPrecision(-1.);
++   ASSERT_TRUE(minimizer.Minimize());
++   expectPrecision(defaultPrecision);
++
++   // The other operations. Scan does not replace the state of the minimizer.
++   minimizer.SetPrecision(1.e-7);
++   unsigned int n = 8;
++   double x[8], y[8], low = 0., up = 0.;
++   minimizer.Hesse();
++   expectPrecision(1.e-7);
++   minimizer.GetMinosError(0, low, up);
++   expectPrecision(1.e-7);
++   minimizer.Contour(0, 1, n, x, y);
++   expectPrecision(1.e-7);
++   minimizer.Scan(0, n, x, y, -0.5, 0.5);
++   expectPrecision(1.e-7);
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

@@ -2,6 +2,8 @@
 
 **State of 2026-12-23.** The reviews of [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) ask for changes. The revisions were pushed on 2026-12-23 as `ea56a439aa2`, `dee78936a74`, `86d3a31deab` and `bc56ad93560`. The replies and the new descriptions were posted the same day, and the review is requested again.
 
+**After the push, a second pass found three more cases,** see [checked again](#checked-again-after-the-push). One needs code: a [second revision of #24774](#second-revision-of-24774-not-pushed) is committed locally as `19f3c401a3` and not pushed. The other two are sentences in the descriptions of #24775 and #24791 that are too narrow for fits with a Hessian from the user.
+
 Each patch is one commit on [ROOT d442362](https://github.com/root-project/root/tree/d442362c889/math/minuit2) and applies on its own. The four also apply together, and together with [ROOT #24707](https://github.com/root-project/root/pull/24707).
 
 | PR | Patch | What the revision changes |
@@ -67,6 +69,44 @@ With 1e-10 nothing gets worse (MINOS 2985 and 2991, contour 2966 and 2968). MINO
 
 In RooFit, MIGRAD, HESSE and MINOS in a row on a function where MIGRAD ends above the maximum EDM give MINOS errors on `master` and none with the revision.
 
+## Checked again after the push
+
+A second, independent pass over the four revisions on 2026-12-23 left probes and logs, and no report. Its mutation runs and macro outputs agree with the numbers above. Three cases are new. Each is reproduced here with a probe of its own, on macOS arm64.
+
+**#24774: a value set next to a limit after a fit, [setter_after_call.cxx](probes/setter_after_call.cxx).** The pushed revision keeps the precision in the state of `Minuit2Minimizer` between its operations. `SetVariableValue`, `SetLimitedVariable` and `ReleaseVariable` convert the value to internal coordinates with that precision. With 1e-7, a value closer to a limit than 0.016 % of the range is moved 1 % of the range away from it. The probe sets x = 0.99999 between the limits 0 and 1 after an operation that ran with the precision 1e-7, and prints where the next fit starts:
+
+| Value set after | Precision of the next fit | `master` | Pushed revision | Second revision |
+|---|---|---|---|---|
+| `Minimize` or `Hesse` | 1e-7 | 0.99999 | **0.98991** | 0.99999 |
+| `Minimize` or `Hesse` | default | 0.99999 | **0.98991** | 0.99999 |
+| `GetMinosError`, `Contour` or `Scan` | 1e-7 | **0.98991** | **0.98991** | 0.99999 |
+| `GetMinosError`, `Contour` or `Scan` | default | **0.98991**, and the fit runs with 1e-7 | **0.98991** | 0.99999 |
+
+The first two rows are a regression of the pushed revision: after `Minimize` and `Hesse`, `master` has the default precision in the state, because the state loses it there. It is the same with a value set exactly at the limit, with `SetLimitedVariable`, and with fix, set and release. The last two rows are wrong on `master` already: these three operations do not replace the state, so the precision stays in it. With the second revision all ten sequences after `Minimize` and `Hesse` print the same start, number of calls and result as `master`.
+
+With [ROOT #24707](https://github.com/root-project/root/pull/24707) the conversion no longer depends on the precision next to a limit. Instead the minimizer moves a start that is too close to a limit, with the precision of the fit that begins. A fit with 1e-7 then starts at 0.98991 whatever ran before. A fit with the default precision starts at 0.99999. With #24707 alone that still fails after `GetMinosError`, `Contour` and `Scan`; with the second revision as well it holds in all sequences.
+
+**#24791: a Hessian from the user, [analytical_hessian.cxx](probes/analytical_hessian.cxx).** [The table above](#what-the-probes-show) says that after MIGRAD at the call limit, `Hesse()` with the same limit is refused on `master` and with the revision. That holds for numerical derivatives, where HESSE needs function calls and has none left. With a Hessian from `SetHessianFunction`, HESSE needs no function call and succeeds. For the Rosenbrock function with analytical gradient and Hessian, and MIGRAD stopped after 50 or 80 calls, MINOS and the contour run on `master` and are refused with the revision. That is what the revision is for; its description names one case too few.
+
+**#24775: the same probe, all parameters fixed.** `MnHesse` on a state whose only parameter is fixed, with a Hessian from the user: `master` evaluates the function once, calls the Hessian once and reports `NFcn()` 0. The revision evaluates the function once, does not call the Hessian and reports `NFcn()` 1. Covariance status and EDM are the same. The description says that HESSE calls the function once less, which is right only without a Hessian from the user.
+
+## Second revision of #24774, not pushed
+
+[24774-second.patch](24774-second.patch) is one commit on the same base and replaces [24774.patch](24774.patch). Only `Minuit2Minimizer.cxx` and the test differ. A small guard object gives the state the precision option while `Minimize`, `Hesse`, `GetMinosError`, `Contour` or `Scan` run, and the default precision when they return. Between the operations the state always has the default. So an option of zero or less means the default again, and the setters store a value as they do after a fit on `master`.
+
+| Check | Result |
+|---|---|
+| Unit tests, release build | 24 pass |
+| Unit tests with assertions and the address sanitizer | 24 pass |
+| CTests of standalone Minuit2 | 14 of 14 |
+| Mutations, [mutations/24774-second.py](mutations/24774-second.py) | 11 of 11 caught, among them the logic of the pushed revision and each of the five operations without the guard |
+| The new test file on other sources | fails on `master`, on the pushed revision and on the version first submitted |
+| Together with the other three revisions | 27 unit tests and 14 CTests pass. With #24707 on top 30, with the two held-back candidates as well 32, also with assertions and the address sanitizer |
+| ROOT with RooFit, 719 tests, the four revisions | 718 pass, `testHistFactory` fails as on `master`. No test changes its result against the pushed revision |
+| clang-format on the changed lines | no change |
+
+The numbers of [minos_coarse.cxx](probes/minos_coarse.cxx) stay as they are: that probe uses `MnMigrad`, `MnMinos` and `MnContours` directly, and those sources are the same in both revisions.
+
 ## Reproduce
 
 The scripts expect a ROOT checkout in `~/code/oss/root` with the revisions as local branches, and write to `~/data/root/tasks/revisions`.
@@ -75,7 +115,7 @@ The scripts expect a ROOT checkout in `~/code/oss/root` with the revisions as lo
 ./standalone.sh keep-value-new-limits r24773
 ```
 
-builds standalone Minuit2 from that branch and runs its unit tests. `BUILD_TYPE=Debug SAN=1` adds assertions and the address sanitizer, `CTEST=1` runs the CTests.
+builds standalone Minuit2 from that branch and runs its unit tests. A build directory can be used again for another branch: the script marks all sources as new, because `git archive` gives them the date of their commit, and an older date would leave the old library in place. `BUILD_TYPE=Debug SAN=1` adds assertions and the address sanitizer, `CTEST=1` runs the CTests.
 
 ```bash
 python3 mutate.py ~/data/root/tasks/revisions/r24773-Release 'Minuit2.ChangeLimitsOfLimitedParameter' mutations/24773.py
