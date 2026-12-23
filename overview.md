@@ -1,15 +1,14 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 01:36 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 01:42 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
 1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **On hold: release 2.34.0**, until the open pull requests of the other maintainer are decided. Then update the changelog once ([#1257](https://github.com/scikit-hep/iminuit/issues/1257)) and correct the date if needed. [#1308](https://github.com/scikit-hep/iminuit/pull/1308) has the changelog, version and date. The failing `ty` check on `develop` is fixed with [#1355](https://github.com/scikit-hep/iminuit/pull/1355); [#1356](https://github.com/scikit-hep/iminuit/pull/1356) did the same and is closed. Prepared: branch `fetch-submodule` (the build fetches a missing submodule by itself).
+2. **Release 2.34.0 is ready on `develop`.** The changelog is complete up to [#1363](https://github.com/scikit-hep/iminuit/pull/1363), version and date (December 23, 2026) are set ([#1308](https://github.com/scikit-hep/iminuit/pull/1308)). What is left is to merge `develop` into `main`, which builds the wheels and uploads them to PyPI. The date has to be corrected if that happens on another day. macOS machines are still missing in CI, and the release needs them for its wheels. Prepared for afterwards: branch `fetch-submodule` (the build fetches a missing submodule by itself).
 3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
 4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
 5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-6. **Import sorting** is open as [#1363](https://github.com/scikit-hep/iminuit/pull/1363).
 
 ## Minuit2 pull requests in ROOT
 
@@ -55,11 +54,8 @@ Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminu
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1308](https://github.com/scikit-hep/iminuit/pull/1308) | Changelog, version 2.34.0 and date | Complete, no conflict | Merge last before the release |
 | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
-| [#1353](https://github.com/scikit-hep/iminuit/pull/1353), [#1354](https://github.com/scikit-hep/iminuit/pull/1354) | `print_level` per object; faster covariance | The requested fixes are in and work. Together: 1027 tests and all hooks pass | Merge first |
-| [#1363](https://github.com/scikit-hep/iminuit/pull/1363) | Import sorting with Ruff | 49 Python files compared: same imports and same code, only the order differs. 994 tests and all hooks pass. Conflicts with [#1353](https://github.com/scikit-hep/iminuit/pull/1353) in the two widget files | Merge after [#1353](https://github.com/scikit-hep/iminuit/pull/1353), once the conflict is resolved |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
 
 macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
