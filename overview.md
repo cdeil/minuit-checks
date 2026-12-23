@@ -1,64 +1,100 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 01:42 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-23, 11:55 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
-1. **[ROOT #24791](https://github.com/root-project/root/pull/24791): a ROOT maintainer asked for changes.** The request is right, a revision is prepared and tested, see [below](#changes-requested-for-root-24791).
-2. **Release 2.34.0 is ready on `develop`.** The changelog is complete up to [#1363](https://github.com/scikit-hep/iminuit/pull/1363), version and date (December 23, 2026) are set ([#1308](https://github.com/scikit-hep/iminuit/pull/1308)). What is left is to merge `develop` into `main`, which builds the wheels and uploads them to PyPI. The date has to be corrected if that happens on another day. macOS machines are still missing in CI, and the release needs them for its wheels. Prepared for afterwards: branch `fetch-submodule` (the build fetches a missing submodule by itself).
-3. **After the release:** [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer), then [#1328](https://github.com/scikit-hep/iminuit/pull/1328).
-4. **ROOT reviews.** Eight pull requests wait for a first review. [ROOT #24784](https://github.com/root-project/root/pull/24784) also waits for a maintainer to start its CI.
-5. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
+1. **Revise four ROOT pull requests.** [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) have reviews that ask for changes, see [below](#changes-requested-in-root). All four requests hold up when read against the code. The revision of [ROOT #24791](https://github.com/root-project/root/pull/24791) is prepared and tested, the other three are not started.
+2. **Correct the commit trailers in ROOT.** ROOT wants `Assisted-by: <tool>:<model>` and no `Co-authored-by` line for an AI. Three open branches have the wrong line. It can go with the revisions.
+3. **Close [#1257](https://github.com/scikit-hep/iminuit/issues/1257).** The release is out.
+4. **Update [#1261](https://github.com/scikit-hep/iminuit/pull/1261)** (Python 3.11 or newer): merge `develop`, add a changelog entry and shorten the description, see [below](#iminuit-pull-requests-3-open).
+5. **README images on PyPI.** Four images use paths relative to the repository and never show on PyPI. A small pull request with absolute addresses fixes it for the next release.
+6. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
+7. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 12 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
+8. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
+
+## Release 2.34.0
+
+Released on 2026-12-23, 05:05 UTC. Tag, `main` and `develop` are the same commit, `08f07d8`. The three workflows on `main` passed.
+
+| Check | Result |
+|---|---|
+| PyPI | 82 files: one source archive and 81 wheels for Python 3.10 to 3.15 |
+| Wheels, macOS arm64 | The test suite of the tag passes on Python 3.13 and 3.10: 1013 passed, 4 skipped |
+| Source archive | Builds on macOS arm64 with Python 3.12, 853 tests pass with only SciPy installed |
+| Contents | `py.typed` and the type information of the C++ module are in the wheel, the removed names are gone |
+| Documentation | [scikit-hep.org/iminuit](https://scikit-hep.org/iminuit/) shows 2.34.0 and its changelog |
+| conda-forge | The automatic update is open. One of its builds failed while downloading packages (a DNS error on the build machine), nothing in iminuit. It needs that one job to run again |
+| Zenodo | Not archived, and 2.33.0 is not either. The last record is 2.32.0 |
+
+**The description on PyPI shows as plain text.** This is not in iminuit. PyPI has not rendered reStructuredText descriptions of new uploads since 2026-12-07 ([pypi/warehouse#21102](https://github.com/pypi/warehouse/issues/21102)) and will render them later. The description is declared as `text/x-rst` and renders without warnings with readme-renderer 44 to 46 and docutils 0.21 to 0.23. pip 26.3.1, docutils 0.23.2, resample 1.10.4 and jacobi 1.0.0 look the same, and the page of 2.33.0 still renders.
+
+One thing on that page is ours: the logo, the two demo pictures and the benchmark plot use paths like `doc/_static/demo_output.png`. PyPI cannot resolve them, so on the page of 2.33.0 these four images are broken.
 
 ## Minuit2 pull requests in ROOT
 
-State of 2026-12-22, 21:45 CET. Nine are open. [ROOT #24791](https://github.com/root-project/root/pull/24791) has a review that asks for changes, the others have no review yet. The full ROOT test suite was not run locally for any of them.
+State of 2026-12-23, 11:55 CET. 12 are merged, 5 are open. The full ROOT test suite was not run locally for any of them.
 
-CI: [ROOT #24773](https://github.com/root-project/root/pull/24773) and [ROOT #24789](https://github.com/root-project/root/pull/24789) are green. [ROOT #24707](https://github.com/root-project/root/pull/24707), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24778](https://github.com/root-project/root/pull/24778) and [ROOT #24780](https://github.com/root-project/root/pull/24780) fail only in the four graphics tests on macOS 26 ARM that also fail elsewhere. [ROOT #24775](https://github.com/root-project/root/pull/24775) is still running, with one failure on the same machine whose cause I could not see. In [ROOT #24791](https://github.com/root-project/root/pull/24791) only `clang-tidy` fails, which checks nothing but `tree/ntuple`. CI of [ROOT #24784](https://github.com/root-project/root/pull/24784) has not started.
+| PR | What it fixes | State | Patch and notes here |
+|---|---|---|---|
+| [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | No review yet. Review requested on 2026-12-21. CI fails only in the four graphics tests on macOS that also fail elsewhere | [two-sided](patches/root/two-sided/). The current version is `0d1afb1c02`; the local branch `preserve-two-sided-limit-distances` is an older one, use `two-sided-rounding` |
+| [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | Changes requested | [state](patches/root/state/) |
+| [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | Changes requested | none, found through a workaround in iminuit |
+| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | Changes requested | none, found through a workaround in iminuit |
+| [ROOT #24791](https://github.com/root-project/root/pull/24791) | `MnHesse` turns a minimum that did not converge into a valid one | Changes requested, revision prepared | [review](minuit2-review/report.md#10-second-pass-validation-and-the-three-fixes), finding M1 |
 
-| PR | What it fixes | Patch and notes here |
-|---|---|---|
-| [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | [two-sided](patches/root/two-sided/). Reworked after the first CI run, review requested on 2026-12-21. The current version is `0d1afb1c02`; the local branch `preserve-two-sided-limit-distances` is an older one, use `two-sided-rounding`. |
-| [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | [state](patches/root/state/) |
-| [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | none, found through a workaround in iminuit |
-| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | none, found through a workaround in iminuit. The first CI run failed with `-Werror=dangling-else` in the new test, fixed with `a4f7502cf7`. Apple Clang did not show it, so compile new ROOT tests with GCC too |
-| [ROOT #24778](https://github.com/root-project/root/pull/24778) | `testCovariance` passes with a wrong covariance (test only) | [covariance](patches/root/covariance/) |
-| [ROOT #24780](https://github.com/root-project/root/pull/24780) | MIGRAD reports too few calls | [boundary](patches/root/boundary/) |
-| [ROOT #24784](https://github.com/root-project/root/pull/24784) | `Minuit2Minimizer::Hesse` ignores the current error definition. After a contour at another level, the errors are scaled by that level | [review](minuit2-review/report.md#4-new-defects), finding R1. iminuit does not use this class, RooFit does |
-| [ROOT #24789](https://github.com/root-project/root/pull/24789) | MINOS fails with RooFit's multi-process gradient (`Parallelize`): status 30 and a missing error for a plain Gaussian. Gradients in internal coordinates now get one entry per parameter. Only RooFit uses them, iminuit does not | [review](minuit2-review/report.md#10-second-pass-validation-and-the-three-fixes), finding M13. Tested in RooFit built from ROOT `master` on macOS arm64 and Linux x86-64 |
-| [ROOT #24791](https://github.com/root-project/root/pull/24791) | `MnHesse` turns a minimum that did not converge into a valid one: a fit stopped at the call limit or above the maximum EDM counts as valid after HESSE. It now keeps the status. iminuit has its own version of this step; `Minuit2Minimizer` and RooFit use the one in Minuit2 | [review](minuit2-review/report.md#10-second-pass-validation-and-the-three-fixes), finding M1. All tests of a minimal ROOT build with RooFit give the same result with and without it, on macOS arm64 and Linux x86-64 |
-
-- **Checked together.** With all nine open ones and the three additions merged, the standalone unit tests and CTests pass on macOS arm64. Earlier, with the nine that were open on 2026-12-21, RooFit's `testLikelihoodGradientJob` passed 100 of 100 tests on Linux x86-64.
+- **Merged on 2026-12-23:** [ROOT #24778](https://github.com/root-project/root/pull/24778) (`testCovariance` checks the covariance), [ROOT #24780](https://github.com/root-project/root/pull/24780) (MIGRAD counts the calls of the last line search), [ROOT #24784](https://github.com/root-project/root/pull/24784) (`Minuit2Minimizer::Hesse` uses the current error definition) and [ROOT #24789](https://github.com/root-project/root/pull/24789) (gradients in internal coordinates get one entry per parameter, which repairs MINOS with RooFit's parallel gradient).
+- **Merged before:** [ROOT #24612](https://github.com/root-project/root/pull/24612), [ROOT #24613](https://github.com/root-project/root/pull/24613), [ROOT #24614](https://github.com/root-project/root/pull/24614), [ROOT #24753](https://github.com/root-project/root/pull/24753) (MINOS at limits and in small units), [ROOT #24754](https://github.com/root-project/root/pull/24754) (HESSE step limits), [ROOT #24776](https://github.com/root-project/root/pull/24776) (state constructors with a covariance), [ROOT #24779](https://github.com/root-project/root/pull/24779) (initial covariance with a fixed parameter) and [ROOT #24781](https://github.com/root-project/root/pull/24781) (HESSE with a gradient but no Hessian).
+- **On the way into a release:** these eight are on ROOT's 6.42 patch branch since 2026-12-22 ([ROOT #24798](https://github.com/root-project/root/pull/24798), "for 6.42.04"). The last tag is 6.42.02. The four merged on 2026-12-23 are only in `master`.
+- **For iminuit:** the fixes arrive with the next update of the bundled Minuit2, which is from ROOT 6.42.00 and comes from the standalone Minuit2 repository. That needs a ROOT release and a tag there. The workarounds for #24773, #24774 and #24775 can go once those three are merged and released. [#1351](https://github.com/scikit-hep/iminuit/issues/1351) tracks this; it has no replies yet.
+- **Checked together** (on 2026-12-22, with the nine that were open then and the three additions): the standalone unit tests and CTests pass on macOS arm64.
 - **Held back:** the wrong EDM of a fit that returns its starting point. It breaks one RooFit test on master, but not together with #24707, so it waits for that merge. [Status and measurements](patches/root/edm/README.md#status-held-back).
 - **Not ready:** [contours](patches/root/contours/) (some clipped contours need more calls for nothing), [MIGRAD search](patches/root/boundary/strategy.md) and [HESSE steps](patches/root/hesse/) (both also lose good fits).
 - **Developed, held back:** three additions to the Minuit2 interface from the [review](minuit2-review/report.md#5-proposals-for-minuit2): a constructor that restores a `MnUserParameterState`, a `FunctionMinimum` built from a user state, and equality operators. [Patches and test results](patches/root/interface/). They wait for the bug fixes to be reviewed and for feedback in [#1351](https://github.com/scikit-hep/iminuit/issues/1351).
-- **Merged:** [ROOT #24612](https://github.com/root-project/root/pull/24612), [ROOT #24613](https://github.com/root-project/root/pull/24613), [ROOT #24614](https://github.com/root-project/root/pull/24614), [ROOT #24753](https://github.com/root-project/root/pull/24753) (MINOS at limits and in small units), [ROOT #24754](https://github.com/root-project/root/pull/24754) (HESSE step limits), [ROOT #24776](https://github.com/root-project/root/pull/24776) (state constructors with a covariance), [ROOT #24779](https://github.com/root-project/root/pull/24779) (initial covariance with a fixed parameter) and [ROOT #24781](https://github.com/root-project/root/pull/24781) (HESSE with a gradient but no Hessian).
-- None of them is in a ROOT release yet. They reach iminuit with the next update of the bundled Minuit2, which is from ROOT 6.42.00. Then the workarounds for #24773, #24774 and #24775 can go. [#1351](https://github.com/scikit-hep/iminuit/issues/1351) tracks this.
 
-### Changes requested for ROOT #24791
+### Changes requested in ROOT
 
-The review confirms the direction and the example, and finds a case that the pull request makes worse: if HESSE runs out of calls on a converged minimum, the flag stays, so a second HESSE that succeeds leaves the minimum invalid. Reproduced here. The same happens after a HESSE that gets an EDM of NaN, which the code suggested in the review does not cover: 9 of 36 probed cases. The revision, a second commit that is not pushed yet, handles both, tests them and adds the release note that was asked for. 718 of 719 tests of a ROOT build with RooFit pass on macOS arm64, `testHistFactory` fails as on `master`.
+Each review confirms the bug and the test, and names one case that the pull request makes worse than `master`. Read against the code, all four are right. For three of them the review gives the fix and a test for it. Nothing here was run yet, except for [ROOT #24791](https://github.com/root-project/root/pull/24791).
 
-Two points of the review matter for later:
+| PR | The case that gets worse | Requested fix | Other points |
+|---|---|---|---|
+| [ROOT #24773](https://github.com/root-project/root/pull/24773) | A start value of NaN with two-sided limits. `master` replaces it by a point inside the limits, the new `SetLimits` passes it on, because both comparisons are false for NaN. The fit then fails (status 3), in RooFit too | Write the second condition as `!(value < upper)`, as the one-sided functions do, and test NaN in all three functions | The two branches of `SetLimits` that move a value inside are not tested. One helper for the three functions would avoid such differences |
+| [ROOT #24774](https://github.com/root-project/root/pull/24774) | `Minuit2Minimizer` sets the precision only if the option is positive. The state now keeps the precision, so a minimizer that is reused cannot go back to the default | Set the precision in both cases, in five places of `Minuit2Minimizer`, with a test | Setting the precision before the limits moves the stored point of a fit that ended at a two-sided limit, if the precision is coarse (1 % of the range for 1e-7). Setting it after the loop avoids that. The description should say that HESSE, MINOS and contours now use the precision. Its code example does not compile. Two more expectations for the test |
+| [ROOT #24775](https://github.com/root-project/root/pull/24775) | "No covariance" is read as a failed HESSE in two more places: the weight correction after a weighted likelihood fit, and the status after Simplex or Scan with errors | Return what a release build returns today, an empty covariance marked as accurate and an EDM of 0. Then `Minuit2Minimizer::Hesse` needs no change. The test checks the covariance status and the Hessian | A fit at strategy 2 runs HESSE in the seed and reads out of bounds, too; one call in the test would cover it |
+| [ROOT #24791](https://github.com/root-project/root/pull/24791) | HESSE runs out of calls on a converged minimum. The flag stays, so a later HESSE that succeeds leaves the minimum invalid | Keep only the status that the minimizer set, and add a release note | See below |
+
+All four reviews ask for the commit trailer `Assisted-by: <tool>:<model>` in place of `Co-authored-by`.
+
+For [ROOT #24791](https://github.com/root-project/root/pull/24791), the case is reproduced here. The same happens after a HESSE that gets an EDM of NaN, which the code suggested in the review does not cover: 9 of 36 probed cases. The revision, a second commit that is not pushed yet, handles both, tests them and adds the release note. 718 of 719 tests of a ROOT build with RooFit pass on macOS arm64, `testHistFactory` fails as on `master`.
+
+Two points of that review matter for later:
 
 - iminuit cannot replace `update_fmin` with this overload before a `FunctionMinimum` knows its EDM goal. It also counts calls from zero and drops the call limit of MIGRAD if HESSE is fine.
 - The reviewer finds storing the EDM goal worthwhile. In 60,000 random fits, 12 % of the minima above the maximum EDM were within it after HESSE, and 3.4 % of the valid ones were above it.
+
+One finding in the review of [ROOT #24774](https://github.com/root-project/root/pull/24774) is a candidate for its own pull request: with a coarse precision, MIGRAD returns "Edm is limited by machine accuracy" and its caller then marks the same minimum as above the tolerance. With the fix, the minimizations inside MINOS get this too: in 2640 random fits with precision 1e-7, MINOS was valid in 2596 on `master` and in 1814 with the pull request.
 
 ## Review of the Minuit2 interface and of state handling
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 9 open
+## iminuit pull requests: 3 open
 
-Merged in the evening of 2026-12-22: [#1355](https://github.com/scikit-hep/iminuit/pull/1355) (absolute names in the lazy import lists), [#1216](https://github.com/scikit-hep/iminuit/pull/1216) (lazy imports on Python 3.15), [#1352](https://github.com/scikit-hep/iminuit/pull/1352) (a test tolerance that was tighter than the numerical reference), [#1331](https://github.com/scikit-hep/iminuit/pull/1331) (type information for the C++ module), [#1337](https://github.com/scikit-hep/iminuit/pull/1337) (simplifies four code paths), [#1340](https://github.com/scikit-hep/iminuit/pull/1340) (unpickling with public constructors), [#1345](https://github.com/scikit-hep/iminuit/pull/1345) (clear errors for undetected parameters), [#1346](https://github.com/scikit-hep/iminuit/pull/1346) (`MErrors` is a `dict`), [#1347](https://github.com/scikit-hep/iminuit/pull/1347) (return types), [#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349) and [#1350](https://github.com/scikit-hep/iminuit/pull/1350) (three fixes from the [review of state handling](minuit2-review/report.md)). Closed: [#1260](https://github.com/scikit-hep/iminuit/pull/1260), because the fix belongs in Minuit2.
+All others were merged or closed before the release. The merges of 2026-12-22 and 2026-12-23 are in the [changelog of 2.34.0](https://scikit-hep.org/iminuit/changelog.html).
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | No conflict. One macOS job never got a machine, one docs build has to run again | After the release |
-| [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | No conflict | After the release |
-| [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Deferred, conflicts with `develop` | After the release |
+| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | 23 commits behind `develop`, merges without conflict. Its CI results are old: one docs build failed and one macOS job was cancelled | See below |
+| [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Open | After #1261 |
+| [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Conflicts with `develop` | Its author has to update it |
 
-macOS machines were missing in CI for most of 2026-12-22. [#1331](https://github.com/scikit-hep/iminuit/pull/1331) was tested on a Mac instead, with Python 3.10, 3.13, 3.14 and 3.14t. Intel macOS and iOS were not tested.
+For [#1261](https://github.com/scikit-hep/iminuit/pull/1261), checked on 2026-12-23 against `develop` at `08f07d8`:
+
+- Merged with `develop`, four files differ: the two workflows, `pyproject.toml` and `version.py`. `ruff check` and `ruff format` pass on the result.
+- The released code passes its tests on Python 3.11 with the new row of the test matrix (NumPy 1.23.2, newest SciPy and matplotlib): 907 passed, 90 skipped.
+- With every extra at its new lowest version, one test fails: `test_import_without_warnings`. matplotlib 3.7.0 calls names that the newest pyparsing has deprecated. The import works, only the warning counts as an error in the test. CI does not run this combination.
+- To do: merge `develop` so that CI runs again, and add a changelog section for the next release that names Python 3.11 and the new lowest versions.
+- The description is partly out of date: Python 3.15 is already in the classifiers, the code for matplotlib before 3.5 went with [#1317](https://github.com/scikit-hep/iminuit/pull/1317), and the print level problem is fixed by [#1262](https://github.com/scikit-hep/iminuit/pull/1262) and [#1353](https://github.com/scikit-hep/iminuit/pull/1353).
 
 ## Review of five pull requests on 2026-12-23
 
@@ -114,9 +150,9 @@ The author of the review listed on 2026-12-22 what is left, and is opening the p
 
 Not on that list, but on [ours](ideas.md#what-is-left-checked-on-2026-12-22): contours at 8 sigma or more, limits lost with string annotations, `precision` in some paths, and `copy.copy(m)`.
 
-## iminuit issues: 9 open
+## iminuit issues: 8 open
 
-[#1351](https://github.com/scikit-hep/iminuit/issues/1351) is new: a reminder to update the bundled Minuit2 when the upstream fixes are in a ROOT release, with the places in iminuit that can then be simplified, and the place for feedback on the Minuit2 interface. [#1296](https://github.com/scikit-hep/iminuit/issues/1296) (licence header), [#1257](https://github.com/scikit-hep/iminuit/issues/1257) (release), [#1192](https://github.com/scikit-hep/iminuit/issues/1192) (review), [#1115](https://github.com/scikit-hep/iminuit/issues/1115) (custom integrator), [#1106](https://github.com/scikit-hep/iminuit/issues/1106) (huge limits), [#981](https://github.com/scikit-hep/iminuit/issues/981) (keyword-only), [#695](https://github.com/scikit-hep/iminuit/issues/695) (MCMC tutorial) and [#309](https://github.com/scikit-hep/iminuit/issues/309) (JOSS paper). Closed since 2026-12-20: [#1311](https://github.com/scikit-hep/iminuit/issues/1311), [#1297](https://github.com/scikit-hep/iminuit/issues/1297), [#1243](https://github.com/scikit-hep/iminuit/issues/1243), [#982](https://github.com/scikit-hep/iminuit/issues/982), [#718](https://github.com/scikit-hep/iminuit/issues/718), [#661](https://github.com/scikit-hep/iminuit/issues/661) and [#660](https://github.com/scikit-hep/iminuit/issues/660). The assessments are in the [older table](#issues-14-open).
+[#1257](https://github.com/scikit-hep/iminuit/issues/1257) (release) can be closed: 2.34.0 is out, and what is left of it lives in [#1261](https://github.com/scikit-hep/iminuit/pull/1261). [#1351](https://github.com/scikit-hep/iminuit/issues/1351) is the reminder to update the bundled Minuit2 when the upstream fixes are in a ROOT release; it has one update comment and no replies. The others: [#1296](https://github.com/scikit-hep/iminuit/issues/1296) (licence header), [#1115](https://github.com/scikit-hep/iminuit/issues/1115) (custom integrator), [#1106](https://github.com/scikit-hep/iminuit/issues/1106) (huge limits), [#981](https://github.com/scikit-hep/iminuit/issues/981) (keyword-only), [#695](https://github.com/scikit-hep/iminuit/issues/695) (MCMC tutorial) and [#309](https://github.com/scikit-hep/iminuit/issues/309) (JOSS paper). Closed since 2026-12-20: [#1311](https://github.com/scikit-hep/iminuit/issues/1311), [#1297](https://github.com/scikit-hep/iminuit/issues/1297), [#1243](https://github.com/scikit-hep/iminuit/issues/1243), [#1192](https://github.com/scikit-hep/iminuit/issues/1192), [#982](https://github.com/scikit-hep/iminuit/issues/982), [#718](https://github.com/scikit-hep/iminuit/issues/718), [#661](https://github.com/scikit-hep/iminuit/issues/661) and [#660](https://github.com/scikit-hep/iminuit/issues/660). The assessments are in the [older table](#issues-14-open).
 
 ## Release review on 2026-12-20
 
