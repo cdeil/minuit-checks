@@ -1,6 +1,6 @@
 # Revisions of four ROOT pull requests
 
-**State of 2026-12-23.** The reviews of [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) ask for changes. The revisions were pushed on 2026-12-23 as `ea56a439aa2`, `dee78936a74`, `86d3a31deab` and `bc56ad93560`. The replies to the reviews are not posted yet.
+**State of 2026-12-23.** The reviews of [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) ask for changes. The revisions were pushed on 2026-12-23 as `ea56a439aa2`, `dee78936a74`, `86d3a31deab` and `bc56ad93560`. The replies and the new descriptions were posted the same day, and the review is requested again.
 
 Each patch is one commit on [ROOT d442362](https://github.com/root-project/root/tree/d442362c889/math/minuit2) and applies on its own. The four also apply together, and together with [ROOT #24707](https://github.com/root-project/root/pull/24707).
 
