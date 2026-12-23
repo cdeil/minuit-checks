@@ -1,6 +1,6 @@
 # EDM goal in the `FunctionMinimum`
 
-**State of 2026-12-23.** Developed locally and held back: one commit on the revision of [ROOT #24791](https://github.com/root-project/root/pull/24791) (`bc56ad93560`). It can be sent after #24791 is merged. [edm-goal.patch](edm-goal.patch) is the diff against that revision: 24 lines added and 7 removed in headers and sources, plus the test and the release note.
+**State of 2026-12-23.** Developed locally and held back: one commit on the revision of [ROOT #24791](https://github.com/root-project/root/pull/24791) (`bc56ad93560`). It can be sent after #24791 is merged. [edm-goal.patch](edm-goal.patch) is the diff against that revision. It only adds lines: 19 in headers and sources, 84 for the test and one release note.
 
 ## The change
 
@@ -10,6 +10,7 @@ Since the revision of #24791, `MnHesse` on a `FunctionMinimum` keeps the status 
 - `VariableMetricBuilder` sets it in two lines, so that every minimum that it returns has it, also one that reached the call limit or never iterated.
 - `MnHesse` on a minimum with a goal applies the rule that MIGRAD uses after its own HESSE: an EDM of more than 10 times the goal is above the maximum EDM.
 - A call limit that the minimizer reached stays. A HESSE that fails has no new EDM, so the status stays. A minimum without a goal behaves as with #24791.
+- In `MnHesse` the new block returns before the line of #24791 that keeps the status. That line and its comment are untouched, and the patch does not call `FunctionMinimum::AddKeepingStatus`.
 
 | Builder | Stores a goal | Reason |
 |---|---|---|
@@ -38,6 +39,33 @@ Since the revision of #24791, `MnHesse` on a `FunctionMinimum` keeps the status 
 | MIGRAD above the maximum EDM, HESSE gets an EDM of NaN | invalid, above max EDM | invalid, above max EDM | invalid, above max EDM |
 | then HESSE works, EDM within | invalid, above max EDM | valid | valid |
 
+## If `AddKeepingStatus` is dropped
+
+The revision of #24791 adds `FunctionMinimum::AddKeepingStatus`. Its review may replace the method by six lines in `MnHesse` that read the status through `HasReachedCallLimit()` and `IsAboveMaxEdm()`. [without-method.patch](without-method.patch) turns the commit into that form. [sequences.cxx](sequences.cxx) prints what a minimum says in both forms:
+
+| Sequence | No goal, with the method | No goal, without the method | With the goal, both forms |
+|---|---|---|---|
+| MIGRAD at the call limit, HESSE | invalid, call limit | invalid, call limit | invalid, call limit |
+| then HESSE again | invalid, call limit | invalid, call limit | invalid, call limit |
+| MIGRAD converges, HESSE | valid | valid | valid |
+| MIGRAD above the maximum EDM, HESSE | invalid, above max EDM | invalid, above max EDM | valid |
+| MIGRAD converges, HESSE runs out of calls | invalid | invalid | invalid |
+| then HESSE succeeds | valid | valid | valid |
+| MIGRAD converges, HESSE gets an EDM of NaN | invalid, EDM is NaN | invalid, EDM is NaN | invalid, EDM is NaN |
+| then HESSE succeeds | valid | **invalid, above max EDM** | valid |
+| MIGRAD above the maximum EDM, HESSE gets an EDM of NaN | invalid, EDM is NaN | invalid, EDM is NaN | invalid, EDM is NaN |
+| then HESSE succeeds | invalid, above max EDM | invalid, above max EDM | valid |
+| MIGRAD ends with an EDM of NaN, HESSE | valid | **invalid, above max EDM** | valid |
+| MIGRAD at the call limit, HESSE runs out of calls | invalid, call limit | invalid, call limit | invalid, call limit |
+| then HESSE succeeds | invalid, call limit | invalid, call limit | invalid, call limit |
+| MIGRAD above the maximum EDM, HESSE runs out of calls | invalid, above max EDM | invalid, above max EDM | invalid, above max EDM |
+| then HESSE succeeds | invalid, above max EDM | invalid, above max EDM | valid |
+
+- **With a goal nothing changes.** A HESSE that succeeds judges its EDM anew, so an earlier EDM of NaN leaves no trace. The 15 states are the same in both forms.
+- **Without a goal** the two forms differ in the two states that the method was made for: an EDM of NaN stays as "above the maximum EDM". That is the known difference between the two forms of #24791, and this change does not add to it.
+- **The patch itself stays as it is.** A rebase of the commit onto #24791 without the method is clean if the comment above the call is kept, and gives exactly the form that is tested here. If that comment is rewritten too, there is one conflict of neighbouring lines in `MnHesse.cxx`, solved by keeping both sides.
+- **Tests on the form without the method:** the new test passes unchanged. Of the other 22, one fails, in the part of the test of #24791 that expects a valid minimum after an EDM of NaN. The 63,000 fits of the measurement below give the same output in both forms; no EDM of NaN occurs in them.
+
 ## Checks
 
 On macOS arm64, standalone Minuit2 built from the commit:
@@ -47,7 +75,8 @@ On macOS arm64, standalone Minuit2 built from the commit:
 | Unit tests, release build | 23 pass, 22 of the revision of #24791 and the new one |
 | Unit tests with assertions and the address sanitizer | 23 pass |
 | CTests | 14 of 14, also with assertions and the address sanitizer |
-| [Mutations](mutations.py) of the new lines that the tests catch | 17 of 17 |
+| [Mutations](mutations.py) of the new lines that the tests catch | 18 of 18 |
+| Trial merge with each of the 23 local branches that merge with the revision of #24791 | 22 clean, among them the candidate for the machine accuracy limit. The one conflict is with a branch that is already in `master` |
 | `clang-format` with the style of ROOT on the changed lines | no change |
 | Warnings of GCC 16 and Apple Clang in the changed files | none |
 | ROOT tests with RooFit | not run |
@@ -127,7 +156,7 @@ So iminuit could call the overload after this change: set the goal, pass the lim
 3. **Second HESSE on a minimum that MIGRAD has checked.** Keeping the status if the last state already has an accurate covariance would avoid 218 of the 2239 changes, of which 152 are wrong by the true distance. It is no longer the plain rule of MIGRAD, and differs from iminuit.
 4. **Call limit of MIGRAD.** Kept, as in the revision of #24791. 170 of the 279 minima at the call limit are in fact within the maximum EDM of the true minimum.
 5. **A goal that changes.** The stored goal does not follow `SetErrorDef()` or a new tolerance in `Minuit2Minimizer` between `Minimize()` and `Hesse()`.
-6. **The rule exists twice.** If MIGRAD's check after the loop changes, for example for the [machine accuracy limit](../revisions/README.md#what-the-probes-show), `MnHesse` has to follow.
+6. **The rule exists twice.** If MIGRAD's check after the loop changes, `MnHesse` has to follow. The local candidate for the [machine accuracy limit](../revisions/README.md#what-the-probes-show) (state of 2026-12-23) changes when MIGRAD continues after its HESSE and leaves that check as it is; a trial merge of the two is clean.
 7. **Default call limit of the overload.** It counts the calls of the minimizer (point 3 above). Not part of this change.
 
 ## Reproduce
@@ -151,4 +180,4 @@ B=~/data/root/tasks/revisions/edm-goal-Release
 c++ -std=c++17 -O2 -DMATHCORE_STANDALONE -DROOT_Math_VecTypes -I$B/src/math/minuit2/inc -I$B/src/math/mathcore/inc -I$B/src/core/foundation/inc fits.cxx $B/build/lib/libMinuit2.a $B/build/lib/libMinuit2Math.a -o fits
 ```
 
-builds the measurement, and [status.cxx](status.cxx) in the same way. `./fits 1500 0 > fits.txt` takes two seconds, `python3 fits.py fits.txt` prints the tables. A second argument of 1 gives MIGRAD a call limit of 20 to 200. With `-DNO_GOAL` the program builds against a Minuit2 without the goal; `fits.py` takes that output as second argument and compares.
+builds the measurement, and [status.cxx](status.cxx) and [sequences.cxx](sequences.cxx) in the same way. `./fits 1500 0 > fits.txt` takes two seconds, `python3 fits.py fits.txt` prints the tables. A second argument of 1 gives MIGRAD a call limit of 20 to 200. With `-DNO_GOAL` the program builds against a Minuit2 without the goal; `fits.py` takes that output as second argument and compares.

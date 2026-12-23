@@ -1,0 +1,36 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index 17ebcaaed2..1ebb01d8b8 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -70,13 +70,6 @@ public:
+       fPtr->fReachedCallLimit = status == MnReachedCallLimit;
+    }
+ 
+-   /// add a state that does not decide whether the minimization converged, and keep the status that the
+-   /// minimizer has set (for example add the result of Hesse, called by the user after Migrad)
+-   void AddKeepingStatus(const MinimumState &state)
+-   {
+-      Add(state, fPtr->fReachedCallLimit ? MnReachedCallLimit : fPtr->fAboveMaxEdm ? MnAboveMaxEdm : MnValid);
+-   }
+-
+    const MinimumSeed &Seed() const { return fPtr->fSeed; }
+    const std::vector<MinimumState> &States() const { return fPtr->fStates; }
+ 
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index 2f7bd9760e..a597a232cb 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -87,7 +87,12 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
+    }
+    // HESSE computes the errors at the current point, it does not improve the minimum. So a minimum that did not
+    // converge keeps its status. The goal for the EDM is not known here, so the new EDM cannot be judged.
+-   min.AddKeepingStatus(st);
++   FunctionMinimum::Status status = FunctionMinimum::MnValid;
++   if (min.HasReachedCallLimit())
++      status = FunctionMinimum::MnReachedCallLimit;
++   else if (min.IsAboveMaxEdm())
++      status = FunctionMinimum::MnAboveMaxEdm;
++   min.Add(st, status);
+ }
+ 
+ MinimumState MnHesse::operator()(const MnFcn &mfcn, const MinimumState &st, const MnUserTransformation &trafo,

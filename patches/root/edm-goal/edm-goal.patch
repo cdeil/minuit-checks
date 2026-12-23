@@ -1,14 +1,12 @@
 diff --git a/README/ReleaseNotes/v644/index.md b/README/ReleaseNotes/v644/index.md
-index 7dcd597049..89096f3930 100644
+index 7dcd597049..ce6102c8fc 100644
 --- a/README/ReleaseNotes/v644/index.md
 +++ b/README/ReleaseNotes/v644/index.md
-@@ -72,7 +72,8 @@ The new build option `forbid_downloads` is OFF by default. If enabled, the confi
- 
+@@ -73,6 +73,7 @@ The new build option `forbid_downloads` is OFF by default. If enabled, the confi
  ## Math
  
--* In Minuit2, HESSE no longer turns a minimum that did not converge into a valid one. `MnHesse` on a `FunctionMinimum`, and with it `Minuit2Minimizer::Hesse()`, used to reset the status, so MINOS and contours could run on a point that is not a minimum. This is visible for fits that end above the maximum EDM: MINOS and contours after HESSE are now refused. For example, `fitTo(..., Minos(true))` in RooFit then returns no MINOS errors. Run MIGRAD again to get a valid minimum.
-+* In Minuit2, HESSE no longer turns a minimum that did not converge into a valid one. `MnHesse` on a `FunctionMinimum`, and with it `Minuit2Minimizer::Hesse()`, used to reset the status, so MINOS and contours could run on a point that is not a minimum. This is visible for fits that end above the maximum EDM: MINOS and contours after HESSE are now refused, unless the EDM that HESSE computes is within the maximum (next item). For example, `fitTo(..., Minos(true))` in RooFit then returns no MINOS errors. Run MIGRAD again to get a valid minimum.
-+* In Minuit2, MIGRAD stores its goal for the EDM in the `FunctionMinimum` (new `EdmGoal()`), and HESSE on such a minimum judges the EDM that it computes like MIGRAD does after its own HESSE: more than 10 times the goal is above the maximum EDM. So after `MnHesse` on a `FunctionMinimum` or `Minuit2Minimizer::Hesse()`, a minimum that MIGRAD ended above the maximum EDM can be valid, and a minimum that MIGRAD called valid can be invalid. The second case occurs mostly with strategy 0, where MIGRAD does not check its result with HESSE. The same holds for the HESSE that `Minuit2Minimizer::Minimize()` runs if valid errors are requested: the fit then ends with status 3.
+ * In Minuit2, HESSE no longer turns a minimum that did not converge into a valid one. `MnHesse` on a `FunctionMinimum`, and with it `Minuit2Minimizer::Hesse()`, used to reset the status, so MINOS and contours could run on a point that is not a minimum. This is visible for fits that end above the maximum EDM: MINOS and contours after HESSE are now refused. For example, `fitTo(..., Minos(true))` in RooFit then returns no MINOS errors. Run MIGRAD again to get a valid minimum.
++* In Minuit2, MIGRAD stores its goal for the EDM in the `FunctionMinimum` (new `EdmGoal()`), and HESSE on such a minimum judges the EDM that it computes like MIGRAD does after its own HESSE: more than 10 times the goal is above the maximum EDM. So after `MnHesse` on a `FunctionMinimum` or `Minuit2Minimizer::Hesse()`, a minimum that MIGRAD ended above the maximum EDM is valid if the new EDM is within the maximum, and the item above applies only if it is not. A minimum that MIGRAD called valid becomes invalid if the new EDM is above the maximum. This occurs mostly with strategy 0, where MIGRAD does not check its result with HESSE. The same holds for the HESSE that `Minuit2Minimizer::Minimize()` runs if valid errors are requested: the fit then ends with status 3.
  
  ## RooFit
  
@@ -37,49 +35,37 @@ index e58c17d3bb..17ebcaaed2 100644
  
     std::shared_ptr<Data> fPtr;
 diff --git a/math/minuit2/inc/Minuit2/MnHesse.h b/math/minuit2/inc/Minuit2/MnHesse.h
-index 72546a22bd..d838d41699 100644
+index 72546a22bd..51aacb9576 100644
 --- a/math/minuit2/inc/Minuit2/MnHesse.h
 +++ b/math/minuit2/inc/Minuit2/MnHesse.h
-@@ -56,10 +56,13 @@ public:
-    /// API to use MnHesse after minimization when function minimum is avalilable, otherwise information on the last
-    /// state will be lost. (It would be needed to re-call the gradient and spend extra useless function calls) The
-    /// Function Minimum is updated (modified) by adding the Hesse results as last state of minimization.
--   /// A minimum that reached the call limit or is above the maximum EDM keeps that status: Hesse computes the
--   /// errors at the current point and cannot make such a minimum valid. If Hesse itself runs out of calls, the
--   /// minimum is invalid until a later Hesse succeeds. Until then, Error().HasReachedCallLimit() is true, while
--   /// FunctionMinimum::HasReachedCallLimit() only tells about the minimization.
-+   /// A minimum that reached the call limit keeps that status: Hesse computes the errors at the current point and
-+   /// does not improve the minimum. If the minimum knows the goal of the minimizer (FunctionMinimum::EdmGoal(),
-+   /// stored by Migrad), the EDM that Hesse computes is judged as in Migrad: above 10 times the goal the minimum
-+   /// is above the maximum EDM, otherwise it is not. Without the goal, a minimum above the maximum EDM keeps that
-+   /// status. If Hesse itself runs out of calls, the minimum is invalid until a later Hesse succeeds. Until then,
-+   /// Error().HasReachedCallLimit() is true, while FunctionMinimum::HasReachedCallLimit() only tells about the
-+   /// minimization.
+@@ -60,6 +60,9 @@ public:
+    /// errors at the current point and cannot make such a minimum valid. If Hesse itself runs out of calls, the
+    /// minimum is invalid until a later Hesse succeeds. Until then, Error().HasReachedCallLimit() is true, while
+    /// FunctionMinimum::HasReachedCallLimit() only tells about the minimization.
++   /// One exception: if the minimum knows the EDM goal of the minimizer (FunctionMinimum::EdmGoal(), stored by
++   /// Migrad) and has not reached the call limit, the EDM of a Hesse that succeeds decides, as in Migrad after its
++   /// own Hesse. Above 10 times the goal the minimum is above the maximum EDM, otherwise it is not.
     ///
     void operator()(const FCNBase &, FunctionMinimum &, unsigned int maxcalls = 0) const;
  
 diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
-index 119bab7bda..ba0f8b35e9 100644
+index 119bab7bda..2f7bd9760e 100644
 --- a/math/minuit2/src/MnHesse.cxx
 +++ b/math/minuit2/src/MnHesse.cxx
-@@ -78,9 +78,14 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
+@@ -78,6 +78,13 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
     // do not reset function calls and keep updating them
     MnFcn mfcn{fcn, min.UserState().Trafo(), min.NFcn()};
     MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(), maxcalls);
--   // HESSE computes the errors at the current point, it does not improve the minimum. So a minimum that did not
--   // converge keeps its status. The goal for the EDM is not known here, so the new EDM cannot be judged.
--   min.AddKeepingStatus(st);
-+   // HESSE computes the errors at the current point, it does not improve the minimum. So a call limit that the
-+   // minimizer reached stays. The new EDM is judged with the rule of MIGRAD after its own HESSE (see
-+   // VariableMetricBuilder), if the minimum knows the goal of the minimizer. Without a goal, or if HESSE failed and
-+   // has no new EDM, the minimum keeps its status.
-+   if (min.EdmGoal() > 0 && st.Error().IsValid() && !min.HasReachedCallLimit())
++   // If the minimum knows the EDM goal of the minimizer, the EDM that HESSE has computed is judged with the rule of
++   // MIGRAD after its own HESSE (see VariableMetricBuilder). The rest is left to the lines below: a minimum without
++   // a goal, a call limit that the minimizer reached, and a HESSE that failed and has no new EDM.
++   if (min.EdmGoal() > 0 && st.Error().IsValid() && !min.HasReachedCallLimit()) {
 +      min.Add(st, st.Edm() > 10 * min.EdmGoal() ? FunctionMinimum::MnAboveMaxEdm : FunctionMinimum::MnValid);
-+   else
-+      min.AddKeepingStatus(st);
- }
- 
- MinimumState MnHesse::operator()(const MnFcn &mfcn, const MinimumState &st, const MnUserTransformation &trafo,
++      return;
++   }
+    // HESSE computes the errors at the current point, it does not improve the minimum. So a minimum that did not
+    // converge keeps its status. The goal for the EDM is not known here, so the new EDM cannot be judged.
+    min.AddKeepingStatus(st);
 diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
 index 38c299756f..5d02347a00 100644
 --- a/math/minuit2/src/VariableMetricBuilder.cxx
@@ -102,19 +88,19 @@ index 38c299756f..5d02347a00 100644
        // if max function call reached exits
        if (min.HasReachedCallLimit()) {
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 6edb3d6c39..f758cb647a 100644
+index 6edb3d6c39..ce75fd9ed2 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -5,6 +5,7 @@
- #include <Minuit2/FCNBase.h>
- #include <Minuit2/MnHesse.h>
- #include <Minuit2/MnMigrad.h>
+@@ -11,6 +11,7 @@
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
+ #include <Minuit2/MnMinos.h>
 +#include <Minuit2/MnMinimize.h>
- #include <Minuit2/MnParameterTransformation.h>
- #include <Minuit2/MnScan.h>
- #include <Minuit2/MnUserParameters.h>
-@@ -401,6 +402,88 @@ TEST(Minuit2, HesseKeepsStatusOfMinimum)
-    }
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+ #include <Math/Functor.h>
+@@ -205,6 +206,89 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+    EXPECT_NEAR(fresh.Errors()[1], 4., 1.e-3);
  }
  
 +// MIGRAD stores the goal for the EDM in the minimum. HESSE on such a minimum judges its new EDM like MIGRAD does
@@ -171,6 +157,7 @@ index 6edb3d6c39..f758cb647a 100644
 +   // With a goal the EDM after HESSE decides, whatever MIGRAD has said about its own EDM.
 +   for (auto status : {FunctionMinimum::MnValid, FunctionMinimum::MnAboveMaxEdm}) {
 +      FunctionMinimum within = hesseAtStart(status, 0.21);
++      EXPECT_EQ(within.States().size(), 2u); // HESSE adds one state
 +      EXPECT_FALSE(within.IsAboveMaxEdm());
 +      EXPECT_TRUE(within.IsValid());
 +      FunctionMinimum above = hesseAtStart(status, 0.19);
@@ -199,6 +186,6 @@ index 6edb3d6c39..f758cb647a 100644
 +   EXPECT_TRUE(retried.IsValid());
 +}
 +
- // Least-squares fit of a simplified, piecewise binding-kinetics model with an
- // optional analytical Hessian. The model gradient and Hessian are exact. The
- // two rate parameters (ka, kd) have a physical lower limit of zero and are
+ class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {
+ 
+ public:
