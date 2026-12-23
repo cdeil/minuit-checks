@@ -1,0 +1,75 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..3d390a36fc 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -155,7 +155,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+-            if (edm >= machineLimit) {
++            // An edm below the machine limit ends the search. The check after the loop accepts it only up to
++            // 10 * edmval, so above that continue once from the result of Hesse instead of giving up here.
++            if (edm >= machineLimit || (ipass == 0 && edm > 10 * edmval)) {
+                iterate = true;
+ 
+                print.Info("Tolerance not sufficient, continue minimization; "
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 5934c73312..ef2c6ffc42 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -756,6 +756,55 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
+ }
+ 
++// MIGRAD must not stop the search at an EDM that it then rejects. With a coarse precision the machine limit
++// of the EDM is far above the tolerance, and HESSE finds an EDM between the two.
++TEST(Minuit2, MigradContinuesBelowMachineLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   // a curved valley with its minimum at (0, 0)
++   struct ValleyFCN : FCNBase {
++      double offset = 0.;
++      mutable unsigned int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double t = p[1] - p[0] * p[0];
++         return offset + p[0] * p[0] + 10. * t * t;
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   // One more pass from the result of HESSE converges.
++   {
++      fcn.offset = 100.;
++      MnUserParameterState state;
++      state.Add("x", -1., 0.1);
++      state.Add("y", -2., 0.1);
++      state.SetPrecision(1.e-7);
++
++      const FunctionMinimum min = MnMigrad(fcn, state)();
++      EXPECT_FALSE(min.IsAboveMaxEdm());
++      ASSERT_TRUE(min.IsValid());
++      EXPECT_NEAR(min.UserState().Value(0), 0., 0.05);
++      EXPECT_NEAR(min.UserState().Value(1), 0., 0.05);
++   }
++
++   // A fit that stays above the tolerance ends after that pass, long before the call limit.
++   {
++      fcn.offset = 1.e4;
++      fcn.calls = 0;
++      MnUserParameterState state;
++      state.Add("x", -1., 1.);
++      state.Add("y", 1., 1.);
++      state.SetPrecision(1.e-7);
++
++      const FunctionMinimum min = MnMigrad(fcn, state)(100000);
++      EXPECT_FALSE(min.HasReachedCallLimit());
++      EXPECT_LT(fcn.calls, 1000u);
++   }
++}
++
+ TEST(Minuit2, ScanCountsFunctionCalls)
+ {
+    using namespace ROOT::Minuit2;

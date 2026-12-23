@@ -1,0 +1,74 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..68f8d11a8d 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -34,6 +34,11 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    unsigned int npar = par.size();
+    unsigned int nfcn = 0;
+    const MnMachinePrecision &prec = fState.Precision();
++   // experiment: use a minimum that is only above the maximum EDM if its EDM is below the machine limit
++   auto usable = [&prec](const FunctionMinimum &min) {
++      return min.IsValid() || (min.State().IsValid() && !min.HasReachedCallLimit() &&
++                               min.Edm() < std::fabs(prec.Eps2() * min.Fval()));
++   };
+    // tolerance used when calling Migrad
+    double mgr_tlr = 0.5 * tlr; // to be consistent with F77 version (for default values of tlr which is 0.1)
+    // other olerance values are fixed at 0.01
+@@ -116,7 +121,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    }
+    if (min0.HasReachedCallLimit())
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossFcnLimit());
+-   if (!min0.IsValid())
++   if (!usable(min0))
+       return MnCross(fState, nfcn);
+    if (limset == true && min0.Fval() < aim)
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossParLimit());
+@@ -164,7 +169,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min1.IsValid()) {
++   if (!usable(min1)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -221,7 +226,7 @@ L300:
+             print.Debug("FCN call limit is reached: return");
+             return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+          }
+-         if (!min1.IsValid()){
++         if (!usable(min1)){
+             print.Debug("Migrad failed: return ");
+             return MnCross(fState, nfcn);
+          }
+@@ -300,7 +305,7 @@ L460:
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min2.IsValid()) {
++   if (!usable(min2)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -512,7 +517,7 @@ L500:
+          print.Debug("FCN call limit is reached: return");
+          return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+       }
+-      if (!min2.IsValid()) {
++      if (!usable(min2)) {
+          print.Debug("Migrad failed: return ");
+          return MnCross(fState, nfcn);
+       }
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..92deb278a2 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -155,7 +155,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+-            if (edm >= machineLimit) {
++            if (edm >= machineLimit || (edm > 10 * edmval && ipass == 0)) {
+                iterate = true;
+ 
+                print.Info("Tolerance not sufficient, continue minimization; "

@@ -1,0 +1,31 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f7..58c5c478bff 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -130,7 +130,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       edm = result.back().Edm();
+       // need to correct again for Dcovar: edm *= (1. + 3. * e.Dcovar()) ???
+ 
+-      if (min.Error().Dcovar() > strategy.HessianRecomputeThreshold()) {
++      if (min.Error().Dcovar() > strategy.HessianRecomputeThreshold() || (ipass == 0 && edm > 10 * edmval)) {
+ 
+          print.Debug("MnMigrad will verify convergence and Error matrix; dcov =", min.Error().Dcovar());
+ 
+@@ -155,7 +155,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+-            if (edm >= machineLimit) {
++            if (edm >= machineLimit || (edm > 10 * edmval && ipass == 0)) {
+                iterate = true;
+ 
+                print.Info("Tolerance not sufficient, continue minimization; "
+@@ -183,7 +183,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    const MinimumState &latest = result.back();
+ 
+    // check edm (add a factor of 10 in tolerance )
+-   if (edm > 10 * edmval) {
++   if (edm > 10 * edmval && edm >= std::fabs(seed.Precision().Eps2() * latest.Fval())) {
+       min.Add(latest, FunctionMinimum::MnAboveMaxEdm);
+       print.Warn("No convergence; Edm", edm, "is above tolerance", 10 * edmval);
+    } else if (latest.Error().HasReachedCallLimit()) {

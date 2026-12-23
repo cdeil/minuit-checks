@@ -1,0 +1,30 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..26ebe3046b 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -25,6 +25,7 @@
+ #include "Math/Util.h"
+ 
+ #include <cmath>
++#include <limits>
+ #include <cassert>
+ 
+ namespace ROOT {
+@@ -103,6 +104,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    int maxfcn_eff = maxfcn;
+    int ipass = 0;
+    bool iterate = false;
++   double edmHesse = std::numeric_limits<double>::infinity();
+ 
+    do {
+ 
+@@ -155,7 +157,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+-            if (edm >= machineLimit) {
++            if (edm >= machineLimit || (edm > 10 * edmval && edm < 0.5 * edmHesse)) {
++               edmHesse = edm;
+                iterate = true;
+ 
+                print.Info("Tolerance not sufficient, continue minimization; "

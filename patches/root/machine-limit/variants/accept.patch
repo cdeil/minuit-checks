@@ -1,0 +1,13 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f7..a4cde318a65 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -183,7 +183,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    const MinimumState &latest = result.back();
+ 
+    // check edm (add a factor of 10 in tolerance )
+-   if (edm > 10 * edmval) {
++   if (edm > 10 * edmval && edm >= std::fabs(seed.Precision().Eps2() * latest.Fval())) {
+       min.Add(latest, FunctionMinimum::MnAboveMaxEdm);
+       print.Warn("No convergence; Edm", edm, "is above tolerance", 10 * edmval);
+    } else if (latest.Error().HasReachedCallLimit()) {

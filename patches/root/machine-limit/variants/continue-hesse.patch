@@ -1,0 +1,22 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f7..871b24725c6 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -130,7 +130,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       edm = result.back().Edm();
+       // need to correct again for Dcovar: edm *= (1. + 3. * e.Dcovar()) ???
+ 
+-      if (min.Error().Dcovar() > strategy.HessianRecomputeThreshold()) {
++      if (min.Error().Dcovar() > strategy.HessianRecomputeThreshold() || (ipass == 0 && edm > 10 * edmval)) {
+ 
+          print.Debug("MnMigrad will verify convergence and Error matrix; dcov =", min.Error().Dcovar());
+ 
+@@ -155,7 +155,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+-            if (edm >= machineLimit) {
++            if (edm >= machineLimit || (edm > 10 * edmval && ipass == 0)) {
+                iterate = true;
+ 
+                print.Info("Tolerance not sufficient, continue minimization; "
