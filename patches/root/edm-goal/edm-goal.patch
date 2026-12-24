@@ -49,10 +49,10 @@ index 72546a22bd..51aacb9576 100644
     void operator()(const FCNBase &, FunctionMinimum &, unsigned int maxcalls = 0) const;
  
 diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
-index 119bab7bda..2f7bd9760e 100644
+index d4c9971019..c0d8de0fee 100644
 --- a/math/minuit2/src/MnHesse.cxx
 +++ b/math/minuit2/src/MnHesse.cxx
-@@ -78,6 +78,13 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
+@@ -83,6 +83,13 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
     // do not reset function calls and keep updating them
     MnFcn mfcn{fcn, min.UserState().Trafo(), min.NFcn()};
     MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(), maxcalls);
@@ -88,10 +88,10 @@ index 38c299756f..5d02347a00 100644
        // if max function call reached exits
        if (min.HasReachedCallLimit()) {
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 6edb3d6c39..ce75fd9ed2 100644
+index 4e1a72f5fd..e4fd5e2d9d 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -11,6 +11,7 @@
+@@ -14,6 +14,7 @@
  #include <Minuit2/MnUserParameterState.h>
  #include <Minuit2/MnUserTransformation.h>
  #include <Minuit2/MnMinos.h>
@@ -99,7 +99,7 @@ index 6edb3d6c39..ce75fd9ed2 100644
  #include <Minuit2/MinosError.h>
  #include <Minuit2/Minuit2Minimizer.h>
  #include <Math/Functor.h>
-@@ -205,6 +206,89 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+@@ -210,6 +211,89 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
     EXPECT_NEAR(fresh.Errors()[1], 4., 1.e-3);
  }
  

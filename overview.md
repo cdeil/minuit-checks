@@ -1,18 +1,19 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-23, 17:20 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-24, 13:30 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
-1. **Decide on a second revision of [ROOT #24774](https://github.com/root-project/root/pull/24774).** A second pass after the push found one regression in the pushed revision: a `Minuit2Minimizer` that is used again starts its next fit 1 % of the range away from a limit, if a value is set next to that limit after a fit with a coarse precision. The fix is committed locally and tested, also in ROOT with RooFit, and not pushed. The descriptions of #24775 and #24791 each have one sentence that is too narrow for fits with a Hessian from the user. [Cases, probes and results](patches/root/revisions/#checked-again-after-the-push).
-2. **Wait for the second review of the four ROOT revisions.** [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) are revised, tested and pushed (2026-12-23, 15:22 CET), each as one commit on `master`, with the commit trailer that ROOT asks for. [Patches, probes and results](patches/root/revisions/). The replies and the new descriptions were posted at 15:43 CET, and the review is requested again. The workflows of the new commits wait for a maintainer to approve them.
-3. **One decision in [ROOT #24791](https://github.com/root-project/root/pull/24791).** The revision adds a small method to `FunctionMinimum` instead of taking the code from the review, because that code keeps a NaN of HESSE on the minimum. [The table](patches/root/revisions/#what-the-probes-show) shows the difference.
-4. **[#1261](https://github.com/scikit-hep/iminuit/pull/1261) is merged** (2026-12-23, 16:19 CET). `develop` now needs Python 3.11 or newer, so [#1328](https://github.com/scikit-hep/iminuit/pull/1328) can go ahead, see [below](#iminuit-pull-requests-3-open).
-5. **README images on PyPI.** Four images use paths relative to the repository and never show on PyPI. A small pull request with absolute addresses fixes it for the next release.
-6. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
-7. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 12 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
-8. **After [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged:** send the held-back [EDM fix](patches/root/edm/README.md#status-held-back).
-9. **Two candidates for new ROOT pull requests are developed and held back,** both named in the reviews. [EDM goal](patches/root/edm-goal/): MIGRAD stores its goal in the `FunctionMinimum`, so that HESSE can judge its new EDM. It builds on [ROOT #24791](https://github.com/root-project/root/pull/24791) and waits for it. [MIGRAD at the machine limit](patches/root/migrad-machine-limit/): MIGRAD continues once where it now stops at the machine accuracy limit and then rejects the minimum. It does not bring back the MINOS results that [ROOT #24774](https://github.com/root-project/root/pull/24774) loses with a coarse precision, see below.
+1. **All 17 Minuit2 pull requests in ROOT are merged, none is open.** The last five were approved as pushed and merged on 2026-12-23 and 2026-12-24. [The list](#minuit2-pull-requests-in-root).
+2. **Send the follow-up that the review of [ROOT #24774](https://github.com/root-project/root/pull/24774) asks for: [MIGRAD at the machine limit](patches/root/migrad-machine-limit/).** The answer to the revision says that a pull request for it would be welcome. The branch is rebased onto today's `master` and passes its tests, also in a ROOT build with RooFit. What it does for MINOS is being measured again.
+3. **Send the follow-up offered in [ROOT #24791](https://github.com/root-project/root/pull/24791): [EDM goal](patches/root/edm-goal/).** Rebased onto today's `master` and tested again, now also in a ROOT build with RooFit. Ready, not submitted.
+4. **The held-back [EDM fix](patches/root/edm/README.md#status-unblocked-one-check-open) is unblocked** by the merge of [ROOT #24707](https://github.com/root-project/root/pull/24707). It is rebased and passes its tests. Open before it can go: the RooFit test on Linux x86-64 with today's `master`.
+5. **The second revision of [ROOT #24774](https://github.com/root-project/root/pull/24774) is dropped.** #24774 was merged as pushed, and with #24707 merged as well a reused minimizer starts where it should in 15 of the 16 probed sequences. [The one that is left](patches/root/revisions/#second-revision-of-24774-not-needed-any-more).
+6. **Post the reviews of seven new iminuit pull requests.** All pass locally, alone and together. One has two small changes in behaviour that its description does not list. [Results](#review-of-seven-pull-requests-on-2026-12-24).
+7. **Answer two new iminuit issues,** [#1372](https://github.com/scikit-hep/iminuit/issues/1372) and [#1373](https://github.com/scikit-hep/iminuit/issues/1373). Both are confirmed, one of them in part. [Results](#iminuit-issues-9-open).
+8. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 17 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
+9. **README images on PyPI.** Four images use paths relative to the repository and never show on PyPI. A small pull request with absolute addresses fixes it for the next release.
+10. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
 
 ## Release 2.34.0
 
@@ -34,30 +35,33 @@ One thing on that page is ours: the logo, the two demo pictures and the benchmar
 
 ## Minuit2 pull requests in ROOT
 
-State of 2026-12-23, 15:50 CET. 12 are merged, 5 are open. The four with requested changes are revised, pushed and answered. They were tested together in a ROOT build with RooFit, see [revisions](patches/root/revisions/).
+State of 2026-12-24, 13:30 CET. **All 17 are merged, none is open.** The last five were approved as they were pushed.
 
 | PR | What it fixes | State | Patch and notes here |
 |---|---|---|---|
-| [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | No review yet. Review requested on 2026-12-21. CI fails only in the four graphics tests on macOS that also fail elsewhere | [two-sided](patches/root/two-sided/). The current version is `0d1afb1c02`; the local branch `preserve-two-sided-limit-distances` is an older one, use `two-sided-rounding` |
-| [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | Revision pushed and answered on 2026-12-23, review requested again | [state](patches/root/state/) |
-| [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | Revision pushed and answered on 2026-12-23, review requested again. A [second revision](patches/root/revisions/#second-revision-of-24774-not-pushed) is ready locally and not pushed | none, found through a workaround in iminuit |
-| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | Revision pushed and answered on 2026-12-23, review requested again | none, found through a workaround in iminuit |
-| [ROOT #24791](https://github.com/root-project/root/pull/24791) | `MnHesse` turns a minimum that did not converge into a valid one | Revision pushed and answered on 2026-12-23, review requested again | [review](minuit2-review/report.md#10-second-pass-validation-and-the-three-fixes), finding M1 |
+| [ROOT #24707](https://github.com/root-project/root/pull/24707) | Small distances to two-sided limits get lost ([#1106](https://github.com/scikit-hep/iminuit/issues/1106)) | Merged on 2026-12-23 as `3218bb1` | [two-sided](patches/root/two-sided/) |
+| [ROOT #24773](https://github.com/root-project/root/pull/24773) | Setting new limits moves the start value | Merged on 2026-12-24 as `aeb9e49` | [state](patches/root/state/), [revision](patches/root/revisions/) |
+| [ROOT #24774](https://github.com/root-project/root/pull/24774) | The precision set by the user is lost after a fit | Merged on 2026-12-24 as `ba41f2b` | [revision](patches/root/revisions/) |
+| [ROOT #24775](https://github.com/root-project/root/pull/24775) | HESSE reads out of bounds without free parameters | Merged on 2026-12-24 as `b30156b` | [revision](patches/root/revisions/) |
+| [ROOT #24791](https://github.com/root-project/root/pull/24791) | `MnHesse` turns a minimum that did not converge into a valid one | Merged on 2026-12-24 as `f417ef4` | [revision](patches/root/revisions/), [review](minuit2-review/report.md#10-second-pass-validation-and-the-three-fixes), finding M1 |
 
-- **Checked again after the push, 2026-12-23:** three cases from a second, independent pass, each reproduced with a probe. #24774: the pushed revision keeps the precision in the state of `Minuit2Minimizer` between its operations, so the setters convert a value next to a limit with the precision of the last fit. The second revision gives the state the option only while an operation runs; where a reused minimizer starts is then as on `master` after `Minimize` and `Hesse`, and it also repairs the same fault that `master` has after `GetMinosError`, `Contour` and `Scan`. #24791: with a Hessian from the user, HESSE succeeds at the call limit without function calls, so MINOS and contours that ran on `master` are refused there too; the description names only the case of a raised limit. #24775: with a Hessian from the user the difference is not one function call less, but no call of the Hessian and `NFcn()` 1 instead of 0. [Details](patches/root/revisions/#checked-again-after-the-push).
+- **Checked on the new `master`** (`11a9e1b`, 2026-12-24): standalone Minuit2 on macOS arm64 passes its 30 unit tests and 14 CTests. In a ROOT build with RooFit 718 of 719 tests pass, and `testHistFactory` fails as before.
+- **The answer to the revision of #24774** takes up the note on MINOS with a coarse precision: a follow-up pull request for the contradiction in MIGRAD would be welcome. That is [MIGRAD at the machine limit](patches/root/migrad-machine-limit/).
+- **The second revision of #24774 is dropped.** It was never pushed, and #24707 does most of what it was for. [What is left](patches/root/revisions/#second-revision-of-24774-not-needed-any-more).
 - **Merged on 2026-12-23:** [ROOT #24778](https://github.com/root-project/root/pull/24778) (`testCovariance` checks the covariance), [ROOT #24780](https://github.com/root-project/root/pull/24780) (MIGRAD counts the calls of the last line search), [ROOT #24784](https://github.com/root-project/root/pull/24784) (`Minuit2Minimizer::Hesse` uses the current error definition) and [ROOT #24789](https://github.com/root-project/root/pull/24789) (gradients in internal coordinates get one entry per parameter, which repairs MINOS with RooFit's parallel gradient).
 - **Merged before:** [ROOT #24612](https://github.com/root-project/root/pull/24612), [ROOT #24613](https://github.com/root-project/root/pull/24613), [ROOT #24614](https://github.com/root-project/root/pull/24614), [ROOT #24753](https://github.com/root-project/root/pull/24753) (MINOS at limits and in small units), [ROOT #24754](https://github.com/root-project/root/pull/24754) (HESSE step limits), [ROOT #24776](https://github.com/root-project/root/pull/24776) (state constructors with a covariance), [ROOT #24779](https://github.com/root-project/root/pull/24779) (initial covariance with a fixed parameter) and [ROOT #24781](https://github.com/root-project/root/pull/24781) (HESSE with a gradient but no Hessian).
-- **On the way into a release:** these eight are on ROOT's 6.42 patch branch since 2026-12-22 ([ROOT #24798](https://github.com/root-project/root/pull/24798), "for 6.42.04"). The last tag is 6.42.02. The four merged on 2026-12-23 are only in `master`.
-- **For iminuit:** the fixes arrive with the next update of the bundled Minuit2, which is from ROOT 6.42.00 and comes from the standalone Minuit2 repository. That needs a ROOT release and a tag there. The workarounds for #24773, #24774 and #24775 can go once those three are merged and released. [#1351](https://github.com/scikit-hep/iminuit/issues/1351) tracks this; it has no replies yet.
-- **Checked together** (on 2026-12-22, with the nine that were open then and the three additions): the standalone unit tests and CTests pass on macOS arm64.
-- **Held back:** the wrong EDM of a fit that returns its starting point. It breaks one RooFit test on master, but not together with #24707, so it waits for that merge. [Status and measurements](patches/root/edm/README.md#status-held-back).
-- **Developed on 2026-12-23, held back: [EDM goal](patches/root/edm-goal/).** One commit on the revision of #24791 that only adds lines, 19 of them in headers and sources. MIGRAD stores its goal for the EDM in the `FunctionMinimum`, and `MnHesse` on such a minimum judges its EDM with the rule that MIGRAD uses after its own HESSE. A minimum without a goal behaves as with #24791, and the commit does not need the new method of #24791. In 31,500 fits followed by HESSE, 1681 of 29,997 valid minima become invalid and 558 of 1224 minima above the maximum EDM become valid. Most of the first group is strategy 0 on smooth functions, where 99 % are really not at the minimum. With noise or a kink the EDM of HESSE is less reliable, and many of the minima that become invalid there are in fact fine. Open design points are listed there. It waits for #24791.
-- **Developed on 2026-12-23, held back: [MIGRAD at the machine limit](patches/root/migrad-machine-limit/).** One commit on `master`, one condition. If the EDM after HESSE is below the machine limit but above what the last check accepts, MIGRAD continues once from the result of HESSE. In 216,000 random fits 660 become valid, none more than 0.5 errors from the true minimum, and every fit that is valid on `master` returns the same numbers. The obvious fix, to accept an EDM below the machine limit, is wrong: of the 2298 fits that it makes valid, 1558 are more than 0.3 errors away. **It does not repair what #24774 costs.** With a precision of 1e-7, MINOS is valid in 11,933 of 11,978 fits on `master`, in 11,654 with #24774 and in 11,660 with both. The minimizations inside MINOS run without HESSE, so nothing continues there. A variant that lets MINOS use such a minimum gives 11,995 and is not tested with large function values yet.
-- **Both candidates checked again on 2026-12-23,** in fresh builds of standalone Minuit2 on macOS arm64: each passes its unit tests and the 14 CTests, also with assertions and the address sanitizer, and the new test of the machine limit fails without its fix. Together with `master`, #24707 and the four revisions, 32 unit tests and 14 CTests pass. Not run: a ROOT build with RooFit.
+- **On the way into a release:** eight are on ROOT's 6.42 patch branch since 2026-12-22 ([ROOT #24798](https://github.com/root-project/root/pull/24798), "for 6.42.04"): the eight under "Merged before". The last tag is 6.42.02. The nine merged on 2026-12-23 and 2026-12-24 are only in `master`.
+- **For iminuit:** the fixes arrive with the next update of the bundled Minuit2, which is from ROOT 6.42.00 and comes from the standalone Minuit2 repository. That needs a ROOT release and a tag there. The workarounds for #24773, #24774 and #24775 can go with that update, and [#1106](https://github.com/scikit-hep/iminuit/issues/1106) can be closed then. [#1351](https://github.com/scikit-hep/iminuit/issues/1351) tracks this; it has no replies yet.
+- **Unblocked, one check open: the wrong EDM of a fit that returns its starting point.** It waited for #24707. The branch is rebased onto the new `master`: 31 unit tests and 14 CTests pass, also with assertions and the address sanitizer, and the ROOT build with RooFit gives the same 718 of 719. The RooFit test that failed with it fails only on Linux x86-64, and that run is not repeated yet. One side effect is new. [Status](patches/root/edm/README.md#status-unblocked-one-check-open).
+- **Ready, not submitted: [EDM goal](patches/root/edm-goal/).** One commit on `master` that only adds lines. MIGRAD stores its goal for the EDM in the `FunctionMinimum`, and `MnHesse` on such a minimum judges its EDM with the rule that MIGRAD uses after its own HESSE. Rebased on 2026-12-24 with the same diff. In 31,500 fits followed by HESSE, 1681 of 29,997 valid minima become invalid and 558 of 1224 minima above the maximum EDM become valid, the same numbers as before the rebase. With RooFit: 718 of 719, no test changes its result.
+- **Asked for, being measured: [MIGRAD at the machine limit](patches/root/migrad-machine-limit/).** One commit on `master`, one condition. If the EDM after HESSE is below the machine limit but above what the last check accepts, MIGRAD continues once from the result of HESSE. Rebased on 2026-12-24: 31 unit tests and 14 CTests pass, the unit tests also with assertions and the address sanitizer. In 216,000 random fits 660 become valid, none more than 0.5 errors from the true minimum, and every fit that is valid on `master` returns the same numbers. **It does not repair what #24774 costs MINOS with a coarse precision,** because the minimizations inside MINOS run without HESSE. Whether a second change for MINOS is safe with large function values is the open question, see there.
+- **The three together** merge without conflicts. In a ROOT build with RooFit the three together, and the machine limit alone, give 718 of 719 like `master`, and no test changes its result.
 - **Not ready:** [contours](patches/root/contours/) (some clipped contours need more calls for nothing), [MIGRAD search](patches/root/boundary/strategy.md) and [HESSE steps](patches/root/hesse/) (both also lose good fits).
 - **Developed, held back:** three additions to the Minuit2 interface from the [review](minuit2-review/report.md#5-proposals-for-minuit2): a constructor that restores a `MnUserParameterState`, a `FunctionMinimum` built from a user state, and equality operators. [Patches and test results](patches/root/interface/). They wait for the bug fixes to be reviewed and for feedback in [#1351](https://github.com/scikit-hep/iminuit/issues/1351).
 
 ### Changes requested in ROOT
+
+**Outcome:** all four revisions were approved and merged on 2026-12-24. What follows is the state before that.
 
 Each review confirms the bug and the test, and names one case that the pull request makes worse than `master`. Read against the code, all four are right. For three of them the review gives the fix and a test for it. All four are now revised and tested locally: [patches, probes and results](patches/root/revisions/).
 
@@ -83,16 +87,55 @@ One finding in the review of [ROOT #24774](https://github.com/root-project/root/
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 3 open
+## iminuit pull requests: 9 open
 
-All others were merged or closed before the release. The merges of 2026-12-22 and 2026-12-23 are in the [changelog of 2.34.0](https://scikit-hep.org/iminuit/changelog.html).
+State of 2026-12-24, 13:30 CET, `develop` at `a44b658`. Seven are new since 2026-12-23: six by the other maintainer and one by a new contributor. None has a review yet.
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1261](https://github.com/scikit-hep/iminuit/pull/1261) | Python 3.11 or newer | **Merged on 2026-12-23** as `8a68d4f`. Its review added one commit that uses `typing.Self` | Done |
-| [#1365](https://github.com/scikit-hep/iminuit/pull/1365) | Strict `zip` and redundant imports removed, possible with Python 3.11 | Opened on 2026-12-23 by another contributor, approved | Theirs to merge |
+| [#1366](https://github.com/scikit-hep/iminuit/pull/1366) | nox reads its Python versions from the classifiers | Open | Reviewed here, fine |
+| [#1367](https://github.com/scikit-hep/iminuit/pull/1367) | Seven docstring corrections | Open | Reviewed here, fine. The statistical term that it asks a maintainer to confirm is right |
+| [#1368](https://github.com/scikit-hep/iminuit/pull/1368) | Smaller internal helpers | Open | Reviewed here, fine |
+| [#1369](https://github.com/scikit-hep/iminuit/pull/1369) | Loops over the parameter state end without a C++ exception | Open | Reviewed here, fine. The gain is confirmed |
+| [#1370](https://github.com/scikit-hep/iminuit/pull/1370) | Wrapper classes in `Minuit.scipy` become closures | Open | Reviewed here, fine. Conflicts with #1371 in one line |
+| [#1371](https://github.com/scikit-hep/iminuit/pull/1371) | Structural pattern matching | Open | Reviewed here. Two corner cases change that are not listed, each has a one-line fix |
+| [#1374](https://github.com/scikit-hep/iminuit/pull/1374) | Boolean masks of the wrong length raise for a covariance matrix | Open, from a contributor | Reviewed here, fine |
 | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Open | Can go ahead, #1261 is merged |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Conflicts with `develop` | Its author has to update it |
+
+Merged since the release: [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer, `8a68d4f`) and [#1365](https://github.com/scikit-hep/iminuit/pull/1365) (strict `zip`, redundant imports removed, `a44b658`).
+
+## Review of seven pull requests on 2026-12-24
+
+Each one is 0 commits behind `develop` at `a44b658`. Every pull request was built and installed on its own, and the installed files were compared with its commit before the tests ran.
+
+| Check | Result |
+|---|---|
+| Tests on macOS arm64, Python 3.14 with all test dependencies | `develop` 1028 pass. Each pull request passes: 1028, and 1030 for #1370 and #1374, which add two tests each |
+| Tests on Python 3.11 with NumPy 1.23.2, SciPy and matplotlib | `develop` 909 pass, each pull request 909 or 911 |
+| All seven merged together | 1032 and 913 tests pass, and all pre-commit hooks pass |
+| Conflicts | Only #1370 with #1371, in one line of `Minuit.scipy`. All other pairs merge cleanly |
+
+**One CI job is red on all seven and says nothing about them.** `test (macos-latest, 3.11, numpy==1.23.2 scipy matplotlib)` never got a machine: the job has no steps and no runner, and is cancelled after 30 to 130 minutes. Other pull requests show the same since 2026-12-22. The second row of the table is that combination, run locally.
+
+| PR | Result |
+|---|---|
+| [#1366](https://github.com/scikit-hep/iminuit/pull/1366) | `nox -l` loads the new file, and nothing else refers to the removed `python_releases.py`. `maxtest` now uses the newest Python in the classifiers, not the newest on python.org |
+| [#1367](https://github.com/scikit-hep/iminuit/pull/1367) | All seven items are right, read against the code. `UnbinnedCost.covariance()` inverts the sum of outer products of the scores; no Hessian enters, so "sandwich estimator" was wrong and the new text is right |
+| [#1368](https://github.com/scikit-hep/iminuit/pull/1368) | The error definition and the print level are restored after an exception and after an interrupted MINOS. The context managers cost 0.33 µs more per use. `bar + 1` on a `ProgressBar` now raises; the class is not public and iminuit only uses `bar += 1`. The removed `catch_warnings()` blocks never had a filter |
+| [#1369](https://github.com/scikit-hep/iminuit/pull/1369) | A loop over the state: 28 µs to 0.3 µs. `Minuit.params`: 31 µs to 1.6 µs. `migrad()` on a simple function: 62 µs to 30 µs, with one fixed parameter 86 µs to 26 µs (best of 9, Python 3.14). The loop gives the same parameters as indexing, and the iterator stays valid after the state is gone |
+| [#1370](https://github.com/scikit-hep/iminuit/pull/1370) | 700 calls of `Minuit.scipy` give the same result as on `develop`: 5 sets of fixed parameters, positional and array calls, the default and 9 named methods, and gradient, Hessian, Hessian-vector product, nonlinear constraint, linear constraint and limits. 650 run and 50 raise the same error on both. The new test also passes on `develop`, it adds coverage |
+| [#1371](https://github.com/scikit-hep/iminuit/pull/1371) | Two corner cases change, see below. Everything else is the same in 37 probe calls, and indexing is not slower |
+| [#1374](https://github.com/scikit-hep/iminuit/pull/1374) | On `develop`, `cov[[True, False]]` of a 3x3 matrix returns the 1x1 block and a mask of four the 2x2 block. Both raise `IndexError` now, as for `values`. The two new tests fail on `develop`. A NumPy array as mask still takes another path and returns rows; that was so before |
+
+The two corner cases of [#1371](https://github.com/scikit-hep/iminuit/pull/1371):
+
+- **`LeastSquares.loss`.** `case "linear"` compares with `==` before the type is checked. `loss=np.array(["linear"])` is accepted now, where `develop` raises "loss must be str or LossFunction", and a longer array raises NumPy's error about the truth value of an array. `case str("linear"):` keeps the old behaviour.
+- **Limits from annotations.** The sequence pattern in `_get_limit` also matches a NumPy array, with NumPy 2.5.5 but not with 1.23.2. `Annotated[float, np.array([0.0, 1.0])]` sets limits with the new NumPy and none with the old one; on `develop` it sets none with both. `case Sequence() if not isinstance(c, (str, bytes)):` keeps the old behaviour.
+
+With both one-line changes on the branch, 1028 tests pass, ruff is clean and the 37 probe calls print what `develop` prints.
+
+## The earlier pull requests
 
 For [#1261](https://github.com/scikit-hep/iminuit/pull/1261), on `develop` at `08f07d8`:
 
@@ -155,7 +198,31 @@ The author of the review listed on 2026-12-22 what is left, and is opening the p
 
 Not on that list, but on [ours](ideas.md#what-is-left-checked-on-2026-12-22): contours at 8 sigma or more, limits lost with string annotations, `precision` in some paths, and `copy.copy(m)`.
 
-## iminuit issues: 7 open
+## iminuit issues: 9 open
+
+Two are new, opened on 2026-12-23 within seconds by the same reporter, each with a reproducer, a proposed fix and the offer of a pull request. Both are checked on `develop` at `a44b658`, macOS arm64, Python 3.14.
+
+**[#1372](https://github.com/scikit-hep/iminuit/issues/1372), `ExtendedUnbinnedNLL.fisher_information()` and `covariance()`: confirmed.** The pointwise scores of the extended likelihood subtract the gradient of the integral, divided by the number of events, from each score. Their sum is right, so the gradient is right. The sum of their outer products loses the term of the Poisson count.
+
+| Variance of the normalization, 1000 events | Value |
+|---|---|
+| HESSE | 999.94 |
+| `cost.covariance()` on `develop` | 9.9e11 |
+| With the scores of the proposed fix | 999.94 |
+
+Over 300 samples the fitted normalization has a variance of 1028. HESSE and the proposed scores estimate 1003 on average, `develop` 2.8e12 (median). The variances of the shape parameters are the same before and after, the proposed gradient is the one of `develop` written out, and `UnbinnedNLL` is not affected.
+
+**[#1373](https://github.com/scikit-hep/iminuit/issues/1373), `NormalConstraint` with one name for a vector: confirmed in part.**
+
+| `NormalConstraint("par", (1.0, 2.0), ...)` | Value | Gradient | Fit |
+|---|---|---|---|
+| 2D covariance | raises `ValueError` | raises `ValueError` | raises `ValueError` |
+| 1D errors | right | shape (1, 2) in place of (2,) | runs and is valid |
+| Two names, 2D covariance | right | right | |
+
+The report says that the fit with 1D errors fails inside Minuit2. Here it runs. The shape of the gradient is wrong as reported.
+
+The other seven:
 
 [#1257](https://github.com/scikit-hep/iminuit/issues/1257) (release) was closed on 2026-12-23: 2.34.0 is out, and what is left of it lives in [#1261](https://github.com/scikit-hep/iminuit/pull/1261). [#1351](https://github.com/scikit-hep/iminuit/issues/1351) is the reminder to update the bundled Minuit2 when the upstream fixes are in a ROOT release; it has one update comment and no replies. The others: [#1296](https://github.com/scikit-hep/iminuit/issues/1296) (licence header), [#1115](https://github.com/scikit-hep/iminuit/issues/1115) (custom integrator), [#1106](https://github.com/scikit-hep/iminuit/issues/1106) (huge limits), [#981](https://github.com/scikit-hep/iminuit/issues/981) (keyword-only), [#695](https://github.com/scikit-hep/iminuit/issues/695) (MCMC tutorial) and [#309](https://github.com/scikit-hep/iminuit/issues/309) (JOSS paper). Closed since 2026-12-20: [#1311](https://github.com/scikit-hep/iminuit/issues/1311), [#1297](https://github.com/scikit-hep/iminuit/issues/1297), [#1243](https://github.com/scikit-hep/iminuit/issues/1243), [#1192](https://github.com/scikit-hep/iminuit/issues/1192), [#982](https://github.com/scikit-hep/iminuit/issues/982), [#718](https://github.com/scikit-hep/iminuit/issues/718), [#661](https://github.com/scikit-hep/iminuit/issues/661) and [#660](https://github.com/scikit-hep/iminuit/issues/660). The assessments are in the [older table](#issues-14-open).
 

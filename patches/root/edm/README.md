@@ -8,9 +8,28 @@ One of [ROOT #24707](https://github.com/root-project/root/pull/24707)'s CI failu
 2. **[Try one more downhill search](retry.patch).** Only after the ordinary attempts have lowered the cost but still produced a finite negative EDM. Use the magnitude of the Newton step in the downhill direction, with the existing line search. With strategy 2 an initial HESSE may still recover the original seed. [Compare the regressions](../boundary/strategy.md) before considering this retry.
 3. **[Test convergence in RooFit](roofit.patch).** Replace the expected failure message in the two 1D comparisons with successful statuses, an estimate near the sample mean and errors near 0.01. Keep the existing comparisons and tolerances.
 
-## Status: held back
+## Status: unblocked, one check open
 
-State of 2026-12-22. **Not submitted. Send it after [ROOT #24707](https://github.com/root-project/root/pull/24707) is merged.** The first part of `seed.patch`, reusing the state of the seed, is right on its own. On today's ROOT master it makes one RooFit test fail, and with the current #24707 it does not.
+State of 2026-12-24. **Not submitted.** It waited for [ROOT #24707](https://github.com/root-project/root/pull/24707), which was merged on 2026-12-23. The local branch `edm-of-seed` in the ROOT clone is rebased onto `master` at `11a9e1b`, as one commit with the constructor change and the test `EdmWithoutFreeParameters`.
+
+| Check on macOS arm64 | Result |
+|---|---|
+| Standalone Minuit2, unit tests and CTests | 31 and 14 pass |
+| Unit tests with assertions and the address sanitizer | 31 pass |
+| The new test with the headers and library of `master` | fails: EDM 125 in place of 0 |
+| ROOT with RooFit, 719 tests | 718 pass, as with `master`. `testHistFactory` fails on both. No test changes its result |
+| **The RooFit test below on Linux x86-64, with today's `master`** | **not run yet.** It is the check that decides, and a Mac cannot replace it |
+
+**One side effect, found on 2026-12-24.** Without free parameters and with a function value of NaN, `master` calls the minimum invalid, only because the NaN sits in the EDM slot and an EDM of NaN counts as above the maximum EDM. With the fix the minimum is valid, with an EDM of 0 and a function value of NaN. The pull request has to say so, or keep such a minimum invalid with one more line and a second test.
+
+| Fit, strategies 0 to 2 | EDM on `master` | EDM with the fix | Valid |
+|---|---|---|---|
+| All parameters fixed, function value 125 | 125 | 0 | yes on both |
+| All parameters fixed, function value −41.75 | −41.75 | 0 | yes on both |
+| All parameters fixed, function value NaN | NaN | 0 | **no on `master`, yes with the fix** |
+| One free parameter, negative curvature, "Initial matrix not pos.def." (strategies 0 and 1) | −22.09, the function value | −19.09 | yes on both |
+
+### Why it waited
 
 `Gaussian1DAlsoWithLikelihoodJob/1workers_seed3_WithOffsetting` in `testLikelihoodGradientJob.cxx` compares the EDMs of two failed fits with an absolute tolerance of 10⁻⁵. Without the fix both contain the function value and agree. With it the real EDMs show up. All 100 tests of the file, Linux x86-64, RooFit from the ROOT 6.42.02 wheel, only Minuit2 rebuilt:
 
@@ -19,15 +38,15 @@ State of 2026-12-22. **Not submitted. Send it after [ROOT #24707](https://github
 | master + EDM fix | −26783.657742 and −26783.657806 | 1 fails |
 | master + EDM fix + the eight open pull requests other than #24707 | same | 1 fails |
 | master + EDM fix + older version of #24707 (`8f63cde5e7`) | same | 1 fails |
-| master + EDM fix + #24707 (`0d1afb1c02`) | equal | all pass |
+| master + EDM fix + #24707 (`0d1afb1c02`, the diff that was merged) | equal | all pass |
 | master + EDM fix + all nine open pull requests | equal | all pass |
 
-Both fits still fail in this test. They only fail in the same way now, so the result depends on rounding. **Repeat the check if #24707 changes before it is merged.**
+Both fits still fail in this test. They only fail in the same way now, so the result depends on rounding. The last row was measured with the first versions of #24773, #24774, #24775 and #24791; their revisions were merged since, so the run has to be repeated.
 
-- **Prepared.** The local branch `edm-of-seed` in the ROOT clone (`5ded10987c`, not pushed) has only the constructor change and the test `EdmWithoutFreeParameters`. The standalone tests pass, and it merges cleanly with all nine open pull requests. If the branch is gone, take the constructor part of [seed.patch](seed.patch). The branch leaves out the change of `IsAboveMaxEdm`, because that changes which fits count as valid.
-- **If #24707 is not merged as it is.** Either use a relative tolerance in this comparison (the difference is 2.4 × 10⁻⁹ relative; the RooFit maintainers have to agree), or first make both fits converge with [retry.patch](retry.patch) and [roofit.patch](roofit.patch), which changes the search.
+- **If the two EDMs differ again.** The same block of the test compares the function value, the estimate and its error with a relative tolerance, and only the EDM with an absolute one. A relative tolerance for the EDM is a one-line change (the difference was 2.4 × 10⁻⁹ relative); the RooFit maintainers have to agree. Or first make both fits converge with [retry.patch](retry.patch) and [roofit.patch](roofit.patch), which changes the search.
 - **Check on Linux x86-64.** On macOS arm64 all 100 tests pass even with the fix alone, so a pass on a Mac proves nothing here.
 - **Check which library is loaded.** Build `libMinuit2.so` against the wheel as in [roofit.sh](../two-sided/roofit.sh). With the RooFit libraries of the wheel, the test loaded the wheel's own Minuit2 in spite of `LD_LIBRARY_PATH`. Copying the new library over it in a throwaway container worked. Compare the file shown by `ldd` with the build.
+- **Not in the branch:** the change of `IsAboveMaxEdm` in [seed.patch](seed.patch), because that changes which fits count as valid.
 
 ## What happened in RooFit?
 

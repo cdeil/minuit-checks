@@ -1,6 +1,17 @@
 # EDM goal in the `FunctionMinimum`
 
-**State of 2026-12-23.** Developed locally and held back: one commit on the revision of [ROOT #24791](https://github.com/root-project/root/pull/24791) (`bc56ad93560`). It can be sent after #24791 is merged. [edm-goal.patch](edm-goal.patch) is the diff against that revision. It only adds lines: 19 in headers and sources, 84 for the test and one release note.
+**State of 2026-12-24.** Ready, not submitted. [ROOT #24791](https://github.com/root-project/root/pull/24791) is merged, and the change is now one commit on ROOT `master` at `11a9e1b`. [edm-goal.patch](edm-goal.patch) is the diff against `master`. It only adds lines: 19 in headers and sources, 84 for the test and one release note.
+
+Checked again after the rebase, on macOS arm64:
+
+| Check | Result |
+|---|---|
+| Standalone Minuit2, unit tests and CTests | 31 and 14 pass |
+| Unit tests with assertions and the address sanitizer | 31 pass |
+| Mutations, [mutations.py](mutations.py) | 18 of 18 caught |
+| 31,500 fits, HESSE on a minimum without a goal | the same as `master` in all 31,500 |
+| 31,500 fits, HESSE on a minimum with the goal | the same numbers as [below](#measurement), before the rebase |
+| ROOT with RooFit, 719 tests | 718 pass, as with `master`. `testHistFactory` fails on both. No test changes its result |
 
 ## The change
 
@@ -41,6 +52,8 @@ Since the revision of #24791, `MnHesse` on a `FunctionMinimum` keeps the status 
 
 ## If `AddKeepingStatus` is dropped
 
+**Not needed any more:** #24791 was merged with the method on 2026-12-24. The comparison stays for reference.
+
 The revision of #24791 adds `FunctionMinimum::AddKeepingStatus`. Its review may replace the method by six lines in `MnHesse` that read the status through `HasReachedCallLimit()` and `IsAboveMaxEdm()`. [without-method.patch](without-method.patch) turns the commit into that form. [sequences.cxx](sequences.cxx) prints what a minimum says in both forms:
 
 | Sequence | No goal, with the method | No goal, without the method | With the goal, both forms |
@@ -68,7 +81,7 @@ The revision of #24791 adds `FunctionMinimum::AddKeepingStatus`. Its review may 
 
 ## Checks
 
-On macOS arm64, standalone Minuit2 built from the commit:
+State of 2026-12-23, on the revision of #24791 before it was merged. The checks after the rebase are in the table at the top. On macOS arm64, standalone Minuit2 built from the commit:
 
 | Check | Result |
 |---|---|
@@ -79,7 +92,7 @@ On macOS arm64, standalone Minuit2 built from the commit:
 | Trial merge with each of the 23 local branches that merge with the revision of #24791 | 22 clean, among them the candidate for the machine accuracy limit. The one conflict is with a branch that is already in `master` |
 | `clang-format` with the style of ROOT on the changed lines | no change |
 | Warnings of GCC 16 and Apple Clang in the changed files | none |
-| ROOT tests with RooFit | not run |
+| ROOT tests with RooFit | not run then; run on 2026-12-24, see the top |
 
 With the sanitizer, the CTest `ExampleCMakeBuild` links only if the sanitizer flags are in `CXXFLAGS` and `LDFLAGS` of the environment, because it builds a project of its own.
 

@@ -1,8 +1,10 @@
 # Revisions of four ROOT pull requests
 
-**State of 2026-12-23.** The reviews of [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) ask for changes. The revisions were pushed on 2026-12-23 as `ea56a439aa2`, `dee78936a74`, `86d3a31deab` and `bc56ad93560`. The replies and the new descriptions were posted the same day, and the review is requested again.
+**State of 2026-12-24.** The reviews of [ROOT #24773](https://github.com/root-project/root/pull/24773), [ROOT #24774](https://github.com/root-project/root/pull/24774), [ROOT #24775](https://github.com/root-project/root/pull/24775) and [ROOT #24791](https://github.com/root-project/root/pull/24791) ask for changes. The revisions were pushed on 2026-12-23 as `ea56a439aa2`, `dee78936a74`, `86d3a31deab` and `bc56ad93560`. The replies and the new descriptions were posted the same day, and the review is requested again.
 
-**After the push, a second pass found three more cases,** see [checked again](#checked-again-after-the-push). One needs code: a [second revision of #24774](#second-revision-of-24774-not-pushed) is committed locally as `19f3c401a3` and not pushed. The other two are sentences in the descriptions of #24775 and #24791 that are too narrow for fits with a Hessian from the user.
+**Outcome, 2026-12-24:** all four were approved and merged as pushed, as `aeb9e49`, `ba41f2b`, `b30156b` and `f417ef4`. [ROOT #24707](https://github.com/root-project/root/pull/24707) was merged the day before.
+
+**After the push, a second pass found three more cases,** see [checked again](#checked-again-after-the-push). One led to a second revision of #24774. It was never pushed and is [not needed any more](#second-revision-of-24774-not-needed-any-more). The other two are sentences in the descriptions of #24775 and #24791 that are too narrow for fits with a Hessian from the user. The release note of #24791 in ROOT does not have that sentence.
 
 Each patch is one commit on [ROOT d442362](https://github.com/root-project/root/tree/d442362c889/math/minuit2) and applies on its own. The four also apply together, and together with [ROOT #24707](https://github.com/root-project/root/pull/24707).
 
@@ -90,7 +92,23 @@ With [ROOT #24707](https://github.com/root-project/root/pull/24707) the conversi
 
 **#24775: the same probe, all parameters fixed.** `MnHesse` on a state whose only parameter is fixed, with a Hessian from the user: `master` evaluates the function once, calls the Hessian once and reports `NFcn()` 0. The revision evaluates the function once, does not call the Hessian and reports `NFcn()` 1. Covariance status and EDM are the same. The description says that HESSE calls the function once less, which is right only without a Hessian from the user.
 
-## Second revision of #24774, not pushed
+## Second revision of #24774, not needed any more
+
+**State of 2026-12-24: dropped.** #24774 was merged as pushed, and #24707 was merged, too. With both, the conversion next to a limit no longer depends on the precision in the state. The minimizer moves a start that is too close to a limit, with the precision of the fit that begins. [setter_after_call.cxx](probes/setter_after_call.cxx) on `master` at `11a9e1b`:
+
+| Value set after | Precision of the next fit | `master` before the five merges | `master` now | Second revision alone |
+|---|---|---|---|---|
+| `Minimize` or `Hesse` | 1e-7 | 0.99999 | 0.98991 | 0.99999 |
+| `Minimize` or `Hesse` | default | 0.99999 | 0.99999 | 0.99999 |
+| `GetMinosError`, `Contour` or `Scan` | 1e-7 | 0.98991 | 0.98991 | 0.99999 |
+| `GetMinosError`, `Contour` or `Scan` | default | 0.98991, and the fit runs with 1e-7 | 0.99999 | 0.99999 |
+
+- A fit with a precision of 1e-7 starts at 0.98991 after every operation. That is the rule of #24707 and no longer depends on what ran before.
+- A fit with the default precision starts where the value was set, also after `GetMinosError`, `Contour` and `Scan`, where the old `master` was wrong.
+- **One sequence of the 16 is left.** A value set exactly at the limit (`SetVariableValue(1)`) after a fit with 1e-7, followed by a fit with the default precision, starts at 0.98991, where the old `master` started at 0.999999. The setter converts the value with the coarse precision that is still in the state. The fit needs 34 calls in place of 45 and ends at the same minimum within the tolerance.
+- The scan with a precision that was reset gives the numbers of the default precision, as intended.
+
+The revision below would repair that one sequence. It is not worth a pull request of its own. The patch stays here for reference.
 
 [24774-second.patch](24774-second.patch) is one commit on the same base and replaces [24774.patch](24774.patch). Only `Minuit2Minimizer.cxx` and the test differ. A small guard object gives the state the precision option while `Minimize`, `Hesse`, `GetMinosError`, `Contour` or `Scan` run, and the default precision when they return. Between the operations the state always has the default. So an option of zero or less means the default again, and the setters store a value as they do after a fit on `master`.
 
