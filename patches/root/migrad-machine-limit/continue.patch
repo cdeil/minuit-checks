@@ -14,10 +14,10 @@ index 38c299756f..3d390a36fc 100644
  
                 print.Info("Tolerance not sufficient, continue minimization; "
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 5934c73312..ef2c6ffc42 100644
+index 4e1a72f5fd..4c99901b3d 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -756,6 +756,55 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+@@ -1111,6 +1111,55 @@ TEST(Minuit2, MigradCountsLastLineSearch)
     EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
  }
  

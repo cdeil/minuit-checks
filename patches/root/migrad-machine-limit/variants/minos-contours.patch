@@ -1,0 +1,127 @@
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..4f28678a39 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -18,6 +18,8 @@
+ #include "Minuit2/ContoursError.h"
+ #include "Minuit2/MnPrint.h"
+ 
++#include <cmath>
++
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+@@ -84,6 +86,12 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    print.Debug("Minos error for p0:  ",ey.first,ey.second);
+ 
+    // if Minos is not at limits we can use migrad to find the other corresponding point coordinate
++   // experiment: the rule of MnFunctionCross for the four minimizations at the ends of the two intervals
++   const auto isUsable = [&](const FunctionMinimum &min) {
++      return min.IsValid() ||
++             (fMinimum.UserState().CovarianceStatus() == 3 && min.State().IsValid() && !min.HasReachedCallLimit() &&
++              min.Edm() < 0.01 * fFCN.Up() && min.Edm() < std::fabs(fMinimum.UserState().Precision().Eps2() * min.Fval()));
++   };
+    MnMigrad migrad0(fFCN, fMinimum.UserState(), fStrategy.NextLower());
+ 
+ // function cross for a single parameter - copy the state
+@@ -152,7 +160,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad0.State().SetValue(px, valx + ex.first);
+    FunctionMinimum exy_lo = migrad0();
+    nfcn += exy_lo.NFcn();
+-   if (!exy_lo.IsValid()) {
++   if (!isUsable(exy_lo)) {
+       print.Error("unable to find Lower y Value for x Parameter", px);
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+@@ -173,7 +181,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad0.State().Fix(px);
+    FunctionMinimum exy_up = migrad0();
+    nfcn += exy_up.NFcn();
+-   if (!exy_up.IsValid()) {
++   if (!isUsable(exy_up)) {
+       print.Error("unable to find Upper y Value for x Parameter", px);
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+@@ -196,7 +204,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad1.State().SetValue(py, valy + ey.first);
+    FunctionMinimum eyx_lo = migrad1();
+    nfcn += eyx_lo.NFcn();
+-   if (!eyx_lo.IsValid()) {
++   if (!isUsable(eyx_lo)) {
+       print.Error("unable to find Lower x Value for y Parameter", py);
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+@@ -216,7 +224,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad1.State().SetValue(py, valy + ey.second);
+    FunctionMinimum eyx_up = migrad1();
+    nfcn += eyx_up.NFcn();
+-   if (!eyx_up.IsValid()) {
++   if (!isUsable(eyx_up)) {
+       print.Error("unable to find Upper x Value for y Parameter", py);
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..baed9f8c1e 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -44,6 +44,15 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    // for finding the point :
+    double tlf = tlr * up;
+    double tla = tlr;
++   // MIGRAD cannot bring the EDM below the machine limit and returns such a minimum as above the maximum EDM.
++   // The minimum is good enough to find the crossing if that EDM is also below the tolerance on the function.
++   // This holds from a start with an accurate covariance only. From the approximate one of MIGRAD, the
++   // minimization in the other parameters can end on a ridge, with an EDM that is small and wrong.
++   const bool hasAccurateStart = fState.CovarianceStatus() == 3;
++   const auto isUsable = [&](const FunctionMinimum &min) {
++      return min.IsValid() || (hasAccurateStart && min.State().IsValid() && min.Edm() < tlf &&
++                               min.Edm() < std::fabs(prec.Eps2() * min.Fval()));
++   };
+    unsigned int maxitr = 30;
+    unsigned int ipt = 0;
+    double aminsv = fFval;
+@@ -116,7 +125,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    }
+    if (min0.HasReachedCallLimit())
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossFcnLimit());
+-   if (!min0.IsValid())
++   if (!isUsable(min0))
+       return MnCross(fState, nfcn);
+    if (limset == true && min0.Fval() < aim)
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossParLimit());
+@@ -164,7 +173,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min1.IsValid()) {
++   if (!isUsable(min1)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -221,7 +230,7 @@ L300:
+             print.Debug("FCN call limit is reached: return");
+             return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+          }
+-         if (!min1.IsValid()){
++         if (!isUsable(min1)) {
+             print.Debug("Migrad failed: return ");
+             return MnCross(fState, nfcn);
+          }
+@@ -300,7 +309,7 @@ L460:
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min2.IsValid()) {
++   if (!isUsable(min2)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -512,7 +521,7 @@ L500:
+          print.Debug("FCN call limit is reached: return");
+          return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+       }
+-      if (!min2.IsValid()) {
++      if (!isUsable(min2)) {
+          print.Debug("Migrad failed: return ");
+          return MnCross(fState, nfcn);
+       }

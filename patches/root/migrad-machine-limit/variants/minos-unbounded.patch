@@ -1,0 +1,65 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..86628d52fb 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -44,6 +44,15 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    // for finding the point :
+    double tlf = tlr * up;
+    double tla = tlr;
++   // MIGRAD cannot bring the EDM below the machine limit and returns such a minimum as above the maximum EDM.
++   // The minimum is good enough to find the crossing if that EDM is also below the tolerance on the function.
++   // This holds from a start with an accurate covariance only. From the approximate one of MIGRAD, the
++   // minimization in the other parameters can end on a ridge, with an EDM that is small and wrong.
++   const bool hasAccurateStart = true;
++   const auto isUsable = [&](const FunctionMinimum &min) {
++      return min.IsValid() || (hasAccurateStart && min.State().IsValid() && 
++                               min.Edm() < std::fabs(prec.Eps2() * min.Fval()));
++   };
+    unsigned int maxitr = 30;
+    unsigned int ipt = 0;
+    double aminsv = fFval;
+@@ -116,7 +125,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    }
+    if (min0.HasReachedCallLimit())
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossFcnLimit());
+-   if (!min0.IsValid())
++   if (!isUsable(min0))
+       return MnCross(fState, nfcn);
+    if (limset == true && min0.Fval() < aim)
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossParLimit());
+@@ -164,7 +173,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min1.IsValid()) {
++   if (!isUsable(min1)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -221,7 +230,7 @@ L300:
+             print.Debug("FCN call limit is reached: return");
+             return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+          }
+-         if (!min1.IsValid()){
++         if (!isUsable(min1)) {
+             print.Debug("Migrad failed: return ");
+             return MnCross(fState, nfcn);
+          }
+@@ -300,7 +309,7 @@ L460:
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min2.IsValid()) {
++   if (!isUsable(min2)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -512,7 +521,7 @@ L500:
+          print.Debug("FCN call limit is reached: return");
+          return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+       }
+-      if (!min2.IsValid()) {
++      if (!isUsable(min2)) {
+          print.Debug("Migrad failed: return ");
+          return MnCross(fState, nfcn);
+       }

@@ -1,0 +1,154 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..baed9f8c1e 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -44,6 +44,15 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    // for finding the point :
+    double tlf = tlr * up;
+    double tla = tlr;
++   // MIGRAD cannot bring the EDM below the machine limit and returns such a minimum as above the maximum EDM.
++   // The minimum is good enough to find the crossing if that EDM is also below the tolerance on the function.
++   // This holds from a start with an accurate covariance only. From the approximate one of MIGRAD, the
++   // minimization in the other parameters can end on a ridge, with an EDM that is small and wrong.
++   const bool hasAccurateStart = fState.CovarianceStatus() == 3;
++   const auto isUsable = [&](const FunctionMinimum &min) {
++      return min.IsValid() || (hasAccurateStart && min.State().IsValid() && min.Edm() < tlf &&
++                               min.Edm() < std::fabs(prec.Eps2() * min.Fval()));
++   };
+    unsigned int maxitr = 30;
+    unsigned int ipt = 0;
+    double aminsv = fFval;
+@@ -116,7 +125,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    }
+    if (min0.HasReachedCallLimit())
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossFcnLimit());
+-   if (!min0.IsValid())
++   if (!isUsable(min0))
+       return MnCross(fState, nfcn);
+    if (limset == true && min0.Fval() < aim)
+       return MnCross(min0.UserState(), nfcn, MnCross::CrossParLimit());
+@@ -164,7 +173,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min1.IsValid()) {
++   if (!isUsable(min1)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -221,7 +230,7 @@ L300:
+             print.Debug("FCN call limit is reached: return");
+             return MnCross(min1.UserState(), nfcn, MnCross::CrossFcnLimit());
+          }
+-         if (!min1.IsValid()){
++         if (!isUsable(min1)) {
+             print.Debug("Migrad failed: return ");
+             return MnCross(fState, nfcn);
+          }
+@@ -300,7 +309,7 @@ L460:
+       print.Debug("FCN call limit is reached: return");
+       return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+    }
+-   if (!min2.IsValid()) {
++   if (!isUsable(min2)) {
+       print.Debug("Migrad failed: return ");
+       return MnCross(fState, nfcn);
+    }
+@@ -512,7 +521,7 @@ L500:
+          print.Debug("FCN call limit is reached: return");
+          return MnCross(min2.UserState(), nfcn, MnCross::CrossFcnLimit());
+       }
+-      if (!min2.IsValid()) {
++      if (!isUsable(min2)) {
+          print.Debug("Migrad failed: return ");
+          return MnCross(fState, nfcn);
+       }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4c99901b3d..072ffe32da 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -876,6 +876,84 @@ TEST(Minuit2, MinimizerPrecisionBackToDefault)
+    EXPECT_DOUBLE_EQ(minimizer.State().Precision().Eps(), ROOT::Minuit2::MnMachinePrecision().Eps());
+ }
+ 
++// With a coarse precision MIGRAD stops at the machine limit of the EDM, above its tolerance. MINOS uses such a
++// minimum if its EDM is below the tolerance of MINOS on the function value and the fit has an accurate covariance.
++TEST(Minuit2, MinosBelowMachineLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   // A curved valley with its minimum at (0, 0). The interval of x is [-1 / sqrt(a), 1 / sqrt(a)]. The interval
++   // of y is [-1 / sqrt(c), 1 / a + a / (4 c)], with its lower end at x = 0 and its upper end in the two arms.
++   struct ValleyFCN : FCNBase {
++      double offset = 0.;
++      double a = 1.;
++      double c = 1.;
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double t = p[1] - p[0] * p[0];
++         return offset + a * p[0] * p[0] + c * t * t;
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   const auto fit = [&fcn](double x, double y, double error = 0.1, unsigned int strategy = 1) {
++      MnUserParameterState state;
++      state.Add("x", x, error);
++      state.Add("y", y, error);
++      state.SetPrecision(1.e-7);
++      return MnMigrad(fcn, state, MnStrategy(strategy))();
++   };
++
++   {
++      fcn.offset = 100.;
++      fcn.c = 2.;
++      const FunctionMinimum min = fit(-1., -1.);
++      ASSERT_TRUE(min.IsValid());
++      const MinosError error = MnMinos(fcn, min).Minos(1);
++      ASSERT_TRUE(error.IsValid());
++      EXPECT_NEAR(min.UserState().Value(1) + error.Lower(), -std::sqrt(0.5), 0.01);
++      EXPECT_NEAR(min.UserState().Value(1) + error.Upper(), 1.125, 0.01);
++   }
++
++   // Here the lower end takes more minimizations, and a later one of them ends at the machine limit as well.
++   {
++      fcn.offset = 1.e5;
++      fcn.a = 2.;
++      fcn.c = 10.;
++      const FunctionMinimum min = fit(-1., 3., 0.5);
++      ASSERT_TRUE(min.IsValid());
++      const MinosError error = MnMinos(fcn, min).Minos(0);
++      ASSERT_TRUE(error.IsValid());
++      EXPECT_NEAR(min.UserState().Value(0) + error.Lower(), -std::sqrt(0.5), 0.01);
++      EXPECT_NEAR(min.UserState().Value(0) + error.Upper(), std::sqrt(0.5), 0.01);
++   }
++
++   // Here MIGRAD stops on its way into an arm, with an EDM above the tolerance of MINOS. That is no crossing.
++   {
++      fcn.offset = 1000.;
++      fcn.a = 5.;
++      fcn.c = 100.;
++      const FunctionMinimum min = fit(3., 2.);
++      ASSERT_TRUE(min.IsValid());
++      const MinosError error = MnMinos(fcn, min).Minos(1);
++      if (error.UpperValid())
++         EXPECT_NEAR(min.UserState().Value(1) + error.Upper(), 0.2125, 0.02);
++   }
++
++   // After a fit without HESSE the minimization inside MINOS stays on the ridge between the two arms, with an EDM
++   // that is below the tolerance of MINOS and wrong. That is no crossing either.
++   {
++      fcn.offset = 1000.;
++      fcn.a = 1.;
++      fcn.c = 1.;
++      const FunctionMinimum min = fit(-2., 1., 0.1, 0);
++      ASSERT_TRUE(min.IsValid());
++      const MinosError error = MnMinos(fcn, min).Minos(1);
++      if (error.UpperValid())
++         EXPECT_NEAR(min.UserState().Value(1) + error.Upper(), 1.25, 0.05);
++   }
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;
