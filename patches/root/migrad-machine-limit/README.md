@@ -277,7 +277,9 @@ The mutations that survive:
 
 The MINOS test needs `continue.patch`: one of its fits is only valid with it.
 
-Not checked: a ROOT build with RooFit. Linux and x86. Fits with limits, and MINOS in fits with more than 4 parameters. The accuracy of contours in fits with more than 2 parameters, where only their number is counted.
+Checked afterwards, apart from the measurements above: in a ROOT build with RooFit on macOS arm64, each of the two states gives 718 of 719 tests like `master` (`testHistFactory` fails on all three), and no test changes its result. `run.sh` in a fresh folder gives the same rows for every table here, and all 350767 MINOS results that are valid with **continue** are identical with the rule, fit by fit.
+
+Not checked: Linux and x86. Fits with limits, and MINOS in fits with more than 4 parameters. The accuracy of contours in fits with more than 2 parameters, where only their number is counted.
 
 ## Reproduce
 
