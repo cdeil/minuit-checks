@@ -68,7 +68,7 @@ For the review of Minuit2 the useful questions to each port are:
 
 1. **Interface and state.** What does a fit return, and can a caller tell from the result alone what happened: which start was used, why it stopped, how accurate the covariance is? How is a fit continued or repeated?
 2. **Messages.** How do warnings reach the caller: printed text, a log object, fields of the result?
-3. **Deviations on purpose.** Where did the author knowingly not follow the C++ code, and why? The fidelity audit of NativeMinuit.jl and the verification notes of minuit2-rs list such places; each is a candidate defect in Minuit2.
+3. **Deviations on purpose.** Where did the author knowingly not follow the C++ code, and why? The fidelity audit of NativeMinuit.jl lists such places; each is a candidate defect in Minuit2.
 4. **Numerics.** The same fits in each engine: the sequence of function calls, the limit transformations, the numerical derivatives and step sizes, the EDM and the stopping rules, the update of the covariance, the correction to a positive-definite matrix, failures of MINOS and contours, and the call counts.
 5. **Age.** Ports that branched at different times show when a behaviour entered Minuit2 or left it.
 
