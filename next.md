@@ -55,7 +55,7 @@ Candidates for our own small pull requests, each reproduced on `develop`:
 | MINOS with a precision, fallback | Only if ROOT does not solve it in time | [8 lines](patches/audit-2026-12-30/iminuit-minos-precision-mitigation.patch) |
 | Small bugs | Contour level at 8 sigma; `copy.copy(m)` shares its views; limits lost with string annotations; `UnbinnedNLL` warns since 2.34.0 where it was silent | no branches yet |
 | Housekeeping | `CITATION.cff` cites an old DOI; Zenodo ends at 2.32.0; README images on PyPI | |
-| Is mypy still needed? | ty and pyrefly are in the hooks. `mypy.stubtest` is a separate use and stays. With the stubs of NumPy 2.6, mypy found four errors, pyrefly two and ty one, and two of mypy's were found by neither of the others | to be measured before a pull request |
+| mypy stays | Decided on 2026-12-31. ty and pyrefly are in the hooks too, but with the stubs of NumPy 2.6 mypy found four errors, pyrefly two and ty one, and two of mypy's were found by neither of the others. `mypy.stubtest` also checks the stub of the C++ module | nothing to do |
 | A numerical cross-check of `cost.py` | Outside contributors found six defects there in one week | gradients, extreme scales, masks, weights, negative weights |
 
 Two local branches in the iminuit clone hold larger experiments. Their diffs are saved here as well:

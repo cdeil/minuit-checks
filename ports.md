@@ -64,12 +64,12 @@ Outside GitHub: Fminuit, a MATLAB interface, and C-MINUIT, a C translation of th
 
 No rewrite in JavaScript, Swift, R, C#, MATLAB or Haskell was found; those languages have wrappers only.
 
-For the review of Minuit2 the useful questions to each port are:
+Three questions go to every port and wrapper:
 
-1. **Interface and state.** What does a fit return, and can a caller tell from the result alone what happened: which start was used, why it stopped, how accurate the covariance is? How is a fit continued or repeated?
-2. **Messages.** How do warnings reach the caller: printed text, a log object, fields of the result?
-3. **Deviations on purpose.** Where did the author knowingly not follow the C++ code, and why? The fidelity audit of NativeMinuit.jl lists such places; each is a candidate defect in Minuit2.
-4. **Numerics.** The same fits in each engine: the sequence of function calls, the limit transformations, the numerical derivatives and step sizes, the EDM and the stopping rules, the update of the covariance, the correction to a positive-definite matrix, failures of MINOS and contours, and the call counts.
-5. **Age.** Ports that branched at different times show when a behaviour entered Minuit2 or left it.
+1. **Does it tell the caller more?** Minuit2 changes things without a trace: it moves a start value near a limit, and a failed contour returns no points and only prints a line. Does the other implementation record when a value was shifted, why a fit stopped, or what went wrong, as fields of the result, as a log, or as messages? Each such place is a candidate for a status field or a message in Minuit2, and for iminuit to show it.
+2. **Does it have numerical tricks?** Places where its author knowingly left the C++ behaviour, as with the transformations between internal and external parameters here: the limit transformations, derivative steps, the stopping rules and the EDM, the covariance update, the correction to a positive-definite matrix, the line search, MINOS and contours. The fidelity audit of NativeMinuit.jl lists its deviations; each is a candidate defect or improvement in Minuit2. Ports that branched at different times also show when a behaviour entered Minuit2 or left it.
+3. **Does it offer something on top that iminuit lacks?** High-level features around the minimizer: the Julia port names bootstrap, MCMC, profile bands, automatic differentiation and threaded gradients; the C# wrapper names composite cost functions and cancellation of a running fit. Which of these would be a real addition to iminuit, and how large would it be?
+
+Where it is cheap, the same fits should run in each engine and the call sequences and results be compared.
 
 Licenses matter for reading and comparing only in one way: code from the GPL projects must not be copied into a patch for ROOT, which is LGPL.
