@@ -32,20 +32,17 @@ Deliberately not now, because each loses good fits or returns wrong results as v
 
 ## iminuit
 
-State of 2026-12-31, 00:30 CET, `develop` at `f0bc3d3`.
+State of 2026-12-31, 01:00 CET, `develop` at `27c13b6`.
 
 | What | State |
 |---|---|
-| Merged on 2026-12-30 and in the night after | #1366 to #1371, #1374 to #1378, and #1382, which repairs CI for NumPy 2.6. Twelve in all |
-| Our open pull requests | #1381 (license headers, closes #1296) and #1380 (no upload to Coveralls), both green and waiting for a review. #1328 (draft, benchmarks) |
-| #1379 (`Template` near the Poisson limit) | `develop` merged in and a fix pushed on 2026-12-31, see below. The tests and the coverage job pass, approval prepared. Its squash title needs `fix:` |
+| Merged on 2026-12-30 and in the night after | #1366 to #1371, #1374 to #1379, #1381 and #1382. Fourteen in all |
+| Our open pull requests | #1380 (no upload to Coveralls), green, waits for a review. #1328 (draft, benchmarks against RooFit): 50 commits behind `develop` and in conflict with it; to be rebased, re-run and finished |
 | #1260 (warning for a moved start value) | Needs changes from its author and a decision on the rule: warn only for moves larger than the step; coverage job; rebase |
 | #1272 (keyword-only cost functions) | Conflicts with `develop`, waits for its author |
 | Comment prepared, not posted | #1351: 17 merged, 8 on the patch branch; correct the two items that the trial showed to be wrong |
 
 **A re-run does not pick up a fix on `develop`.** GitHub tests a pull request on a merge commit of its head with the base, and a re-run uses the merge commit of the first run. Checked on [#1381](https://github.com/scikit-hep/iminuit/pull/1381): the re-run after the merge of [#1382](https://github.com/scikit-hep/iminuit/pull/1382) checked out the merge with the old `develop` and failed in the same four tests. A branch needs a new commit: `develop` merged in, a rebase, or the "Update branch" button. Here `develop` was merged into the four approved branches, and each result passes the tests locally with NumPy 2.5.5 and 2.6.0 before the push.
-
-**[#1379](https://github.com/scikit-hep/iminuit/pull/1379), fixed by a commit of ours on its branch.** Its own fix is right, but two things were wrong. `test_Template_with_model_2D` fails when numba is installed, because the fit in that test starts the template yield at 1 and can end in a side minimum; it starts at 1000 now. And a data bin below `-mu**2 / mu_var` gave NaN, because the new penalty took a plain logarithm of a value that is then zero or negative. The first idea from the review, `log_or_zero`, keeps the cost finite but changes it: 0 where `develop` gives 11.09 in the example. The pushed commit keeps the values of `develop` in that region (2000 random bins with negative counts agree to 3e-13) and writes the penalty as `2 k (beta - 1 - log(beta))` without the series of the pull request. Against an 80-digit reference the error is the same with and without the series, about 3e-13 for `mu**2 / mu_var` from 1 to 1e30. With the commit 1045 tests pass with numba and 927 with NumPy 2.6.0, the eight new tests of the pull request still fail on `develop`, and the 2D test passes.
 
 Candidates for our own small pull requests, each reproduced on `develop`:
 
@@ -58,6 +55,8 @@ Candidates for our own small pull requests, each reproduced on `develop`:
 | MINOS with a precision, fallback | Only if ROOT does not solve it in time | [8 lines](patches/audit-2026-12-30/iminuit-minos-precision-mitigation.patch) |
 | Small bugs | Contour level at 8 sigma; `copy.copy(m)` shares its views; limits lost with string annotations; `UnbinnedNLL` warns since 2.34.0 where it was silent | no branches yet |
 | Housekeeping | `CITATION.cff` cites an old DOI; Zenodo ends at 2.32.0; README images on PyPI | |
+| Is mypy still needed? | ty and pyrefly are in the hooks. `mypy.stubtest` is a separate use and stays. With the stubs of NumPy 2.6, mypy found four errors, pyrefly two and ty one, and two of mypy's were found by neither of the others | to be measured before a pull request |
+| A numerical cross-check of `cost.py` | Outside contributors found six defects there in one week | gradients, extreme scales, masks, weights, negative weights |
 
 Two local branches in the iminuit clone hold larger experiments. Their diffs are saved here as well:
 
@@ -66,7 +65,7 @@ Two local branches in the iminuit clone hold larger experiments. Their diffs are
 
 ## Suggested order
 
-1. Merge #1379 once its last CI jobs are green; get #1380 and #1381 reviewed.
+1. Finish #1328; get #1380 reviewed.
 2. Post the change requests for #1379 and #1260, with the answer on warnings from C++.
 3. Fix the `mncontour` regression of 2.34.0.
 4. ROOT: send `edm-machine-limit` alone, then `edm-goal`.
