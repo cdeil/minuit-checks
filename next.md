@@ -36,10 +36,9 @@ State of 2026-12-31, 00:30 CET, `develop` at `f0bc3d3`.
 
 | What | State |
 |---|---|
-| Merged on 2026-12-30 | #1366, #1367, #1368, #1369, #1370, #1374, #1375, and #1382, which repairs CI for NumPy 2.6 |
-| Approved, brought up to date with `develop`, CI running or green | #1371, #1376, #1377, #1378. To merge |
+| Merged on 2026-12-30 and in the night after | #1366 to #1371, #1374 to #1378, and #1382, which repairs CI for NumPy 2.6. Twelve in all |
 | Our open pull requests | #1381 (license headers, closes #1296) and #1380 (no upload to Coveralls), both green and waiting for a review. #1328 (draft, benchmarks) |
-| #1379 (`Template` near the Poisson limit) | `develop` merged in and a fix pushed on 2026-12-31, see below. CI running, approval prepared. Its squash title needs `fix:` |
+| #1379 (`Template` near the Poisson limit) | `develop` merged in and a fix pushed on 2026-12-31, see below. The tests and the coverage job pass, approval prepared. Its squash title needs `fix:` |
 | #1260 (warning for a moved start value) | Needs changes from its author and a decision on the rule: warn only for moves larger than the step; coverage job; rebase |
 | #1272 (keyword-only cost functions) | Conflicts with `develop`, waits for its author |
 | Comment prepared, not posted | #1351: 17 merged, 8 on the patch branch; correct the two items that the trial showed to be wrong |
@@ -67,7 +66,7 @@ Two local branches in the iminuit clone hold larger experiments. Their diffs are
 
 ## Suggested order
 
-1. Merge the four approved pull requests and #1379 once CI is green.
+1. Merge #1379 once its last CI jobs are green; get #1380 and #1381 reviewed.
 2. Post the change requests for #1379 and #1260, with the answer on warnings from C++.
 3. Fix the `mncontour` regression of 2.34.0.
 4. ROOT: send `edm-machine-limit` alone, then `edm-goal`.
