@@ -1,19 +1,17 @@
 # iminuit pull requests and issues
 
-**Start here: state of 2026-12-24, 14:00 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
+**Start here: state of 2026-12-30, 23:30 CET.** The sections from [the release review](#release-review-on-2026-12-20) on are older snapshots. Where they differ, this part is right.
 
 ## Next steps
 
-1. **All 17 Minuit2 pull requests in ROOT are merged, none is open.** The last five were approved as pushed and merged on 2026-12-23 and 2026-12-24. [The list](#minuit2-pull-requests-in-root).
-2. **Send the follow-up that the review of [ROOT #24774](https://github.com/root-project/root/pull/24774) asks for: [MIGRAD and MINOS at the machine limit](patches/root/migrad-machine-limit/).** The answer to the revision says that a pull request for it would be welcome. Two commits are ready locally on today's `master`: MIGRAD continues once where it now stops and then rejects the minimum, and MINOS uses a minimization that ends at the machine limit under three conditions. The second one brings back about three quarters of the MINOS results that #24774 costs with a coarse precision. Not submitted.
-3. **Send the follow-up offered in [ROOT #24791](https://github.com/root-project/root/pull/24791): [EDM goal](patches/root/edm-goal/).** Rebased onto today's `master` and tested again, now also in a ROOT build with RooFit. Ready, not submitted.
-4. **The held-back [EDM fix](patches/root/edm/README.md#status-unblocked-one-check-open) is unblocked** by the merge of [ROOT #24707](https://github.com/root-project/root/pull/24707). It is rebased and passes its tests. Open before it can go: the RooFit test on Linux x86-64 with today's `master`.
-5. **The second revision of [ROOT #24774](https://github.com/root-project/root/pull/24774) is dropped.** #24774 was merged as pushed, and with #24707 merged as well a reused minimizer starts where it should in 15 of the 16 probed sequences. [The one that is left](patches/root/revisions/#second-revision-of-24774-not-needed-any-more).
-6. **Post the reviews of seven new iminuit pull requests.** All pass locally, alone and together. One has two small changes in behaviour that its description does not list. [Results](#review-of-seven-pull-requests-on-2026-12-24).
-7. **Answer two new iminuit issues,** [#1372](https://github.com/scikit-hep/iminuit/issues/1372) and [#1373](https://github.com/scikit-hep/iminuit/issues/1373). Both are confirmed, one of them in part. [Results](#iminuit-issues-9-open).
-8. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 17 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch.
-9. **README images on PyPI.** Four images use paths relative to the repository and never show on PyPI. A small pull request with absolute addresses fixes it for the next release.
-10. **Zenodo.** The archive ends at 2.32.0. Releases 2.33.0 and 2.34.0 are missing, so the DOI in the README does not lead to the latest release. Someone with access to the Zenodo account has to look.
+1. **MINOS with a precision set by the user is broken on ROOT `master`, by our own [ROOT #24774](https://github.com/root-project/root/pull/24774).** Found on 2026-12-30 by building iminuit against Minuit2 from `master`. The prepared follow-up repairs only part of it. This comes first, see [the trial](#iminuit-on-minuit2-from-root-master-2026-12-30). It is in no ROOT release.
+2. **Then send the ROOT follow-ups,** all local and applying cleanly on `master` (`5a24534`): [MIGRAD and MINOS at the machine limit](patches/root/migrad-machine-limit/) (asked for in the review of #24774, to be revised for item 1), [EDM goal](patches/root/edm-goal/) (offered in [ROOT #24791](https://github.com/root-project/root/pull/24791)), and the [EDM fix](patches/root/edm/README.md#status-unblocked-one-check-open) (one check on Linux x86-64 open).
+3. **Plan for the releases:** get everything into ROOT `master` before the 6.44 release candidate, then update iminuit's Minuit2 from the 6.44 tag. ROOT makes a feature release every six months, in late May and late November, with a release candidate about four weeks before; 6.44 is due in late May 2027. The 6.42 patch releases bring iminuit almost nothing: only 8 of the 17 fixes are on that branch, and not the ones behind [#1106](https://github.com/scikit-hep/iminuit/issues/1106) and the workarounds.
+4. **iminuit pull requests:** seven were merged on 2026-12-30. Four are approved here and wait for the merge ([#1371](https://github.com/scikit-hep/iminuit/pull/1371), [#1376](https://github.com/scikit-hep/iminuit/pull/1376), [#1377](https://github.com/scikit-hep/iminuit/pull/1377), [#1378](https://github.com/scikit-hep/iminuit/pull/1378)), two need changes from their authors ([#1379](https://github.com/scikit-hep/iminuit/pull/1379), [#1260](https://github.com/scikit-hep/iminuit/pull/1260)). [State](#iminuit-pull-requests-8-open).
+5. **Two small pull requests of ours are prepared as drafts:** the license headers of `pdg_format` go ([#1296](https://github.com/scikit-hep/iminuit/issues/1296), agreed on 2026-12-28), and the upload to Coveralls goes, because the coverage job already fails below 100 %.
+6. **Warnings from Minuit2 in Python:** possible, a prototype exists, not ready to be on by default. [What was found](#can-minuit2-warnings-become-python-warnings-2026-12-30).
+7. **Comment on [#1351](https://github.com/scikit-hep/iminuit/issues/1351):** 17 fixes are merged in ROOT, 8 of them are on the 6.42 patch branch; correct the two items there that the trial showed to be wrong (`_hesse` keeps setting the precision, `update_fmin` stays for now).
+8. **Still open from before:** README images on PyPI, and the Zenodo archive that ends at 2.32.0.
 
 ## Release 2.34.0
 
@@ -88,23 +86,69 @@ One finding in the review of [ROOT #24774](https://github.com/root-project/root/
 
 [The report](minuit2-review/report.md) of 2026-12-22 answers three questions: which constructors Minuit2 still lacks for iminuit, whether our findings are mostly state-handling bugs (partly: 13 of 34), and what can be improved without a redesign. It lists new defects in Minuit2, in ROOT's `Minuit2Minimizer` and in iminuit, with reproducers, and compares the design with FORTRAN MINUIT, minuit2-rs, ganesh, basin and others. The [notes](minuit2-review/notes/) hold the details, the [probes](minuit2-review/probes/) the test programs.
 
-## iminuit pull requests: 9 open
+## iminuit pull requests: 8 open
 
-State of 2026-12-24, 13:30 CET, `develop` at `a44b658`. Seven are new since 2026-12-23: six by the other maintainer and one by a new contributor. None has a review yet.
+State of 2026-12-30, 23:30 CET, `develop` at `45bc83a`.
 
 | PR | What it does | State | Next step |
 |---|---|---|---|
-| [#1366](https://github.com/scikit-hep/iminuit/pull/1366) | nox reads its Python versions from the classifiers | Open | Reviewed here, fine |
-| [#1367](https://github.com/scikit-hep/iminuit/pull/1367) | Seven docstring corrections | Open | Reviewed here, fine. The statistical term that it asks a maintainer to confirm is right |
-| [#1368](https://github.com/scikit-hep/iminuit/pull/1368) | Smaller internal helpers | Open | Reviewed here, fine |
-| [#1369](https://github.com/scikit-hep/iminuit/pull/1369) | Loops over the parameter state end without a C++ exception | Open | Reviewed here, fine. The gain is confirmed |
-| [#1370](https://github.com/scikit-hep/iminuit/pull/1370) | Wrapper classes in `Minuit.scipy` become closures | Open | Reviewed here, fine. Conflicts with #1371 in one line |
-| [#1371](https://github.com/scikit-hep/iminuit/pull/1371) | Structural pattern matching | Open | Reviewed here. Two corner cases change that are not listed, each has a one-line fix |
-| [#1374](https://github.com/scikit-hep/iminuit/pull/1374) | Boolean masks of the wrong length raise for a covariance matrix | Open, from a contributor | Reviewed here, fine |
-| [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Open | Can go ahead, #1261 is merged |
+| [#1371](https://github.com/scikit-hep/iminuit/pull/1371) | Structural pattern matching | Reviewed, fine. A small commit keeps two corner cases as on `develop`, and `develop` is merged in to resolve the conflict with #1370 | Merge |
+| [#1376](https://github.com/scikit-hep/iminuit/pull/1376) | `NormalConstraint` with one name for a vector ([#1373](https://github.com/scikit-hep/iminuit/issues/1373)) | Reviewed, fine. A small commit sharpens the test | Merge |
+| [#1377](https://github.com/scikit-hep/iminuit/pull/1377) | Fisher information of `ExtendedUnbinnedNLL` ([#1372](https://github.com/scikit-hep/iminuit/issues/1372)) | Reviewed, fine. A small commit adds the cross-check against HESSE | Merge |
+| [#1378](https://github.com/scikit-hep/iminuit/pull/1378) | `BinnedNLL` degrees of freedom: `ndata` is bins − 1 | Reviewed, fine. A small commit adds a docstring sentence on weighted data and one assertion | Merge |
+| [#1379](https://github.com/scikit-hep/iminuit/pull/1379) | `Template` near the Poisson limit | The fix is right, but an existing test fails and strongly negative weighted counts give NaN | Its author has to change it |
+| [#1260](https://github.com/scikit-hep/iminuit/pull/1260) | Warning when a start value is moved away from a limit | Reopened on 2026-12-28. The check is right, but it warns for negligible moves, the coverage job fails, and it needs a rebase | Its author has to change it |
+| [#1328](https://github.com/scikit-hep/iminuit/pull/1328) (draft) | Benchmarks: iminuit and RooFit on the same data | Open | Ours |
 | [#1272](https://github.com/scikit-hep/iminuit/pull/1272) | Keyword-only cost functions ([#981](https://github.com/scikit-hep/iminuit/issues/981)) | Conflicts with `develop` | Its author has to update it |
 
-Merged since the release: [#1261](https://github.com/scikit-hep/iminuit/pull/1261) (Python 3.11 or newer, `8a68d4f`) and [#1365](https://github.com/scikit-hep/iminuit/pull/1365) (strict `zip`, redundant imports removed, `a44b658`).
+Merged on 2026-12-30: [#1366](https://github.com/scikit-hep/iminuit/pull/1366), [#1367](https://github.com/scikit-hep/iminuit/pull/1367), [#1368](https://github.com/scikit-hep/iminuit/pull/1368), [#1369](https://github.com/scikit-hep/iminuit/pull/1369), [#1370](https://github.com/scikit-hep/iminuit/pull/1370), [#1374](https://github.com/scikit-hep/iminuit/pull/1374) and [#1375](https://github.com/scikit-hep/iminuit/pull/1375) (`LeastSquares` gradient without overflow). Merged before, since the release: [#1261](https://github.com/scikit-hep/iminuit/pull/1261) and [#1365](https://github.com/scikit-hep/iminuit/pull/1365).
+
+**Way of working since 2026-12-30:** small improvements found in a review (a sharper test, a docstring sentence, a one-line fix that keeps old behaviour) are pushed as a follow-up commit to the pull request branch, and the pull request is then approved and merged. Only larger points go back to the author.
+
+## Review of six pull requests on 2026-12-30
+
+Each pull request was reviewed twice independently (mathematics, behaviour), and a third pass re-ran every finding and tried to refute it. `develop` passed 1028 tests at that time.
+
+| PR | Result |
+|---|---|
+| [#1375](https://github.com/scikit-hep/iminuit/pull/1375) | On `develop` the gradient is NaN, infinite or silently zero when data and errors are above about 1e154 or below 1e-154 (1e19 and 5e-20 in float32). The new gradient agrees with exact rational arithmetic at 17,000 scales, and rounds like `develop` at ordinary scales. 1032 tests pass, the four new ones fail on `develop` |
+| [#1376](https://github.com/scikit-hep/iminuit/pull/1376) | One name with a covariance matrix raised in value, gradient and fit; with 1D errors the gradient had the shape (1, K). Now both equal the two-name form. 66,000 calls that worked before are bitwise the same |
+| [#1377](https://github.com/scikit-hep/iminuit/pull/1377) | In 3000 toy fits each of two models, `cost.covariance()` agrees with HESSE and with the spread of the fitted values. On `develop` it is 1e11 or larger for a yield parameter and 3 times too large for a shape parameter with a fixed scale. The gradient is the same to rounding |
+| [#1378](https://github.com/scikit-hep/iminuit/pull/1378) | For unweighted histograms a 5 % test rejects 4.6 to 6.2 % of good fits with the new number and 2.1 to 2.9 % on `develop`. For weighted histograms it is exact only if the weights have the same scale in all bins. Values, errors and `fval` are unchanged |
+| [#1379](https://github.com/scikit-hep/iminuit/pull/1379) | The new values agree with a 100-digit reference, and `develop` is NaN from 13,410 counts in a model-only bin. But `test_Template_with_model_2D` fails with numba installed (the fit in that test is fragile; starting the yield at 1000 makes it pass on both), and a data bin below `-mu**2 / mu_var` gives NaN where `develop` gives a finite constant. One simpler penalty, `2 * k * (beta - 1 - log_or_zero(beta))`, solves both and the slowdown |
+| [#1260](https://github.com/scikit-hep/iminuit/pull/1260) | In 2040 cases it warns exactly when the first function call differs from the start. It also warns for a start exactly on a limit and on a second fit after a fit that ended at a limit: 11 warnings in 9 existing tests, one in the basic tutorial, 42 of 200 toy fits. Warning only if the move is larger than the step of the parameter removes all of these and keeps the cases of the issue. The coverage job fails because one new line can never run. The example of [#1106](https://github.com/scikit-hep/iminuit/issues/1106) calls `hesse()`, which it does not cover |
+
+Found on the way, the same on `develop`, each a candidate for a small pull request: the `soft_l1` gradient of `LeastSquares` is NaN for very small errors; `NormalConstraint` gives NaN for a sigma of 1e±200; MIGRAD reports a valid minimum at the start when parameter values are 1e-40 or smaller; `NormalConstraint` with one scalar parameter and several expected values fits only with `grad=False`; `cost.covariance()` returns garbage with fewer events than parameters; the `BinnedNLL` docstring says "multivariate-normal" for multinomial; `test_Template_with_model_2D` fails for 8 of 49 perturbed starts on `develop`; `Template` drops data bins with zero expectation.
+
+## iminuit on Minuit2 from ROOT master, 2026-12-30
+
+A trial build, local only. The standalone tree was made from ROOT `master` (`5a24534`) with ROOT's own procedure and put in place of the submodule.
+
+- **It builds without any change in iminuit,** also with warnings as errors, and all 1028 tests pass. No test changes its result, which also means that no test notices the update.
+- **[#1106](https://github.com/scikit-hep/iminuit/issues/1106) is fixed for `hesse()` and `scipy()`:** with an upper limit of 1e9 the value stays 1.5, where `develop` moves it to 953.67. `migrad()` and `simplex()` still start inside on purpose.
+- **Five workarounds can go,** each removed in its own commit with all tests passing: setting value and error again after a limit change, removing limits before setting new ones, the early return of HESSE without free parameters, and setting the precision again before repeated MIGRAD and SIMPLEX calls. Two cannot: `_hesse` still has to pass the precision, and `update_fmin` stays until the EDM goal exists.
+- **A regression, caused by our own [ROOT #24774](https://github.com/root-project/root/pull/24774):** with `Minuit.precision = 1e-7` on cost functions computed in single precision, MINOS and contours fail. Before, MINOS ran with the default precision by accident, and that worked.
+
+| Valid MINOS errors, 100 data sets each | Gaussian likelihood | Poisson likelihood |
+|---|---|---|
+| iminuit 2.34.0 (Minuit2 6.42.00) | 199 of 200 | 379 of 396 |
+| Minuit2 from ROOT `master` | 100 of 200 | 98 of 396 |
+| + MIGRAD commit of the machine-limit follow-up | 100 of 200 | 96 of 400 |
+| + MINOS commit of the follow-up | 200 of 200 | 124 of 400 |
+
+The first two rows were run twice independently. So the follow-up as prepared does not repair the Poisson case, and has to be revised before it is sent. An 8-line change in iminuit (default precision on the minimum before MINOS and contours) restores the old numbers bit for bit; it is a fallback, not the fix.
+
+- **Update paths.** The 6.42 patch branch has 8 of the 17 fixes; a build against it passes the tests, does not fix [#1106](https://github.com/scikit-hep/iminuit/issues/1106) and lets no workaround go. All 17 need `master`, so either the 6.44 release or a snapshot in the standalone repository that iminuit uses. Until 2026-12-17 iminuit pinned ROOT `master` commits, so a snapshot has precedent. The plan for now is the simple one: wait for 6.44.
+
+## Can Minuit2 warnings become Python warnings? 2026-12-30
+
+The question came up in [#1260](https://github.com/scikit-hep/iminuit/pull/1260): can C++ only write to stdout and stderr?
+
+- **No. iminuit already owns the hook.** Minuit2 sends every message to `MnPrint::Impl`, and iminuit defines that function itself in `src/printimpl.cpp`. Today it calls Python's `print`, so `redirect_stdout` and pytest's `capsys` capture the text, but the `warnings` module does not see it. Warnings need `print_level` 1 or more, and errors are printed even at `print_level` 0.
+- **A prototype exists** (local branch, not submitted): messages of level warning and error are collected in a thread-local buffer in C++ and emitted as Python warnings after the call, also at `print_level` 0. It costs about 0.6 µs per `migrad()`. Threads, nested fits, exceptions from the cost function, interrupts and pickling hold up in a second, sceptical pass, and the printed output at levels 1 to 4 is byte-identical.
+- **It is not ready to be on by default.** In toy fits of models with limits, 5 % of good MIGRAD calls and 6 to 18 % of good MINOS calls warn about intermediate steps. A loop of fits prints one warning per fit, methods that only return their result lose it when a warning is turned into an error, and the cost of a NaN message grows with the number of parameters.
+- **For the moved start value there is nothing to pass on:** Minuit2 prints nothing about it at any level, in 6.42 and on `master`. On `master` three places change a start silently: `StartAwayFromLimits`, the transformation for a value on a limit, and `SetLimits` for a value on the new limit. The result of a fit does not record the start it used; the seed is not it, because the seed can move in a line search.
+- **Conclusion for [#1260](https://github.com/scikit-hep/iminuit/pull/1260):** a check in Python is needed, also after the Minuit2 update, in a form that warns only for moves larger than the step. A message in Minuit2 would be the lasting design, but a plain warning there is noisy in the same way (42 of 200 second fits, 99 of 200 MINOS calls in a scratch build).
 
 ## Review of seven pull requests on 2026-12-24
 
