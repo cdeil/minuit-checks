@@ -39,14 +39,14 @@ State of 2026-12-31, 00:30 CET, `develop` at `f0bc3d3`.
 | Merged on 2026-12-30 | #1366, #1367, #1368, #1369, #1370, #1374, #1375, and #1382, which repairs CI for NumPy 2.6 |
 | Approved, brought up to date with `develop`, CI running or green | #1371, #1376, #1377, #1378. To merge |
 | Our open pull requests | #1381 (license headers, closes #1296) and #1380 (no upload to Coveralls), both green and waiting for a review. #1328 (draft, benchmarks) |
-| #1379 (`Template` near the Poisson limit) | Needs changes. A fix is prepared locally and not pushed, see below |
+| #1379 (`Template` near the Poisson limit) | `develop` merged in and a fix pushed on 2026-12-31, see below. CI running, approval prepared. Its squash title needs `fix:` |
 | #1260 (warning for a moved start value) | Needs changes from its author and a decision on the rule: warn only for moves larger than the step; coverage job; rebase |
 | #1272 (keyword-only cost functions) | Conflicts with `develop`, waits for its author |
 | Comment prepared, not posted | #1351: 17 merged, 8 on the patch branch; correct the two items that the trial showed to be wrong |
 
 **A re-run does not pick up a fix on `develop`.** GitHub tests a pull request on a merge commit of its head with the base, and a re-run uses the merge commit of the first run. Checked on [#1381](https://github.com/scikit-hep/iminuit/pull/1381): the re-run after the merge of [#1382](https://github.com/scikit-hep/iminuit/pull/1382) checked out the merge with the old `develop` and failed in the same four tests. A branch needs a new commit: `develop` merged in, a rebase, or the "Update branch" button. Here `develop` was merged into the four approved branches, and each result passes the tests locally with NumPy 2.5.5 and 2.6.0 before the push.
 
-**[#1379](https://github.com/scikit-hep/iminuit/pull/1379), prepared locally.** Its own fix is right, but two things were wrong. `test_Template_with_model_2D` fails when numba is installed, because the fit in that test starts the template yield at 1 and can end in a side minimum; starting at 1000 makes it pass. And a data bin below `-mu**2 / mu_var` gave NaN, because the new penalty takes a plain logarithm of a value that is then zero or negative. The first idea from the review, `log_or_zero`, keeps the cost finite but changes it: 0 where `develop` gives 11.09 in the example. The prepared commit keeps the values of `develop` in that region (2000 random bins with negative counts agree to 3e-13) and writes the penalty without the series. With it 1045 tests pass with numba, the eight new tests of the pull request still fail on `develop`, and the 2D test passes.
+**[#1379](https://github.com/scikit-hep/iminuit/pull/1379), fixed by a commit of ours on its branch.** Its own fix is right, but two things were wrong. `test_Template_with_model_2D` fails when numba is installed, because the fit in that test starts the template yield at 1 and can end in a side minimum; it starts at 1000 now. And a data bin below `-mu**2 / mu_var` gave NaN, because the new penalty took a plain logarithm of a value that is then zero or negative. The first idea from the review, `log_or_zero`, keeps the cost finite but changes it: 0 where `develop` gives 11.09 in the example. The pushed commit keeps the values of `develop` in that region (2000 random bins with negative counts agree to 3e-13) and writes the penalty as `2 k (beta - 1 - log(beta))` without the series of the pull request. Against an 80-digit reference the error is the same with and without the series, about 3e-13 for `mu**2 / mu_var` from 1 to 1e30. With the commit 1045 tests pass with numba and 927 with NumPy 2.6.0, the eight new tests of the pull request still fail on `develop`, and the 2D test passes.
 
 Candidates for our own small pull requests, each reproduced on `develop`:
 
@@ -67,7 +67,7 @@ Two local branches in the iminuit clone hold larger experiments. Their diffs are
 
 ## Suggested order
 
-1. Merge the four approved pull requests once CI is green. Decide on the prepared fix for #1379.
+1. Merge the four approved pull requests and #1379 once CI is green.
 2. Post the change requests for #1379 and #1260, with the answer on warnings from C++.
 3. Fix the `mncontour` regression of 2.34.0.
 4. ROOT: send `edm-machine-limit` alone, then `edm-goal`.
