@@ -75,6 +75,10 @@ Two local branches in the iminuit clone hold larger experiments. Their diffs are
 7. iminuit: the SciPy HESSE step, the warning for incomplete contours, the two tests, the comment on #1351.
 8. The further ROOT candidates, one at a time, so that the reviewers are not flooded.
 
+## Other implementations to learn from
+
+[ports.md](ports.md) lists ports and rewrites of MINUIT in Julia, Python, Rust, Java, Go and Kotlin, and the wrappers in other languages. Only the Rust port has been compared here so far. The Julia port documents its own audit against the C++ code, and the pure Python port is the easiest to instrument. Reading them for differences in interface, state, messages and numerics is part of the next review of Minuit2.
+
 ## What nobody has checked
 
 - **Platforms.** Everything ran on macOS arm64. No new test of the four ROOT branches has run on Linux x86-64, where #24707 failed first.
