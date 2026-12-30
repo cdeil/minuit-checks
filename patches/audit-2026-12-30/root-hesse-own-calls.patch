@@ -1,0 +1,37 @@
+--- a/math/minuit2/src/MnHesse.cxx	2026-12-30 22:06:27
++++ b/math/minuit2/src/MnHesse.cxx	2026-12-30 22:06:27
+@@ -40,6 +40,15 @@
+ /// Internal function to compute the Hessian using an analytical computation or
+ /// externally provided in the FCNBase class.
+ MinimumState ComputeAnalytical(const FCNBase &, const MinimumState &, const MnUserTransformation &);
++
++// The public interfaces go on counting from the calls of the earlier steps, and the limit is compared with that
++// total. The limit of the caller is meant for this HESSE alone, so the earlier calls are added to it.
++unsigned int OwnCallLimit(unsigned int maxcalls, unsigned int n, unsigned int earlierCalls)
++{
++   if (maxcalls == 0)
++      maxcalls = 200 + 100 * n + 5 * n * n;
++   return maxcalls + earlierCalls;
++}
+ 
+ } // namespace
+ 
+@@ -72,7 +81,7 @@
+                                         Numerical2PGradientCalculator{mfcn, state.Trafo(), fStrategy}(par),
+                                         state.Edm(),
+                                         static_cast<int>(state.NFcn())},
+-                                       state.Trafo(), maxcalls, fStrategy);
++                                       state.Trafo(), OwnCallLimit(maxcalls, n, state.NFcn()), fStrategy);
+    return MnUserParameterState(tmp, fcn.Up(), state.Trafo());
+ }
+ 
+@@ -82,7 +91,8 @@
+    // use last state from the minimization without the need to re-create a new state
+    // do not reset function calls and keep updating them
+    MnFcn mfcn{fcn, min.UserState().Trafo(), min.NFcn()};
+-   MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(), maxcalls);
++   MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(),
++                             OwnCallLimit(maxcalls, min.State().size(), min.NFcn()));
+    // HESSE computes the errors at the current point, it does not improve the minimum. So a minimum that did not
+    // converge keeps its status. The goal for the EDM is not known here, so the new EDM cannot be judged.
+    min.AddKeepingStatus(st);

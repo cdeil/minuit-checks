@@ -1,0 +1,24 @@
+--- a/src/iminuit/minuit.py	2026-12-30 22:06:24
++++ b/src/iminuit/minuit.py	2026-12-30 22:10:27
+@@ -1685,6 +1685,11 @@
+             _TemporaryErrordef(self._fcn, factor),
+             _TemporaryPrintLevel(self._print_level),
+         ):
++            if self._precision is not None:
++                # MINOS ran with the default precision before Minuit2 kept the precision
++                # of the fit in the minimum. With a coarse precision its minimizations
++                # stop at the machine limit of the EDM and MINOS then fails.
++                fm.state.precision = MnMachinePrecision().eps
+             minos = MnMinos(self._fcn, fm, self.strategy)
+             for ipar in ipars:
+                 par = self._pos2var[ipar]
+@@ -2250,6 +2255,9 @@
+                 _TemporaryPrintLevel(self._print_level),
+             ):
+                 assert self._fmin is not None
++                if self._precision is not None:
++                    # see minos()
++                    self._fmin._src.state.precision = MnMachinePrecision().eps
+                 mnc = MnContours(self._fcn, self._fmin._src, self.strategy)
+                 ce = mnc(ix, iy, size)[2]
+ 

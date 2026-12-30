@@ -4,6 +4,8 @@
 
 ## Next steps
 
+**The handover page with all prepared work, its state and the suggested order is [next.md](next.md).**
+
 1. **MINOS with a precision set by the user is broken on ROOT `master`, by our own [ROOT #24774](https://github.com/root-project/root/pull/24774).** Found on 2026-12-30 by building iminuit against Minuit2 from `master`. The prepared follow-up repairs only part of it. This comes first, see [the trial](#iminuit-on-minuit2-from-root-master-2026-12-30). It is in no ROOT release.
 2. **Then send the ROOT follow-ups,** all local and applying cleanly on `master` (`5a24534`): [MIGRAD and MINOS at the machine limit](patches/root/migrad-machine-limit/) (asked for in the review of #24774, to be revised for item 1), [EDM goal](patches/root/edm-goal/) (offered in [ROOT #24791](https://github.com/root-project/root/pull/24791)), and the [EDM fix](patches/root/edm/README.md#status-unblocked-one-check-open) (one check on Linux x86-64 open).
 3. **Plan for the releases:** get everything into ROOT `master` before the 6.44 release candidate, then update iminuit's Minuit2 from the 6.44 tag. ROOT makes a feature release every six months, in late May and late November, with a release candidate about four weeks before; 6.44 is due in late May 2027. The 6.42 patch releases bring iminuit almost nothing: only 8 of the 17 fixes are on that branch, and not the ones behind [#1106](https://github.com/scikit-hep/iminuit/issues/1106) and the workarounds.

@@ -1,0 +1,63 @@
+--- a/math/minuit2/src/MnContours.cxx	2026-12-29 18:53:36
++++ b/math/minuit2/src/MnContours.cxx	2026-12-30 21:49:22
+@@ -85,6 +85,24 @@
+ 
+    // if Minos is not at limits we can use migrad to find the other corresponding point coordinate
+    MnMigrad migrad0(fFCN, fMinimum.UserState(), fStrategy.NextLower());
++   // experiment: minimize at an end of a MINOS interval from the state of that MINOS search first. From the
++   // minimum, a symmetric function has no slope and MIGRAD can stay on a saddle. If that fails, minimize as before.
++   auto minimizeAt = [&](MnMigrad &migrad, const MnUserParameterState &st, unsigned int fixedPar) {
++      const std::vector<double> before = migrad.State().Params();
++      for (unsigned int i = 0; i < st.Params().size(); ++i) {
++         if (i != fixedPar && !st.Parameter(i).IsFixed() && !st.Parameter(i).IsConst())
++            migrad.State().SetValue(i, st.Value(i));
++      }
++      FunctionMinimum first = migrad();
++      if (first.IsValid())
++         return first;
++      nfcn += first.NFcn();
++      for (unsigned int i = 0; i < before.size(); ++i) {
++         if (i != fixedPar && !st.Parameter(i).IsFixed() && !st.Parameter(i).IsConst())
++            migrad.State().SetValue(i, before[i]);
++      }
++      return migrad();
++   };
+ 
+ // function cross for a single parameter - copy the state
+    MnUserParameterState ustate = fMinimum.UserState();
+@@ -150,7 +168,7 @@
+    std::vector<double> yvalues_xlo(1);
+    migrad0.State().Fix(px);
+    migrad0.State().SetValue(px, valx + ex.first);
+-   FunctionMinimum exy_lo = migrad0();
++   FunctionMinimum exy_lo = minimizeAt(migrad0, mnex.LowerState(), px);
+    nfcn += exy_lo.NFcn();
+    if (!exy_lo.IsValid()) {
+       print.Error("unable to find Lower y Value for x Parameter", px);
+@@ -171,7 +189,7 @@
+    std::vector<double> yvalues_xup(1);
+    migrad0.State().SetValue(px, valx + ex.second);
+    migrad0.State().Fix(px);
+-   FunctionMinimum exy_up = migrad0();
++   FunctionMinimum exy_up = minimizeAt(migrad0, mnex.UpperState(), px);
+    nfcn += exy_up.NFcn();
+    if (!exy_up.IsValid()) {
+       print.Error("unable to find Upper y Value for x Parameter", px);
+@@ -194,7 +212,7 @@
+    migrad1.State().Fix(py);
+    std::vector<double> xvalues_ylo(1);
+    migrad1.State().SetValue(py, valy + ey.first);
+-   FunctionMinimum eyx_lo = migrad1();
++   FunctionMinimum eyx_lo = minimizeAt(migrad1, mney.LowerState(), py);
+    nfcn += eyx_lo.NFcn();
+    if (!eyx_lo.IsValid()) {
+       print.Error("unable to find Lower x Value for y Parameter", py);
+@@ -214,7 +232,7 @@
+    std::vector<double> xvalues_yup(1);
+    migrad1.State().Fix(py);
+    migrad1.State().SetValue(py, valy + ey.second);
+-   FunctionMinimum eyx_up = migrad1();
++   FunctionMinimum eyx_up = minimizeAt(migrad1, mney.UpperState(), py);
+    nfcn += eyx_up.NFcn();
+    if (!eyx_up.IsValid()) {
+       print.Error("unable to find Upper x Value for y Parameter", py);

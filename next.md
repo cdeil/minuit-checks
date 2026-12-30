@@ -1,0 +1,81 @@
+# Where things stand and what comes next
+
+State of 2026-12-30, late evening. This page is the handover: what is prepared, where it lives, and in which order to continue. The [overview](overview.md) has the detail behind each line.
+
+## ROOT Minuit2: all 17 pull requests are merged, four branches wait locally
+
+All four sit in the local ROOT clone on `11a9e1b`. No commit touched Minuit2 on `master` since, so each rebase is a no-op. Nothing is submitted.
+
+| Branch | What it does | State | Before it is sent |
+|---|---|---|---|
+| `edm-machine-limit` (`3ff1319`) | MIGRAD continues once where it stops at the machine limit and then rejects the minimum | Ready. The reviewer of #24774 asked for it | Send it alone. Say in the text that MINOS results change too, through its inner minimizations |
+| `minos-machine-limit` (`cb7cb89`) | On top: MINOS uses a minimization that ends at the machine limit, under three conditions | **Not ready** | A second check found five cases where it returns a wrong interval as valid, and it repairs only 124 of 400 MINOS errors of a Poisson fit. Tighten and re-measure, or drop |
+| `edm-goal` (`e057255`) | MIGRAD stores its EDM goal, so that `MnHesse` can judge its EDM | Ready, one design point open | Decide whether `SetErrorDef` rescales the goal ([3-line variant](patches/audit-2026-12-30/root-edm-goal-rescale.patch)). Say that an explicit HESSE then turns some valid minima invalid |
+| `edm-of-seed` (`4b886e2`) | A fit that returns its seed no longer reports the function value as EDM | One guard and one check missing | Keep a minimum with a NaN function value invalid, with a test. Run the RooFit test on Linux x86-64 |
+
+**The open problem that matters most:** since our own #24774, MINOS and contours fail for fits that set a precision. With `precision = 1e-7` on single-precision cost functions, valid MINOS errors fall from 379 to 98 of 396 for a Poisson likelihood. No branch repairs it. It is in ROOT `master` only. It has to be solved before the release candidate of ROOT 6.44, which is due in late April 2027 (6.44 itself in late May). [Numbers](overview.md#iminuit-on-minuit2-from-root-master-2026-12-30).
+
+**Plan for the releases:** get everything into ROOT `master` by about March 2027, then update iminuit's Minuit2 from the 6.44 tag. The 6.42 patch releases have only 8 of the 17 fixes.
+
+Further candidates for ROOT, each reproduced on `master` on 2026-12-30, none with a finished branch:
+
+| Candidate | What is wrong | Material |
+|---|---|---|
+| `MnHesse` on a minimum counts MIGRAD's calls against its own limit | 90 of 180 valid fits lose validity and covariance after 3 calls. C++ and RooFit callers, not iminuit | [prototype](patches/audit-2026-12-30/root-hesse-own-calls.patch), after `edm-goal` |
+| Contours | One of 8 contour points sits on a saddle at 1.56 `Up`; a contour cut by limits reports 186 calls and makes 206 | [start fallback](patches/audit-2026-12-30/root-contour-start-fallback.patch), [count](patches/root/contours/) |
+| Thresholds that depend on units | In large units, and after a refit in small units, MIGRAD stays at its start and calls it valid | [scaling](patches/root/scaling/) |
+| Fixed parameter outside its limits | Reported at the limit, function evaluated outside | one line, no patch yet |
+| A message when a start value is moved | Minuit2 says nothing at any print level | [patch](patches/audit-2026-12-30/root-start-away-warning.patch); as it is, it also fires on refits and inside MINOS |
+| Three additions to the interface | Restore a state, build a minimum from a state, comparison operators | [interface](patches/root/interface/), after `edm-goal` |
+
+Deliberately not now, because each loses good fits or returns wrong results as valid: the inward check, the retry, the HESSE spacing and resolution changes, the coordinates experiment, and the seed patch of the scaling folder.
+
+## iminuit
+
+| What | State |
+|---|---|
+| Merged on 2026-12-30 | #1366, #1367, #1368, #1369, #1370, #1374, #1375 |
+| Approved, small fixes pushed, waiting for CI and merge | #1371, #1376, #1377, #1378 |
+| CI repair for NumPy 2.6 by the other maintainer | #1382, checked locally, approval prepared. After its merge the open branches need a new run on the new base |
+| Our open pull requests | #1381 (license headers, closes #1296), #1380 (no upload to Coveralls), #1328 (draft, benchmarks) |
+| Change requests prepared, not posted | #1379 (an existing test fails; NaN for strongly negative weighted counts), #1260 (warn only for moves larger than the step; coverage job; rebase) |
+| Comment prepared, not posted | #1351: 17 merged, 8 on the patch branch; correct the two items that the trial showed to be wrong |
+
+Candidates for our own small pull requests, each reproduced on `develop`:
+
+| Candidate | What is wrong | Material |
+|---|---|---|
+| `mncontour(interpolated=...)` raises since 2.34.0 | Our own #1312. 302 of 2000 contours cut by a limit raise, because Minuit2 returns a point a rounding step outside | [clip the points](patches/audit-2026-12-30/iminuit-mncontour-clip.patch); needs its test |
+| `Minuit.scipy` followed by HESSE | The error is 35 times too large for limits 0.01 wide, flagged valid and accurate | [patch](patches/audit-2026-12-30/iminuit-scipy-hesse-step.patch) |
+| `mncontour` returns fewer points than asked for | No warning | [patch](patches/audit-2026-12-30/iminuit-mncontour-incomplete-warning.patch), after the first one |
+| Two tests before any Minuit2 update | No test notices the fix for #1106 or the MINOS regression | `hesse()` at the start value with limits (0, 1e9); MINOS with `precision=1e-7` |
+| MINOS with a precision, fallback | Only if ROOT does not solve it in time | [8 lines](patches/audit-2026-12-30/iminuit-minos-precision-mitigation.patch) |
+| Small bugs | Contour level at 8 sigma; `copy.copy(m)` shares its views; limits lost with string annotations; `UnbinnedNLL` warns since 2.34.0 where it was silent | no branches yet |
+| Housekeeping | `CITATION.cff` cites an old DOI; Zenodo ends at 2.32.0; README images on PyPI | |
+
+Two local branches in the iminuit clone hold larger experiments. Their diffs are saved here as well:
+
+- `minuit2-master-trial`: iminuit against Minuit2 from ROOT `master`, with five workarounds removed in separate commits ([diff](patches/audit-2026-12-30/iminuit-minuit2-master-workarounds.patch)). For the day of the update.
+- `minuit2-warnings-prototype`: Minuit2 warnings as Python warnings ([diff](patches/audit-2026-12-30/iminuit-minuit2-warnings-prototype.patch)). The mechanism works; it is too noisy to be on by default.
+
+## Suggested order
+
+1. Merge #1382, update the open branches, merge the four approved pull requests.
+2. Post the change requests for #1379 and #1260, with the answer on warnings from C++.
+3. Fix the `mncontour` regression of 2.34.0.
+4. ROOT: send `edm-machine-limit` alone, then `edm-goal`.
+5. ROOT: work out the fix for MINOS with a precision. This is the piece that needs real work.
+6. ROOT: `edm-of-seed` with its guard, then the status line for a negative EDM.
+7. iminuit: the SciPy HESSE step, the warning for incomplete contours, the two tests, the comment on #1351.
+8. The further ROOT candidates, one at a time, so that the reviewers are not flooded.
+
+## What nobody has checked
+
+- **Platforms.** Everything ran on macOS arm64. No new test of the four ROOT branches has run on Linux x86-64, where #24707 failed first.
+- **RooFit with today's `master`** for the status line, the scalar change and any change of `MnPosDef`.
+- **Downstream after 2.34.0.** One project repaired test failures caused by the release; one cause is the new `UnbinnedNLL` warning.
+- **SIMPLEX.** With 10 parameters, 97 of 239 valid fits of plain quadratics end more than 1 `Up` above the minimum.
+- **The cost functions.** Outside contributors found six defects in `cost.py` in one week that our review and 100 % line coverage did not find. There is no numerical cross-check of that file here.
+- **FUMILI, the OpenMP and MPI builds, the numerical derivator of RooFit, noisy cost functions.**
+
+The patches in [patches/audit-2026-12-30](patches/audit-2026-12-30/) come from one day of automated research. Each was built and run by the agent that made it; most were not reviewed by a second pass. Treat them as starting points.
