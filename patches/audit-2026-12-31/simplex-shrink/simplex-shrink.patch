@@ -1,0 +1,62 @@
+diff --git a/math/minuit2/src/SimplexBuilder.cxx b/math/minuit2/src/SimplexBuilder.cxx
+index 1e5163adc7..1c9d7e4624 100644
+--- a/math/minuit2/src/SimplexBuilder.cxx
++++ b/math/minuit2/src/SimplexBuilder.cxx
+@@ -140,8 +140,29 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+
+          print.Debug("Reduced simplex pstst", pstst, "f(pstst)", ystst);
+
+-         if (ystst > simplex(jh).first)
+-            break;
++         if (ystst > simplex(jh).first) {
++            // A failed contraction can leave a wide simplex on a curved
++            // valley. Shrink the remaining vertices toward the best one.
++            if (mfcn.NumOfCalls() >= maxfcn || n >= maxfcn - mfcn.NumOfCalls())
++               break;
++            const auto &best = simplex(jl);
++            unsigned int low = jl;
++            unsigned int high = jl;
++            simpl[jl] = best;
++            for (unsigned int i = 0; i < n + 1; ++i) {
++               if (i == jl)
++                  continue;
++               MnAlgebraicVector point = best.second + beta * (simplex(i).second - best.second);
++               const double value = mfcnCaller(point);
++               simpl[i] = {value, std::move(point)};
++               if (value < simpl[low].first)
++                  low = i;
++               if (value > simpl[high].first)
++                  high = i;
++            }
++            simplex = SimplexParameters(simpl, high, low);
++            continue;
++         }
+          simplex.Update(ystst, pstst);
+          continue;
+       }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..f44b85d26d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -327,6 +327,21 @@ TEST(Minuit2, NoG2CallsWhenFCHasNoG2)
+       << "The G2() method was called, even though we claim to not implement it!";
+ }
+
++TEST(Minuit2, SimplexContinuesAfterFailedContraction)
++{
++   using namespace ROOT::Minuit2;
++   RosenbrockFCNWithoutG2 fcn;
++   MnUserParameters parameters;
++   parameters.Add("x", -1.2, 3.);
++   parameters.Add("y", 1., 3.);
++
++   const FunctionMinimum minimum = MnSimplex(fcn, parameters)(1000, 1.e-4);
++   ASSERT_TRUE(minimum.IsValid());
++   EXPECT_LT(minimum.Fval(), 1.e-4);
++   EXPECT_NEAR(minimum.UserState().Value(0), 1., 0.01);
++   EXPECT_NEAR(minimum.UserState().Value(1), 1., 0.01);
++}
++
+ // HESSE computes the errors at the current point. It must not turn a minimum that did not converge into a valid
+ // one. If HESSE itself fails, a later HESSE can still succeed.
+ TEST(Minuit2, HesseKeepsStatusOfMinimum)

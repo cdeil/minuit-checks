@@ -1,6 +1,6 @@
 # Where things stand on December 31
 
-The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below are local experiments and review candidates. The [patch catalog](patches/root/validation-1231/catalog.tsv) contains successful **and failed** experiments. The [replay instructions](patches/root/validation-1231/README.md) explain how to reconstruct the exact source for each one. The [overview](overview.md) also has the history of the 17 merged ROOT changes.
+The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below are local experiments and review candidates. The [patch catalog](patches/root/validation-1231/catalog.tsv) contains successful **and failed** experiments. The [test and fit records](patches/root/validation-1231/results.md) distinguish completed comparisons, controls and missing runs. The [replay instructions](patches/root/validation-1231/README.md) explain how to reconstruct the exact source for each one. The [overview](overview.md) also has the history of the 17 merged ROOT changes.
 
 ## MINOS with a user precision
 

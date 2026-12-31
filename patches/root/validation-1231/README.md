@@ -1,5 +1,7 @@
 # Building the standalone checks
 
+[Validation by source variant](results.md) · [Test counts](tests.tsv) · [Paired fit differences](numerics.tsv)
+
 The reference is [ROOT 5a24534344](https://github.com/root-project/root/tree/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2). Use Bash, Git, CMake, Ninja, a C++17 compiler, rsync, tar, curl and shasum. Run from the minuit-checks root. The optional `GTEST_ARCHIVE` points to a local copy of the GoogleTest 1.17.0 release tarball. Either way the archive is checked against the digest in ROOT.
 
 ```sh

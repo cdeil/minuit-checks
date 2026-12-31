@@ -1,0 +1,340 @@
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..342d1f2844 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -18,6 +18,9 @@
+ #include "Minuit2/ContoursError.h"
+ #include "Minuit2/MnPrint.h"
+
++#include <algorithm>
++#include <limits>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -83,6 +86,13 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+
+    print.Debug("Minos error for p0:  ",ey.first,ey.second);
+
++   const auto &xParameter = fMinimum.UserState().Parameter(px);
++   const auto &yParameter = fMinimum.UserState().Parameter(py);
++   const double xlow = mnex.AtLowerLimit() ? xParameter.LowerLimit() : valx + ex.first;
++   const double xhigh = mnex.AtUpperLimit() ? xParameter.UpperLimit() : valx + ex.second;
++   const double ylow = mney.AtLowerLimit() ? yParameter.LowerLimit() : valy + ey.first;
++   const double yhigh = mney.AtUpperLimit() ? yParameter.UpperLimit() : valy + ey.second;
++
+    // if Minos is not at limits we can use migrad to find the other corresponding point coordinate
+    MnMigrad migrad0(fFCN, fMinimum.UserState(), fStrategy.NextLower());
+
+@@ -95,13 +105,32 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    auto findCrossValue = [&](unsigned int ipar, double startValue, double direction, bool & status) {
+       std::vector<unsigned int> vpar(1, ipar);
+       std::vector<double> vmid(1, startValue);
++      const auto &parameter = ustate.Parameter(ipar);
++      const bool hasLimit = direction > 0. ? parameter.HasUpperLimit() : parameter.HasLowerLimit();
++      const double limit = direction > 0. ? parameter.UpperLimit() : parameter.LowerLimit();
++      const double toLimit = limit - startValue;
++      // Probe a nearby limit explicitly. MnFunctionCross can otherwise stop
++      // at its starting point when the limit is within 1% of the scan step.
++      if (hasLimit && toLimit * direction > 0. && std::abs(toLimit) < 0.01 * std::abs(direction))
++         direction = toLimit;
+       std::vector<double> vdir(1, direction);
+       ustate.Fix(ipar);
+       MnCross crossResult = cross1(vpar, vmid, vdir, toler, maxcalls);
+       status = crossResult.IsValid();
+       print.Debug("result of findCrossValue for par",ipar,"status: ",status," searching from ",vmid[0],"dir",vdir[0],
+                   " -> ",crossResult.Value()," fcn = ",crossResult.State().Fval());
+-      return (status) ?  vmid[0] + crossResult.Value() * vdir[0] : 0;
++      if (!status)
++         return 0.;
++      // A limit can form a corner of the bounded confidence region. Use the
++      // evaluated coordinate, since the crossing offset is zero in this case.
++      if (crossResult.AtLimit()) {
++         const double reached = crossResult.State().Value(ipar);
++         const double scale = std::max({std::abs(startValue), std::abs(direction), std::abs(limit)});
++         if (hasLimit && std::abs(reached - limit) <= 2. * std::numeric_limits<double>::epsilon() * scale)
++            return limit;
++         return reached;
++      }
++      return vmid[0] + crossResult.Value() * vdir[0];
+    };
+
+    // function to find the contour points at the border of p1 after the minimization in p2
+@@ -149,7 +178,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    // start from minimizing in p1 and fixing p0 to lower Minos value
+    std::vector<double> yvalues_xlo(1);
+    migrad0.State().Fix(px);
+-   migrad0.State().SetValue(px, valx + ex.first);
++   migrad0.State().SetValue(px, xlow);
+    FunctionMinimum exy_lo = migrad0();
+    nfcn += exy_lo.NFcn();
+    if (!exy_lo.IsValid()) {
+@@ -157,7 +186,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+    yvalues_xlo[0] = exy_lo.UserState().Value(py);
+-   print.Debug("Minimum fcn value for px set to ",valx + ex.first," is at py = ",yvalues_xlo[0]," fcn = ",exy_lo.UserState().Fval());
++   print.Debug("Minimum fcn value for px set to ",xlow," is at py = ",yvalues_xlo[0]," fcn = ",exy_lo.UserState().Fval());
+    if (mnex.AtLowerLimit()) {
+       // use MnCross to find contour point at borders starting from found minimum point. Order is in decreasing y
+       yvalues_xlo = findContourPointsAtBorder(px,py,ustate.Parameter(px).LowerLimit(),exy_lo, false);
+@@ -169,7 +198,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+
+    // now minimize in pi and fix p0 to upper Minos value
+    std::vector<double> yvalues_xup(1);
+-   migrad0.State().SetValue(px, valx + ex.second);
++   migrad0.State().SetValue(px, xhigh);
+    migrad0.State().Fix(px);
+    FunctionMinimum exy_up = migrad0();
+    nfcn += exy_up.NFcn();
+@@ -178,7 +207,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+    yvalues_xup[0] = exy_up.UserState().Value(py);
+-   print.Debug("Minimum fcn value for px set to ",valx + ex.second," is at py = ",yvalues_xup[0]," fcn = ",exy_up.UserState().Fval());
++   print.Debug("Minimum fcn value for px set to ",xhigh," is at py = ",yvalues_xup[0]," fcn = ",exy_up.UserState().Fval());
+    if (mnex.AtUpperLimit()) {
+       // use MnCross to find contour point at borders starting from found minimum point. Order is in increasing y
+       yvalues_xup = findContourPointsAtBorder(px,py,ustate.Parameter(px).UpperLimit(),exy_up, true);
+@@ -193,7 +222,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    MnMigrad migrad1(fFCN, fMinimum.UserState(), fStrategy.NextLower());
+    migrad1.State().Fix(py);
+    std::vector<double> xvalues_ylo(1);
+-   migrad1.State().SetValue(py, valy + ey.first);
++   migrad1.State().SetValue(py, ylow);
+    FunctionMinimum eyx_lo = migrad1();
+    nfcn += eyx_lo.NFcn();
+    if (!eyx_lo.IsValid()) {
+@@ -201,7 +230,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+    xvalues_ylo[0] = eyx_lo.UserState().Value(px);
+-   print.Debug("Minimum fcn value for py set to ",valy + ey.first," is at px = ",xvalues_ylo[0]," fcn = ",eyx_lo.UserState().Fval());
++   print.Debug("Minimum fcn value for py set to ",ylow," is at px = ",xvalues_ylo[0]," fcn = ",eyx_lo.UserState().Fval());
+    if (mney.AtLowerLimit()) {
+       // use MnCross to find contour point at borders starting from found minimum point. Order is in increasing x
+       xvalues_ylo = findContourPointsAtBorder(py,px,ustate.Parameter(py).LowerLimit(),eyx_lo, true);
+@@ -213,7 +242,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+
+    std::vector<double> xvalues_yup(1);
+    migrad1.State().Fix(py);
+-   migrad1.State().SetValue(py, valy + ey.second);
++   migrad1.State().SetValue(py, yhigh);
+    FunctionMinimum eyx_up = migrad1();
+    nfcn += eyx_up.NFcn();
+    if (!eyx_up.IsValid()) {
+@@ -221,7 +250,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return ContoursError(px, py, result, mnex, mney, nfcn);
+    }
+    xvalues_yup[0] = eyx_up.UserState().Value(px);
+-   print.Debug("Minimum fcn value for py set to ",valy + ey.second," is at px = ",xvalues_yup[0]," fcn = ",eyx_up.UserState().Fval());
++   print.Debug("Minimum fcn value for py set to ",yhigh," is at px = ",xvalues_yup[0]," fcn = ",eyx_up.UserState().Fval());
+    if (mney.AtUpperLimit()) {
+       // use MnCross to find contour point at borders starting from found minimum point. Order is in decreasing x
+       xvalues_yup = findContourPointsAtBorder(py,px,ustate.Parameter(py).UpperLimit(),eyx_up, false);
+@@ -232,19 +261,24 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    }
+
+    // add the found point, start from low-x and add the extra points when existing (contour at border)
+-   result.emplace_back(valx + ex.first, yvalues_xlo[0]);
+-   if (yvalues_xlo.size()==2) result.emplace_back(valx + ex.first, yvalues_xlo[1]);
++   result.emplace_back(xlow, yvalues_xlo[0]);
++   if (yvalues_xlo.size()==2) result.emplace_back(xlow, yvalues_xlo[1]);
+    // low y
+-   result.emplace_back(xvalues_ylo[0], valy + ey.first);
+-   if (xvalues_ylo.size()==2) result.emplace_back(xvalues_ylo[1],valy + ey.first );
++   result.emplace_back(xvalues_ylo[0], ylow);
++   if (xvalues_ylo.size()==2) result.emplace_back(xvalues_ylo[1],ylow );
+    // up x
+-   result.emplace_back(valx + ex.second, yvalues_xup[0]);
+-   if (yvalues_xup.size()==2) result.emplace_back(valx + ex.second, yvalues_xup[1]);
++   result.emplace_back(xhigh, yvalues_xup[0]);
++   if (yvalues_xup.size()==2) result.emplace_back(xhigh, yvalues_xup[1]);
+    // up y
+-   result.emplace_back(xvalues_yup[0], valy + ey.second);
+-   if (xvalues_yup.size()==2) result.emplace_back(xvalues_yup[1],valy + ey.second );
++   result.emplace_back(xvalues_yup[0], yhigh);
++   if (xvalues_yup.size()==2) result.emplace_back(xvalues_yup[1],yhigh );
+
+
++   // A feasible corner can be found from either incident border.
++   result.erase(std::unique(result.begin(), result.end()), result.end());
++   if (result.size() > 1 && result.front() == result.back())
++      result.pop_back();
++
+    MnUserParameterState upar = fMinimum.UserState();
+
+
+@@ -265,6 +299,21 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    par[1] = py;
+    MnFunctionCross cross(fFCN, upar, fMinimum.Fval(), fStrategy);
+
++   // Edges joining two points on a common parameter limit already follow the boundary.
++   const auto atSharedLimit = [&upar](unsigned int parIndex, double first, double second) {
++      const auto &parameter = upar.Parameter(parIndex);
++      return first == second &&
++             ((parameter.HasLowerLimit() && first == parameter.LowerLimit()) ||
++              (parameter.HasUpperLimit() && first == parameter.UpperLimit()));
++   };
++   const auto separation = [&](const auto &first, const auto &second) {
++      if (atSharedLimit(px, first.first, second.first) || atSharedLimit(py, first.second, second.second))
++         return 0.;
++      const double dx = first.first - second.first;
++      const double dy = first.second - second.second;
++      return scalx * scalx * dx * dx + scaly * scaly * dy * dy;
++   };
++
+    // find the remaining points of the contour
+    unsigned int np0 = result.size();
+    for (unsigned int i = np0; i < npoints; i++) {
+@@ -272,21 +321,10 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       //  find the two neighbouring points with largest separation
+       auto idist1 = result.end() - 1;
+       auto idist2 = result.begin();
+-      double dx = idist1->first - (idist2)->first;
+-      double dy = idist1->second - (idist2)->second;
+-      double bigdis = scalx * scalx * dx * dx + scaly * scaly * dy * dy;
+-
+-      for (auto  ipair = result.begin(); ipair != result.end() - 1; ++ipair) {
+-         double distx = ipair->first - (ipair + 1)->first;
+-         double disty = ipair->second - (ipair + 1)->second;
+-         double dist = scalx * scalx * distx * distx + scaly * scaly * disty * disty;
+-         // need to treat cases where points are at the border
+-         if (distx == 0. && upar.Parameter(px).HasLimits() &&
+-            (ipair->first == upar.Parameter(px).LowerLimit() || ipair->first == upar.Parameter(px).UpperLimit() ) )
+-            dist = 0;
+-         if (disty == 0. && upar.Parameter(py).HasLimits() &&
+-            (ipair->second == upar.Parameter(py).LowerLimit() || ipair->second == upar.Parameter(py).UpperLimit() ) )
+-            dist = 0;
++      double bigdis = separation(*idist1, *idist2);
++
++      for (auto ipair = result.begin(); ipair != result.end() - 1; ++ipair) {
++         const double dist = separation(*ipair, *(ipair + 1));
+
+          if (dist > bigdis) {
+             bigdis = dist;
+@@ -295,6 +333,9 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+          }
+       }
+
++      if (bigdis == 0.)
++         return ContoursError(px, py, result, mnex, mney, nfcn);
++
+       double a1 = 0.5;
+       double a2 = 0.5;
+       double sca = 1.;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..13313a1e8a 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -5,6 +5,8 @@
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/ContoursError.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -1569,3 +1571,101 @@ TEST(Minuit2, InvertSymMatrix)
+       }
+    }
+ }
++
++namespace {
++
++class CorrelatedBowl : public ROOT::Minuit2::FCNBase {
++public:
++   explicit CorrelatedBowl(double correlation) : fCorrelation(correlation) {}
++   double operator()(const std::vector<double> &x) const override
++   {
++      const double residual = x[1] - fCorrelation * x[0];
++      return x[0] * x[0] + residual * residual / (1. - fCorrelation * fCorrelation);
++   }
++   double Up() const override { return 1.; }
++
++private:
++   double fCorrelation;
++};
++
++} // namespace
++
++TEST(Minuit2, BoundedContourIncludesFeasibleCorners)
++{
++   using namespace ROOT::Minuit2;
++
++   constexpr double limit = 0.8;
++   for (double rho : {-0.9, 0.9}) {
++      const CorrelatedBowl fcn(rho);
++      MnUserParameterState state;
++      state.Add("x", 0., 0.1, -limit, limit);
++      state.Add("y", 0., 0.1, -limit, limit);
++      const auto fit = MnMigrad(fcn, state)();
++      ASSERT_TRUE(fit.IsValid());
++
++      const auto contour = MnContours(fcn, fit).Contour(0, 1, 20);
++      ASSERT_EQ(contour().size(), 20u);
++      for (double x : {-limit, limit}) {
++         const std::pair<double, double> corner(x, rho > 0. ? x : -x);
++         EXPECT_EQ(std::count(contour().begin(), contour().end(), corner), 1);
++      }
++      for (const auto &[x, y] : contour()) {
++         EXPECT_LE(std::abs(x), limit);
++         EXPECT_LE(std::abs(y), limit);
++         if (std::abs(x) != limit || std::abs(y) != limit) {
++            EXPECT_NEAR(fcn({x, y}), 1., 0.01);
++         }
++      }
++   }
++}
++
++TEST(Minuit2, BoundedContourMatchesBoxWhenWholeBoxIsFeasible)
++{
++   using namespace ROOT::Minuit2;
++
++   constexpr double limit = 0.6;
++   const CorrelatedBowl fcn(0.);
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1, -limit, limit);
++   state.Add("y", 0., 0.1, -limit, limit);
++   const auto fit = MnMigrad(fcn, state)();
++   ASSERT_TRUE(fit.IsValid());
++
++   const auto contour = MnContours(fcn, fit).Contour(0, 1, 20);
++   ASSERT_EQ(contour().size(), 4u);
++   for (double x : {-limit, limit}) {
++      for (double y : {-limit, limit})
++         EXPECT_EQ(std::count(contour().begin(), contour().end(), std::make_pair(x, y)), 1);
++   }
++}
++
++TEST(Minuit2, BoundedContourReachesTheNearbySecondLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   struct WithNuisance : FCNBase {
++      double operator()(const std::vector<double> &x) const override
++      {
++         const double dy = x[1] - 0.9 * x[0];
++         const double dz = x[2] - 0.3 * x[0] + 0.2 * x[1];
++         return 50. + x[0] * x[0] + dy * dy / 0.19 + dz * dz;
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1, -0.6, 0.85);
++   state.Add("y", 0., 0.1, -0.75, 0.95);
++   state.Add("z", 0., 0.1);
++   const auto fit = MnMigrad(fcn, state)();
++   ASSERT_TRUE(fit.IsValid());
++   const auto contour = MnContours(fcn, fit).Contour(0, 1, 20);
++   ASSERT_EQ(contour().size(), 20u);
++
++   for (const auto &point : contour()) {
++      if (point == std::make_pair(-0.6, -0.75) || point == std::make_pair(0.85, 0.95))
++         continue;
++      const auto [x, y] = point;
++      const double nuisanceAtMinimum = 0.3 * x - 0.2 * y;
++      EXPECT_NEAR(fcn({x, y, nuisanceAtMinimum}), 51., 0.01);
++   }
++}

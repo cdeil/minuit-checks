@@ -2,7 +2,7 @@
 
 Reference [ROOT `5a24534344`](https://github.com/root-project/root/tree/5a24534344/math/minuit2). This extends the [API review](../../minuit2-review/report.md) and [December 30 experiments](../audit-2026-12-30/). The [current review order](../../next.md) covers the related iminuit work.
 
-[Build instructions](../root/validation-1231/README.md) · [Exact cumulative diffs](../root/validation-1231/catalog.tsv) · [Test evidence extractor](../root/validation-1231/evidence.py)
+[Test and fit results by source tree](../root/validation-1231/results.md) · [Build instructions](../root/validation-1231/README.md) · [Exact cumulative diffs](../root/validation-1231/catalog.tsv) · [Test evidence extractor](../root/validation-1231/evidence.py)
 
 A reproducer can establish a problem even when the candidate patch is unsuitable. **Review** means that the focused checks support the proposed change. **Hold** identifies adverse examples or an unresolved API decision. **Open** means the numerical or design question remains. The [variants](variants/README.md) preserve comparisons. No patch should be applied just because it builds.
 
