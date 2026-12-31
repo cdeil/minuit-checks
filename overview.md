@@ -60,7 +60,7 @@ One thing on that page is ours: the logo, the two demo pictures and the benchmar
 | [#24880](https://github.com/root-project/root/pull/24880) | Count the function calls in five places that left them out | [second review](patches/review-1231/README.md) |
 | [#24881](https://github.com/root-project/root/pull/24881) | Do not move the other parameters in MINOS without a covariance | [independent checks](patches/audit-2026-12-31/independent/README.md) |
 
-iminuit, submitted on the same day: [#1383](https://github.com/scikit-hep/iminuit/pull/1383) (contour level for many sigmas) and [#1384](https://github.com/scikit-hep/iminuit/pull/1384) (DOI in `CITATION.cff`).
+iminuit, submitted on the same day: [#1383](https://github.com/scikit-hep/iminuit/pull/1383) (contour level for many sigmas) and [#1384](https://github.com/scikit-hep/iminuit/pull/1384) (DOI in `CITATION.cff`) and [#1385](https://github.com/scikit-hep/iminuit/pull/1385) (rounding in interpolated contours at a limit).
 
 State of 2026-12-24, 13:30 CET. **All 17 are merged, none is open.** The last five were approved as they were pushed.
 
