@@ -1,0 +1,2941 @@
+case	n	method	outcome	accurate	nfcn	ngrad	excess	err_min	err_max	linux_outcome	linux_calls	linux_err_min	linux_err_max
+control/1	1	default	found	True	13	0	6.84e-21	1	1				
+control/1	1	once	found	True	13	0	6.84e-21	1	1				
+control/1	1	strategy-0	found	False	6	0	6.75e-21	1	1				
+control/1	1	strategy-2	found	True	18	0	6.89e-21	1	1				
+control/1	1	tolerance	found	True	13	0	6.84e-21	1	1				
+control/1	1	gradient	found	True	15	1	6.84e-21	1	1				
+control/1	1	gradient-0	found	False	4	1	6.75e-21	1	1				
+control/1	1	simplex-first	found	True	23	0	2.77e-30	1	1				
+control/1	1	scipy	found	True	13	0	5.55e-17	1	1				
+control/1	1	scipy-gradient	found	True	12	3	0	1	1				
+control/1	1	curvature-steps	found	True	16	0	6.75e-21	1	1				
+control/1	1	precision	found	True	22	0	6.84e-21	1	1				
+control/1	1	checked	found	True	29	0	6.84e-21	1	1				
+control/1	1	then-again	found	True	21	0	0	1	1				
+control/1	1	then-hesse	found	True	18	0	6.84e-21	1	1				
+control/1	1	then-hesse-migrad	found	True	26	0	0	1	1				
+control/1	1	then-strategy-2	found	True	26	0	0	1	1				
+control/1	1	then-simplex	found	True	35	0	0	1	1				
+control/1	1	then-tolerance	found	True	21	0	0	1	1				
+control/1	1	then-steps	found	True	31	0	0	1	1				
+control/1	1	then-rescale	found	True	28	0	0	1	1				
+control/1	1	then-precision	found	True	22	0	6.84e-21	1	1				
+control/1	1	then-scipy	found	True	22	0	6.84e-21	1	1				
+control/1	1	then-starts	found	True	69	0	1.54e-21	1	1				
+control/2	2	default	found	True	31	0	3.11e-29	1	1		33		
+control/2	2	once	found	True	31	0	3.11e-29	1	1		33		
+control/2	2	strategy-0	found	False	21	0	3.11e-29	1	1				
+control/2	2	strategy-2	found	True	30	0	3.83e-20	1	1				
+control/2	2	tolerance	found	True	31	0	3.11e-29	1	1		33		
+control/2	2	gradient	found	True	29	3	0	1	1				
+control/2	2	gradient-0	found	False	9	3	0	1	1				
+control/2	2	simplex-first	found	True	50	0	1.45e-30	1	1				
+control/2	2	scipy	found	True	38	0	1.26e-12	1	1				
+control/2	2	scipy-gradient	found	True	22	8	1.25e-12	1	1				
+control/2	2	curvature-steps	found	True	44	0	3.36e-31	1	1				
+control/2	2	precision	found	True	40	0	3.11e-29	1	1		42		
+control/2	2	checked	found	True	54	0	3.11e-29	1	1		56		
+control/2	2	then-again	found	True	45	0	0	0.995	0.998		47	0.954	1
+control/2	2	then-hesse	found	True	41	0	3.11e-29	1	1		43		
+control/2	2	then-hesse-migrad	found	True	55	0	0	0.995	0.998		57	1.01	1.05
+control/2	2	then-strategy-2	found	True	59	0	0	1	1		61		
+control/2	2	then-simplex	found	True	73	0	2.55e-30	1	1		77		
+control/2	2	then-tolerance	found	True	45	0	0	0.995	0.998		47	0.954	1
+control/2	2	then-steps	found	True	68	0	3.35e-30	1	1		70		
+control/2	2	then-rescale	found	True	59	0	0	1	1		61		
+control/2	2	then-precision	found	True	40	0	3.11e-29	1	1		42		
+control/2	2	then-scipy	found	True	50	0	3.11e-29	1	1		54		
+control/2	2	then-starts	found	True	159	0	3.11e-29	1	1		161		
+control/3	3	default	found	True	39	0	2.79e-27	1	1				
+control/3	3	once	found	True	39	0	2.79e-27	1	1				
+control/3	3	strategy-0	found	False	23	0	2.79e-27	1.01	1.05				
+control/3	3	strategy-2	found	True	46	0	4.57e-19	1	1				
+control/3	3	tolerance	found	True	39	0	2.79e-27	1	1				
+control/3	3	gradient	found	True	39	2	4.83e-27	1	1				
+control/3	3	gradient-0	found	False	11	2	4.83e-27	1.01	1.05				
+control/3	3	simplex-first	found	True	67	0	2.81e-22	1	1				
+control/3	3	scipy	found	True	54	0	1.58e-13	1	1				
+control/3	3	scipy-gradient	found	True	30	8	1.33e-13	1	1				
+control/3	3	curvature-steps	found	True	52	0	7.02e-27	1	1				
+control/3	3	precision	found	True	48	0	2.79e-27	1	1				
+control/3	3	checked	found	True	70	0	2.79e-27	1	1				
+control/3	3	then-again	found	True	59	0	5.83e-32	0.998	1			1	
+control/3	3	then-hesse	found	True	55	0	2.79e-27	1	1				
+control/3	3	then-hesse-migrad	found	True	75	0	0	1	1				
+control/3	3	then-strategy-2	found	True	81	0	5.83e-32	1	1				
+control/3	3	then-simplex	found	True	97	0	1.62e-28	1	1				
+control/3	3	then-tolerance	found	True	59	0	5.83e-32	0.998	1			1	
+control/3	3	then-steps	found	True	88	0	1.62e-28	1	1				
+control/3	3	then-rescale	found	True	79	0	0	1	1		81		
+control/3	3	then-precision	found	True	48	0	2.79e-27	1	1				
+control/3	3	then-scipy	found	True	65	0	2.79e-27	1	1				
+control/3	3	then-starts	found	True	235	0	2.79e-27	1	1				
+control/10	10	default	found	True	151	0	1.65e-18	1	1				
+control/10	10	once	found	True	151	0	1.65e-18	1	1				
+control/10	10	strategy-0	found	False	65	0	1.65e-18	1.02	1.03				
+control/10	10	strategy-2	found	True	234	0	8.94e-17	1	1				
+control/10	10	tolerance	found	True	151	0	1.65e-18	1	1				
+control/10	10	gradient	found	True	151	2	1.65e-18	1	1				
+control/10	10	gradient-0	found	False	25	2	1.65e-18	1.02	1.03				
+control/10	10	simplex-first	found	True	376	0	2.14e-05	1	1				
+control/10	10	scipy	found	True	172	0	4.16e-12	1	1				
+control/10	10	scipy-gradient	found	True	112	6	3.06e-14	1	1				
+control/10	10	curvature-steps	found	True	192	0	2.99e-19	1	1				
+control/10	10	precision	found	True	160	0	1.65e-18	1	1				
+control/10	10	checked	found	True	266	0	1.65e-18	1	1				
+control/10	10	then-again	found	True	213	0	6.47e-32	1	1				
+control/10	10	then-hesse	found	True	237	0	1.65e-18	1	1				
+control/10	10	then-hesse-migrad	found	True	299	0	6.47e-32	1	1				
+control/10	10	then-strategy-2	found	True	309	0	6.47e-32	1	1		299		
+control/10	10	then-simplex	found	True	353	0	1.29e-20	1	1				
+control/10	10	then-tolerance	found	True	213	0	6.47e-32	1	1				
+control/10	10	then-steps	found	True	340	0	1.29e-20	1	1				
+control/10	10	then-rescale	found	True	317	0	0	1	1		315		
+control/10	10	then-precision	found	True	160	0	1.65e-18	1	1				
+control/10	10	then-scipy	found	True	268	0	1.65e-18	1	1				
+control/10	10	then-starts	found	True	926	0	1.03e-18	1	1				
+control/20	20	default	found	True	397	0	5.59e-17	1	1				
+control/20	20	once	found	True	397	0	5.59e-17	1	1				
+control/20	20	strategy-0	found	False	126	0	5.59e-17	1.01	1.02				
+control/20	20	strategy-2	found	True	664	0	1.09e-15	1	1				
+control/20	20	tolerance	found	True	397	0	5.59e-17	1	1				
+control/20	20	gradient	found	True	397	2	5.6e-17	1	1				
+control/20	20	gradient-0	found	False	46	2	5.6e-17	1.01	1.02				
+control/20	20	simplex-first	found	True	766	0	1.52e-17	1	1				
+control/20	20	scipy	found	True	521	0	2.2e-10	1	1				
+control/20	20	scipy-gradient	found	True	319	8	2.25e-11	1	1				
+control/20	20	curvature-steps	found	True	478	0	2.07e-17	1	1				
+control/20	20	precision	found	True	406	0	5.59e-17	1	1				
+control/20	20	checked	found	True	697	0	5.59e-17	1	1				
+control/20	20	then-again	found	True	519	0	0	1	1				
+control/20	20	then-hesse	found	True	668	0	5.59e-17	1	1				
+control/20	20	then-hesse-migrad	found	True	790	0	0	1	1				
+control/20	20	then-strategy-2	found	True	790	0	0	1	1				
+control/20	20	then-simplex	found	True	894	0	1.23e-19	1	1				
+control/20	20	then-tolerance	found	True	519	0	0	1	1				
+control/20	20	then-steps	found	True	871	0	1.23e-19	1	1				
+control/20	20	then-rescale	found	True	826	0	0	1	1		818		
+control/20	20	then-precision	found	True	406	0	5.59e-17	1	1				
+control/20	20	then-scipy	found	True	729	0	5.59e-17	1	1				
+control/20	20	then-starts	found	True	2326	0	5.59e-17	1	1				
+control/100	100	default	found	True	6559	0	2.13e-22	1	1				
+control/100	100	once	found	True	6559	0	2.13e-22	1	1				
+control/100	100	strategy-0	found	False	1008	0	3.4e-21	1	1				
+control/100	100	strategy-2	found	True	11304	0	5.05e-13	1	1				
+control/100	100	tolerance	found	True	6559	0	2.13e-22	1	1				
+control/100	100	gradient	found	True	6159	4	2.13e-22	1	1				
+control/100	100	gradient-0	found	False	208	4	3.4e-21	1	1				
+control/100	100	simplex-first	found	True	7063	0	2.74e-18	1	1				
+control/100	100	scipy	found	True	6864	0	3.03e-13	1	1		6763		
+control/100	100	scipy-gradient	found	True	5560	9	2.28e-08	1	1				
+control/100	100	curvature-steps	found	True	6760	0	1.66e-22	1	1				
+control/100	100	precision	found	True	6568	0	2.13e-22	1	1				
+control/100	100	checked	found	True	11939	0	2.13e-22	1	1				
+control/100	100	then-again	found	True	7161	0	0	1	1				
+control/100	100	then-hesse	found	True	11910	0	2.13e-22	1	1				
+control/100	100	then-hesse-migrad	found	True	12512	0	0	1	1				
+control/100	100	then-strategy-2	found	True	12514	0	0	1	1				
+control/100	100	then-simplex	found	True	13016	0	2.09e-26	1	1				
+control/100	100	then-tolerance	found	True	7161	0	0	1	1				
+control/100	100	then-steps	found	True	12913	0	2.09e-26	1	1				
+control/100	100	then-rescale	found	True	12696	0	0	1	1				
+control/100	100	then-precision	found	True	6568	0	2.13e-22	1	1				
+control/100	100	then-scipy	found	True	12211	0	2.13e-22	1	1				
+control/100	100	then-starts	found	True	32470	0	2.13e-22	1	1		32277		
+lifetime/1	1	default	found	True	28	0	1.45e-05	0.998	0.998				
+lifetime/1	1	once	found	True	28	0	1.45e-05	0.998	0.998				
+lifetime/1	1	strategy-0	found	False	23	0	1.45e-05	0.971	0.971				
+lifetime/1	1	strategy-2	found	True	33	0	1.45e-05	0.998	0.998				
+lifetime/1	1	tolerance	found	True	34	0	3.08e-11	1	1				
+lifetime/1	1	gradient	found	True	26	2	1.45e-05	0.998	0.998				
+lifetime/1	1	gradient-0	found	False	17	2	1.45e-05	0.971	0.971				
+lifetime/1	1	simplex-first	found	True	34	0	1.26e-06	0.999	0.999				
+lifetime/1	1	scipy	found	True	27	0	1.9e-11	0.942	0.942				
+lifetime/1	1	scipy-gradient	found	True	17	10	1.84e-11	0.942	0.942				
+lifetime/1	1	curvature-steps	found	True	33	0	1.45e-05	0.998	0.998				
+lifetime/1	1	precision	found	True	37	0	1.45e-05	0.998	0.998				
+lifetime/1	1	checked	found	True	44	0	1.45e-05	0.998	0.998				
+lifetime/1	1	then-again	found	True	36	0	3.14e-11	0.999	0.999				
+lifetime/1	1	then-hesse	found	True	33	0	1.45e-05	0.998	0.998				
+lifetime/1	1	then-hesse-migrad	found	True	41	0	3.14e-11	0.999	0.999				
+lifetime/1	1	then-strategy-2	found	True	43	0	3.14e-11	1	1				
+lifetime/1	1	then-simplex	found	True	52	0	3.14e-11	1	1				
+lifetime/1	1	then-tolerance	found	True	36	0	3.14e-11	0.999	0.999				
+lifetime/1	1	then-steps	found	True	48	0	3.14e-11	1	1				
+lifetime/1	1	then-rescale	found	True	28	0	1.45e-05	0.998	0.998				
+lifetime/1	1	then-precision	found	True	37	0	1.45e-05	0.998	0.998				
+lifetime/1	1	then-scipy	found	True	41	0	3e-12	0.942	0.942				
+lifetime/1	1	then-starts	found	True	240	0	1.04e-05	0.998	0.998				
+correlated/2	2	default	found	True	34	0	4.06e-09	1	1				
+correlated/2	2	once	found	True	34	0	4.06e-09	1	1				
+correlated/2	2	strategy-0	wrong, valid	False	19	0	2.25	0.00122	0.00122				
+correlated/2	2	strategy-2	found	True	38	0	4.48e-10	1	1				
+correlated/2	2	tolerance	found	True	52	0	4.36e-17	1	1		50		
+correlated/2	2	gradient	found	True	30	2	4.13e-09	1	1				
+correlated/2	2	gradient-0	wrong, valid	False	11	1	2.25	0.00122	0.00122				
+correlated/2	2	simplex-first	found	True	70	0	6.01e-08	1	1		75		
+correlated/2	2	scipy	found	True	167	0	2.58e-05	1	1		149		
+correlated/2	2	scipy-gradient	found	True	22	4	1.47e-25	1	1				
+correlated/2	2	curvature-steps	found	True	60	0	2.29e-10	1	1				
+correlated/2	2	precision	found	True	43	0	4.06e-09	1	1				
+correlated/2	2	checked	found	True	57	0	4.06e-09	1	1				
+correlated/2	2	then-again	found	True	48	0	8.73e-18	1	1				
+correlated/2	2	then-hesse	found	True	44	0	4.06e-09	1	1				
+correlated/2	2	then-hesse-migrad	found	True	58	0	1.9e-21	1	1				
+correlated/2	2	then-strategy-2	found	True	62	0	8.73e-18	1	1		60		
+correlated/2	2	then-simplex	found	True	94	0	4.06e-09	1	1				
+correlated/2	2	then-tolerance	found	True	48	0	8.73e-18	1	1				
+correlated/2	2	then-steps	found	True	65	0	4.06e-09	1	1				
+correlated/2	2	then-rescale	found	True	60	0	3.55e-24	1	1		58		
+correlated/2	2	then-precision	found	True	43	0	4.06e-09	1	1				
+correlated/2	2	then-scipy	found	True	123	0	4.06e-09	1	1		155		
+correlated/2	2	then-starts	found	True	232	0	5.28e-11	1	1		193		
+correlated/3	3	default	found	True	48	0	3.3e-07	1	1		55		
+correlated/3	3	once	found	True	48	0	3.3e-07	1	1		55		
+correlated/3	3	strategy-0	wrong, valid	False	25	0	2.25	0.00112	0.00122				
+correlated/3	3	strategy-2	found	True	58	0	1.63e-12	1	1				
+correlated/3	3	tolerance	found	True	70	0	1.95e-09	1	1				
+correlated/3	3	gradient	found	True	44	2	4.24e-05	1	1				
+correlated/3	3	gradient-0	wrong, valid	False	15	1	2.25	0.00112	0.00122				
+correlated/3	3	simplex-first	found	True	160	0	3.85e-07	1	1		153		
+correlated/3	3	scipy	found	True	230	0	0.00022	1	1		130		
+correlated/3	3	scipy-gradient	found	True	30	8	8.55e-17	1	1				
+correlated/3	3	curvature-steps	found	True	72	0	7.31e-06	1	1		73		
+correlated/3	3	precision	found	True	57	0	3.3e-07	1	1		64		
+correlated/3	3	checked	found	True	79	0	3.3e-07	1	1		86		
+correlated/3	3	then-again	found	True	70	0	6.06e-17	1	1		75		
+correlated/3	3	then-hesse	found	True	64	0	3.3e-07	1	1		71		
+correlated/3	3	then-hesse-migrad	found	True	86	0	6.89e-16	1	1		91		
+correlated/3	3	then-strategy-2	found	True	88	0	6.06e-17	1	1		93		
+correlated/3	3	then-simplex	found	True	146	0	3.3e-07	1	1		153		
+correlated/3	3	then-tolerance	found	True	70	0	6.06e-17	1	1		75		
+correlated/3	3	then-steps	found	True	95	0	3.3e-07	1	1		102		
+correlated/3	3	then-rescale	found	True	86	0	6.93e-23	1	1		97		
+correlated/3	3	then-precision	found	True	57	0	3.3e-07	1	1		64		
+correlated/3	3	then-scipy	found	True	198	0	3.3e-07	1	1		181		
+correlated/3	3	then-starts	found	True	321	0	1.61e-12	1	1		347		
+correlated/10	10	default	found	True	303	0	3.71e-06	1.01	1.01			1.03	1.03
+correlated/10	10	once	found	True	303	0	3.71e-06	1.01	1.01			1.03	1.03
+correlated/10	10	strategy-0	wrong, valid	False	83	0	2.25	0.00104	0.00105				
+correlated/10	10	strategy-2	found	True	254	0	6.55e-07	1	1				
+correlated/10	10	tolerance	found	True	324	0	1.13e-14	0.998	0.998			1	1
+correlated/10	10	gradient	found	True	297	2	4.92e-06	1	1		306		
+correlated/10	10	gradient-0	wrong, valid	False	43	1	2.25	0.00104	0.00105				
+correlated/10	10	simplex-first	found	True	875	0	3.63e-07	1	1		896		
+correlated/10	10	scipy	found, not valid	True	1075	0	0.00327	1	1		1306		
+correlated/10	10	scipy-gradient	found	True	171	53	1.1e-25	1	1		226		
+correlated/10	10	curvature-steps	found	True	324	0	4.64e-07	1	1			0.995	0.995
+correlated/10	10	precision	found	True	312	0	3.71e-06	1.01	1.01		333	0.997	0.997
+correlated/10	10	checked	found	True	418	0	3.71e-06	1.01	1.01			1.03	1.03
+correlated/10	10	then-again	found	True	379	0	2.14e-09	1	1		384		
+correlated/10	10	then-hesse	found	True	389	0	3.71e-06	1.01	1.01			1.03	1.03
+correlated/10	10	then-hesse-migrad	found	True	465	0	2.43e-09	1	1		470		
+correlated/10	10	then-strategy-2	found	True	469	0	2.14e-09	1	1		472		
+correlated/10	10	then-simplex	found	True	725	0	3.71e-06	1	1				
+correlated/10	10	then-tolerance	found	True	379	0	2.14e-09	1	1		384		
+correlated/10	10	then-steps	found	True	490	0	3.71e-06	1.01	1.01			0.979	0.979
+correlated/10	10	then-rescale	found	True	451	0	3.36e-16	1	1				
+correlated/10	10	then-precision	found	True	460	0	3.71e-06	0.999	0.999			1	1
+correlated/10	10	then-scipy	found	True	1510	0	3.71e-06	1	1		861		
+correlated/10	10	then-starts	found	True	1532	0	7.14e-14	1	1		1529	0.997	0.997
+correlated/20	20	default	wrong, valid	False	516	0	2.25	0.0071	0.00718		514	0.00708	
+correlated/20	20	once	wrong, valid	False	516	0	2.25	0.0071	0.00718		514	0.00708	
+correlated/20	20	strategy-0	wrong, valid	False	243	0	2.25	0.00102	0.00103				
+correlated/20	20	strategy-2	wrong, valid	False	745	0	2.25	0.00711	0.00715		747	0.00707	0.00718
+correlated/20	20	tolerance	found	False	1006	0	6.42e-11	0.00714	0.00714		960		
+correlated/20	20	gradient	wrong, valid	False	434	2	2.25	0.00714	0.00714				
+correlated/20	20	gradient-0	wrong, valid	False	83	2	2.25	0.00102	0.00103				
+correlated/20	20	simplex-first	wrong, valid and accurate	True	4639	0	2.27	0.00386	0.0039	wrong, valid	4637	0.00707	0.00716
+correlated/20	20	scipy	wrong, valid	False	3452	0	0.0172	0.00714	0.00714		3640		
+correlated/20	20	scipy-gradient	found	False	399	83	4.57e-16	0.00714	0.00714		509		
+correlated/20	20	curvature-steps	wrong, valid	False	557	0	2.25	0.0071	0.00717	wrong, valid and accurate	555	0.00623	0.0063
+correlated/20	20	precision	wrong, valid and accurate	True	535	0	2.25	0.00434	0.00441		525	0.00396	0.00401
+correlated/20	20	checked	wrong, valid	False	844	0	2.25	0.00654	0.0076		838	0.00599	0.00779
+correlated/20	20	then-again	found	False	1043	0	3.87e-06	0.00714	0.00714		1040		
+correlated/20	20	then-hesse	wrong, valid	False	815	0	2.25	0.00654	0.0076		809	0.00599	0.00779
+correlated/20	20	then-hesse-migrad	wrong, valid and accurate	True	1211	0	2.25	0.00322	0.00326	wrong, valid	1207	0.00708	0.00715
+correlated/20	20	then-strategy-2	found	False	1043	0	3.87e-06	0.00714	0.00714		1040		
+correlated/20	20	then-simplex	wrong, valid and accurate	True	1137	0	2.25	0.00507	0.00513	wrong, valid	1135	0.00703	0.0072
+correlated/20	20	then-tolerance	found	False	1084	0	5.62e-10	0.00714	0.00714		1081		
+correlated/20	20	then-steps	wrong, valid	False	956	0	2.25	0.00711	0.00715	wrong, valid and accurate		0.00596	0.00603
+correlated/20	20	then-rescale	found	True	995	0	2.33e-08	1	1				
+correlated/20	20	then-precision	wrong, valid	False	882	0	2.25	0.00714	0.00714		880		
+correlated/20	20	then-scipy	wrong, valid	False	2143	0	2.25	0.00714	0.00714		1845		
+correlated/20	20	then-starts	found	False	3402	0	6.39e-11	0.00714	0.00714	wrong, valid	2552	0.00708	0.00718
+correlated/100	100	default	wrong, valid	False	6594	0	2.25	0.00227	0.00395		6590	0.00252	0.00376
+correlated/100	100	once	wrong, valid	False	6594	0	2.25	0.00227	0.00395		6590	0.00252	0.00376
+correlated/100	100	strategy-0	wrong, valid	False	1203	0	2.25	0.001	0.00101				
+correlated/100	100	strategy-2	wrong, valid and accurate	True	12245	0	2.25	0.00113	0.00123		12249	0.00103	0.00106
+correlated/100	100	tolerance	found	False	13578	0	3.82e-08	0.00331	0.00331		13586		
+correlated/100	100	gradient	wrong, valid	False	6288	2	2.25	0.00331	0.00331	found	12043		
+correlated/100	100	gradient-0	wrong, valid	False	403	2	2.25	0.001	0.00101				
+correlated/100	100	simplex-first	wrong, valid	False	66523	0	1.56	0.00278	0.00384	wrong, valid and accurate		0.00103	0.00107
+correlated/100	100	scipy	wrong, valid	False	55647	0	2.35	0.00331	0.00332	failed	39397		0.00331
+correlated/100	100	scipy-gradient	found	False	5756	205	3.27e-16	0.00331	0.00331		5749		
+correlated/100	100	curvature-steps	wrong, valid	False	6945	0	2.25	0.00281	0.00356	wrong, valid and accurate	6927	0.00103	0.00108
+correlated/100	100	precision	wrong, valid	False	6603	0	2.25	0.00227	0.00395		6599	0.00252	0.00376
+correlated/100	100	checked	wrong, valid	False	18554	0	2.25	0.000985	0.00486		12424	0.00305	0.00347
+correlated/100	100	then-again	wrong, valid and accurate	True	12649	0	2.25	0.00104	0.00109		12630	0.00101	0.00104
+correlated/100	100	then-hesse	wrong, valid	False	12373	0	2.25	0.000853	0.0117		12395	0.00305	0.00347
+correlated/100	100	then-hesse-migrad	wrong, valid	False	18488	0	2.25	0.00277	0.0039		18403	0.00259	0.00372
+correlated/100	100	then-strategy-2	wrong, valid and accurate	True	12743	0	2.25	0.00104	0.00109		12710	0.00101	0.00104
+correlated/100	100	then-simplex	wrong, valid	False	13479	0	2.25	0.00275	0.00378		13545	0.0023	0.00391
+correlated/100	100	then-tolerance	found	False	13773	0	2.57e-08	0.00331	0.00331		13969		
+correlated/100	100	then-steps	wrong, valid and accurate	True	12947	0	2.25	0.00106	0.00113	wrong, valid	12855	0.00232	0.00397
+correlated/100	100	then-rescale	wrong, valid	False	12747	0	2.25	0.0017	0.00886		12739	0.00714	0.00891
+correlated/100	100	then-precision	wrong, valid	False	12368	0	2.25	0.00331	0.00331		12364		
+correlated/100	100	then-scipy	wrong, valid	False	14597	0	2.25	0.00331	0.00331	failed	27830	0.17	0.17
+correlated/100	100	then-starts	wrong, valid	False	33757	0	1.98	0.00272	0.00353	wrong, valid and accurate	33739	0.00105	0.00111
+weak/2	2	default	found	False	29	0	8.09e-27	0.000224	0.000224				
+weak/2	2	once	found	False	29	0	8.09e-27	0.000224	0.000224				
+weak/2	2	strategy-0	found	False	19	0	8.09e-27	1.22e-05	1.22e-05				
+weak/2	2	strategy-2	found	False	43	0	1.8e-22	0.000224	0.000224				
+weak/2	2	tolerance	found	False	29	0	8.09e-27	0.000224	0.000224				
+weak/2	2	gradient	found	False	29	1	8.09e-27	0.000224	0.000224				
+weak/2	2	gradient-0	found	False	11	1	8.09e-27	1.22e-05	1.22e-05				
+weak/2	2	simplex-first	found	False	64	0	0	0.000224	0.000224				
+weak/2	2	scipy	found	False	29	0	5.69e-13	0.000224	0.000224				
+weak/2	2	scipy-gradient	found	False	18	4	3.44e-20	0.000224	0.000224				
+weak/2	2	curvature-steps	found	False	34	0	2.07e-24	0.000224	0.000224				
+weak/2	2	precision	found	False	38	0	8.09e-27	0.000224	0.000224				
+weak/2	2	checked	found	True	78	0	1.26e-29	1	1		71		
+weak/2	2	then-again	found	True	43	0	2.02e-28	0.000224	0.000224		38		
+weak/2	2	then-hesse	found	False	39	0	8.09e-27	0.000224	0.000224				
+weak/2	2	then-hesse-migrad	found	True	53	0	2.02e-28	0.000224	0.000224		48		
+weak/2	2	then-strategy-2	found	False	53	0	2.02e-28	0.000224	0.000224		48		
+weak/2	2	then-simplex	found	False	72	0	8.09e-27	0.000224	0.000224		67		
+weak/2	2	then-tolerance	found	True	43	0	2.02e-28	0.000224	0.000224		38		
+weak/2	2	then-steps	found	False	58	0	8.09e-27	0.000224	0.000224		53		
+weak/2	2	then-rescale	found	True	63	0	7.92e-27	1	1		48		
+weak/2	2	then-precision	found	False	38	0	8.09e-27	0.000224	0.000224				
+weak/2	2	then-scipy	found	False	97	0	8.09e-27	0.000224	0.000224				
+weak/2	2	then-starts	found	False	143	0	8.09e-27	0.000224	0.000224		145		
+weak/3	3	default	found	False	50	0	2.2e-11	0.000224	0.999				
+weak/3	3	once	found	False	50	0	2.2e-11	0.000224	0.999				
+weak/3	3	strategy-0	found	False	34	0	2.2e-11	1.22e-05	1				
+weak/3	3	strategy-2	found	False	65	0	3.57e-11	0.000224	0.999				
+weak/3	3	tolerance	found	False	50	0	2.2e-11	0.000224	0.999				
+weak/3	3	gradient	found	False	44	2	2.2e-11	0.000224	0.999				
+weak/3	3	gradient-0	found	False	16	2	2.2e-11	1.22e-05	1				
+weak/3	3	simplex-first	found	False	93	0	3.02e-06	0.000224	0.999			0.00542	1
+weak/3	3	scipy	found	False	54	0	5.55e-13	0.000224	0.999				
+weak/3	3	scipy-gradient	found	False	30	8	0	0.000224	0.999		40		
+weak/3	3	curvature-steps	found	False	55	0	2.2e-11	0.000224	0.999				
+weak/3	3	precision	found	False	59	0	2.2e-11	0.000224	0.999				
+weak/3	3	checked	found	True	121	0	1.49e-25	1	1		117		
+weak/3	3	then-again	found	True	70	0	8.75e-17	0.000224	1				
+weak/3	3	then-hesse	found	False	66	0	2.2e-11	0.000224	0.999				
+weak/3	3	then-hesse-migrad	found	True	86	0	8.75e-17	0.000224	1				
+weak/3	3	then-strategy-2	found	False	86	0	8.75e-17	0.000224	0.999				
+weak/3	3	then-simplex	found	False	117	0	1.37e-16	0.000224	0.999				
+weak/3	3	then-tolerance	found	True	70	0	8.75e-17	0.000224	1				
+weak/3	3	then-steps	found	False	95	0	1.37e-16	0.000224	0.999				
+weak/3	3	then-rescale	found	True	86	0	1.15e-25	1	1				
+weak/3	3	then-precision	found	False	59	0	2.2e-11	0.000224	0.999				
+weak/3	3	then-scipy	found	False	140	0	2.2e-11	0.000224	0.999				
+weak/3	3	then-starts	found	False	244	0	2.2e-11	0.000224	0.999				
+weak/10	10	default	found	False	169	0	1.91e-13	0.000224	0.000224				
+weak/10	10	once	found	False	169	0	1.91e-13	0.000224	0.000224				
+weak/10	10	strategy-0	found	False	83	0	1.91e-13	1.38e-05	1.38e-05				
+weak/10	10	strategy-2	found	False	275	0	4.36e-18	0.000224	0.000224				
+weak/10	10	tolerance	found	False	169	0	1.91e-13	0.000224	0.000224				
+weak/10	10	gradient	found	False	169	1	1.91e-13	0.000224	0.000224				
+weak/10	10	gradient-0	found	False	43	1	1.91e-13	1.38e-05	1.38e-05				
+weak/10	10	simplex-first	found	False	980	0	2.75e-05	0.000222	0.000224		861	0.000223	
+weak/10	10	scipy	found	False	282	0	2.78e-12	0.000224	0.000224		469		
+weak/10	10	scipy-gradient	found	False	114	8	1.21e-15	0.000224	0.000224				
+weak/10	10	curvature-steps	found	False	190	0	3.9e-14	0.000224	0.000224				
+weak/10	10	precision	found	False	178	0	1.91e-13	0.000224	0.000224				
+weak/10	10	checked	found	True	440	0	3.04e-24	1	1		438		
+weak/10	10	then-again	found	True	231	0	1.9e-19	0.000224	0.000224				
+weak/10	10	then-hesse	found	False	255	0	1.91e-13	0.000224	0.000224				
+weak/10	10	then-hesse-migrad	found	True	317	0	1.9e-19	0.000224	0.000224				
+weak/10	10	then-strategy-2	found	False	317	0	1.9e-19	0.000224	0.000224				
+weak/10	10	then-simplex	found	False	442	0	1.91e-13	0.000224	0.000224		446		
+weak/10	10	then-tolerance	found	True	231	0	1.9e-19	0.000224	0.000224				
+weak/10	10	then-steps	found	False	318	0	1.91e-13	0.000224	0.000224				
+weak/10	10	then-rescale	found	True	325	0	2.68e-23	1	1		323		
+weak/10	10	then-precision	found	False	178	0	1.91e-13	0.000224	0.000224				
+weak/10	10	then-scipy	found	False	463	0	1.84e-13	0.000224	0.000224		760		
+weak/10	10	then-starts	found	False	821	0	1.91e-13	0.000224	0.000224		823		
+weak/20	20	default	found	False	434	0	2.58e-13	0.000224	0.000224				
+weak/20	20	once	found	False	434	0	2.58e-13	0.000224	0.000224				
+weak/20	20	strategy-0	found	False	163	0	2.58e-13	1.4e-05	1.4e-05				
+weak/20	20	strategy-2	found	False	745	0	4.38e-18	0.000224	0.000224				
+weak/20	20	tolerance	found	False	434	0	2.58e-13	0.000224	0.000224				
+weak/20	20	gradient	found	False	434	1	2.58e-13	0.000224	0.000224				
+weak/20	20	gradient-0	found	False	83	1	2.58e-13	1.4e-05	1.4e-05				
+weak/20	20	simplex-first	found	False	2924	0	2.75e-06	0.000224	0.000224		2932	0.000223	
+weak/20	20	scipy	found	False	479	0	5.55e-12	0.000224	0.000224		521		
+weak/20	20	scipy-gradient	found	False	315	4	2.27e-16	0.000224	0.000224				
+weak/20	20	curvature-steps	found	False	475	0	0	0.000224	0.000224				
+weak/20	20	precision	found	False	443	0	2.58e-13	0.000224	0.000224				
+weak/20	20	checked	found	True	1145	0	3.77e-23	1	1		1141		
+weak/20	20	then-again	found	True	556	0	2.57e-19	0.000224	0.000224				
+weak/20	20	then-hesse	found	False	705	0	2.58e-13	0.000224	0.000224				
+weak/20	20	then-hesse-migrad	found	True	827	0	2.57e-19	0.000224	0.000224				
+weak/20	20	then-strategy-2	found	False	827	0	2.57e-19	0.000224	0.000224				
+weak/20	20	then-simplex	found	False	1125	0	2.58e-13	0.000224	0.000224		1109		
+weak/20	20	then-tolerance	found	True	556	0	2.57e-19	0.000224	0.000224				
+weak/20	20	then-steps	found	False	828	0	2.58e-13	0.000224	0.000224				
+weak/20	20	then-rescale	found	True	847	0	6.18e-24	1	1		831		
+weak/20	20	then-precision	found	False	443	0	2.58e-13	0.000224	0.000224				
+weak/20	20	then-scipy	found	False	1471	0	2.58e-13	0.000224	0.000224		1513		
+weak/20	20	then-starts	found	False	2118	0	2.58e-13	0.000224	0.000224		2116		
+weak/100	100	default	found	False	6154	0	0	0.000224	0.000224				
+weak/100	100	once	found	False	6154	0	0	0.000224	0.000224				
+weak/100	100	strategy-0	found	False	803	0	0	1.41e-05	1.41e-05				
+weak/100	100	strategy-2	found	False	11705	0	6.54e-16	0.000224	0.000224				
+weak/100	100	tolerance	found	False	6154	0	0	0.000224	0.000224				
+weak/100	100	gradient	found	False	6154	1	0	0.000224	0.000224				
+weak/100	100	gradient-0	found	False	403	1	0	1.41e-05	1.41e-05				
+weak/100	100	simplex-first	wrong, valid	False	66499	0	0.0895	0.000209	0.000224		66473	0.000211	
+weak/100	100	scipy	found	False	14338	0	2.78e-11	0.000224	0.000224		13339		
+weak/100	100	scipy-gradient	found	False	5558	7	1.82e-15	0.000224	0.000224				
+weak/100	100	curvature-steps	found	False	6555	0	1.84e-18	0.000224	0.000224				
+weak/100	100	precision	found	False	6163	0	0	0.000224	0.000224				
+weak/100	100	checked	found	True	17286	0	0	1	1		17585		
+weak/100	100	then-again	found	True	6555	0	0	0.000224	0.000224		6756		
+weak/100	100	then-hesse	found	False	11505	0	0	0.000224	0.000224				
+weak/100	100	then-hesse-migrad	found	True	11906	0	0	0.000224	0.000224		12107		
+weak/100	100	then-strategy-2	found	False	11906	0	0	0.000224	0.000224		12107		
+weak/100	100	then-simplex	found	False	13913	0	0	0.000224	0.000224		13914		
+weak/100	100	then-tolerance	found	True	6555	0	0	0.000224	0.000224		6756		
+weak/100	100	then-steps	found	False	12107	0	0	0.000224	0.000224		12108		
+weak/100	100	then-rescale	found	True	11906	0	0	1	1		12201		
+weak/100	100	then-precision	found	False	6163	0	0	0.000224	0.000224				
+weak/100	100	then-scipy	found	False	13131	0	0	0.000224	0.000224				
+weak/100	100	then-starts	found	False	31092	0	0	0.000224	0.000224		31116		
+tiny/1	1	default	found	True	15	0	2.27e-23	1	1				
+tiny/1	1	once	found	True	15	0	2.27e-23	1	1				
+tiny/1	1	strategy-0	found	False	10	0	2.27e-23	1	1				
+tiny/1	1	strategy-2	found	True	18	0	2.02e-25	1	1				
+tiny/1	1	tolerance	found	True	15	0	2.27e-23	1	1				
+tiny/1	1	gradient	found	True	17	1	2.27e-23	1	1				
+tiny/1	1	gradient-0	found	False	6	1	2.27e-23	1	1				
+tiny/1	1	simplex-first	found	True	74	0	6.84e-31	1	1				
+tiny/1	1	scipy	failed	True	197	0	25	1	1				
+tiny/1	1	scipy-gradient	found	True	11	4	0	1	1				
+tiny/1	1	curvature-steps	found	True	20	0	8.14e-18	1	1				
+tiny/1	1	precision	found	True	24	0	2.27e-23	1	1				
+tiny/1	1	checked	found	True	31	0	2.27e-23	1	1				
+tiny/1	1	then-again	found	True	23	0	0	1	1				
+tiny/1	1	then-hesse	found	True	20	0	2.27e-23	1	1				
+tiny/1	1	then-hesse-migrad	found	True	28	0	0	1	1				
+tiny/1	1	then-strategy-2	found	True	28	0	0	1	1				
+tiny/1	1	then-simplex	found	True	37	0	0	1	1				
+tiny/1	1	then-tolerance	found	True	23	0	0	1	1				
+tiny/1	1	then-steps	found	True	33	0	0	1	1				
+tiny/1	1	then-rescale	found	True	28	0	0	1	1				
+tiny/1	1	then-precision	found	True	24	0	2.27e-23	1	1				
+tiny/1	1	then-scipy	found	True	90	0	2.27e-23	1	1				
+tiny/1	1	then-starts	found	True	101	0	7.91e-28	1	1				
+tiny/2	2	default	found	True	28	0	2.84e-23	1	1				
+tiny/2	2	once	found	True	28	0	2.84e-23	1	1				
+tiny/2	2	strategy-0	found	False	18	0	2.84e-23	1	1				
+tiny/2	2	strategy-2	found	True	34	0	1.05e-24	1	1				
+tiny/2	2	tolerance	found	True	28	0	2.84e-23	1	1				
+tiny/2	2	gradient	found	True	32	1	2.84e-23	1	1				
+tiny/2	2	gradient-0	found	False	10	1	2.84e-23	1	1				
+tiny/2	2	simplex-first	found	True	144	0	2.17e-27	1	1				
+tiny/2	2	scipy	failed	True	305	0	50	1	1				
+tiny/2	2	scipy-gradient	found	True	22	8	0	1	1				
+tiny/2	2	curvature-steps	found	True	37	0	6.38e-20	1	1				
+tiny/2	2	precision	found	True	37	0	2.84e-23	1	1				
+tiny/2	2	checked	found	True	51	0	2.84e-23	1	1				
+tiny/2	2	then-again	found	True	42	0	0	1	1				
+tiny/2	2	then-hesse	found	True	38	0	2.84e-23	1	1				
+tiny/2	2	then-hesse-migrad	found	True	52	0	0	1	1				
+tiny/2	2	then-strategy-2	found	True	52	0	0	1	1				
+tiny/2	2	then-simplex	found	True	68	0	0	1	1				
+tiny/2	2	then-tolerance	found	True	42	0	0	1	1				
+tiny/2	2	then-steps	found	True	61	0	0	1	1				
+tiny/2	2	then-rescale	found	True	52	0	0	1	1				
+tiny/2	2	then-precision	found	True	37	0	2.84e-23	1	1				
+tiny/2	2	then-scipy	found	True	139	0	2.84e-23	1	1				
+tiny/2	2	then-starts	found	True	180	0	1.79e-23	1	1				
+tiny/3	3	default	found	True	42	0	3.17e-23	1	1				
+tiny/3	3	once	found	True	42	0	3.17e-23	1	1				
+tiny/3	3	strategy-0	found	False	26	0	3.17e-23	1	1				
+tiny/3	3	strategy-2	found	True	52	0	2.85e-28	1	1				
+tiny/3	3	tolerance	found	True	42	0	3.17e-23	1	1				
+tiny/3	3	gradient	found	True	48	1	3.17e-23	1	1				
+tiny/3	3	gradient-0	found	False	14	1	3.17e-23	1	1				
+tiny/3	3	simplex-first	found	True	244	0	1.25e-26	1	1				
+tiny/3	3	scipy	failed	True	386	0	75	1	1				
+tiny/3	3	scipy-gradient	found	True	33	11	0	1	1				
+tiny/3	3	curvature-steps	found	True	55	0	8.26e-20	1	1				
+tiny/3	3	precision	found	True	51	0	3.17e-23	1	1				
+tiny/3	3	checked	found	True	73	0	3.17e-23	1	1				
+tiny/3	3	then-again	found	True	62	0	0	1	1				
+tiny/3	3	then-hesse	found	True	58	0	3.17e-23	1	1				
+tiny/3	3	then-hesse-migrad	found	True	78	0	0	1	1				
+tiny/3	3	then-strategy-2	found	True	78	0	0	1	1				
+tiny/3	3	then-simplex	found	True	100	0	0	1	1				
+tiny/3	3	then-tolerance	found	True	62	0	0	1	1				
+tiny/3	3	then-steps	found	True	91	0	0	1	1				
+tiny/3	3	then-rescale	found	True	78	0	0	1	1				
+tiny/3	3	then-precision	found	True	51	0	3.17e-23	1	1				
+tiny/3	3	then-scipy	found	True	190	0	3.17e-23	1	1				
+tiny/3	3	then-starts	found	True	264	0	3.17e-23	1	1				
+tiny/10	10	default	found	True	172	0	7.58e-23	1	1				
+tiny/10	10	once	found	True	172	0	7.58e-23	1	1				
+tiny/10	10	strategy-0	found	False	82	0	7.58e-23	1	1				
+tiny/10	10	strategy-2	found	True	254	0	4.25e-24	1	1				
+tiny/10	10	tolerance	found	True	172	0	7.58e-23	1	1				
+tiny/10	10	gradient	found	True	188	1	7.58e-23	1	1				
+tiny/10	10	gradient-0	found	False	42	1	7.58e-23	1	1				
+tiny/10	10	simplex-first	found	True	1091	0	3.61e-23	1	1				
+tiny/10	10	scipy	failed	True	1141	0	250	1	1		1108		
+tiny/10	10	scipy-gradient	found, not valid	False	165	23	3.32e-16	0	0		222		
+tiny/10	10	curvature-steps	found	True	209	0	3.37e-18	1	1				
+tiny/10	10	precision	found	True	181	0	7.58e-23	1	1				
+tiny/10	10	checked	found	True	287	0	7.58e-23	1	1				
+tiny/10	10	then-again	found	True	234	0	0	1	1				
+tiny/10	10	then-hesse	found	True	258	0	7.58e-23	1	1				
+tiny/10	10	then-hesse-migrad	found	True	320	0	0	1	1				
+tiny/10	10	then-strategy-2	found	True	320	0	0	1	1				
+tiny/10	10	then-simplex	found	True	396	0	0	1	1				
+tiny/10	10	then-tolerance	found	True	234	0	0	1	1				
+tiny/10	10	then-steps	found	True	361	0	0	1	1				
+tiny/10	10	then-rescale	found	True	320	0	0	1	1				
+tiny/10	10	then-precision	found	True	181	0	7.58e-23	1	1				
+tiny/10	10	then-scipy	found	True	618	0	7.58e-23	1	1				
+tiny/10	10	then-starts	found	True	1004	0	7.58e-23	1	1				
+tiny/20	20	default	found	True	451	0	8.2e-23	1	1				
+tiny/20	20	once	found	True	451	0	8.2e-23	1	1				
+tiny/20	20	strategy-0	found	False	162	0	8.2e-23	1	1				
+tiny/20	20	strategy-2	found	True	704	0	7.5e-24	1	1				
+tiny/20	20	tolerance	found	True	451	0	8.2e-23	1	1				
+tiny/20	20	gradient	found	True	473	1	8.2e-23	1	1				
+tiny/20	20	gradient-0	found	False	82	1	8.2e-23	1	1				
+tiny/20	20	simplex-first	found	True	3268	0	1.52e-20	1	1				
+tiny/20	20	scipy	failed	True	2360	0	500	1	1		2402		
+tiny/20	20	scipy-gradient	found, not valid	False	406	43	3.59e-17	0	0		481		
+tiny/20	20	curvature-steps	found	True	514	0	6.57e-24	1	1				
+tiny/20	20	precision	found	True	456	0	1.03e-22	1	1				
+tiny/20	20	checked	found	True	751	0	8.2e-23	1	1				
+tiny/20	20	then-again	found	True	573	0	0	1	1				
+tiny/20	20	then-hesse	found	True	722	0	8.2e-23	1	1				
+tiny/20	20	then-hesse-migrad	found	True	844	0	0	1	1				
+tiny/20	20	then-strategy-2	found	True	844	0	0	1	1				
+tiny/20	20	then-simplex	found	True	947	0	0	1	1				
+tiny/20	20	then-tolerance	found	True	573	0	0	1	1				
+tiny/20	20	then-steps	found	True	925	0	0	1	1				
+tiny/20	20	then-rescale	found	True	844	0	0	1	1				
+tiny/20	20	then-precision	found	True	460	0	8.2e-23	1	1				
+tiny/20	20	then-scipy	found	True	1402	0	8.2e-23	1	1				
+tiny/20	20	then-starts	found	True	2489	0	8.2e-23	1	1				
+tiny/100	100	default	found	True	6173	0	1.27e-20	1	1				
+tiny/100	100	once	found	True	6173	0	1.27e-20	1	1				
+tiny/100	100	strategy-0	found	False	802	0	1.27e-20	1	1				
+tiny/100	100	strategy-2	found	True	11504	0	4.73e-21	1	1				
+tiny/100	100	tolerance	found	True	6173	0	1.27e-20	1	1				
+tiny/100	100	gradient	found	True	6395	1	1.27e-20	1	1				
+tiny/100	100	gradient-0	found	False	402	1	1.27e-20	1	1				
+tiny/100	100	simplex-first	found	True	37046	0	4.42e-19	1	1				
+tiny/100	100	scipy	failed	True	13542	0	2.5e+03	1	1		13845		
+tiny/100	100	scipy-gradient	found, not valid	False	5897	137	4.47e-16	0	0		5991		
+tiny/100	100	curvature-steps	found	True	6554	0	1.44e-22	1	1				
+tiny/100	100	precision	found	True	6182	0	1.27e-20	1	1				
+tiny/100	100	checked	found	True	11553	0	1.27e-20	1	1				
+tiny/100	100	then-again	found	True	6775	0	0	1	1				
+tiny/100	100	then-hesse	found	True	11524	0	1.27e-20	1	1				
+tiny/100	100	then-hesse-migrad	found	True	12126	0	0	1	1				
+tiny/100	100	then-strategy-2	found	True	12126	0	0	1	1				
+tiny/100	100	then-simplex	found	True	12630	0	0	1	1				
+tiny/100	100	then-tolerance	found	True	6775	0	0	1	1				
+tiny/100	100	then-steps	found	True	12527	0	0	1	1				
+tiny/100	100	then-rescale	found	True	12126	0	0	1	1				
+tiny/100	100	then-precision	found	True	6182	0	1.27e-20	1	1				
+tiny/100	100	then-scipy	found	True	14764	0	1.27e-20	1	1				
+tiny/100	100	then-starts	found	True	32631	0	1.27e-20	1	1		32633		
+logistic/2	2	default	found	True	49	0	3.24e-07	1	1				
+logistic/2	2	once	found	True	49	0	3.24e-07	1	1				
+logistic/2	2	strategy-0	found	False	39	0	3.24e-07	0.987	0.995				
+logistic/2	2	strategy-2	found	True	61	0	1.46e-07	1	1				
+logistic/2	2	tolerance	found	True	49	0	3.24e-07	1	1				
+logistic/2	2	gradient	found	True	41	4	3.2e-07	1	1				
+logistic/2	2	gradient-0	found	False	19	4	3.2e-07	0.987	0.995				
+logistic/2	2	simplex-first	found	True	75	0	9.35e-06	1	1				
+logistic/2	2	scipy	found	True	277	0	2.9e-07	1.01	1.01		262		
+logistic/2	2	scipy-gradient	found	True	65	47	-1.42e-14	1.01	1.01				
+logistic/2	2	curvature-steps	found	True	59	0	5.22e-09	1	1				
+logistic/2	2	precision	found	True	58	0	3.24e-07	1	1				
+logistic/2	2	checked	found	True	72	0	3.24e-07	1	1				
+logistic/2	2	then-again	found	True	63	0	6.82e-13	1	1				
+logistic/2	2	then-hesse	found	True	59	0	3.24e-07	1	1				
+logistic/2	2	then-hesse-migrad	found	True	73	0	1.15e-12	1	1				
+logistic/2	2	then-strategy-2	found	True	79	0	6.82e-13	1	1				
+logistic/2	2	then-simplex	found	True	92	0	7.09e-09	1	1				
+logistic/2	2	then-tolerance	found	True	63	0	6.82e-13	1	1				
+logistic/2	2	then-steps	found	True	83	0	7.09e-09	1	1				
+logistic/2	2	then-rescale	found	True	77	0	9.24e-13	1	1				
+logistic/2	2	then-precision	found	True	58	0	3.24e-07	1	1				
+logistic/2	2	then-scipy	found	True	170	0	2.07e-07	1	1		149		
+logistic/2	2	then-starts	found	True	935	0	9.08e-08	1	1				
+logistic/3	3	default	found	True	55	0	1.27e-06	1	1				
+logistic/3	3	once	found	True	55	0	1.27e-06	1	1				
+logistic/3	3	strategy-0	found	False	37	0	1.27e-06	0.974	0.994				
+logistic/3	3	strategy-2	found	True	63	0	6.3e-05	1	1				
+logistic/3	3	tolerance	found	True	55	0	1.27e-06	1	1				
+logistic/3	3	gradient	found	True	45	3	1.27e-06	0.999	1			1	
+logistic/3	3	gradient-0	found	False	15	3	1.27e-06	0.974	0.994				
+logistic/3	3	simplex-first	found	True	99	0	3.88e-05	1	1				
+logistic/3	3	scipy	found	True	328	0	5.8e-07	1	1		316		
+logistic/3	3	scipy-gradient	found	True	67	39	0	1	1				
+logistic/3	3	curvature-steps	found	True	65	0	1.83e-06	1	1				
+logistic/3	3	precision	found	True	64	0	1.27e-06	1	1				
+logistic/3	3	checked	found	True	86	0	1.27e-06	1	1				
+logistic/3	3	then-again	found	True	75	0	7.96e-13	1	1				
+logistic/3	3	then-hesse	found	True	71	0	1.27e-06	1	1				
+logistic/3	3	then-hesse-migrad	found	True	91	0	6.82e-13	1	1				
+logistic/3	3	then-strategy-2	found	True	97	0	7.96e-13	1	1				
+logistic/3	3	then-simplex	found	True	114	0	1.55e-08	1	1				
+logistic/3	3	then-tolerance	found	True	75	0	7.96e-13	1	1				
+logistic/3	3	then-steps	found	True	106	0	1.56e-08	1	1				
+logistic/3	3	then-rescale	found	True	97	0	8.24e-13	1	1				
+logistic/3	3	then-precision	found	True	64	0	1.27e-06	1	1				
+logistic/3	3	then-scipy	found	True	109	0	2.28e-07	1	1		113		
+logistic/3	3	then-starts	found	True	1360	0	1.27e-06	1	1		1266		
+logistic/10	10	default	found	True	228	0	6.46e-06	1	1				
+logistic/10	10	once	found	True	228	0	6.46e-06	1	1				
+logistic/10	10	strategy-0	found	True	138	0	6.46e-06	0.891	0.979				
+logistic/10	10	strategy-2	found	True	290	0	1.22e-05	1	1				
+logistic/10	10	tolerance	found	True	248	0	1.68e-07	1	1				
+logistic/10	10	gradient	found	True	186	4	6.46e-06	0.999	1				
+logistic/10	10	gradient-0	found	True	48	4	6.46e-06	0.891	0.979				
+logistic/10	10	simplex-first	found	True	556	0	7.77e-06	1	1				
+logistic/10	10	scipy	found	True	1105	0	7.77e-07	1	1		1006		
+logistic/10	10	scipy-gradient	found	True	241	104	0	1	1		337		
+logistic/10	10	curvature-steps	found	True	235	0	4.78e-06	1	1				
+logistic/10	10	precision	found	True	237	0	6.46e-06	1	1				
+logistic/10	10	checked	found	True	343	0	6.46e-06	1	1				
+logistic/10	10	then-again	found	True	270	0	3.07e-12	1	1				
+logistic/10	10	then-hesse	found	True	314	0	6.46e-06	1	1				
+logistic/10	10	then-hesse-migrad	found	True	356	0	4.89e-12	1	1				
+logistic/10	10	then-strategy-2	found	True	388	0	3.07e-12	1	1				
+logistic/10	10	then-simplex	found	True	434	0	1.18e-07	1	1				
+logistic/10	10	then-tolerance	found	True	270	0	3.07e-12	1	1				
+logistic/10	10	then-steps	found	True	397	0	1.18e-07	1	1				
+logistic/10	10	then-rescale	found	True	376	0	2.73e-12	1	1				
+logistic/10	10	then-precision	found	True	237	0	6.46e-06	1	1				
+logistic/10	10	then-scipy	found	True	755	0	2.9e-06	1	1		702		
+logistic/10	10	then-starts	found	True	6709	0	5.63e-06	1	1		6295		
+logistic/20	20	default	found	True	537	0	3.68e-05	1	1				
+logistic/20	20	once	found	True	537	0	3.68e-05	1	1				
+logistic/20	20	strategy-0	found	True	264	0	3.68e-05	0.881	0.958				
+logistic/20	20	strategy-2	found	True	774	0	6.38e-05	1	1				
+logistic/20	20	tolerance	found	True	308	0	5.88e-07	0.883	0.959				
+logistic/20	20	gradient	found	True	457	4	3.68e-05	0.999	1				
+logistic/20	20	gradient-0	found	True	86	4	3.68e-05	0.881	0.958				
+logistic/20	20	simplex-first	found	True	1647	0	2.33e-05	1	1				
+logistic/20	20	scipy	found	True	3123	0	2.57e-06	0.999	1		3686		
+logistic/20	20	scipy-gradient	found	True	475	124	0	0.999	1		595		
+logistic/20	20	curvature-steps	found	True	556	0	7.51e-06	1	1				
+logistic/20	20	precision	found	True	546	0	3.68e-05	1	1				
+logistic/20	20	checked	found	True	837	0	3.68e-05	1	1				
+logistic/20	20	then-again	found	True	619	0	4.09e-12	1	1				
+logistic/20	20	then-hesse	found	True	808	0	3.68e-05	1	1				
+logistic/20	20	then-hesse-migrad	found	True	890	0	9.09e-12	1	1				
+logistic/20	20	then-strategy-2	found	True	960	0	4.09e-12	1	1				
+logistic/20	20	then-simplex	found	True	1007	0	8.48e-07	1	1				
+logistic/20	20	then-tolerance	found	True	619	0	4.09e-12	1	1				
+logistic/20	20	then-steps	found	True	974	0	8.49e-07	1	1				
+logistic/20	20	then-rescale	found	True	930	0	4.09e-12	1	1				
+logistic/20	20	then-precision	found	True	546	0	3.68e-05	1	1				
+logistic/20	20	then-scipy	found	True	2400	0	3.79e-06	0.997	1		2396	0.999	
+logistic/20	20	then-starts	found	True	15230	0	3.67e-06	1	1		15141		
+logistic/100	100	default	found	True	1709	0	2.46e-05	0.873	1.09				
+logistic/100	100	once	found	True	1709	0	2.46e-05	0.873	1.09				
+logistic/100	100	strategy-0	found	True	1699	0	2.46e-05	0.873	1.09				
+logistic/100	100	strategy-2	found	True	12338	0	0.00021	1	1				
+logistic/100	100	tolerance	found	True	1911	0	9.1e-07	0.874	1.08				
+logistic/100	100	gradient	found	True	401	6	2.46e-05	0.873	1.09				
+logistic/100	100	gradient-0	found	True	399	6	2.46e-05	0.873	1.09				
+logistic/100	100	simplex-first	found	True	38547	0	8.36e-06	0.943	0.971				
+logistic/100	100	scipy	found	True	78618	0	0.00061	0.999	1	found, not valid	68512		
+logistic/100	100	scipy-gradient	found	True	5966	413	0	0.999	1		6383		
+logistic/100	100	curvature-steps	found	True	6726	0	0.000173	1	1				
+logistic/100	100	precision	found	True	1718	0	2.46e-05	0.873	1.09				
+logistic/100	100	checked	found	True	7095	0	2.46e-05	1	1				
+logistic/100	100	then-again	found	True	2112	0	9.1e-07	0.874	1.08				
+logistic/100	100	then-hesse	found	True	7066	0	2.46e-05	1	1				
+logistic/100	100	then-hesse-migrad	found	True	7468	0	4.73e-11	1	1				
+logistic/100	100	then-strategy-2	found	True	7647	0	9.1e-07	1	1				
+logistic/100	100	then-simplex	found	True	7990	0	8.4e-07	1	1				
+logistic/100	100	then-tolerance	found	True	2112	0	9.1e-07	0.874	1.08				
+logistic/100	100	then-steps	found	True	7884	0	8.4e-07	1	1				
+logistic/100	100	then-rescale	found	True	7486	0	1.82e-06	1	1				
+logistic/100	100	then-precision	found	True	1718	0	2.46e-05	0.873	1.09				
+logistic/100	100	then-scipy	found	True	11108	0	2.08e-05	0.999	1		11814		
+logistic/100	100	then-starts	failed	False	100000	0							
+separable/1	1	default	wrong, valid and accurate	True	58	0	4.61e-05						
+separable/1	1	once	wrong, valid and accurate	True	58	0	4.61e-05						
+separable/1	1	strategy-0	wrong, valid	False	33	0	0.0173						
+separable/1	1	strategy-2	wrong, valid and accurate	True	65	0	4.61e-05						
+separable/1	1	tolerance	wrong, valid and accurate	True	73	0	2.97e-07						
+separable/1	1	gradient	wrong, valid and accurate	True	54	3	4.61e-05						
+separable/1	1	gradient-0	wrong, valid	False	25	2	0.0173						
+separable/1	1	simplex-first	wrong, valid and accurate	True	41	0	3.14e-11						
+separable/1	1	scipy	wrong, valid and accurate	True	57	0	0.000277						
+separable/1	1	scipy-gradient	wrong, valid and accurate	True	35	22	0.000277						
+separable/1	1	curvature-steps	wrong, valid and accurate	True	63	0	4.61e-05						
+separable/1	1	precision	wrong, valid and accurate	True	67	0	4.61e-05						
+separable/1	1	checked	wrong, valid and accurate	True	103	0	1.22e-07						
+separable/1	1	then-again	wrong, valid and accurate	True	85	0	1.22e-07						
+separable/1	1	then-hesse	wrong, valid and accurate	True	63	0	4.61e-05						
+separable/1	1	then-hesse-migrad	wrong, valid and accurate	True	90	0	1.22e-07						
+separable/1	1	then-strategy-2	wrong, valid and accurate	True	85	0	1.22e-07						
+separable/1	1	then-simplex	failed	False	434	0	0				426		
+separable/1	1	then-tolerance	wrong, valid and accurate	True	85	0	1.22e-07						
+separable/1	1	then-steps	wrong, valid and accurate	True	108	0	1.22e-07						
+separable/1	1	then-rescale	wrong, valid and accurate	True	87	0	1.22e-07						
+separable/1	1	then-precision	wrong, valid and accurate	True	67	0	4.61e-05						
+separable/1	1	then-scipy	wrong, valid and accurate	True	69	0	4.61e-05						
+separable/1	1	then-starts	wrong, valid and accurate	True	318	0	1.33e-06						
+separable/2	2	default	wrong, valid and accurate	True	112	0	1.5e-05						
+separable/2	2	once	wrong, valid and accurate	True	112	0	1.5e-05						
+separable/2	2	strategy-0	wrong, valid	False	75	0	0.00144						
+separable/2	2	strategy-2	wrong, valid and accurate	True	117	0	5.57e-05						
+separable/2	2	tolerance	wrong, valid and accurate	True	145	0	5.18e-09						
+separable/2	2	gradient	wrong, valid and accurate	True	70	6	1.5e-05						
+separable/2	2	gradient-0	wrong, valid	False	43	5	0.00144						
+separable/2	2	simplex-first	wrong, valid and accurate	True	67	0	3.85e-11						
+separable/2	2	scipy	wrong, valid	False	114	0	3.41e-05						
+separable/2	2	scipy-gradient	wrong, valid	False	58	28	3.41e-05						
+separable/2	2	curvature-steps	wrong, valid and accurate	True	121	0	1.5e-05						
+separable/2	2	precision	wrong, valid and accurate	True	121	0	1.5e-05						
+separable/2	2	checked	wrong, valid and accurate	True	181	0	5.66e-12						
+separable/2	2	then-again	wrong, valid and accurate	True	158	0	4.5e-09						
+separable/2	2	then-hesse	wrong, valid and accurate	True	122	0	1.5e-05						
+separable/2	2	then-hesse-migrad	wrong, valid and accurate	True	168	0	9.07e-12						
+separable/2	2	then-strategy-2	wrong, valid and accurate	True	162	0	4.23e-09						
+separable/2	2	then-simplex	wrong, valid and accurate	True	175	0	4.09e-46						
+separable/2	2	then-tolerance	wrong, valid and accurate	True	158	0	4.5e-09						
+separable/2	2	then-steps	wrong, valid and accurate	True	190	0	1.46e-05						
+separable/2	2	then-rescale	wrong, valid and accurate	True	158	0	5.66e-12						
+separable/2	2	then-precision	wrong, valid and accurate	True	121	0	1.5e-05						
+separable/2	2	then-scipy	wrong, valid and accurate	True	145	0	1.5e-05						
+separable/2	2	then-starts	wrong, valid and accurate	True	591	0	2.2e-06						
+separable/3	3	default	wrong, valid and accurate	True	153	0	2.68e-06						
+separable/3	3	once	wrong, valid and accurate	True	153	0	2.68e-06						
+separable/3	3	strategy-0	wrong, valid	False	98	0	0.00103						
+separable/3	3	strategy-2	wrong, valid	False	180	0	2.58e-06						
+separable/3	3	tolerance	wrong, valid and accurate	True	153	0	2.68e-06						
+separable/3	3	gradient	wrong, valid and accurate	True	117	6	2.68e-06						
+separable/3	3	gradient-0	wrong, valid	False	50	5	0.00103						
+separable/3	3	simplex-first	wrong, valid	False	96	0	4.74e-09						
+separable/3	3	scipy	wrong, valid	False	162	0	2.41e-05						
+separable/3	3	scipy-gradient	wrong, valid	False	72	30	2.41e-05						
+separable/3	3	curvature-steps	wrong, valid and accurate	True	166	0	2.68e-06						
+separable/3	3	precision	wrong, valid and accurate	True	162	0	2.68e-06						
+separable/3	3	checked	wrong, valid and accurate	True	250	0	4.99e-08						
+separable/3	3	then-again	wrong, valid and accurate	True	209	0	9.92e-08						
+separable/3	3	then-hesse	wrong, valid and accurate	True	169	0	2.68e-06						
+separable/3	3	then-hesse-migrad	wrong, valid and accurate	True	228	0	4.57e-10						
+separable/3	3	then-strategy-2	wrong, valid and accurate	True	215	0	7.05e-08						
+separable/3	3	then-simplex	wrong, valid	False	226	0	3.19e-62						
+separable/3	3	then-tolerance	wrong, valid and accurate	True	209	0	9.92e-08						
+separable/3	3	then-steps	wrong, valid	False	265	0	2.53e-06						
+separable/3	3	then-rescale	wrong, valid and accurate	True	205	0	6.39e-07						
+separable/3	3	then-precision	wrong, valid and accurate	True	162	0	2.68e-06						
+separable/3	3	then-scipy	wrong, valid	False	197	0	2.68e-06						
+separable/3	3	then-starts	wrong, valid and accurate	True	826	0	1.87e-06						
+separable/10	10	default	wrong, valid	False	623	0	0.000173						
+separable/10	10	once	wrong, valid	False	623	0	0.000173						
+separable/10	10	strategy-0	wrong, valid	False	366	0	0.00585						
+separable/10	10	strategy-2	wrong, valid	False	725	0	3.26e-06						
+separable/10	10	tolerance	wrong, valid	False	517	0	1.91e-06						
+separable/10	10	gradient	wrong, valid	False	349	13	0.000174						
+separable/10	10	gradient-0	wrong, valid	False	88	11	0.00585						
+separable/10	10	simplex-first	wrong, valid	False	829	0	6.04e-05						
+separable/10	10	scipy	wrong, valid	False	708	0	1.75e-05						
+separable/10	10	scipy-gradient	wrong, valid	False	228	48	1.75e-05						
+separable/10	10	curvature-steps	wrong, valid	False	644	0	0.000173						
+separable/10	10	precision	wrong, valid	False	632	0	0.000173						
+separable/10	10	checked	wrong, valid	False	913	0	0.000122						
+separable/10	10	then-again	wrong, valid	False	810	0	6.18e-05						
+separable/10	10	then-hesse	wrong, valid	False	709	0	0.000173						
+separable/10	10	then-hesse-migrad	wrong, valid and accurate	True	816	0	1.18e-05						
+separable/10	10	then-strategy-2	wrong, valid	False	825	0	6.3e-05						
+separable/10	10	then-simplex	wrong, valid	False	956	0	0.000119						
+separable/10	10	then-tolerance	wrong, valid	False	965	0	2.15e-06						
+separable/10	10	then-steps	wrong, valid	False	1021	0	0.000119						
+separable/10	10	then-rescale	wrong, valid	False	804	0	4.48e-05						
+separable/10	10	then-precision	wrong, valid	False	632	0	0.000173						
+separable/10	10	then-scipy	wrong, valid	False	1263	0	7.47e-05						
+separable/10	10	then-starts	wrong, valid	False	2976	0	4.24e-05						
+separable/20	20	default	wrong, valid	False	1347	0	6.96e-05						
+separable/20	20	once	wrong, valid	False	1347	0	6.96e-05						
+separable/20	20	strategy-0	wrong, valid	False	637	0	0.00313						
+separable/20	20	strategy-2	wrong, valid	False	1627	0	0.000208						
+separable/20	20	tolerance	wrong, valid	False	1077	0	7.07e-07						
+separable/20	20	gradient	wrong, valid	False	819	11	6.57e-05						
+separable/20	20	gradient-0	wrong, valid	False	109	10	0.00313						
+separable/20	20	simplex-first	wrong, valid	False	2321	0	1.07e-05						
+separable/20	20	scipy	wrong, valid	False	1828	0	1.01e-05						
+separable/20	20	scipy-gradient	wrong, valid	False	528	65	1.01e-05						
+separable/20	20	curvature-steps	wrong, valid	False	1388	0	6.96e-05						
+separable/20	20	precision	wrong, valid	False	1356	0	6.96e-05						
+separable/20	20	checked	wrong, valid	False	2093	0	6.49e-05						
+separable/20	20	then-again	wrong, valid	False	1896	0	1.06e-05						
+separable/20	20	then-hesse	wrong, valid	False	1618	0	6.96e-05						
+separable/20	20	then-hesse-migrad	wrong, valid and accurate	True	1828	0	1.76e-06						
+separable/20	20	then-strategy-2	wrong, valid	False	1908	0	1.07e-05						
+separable/20	20	then-simplex	wrong, valid	False	2184	0	7.76e-06						
+separable/20	20	then-tolerance	wrong, valid	False	2136	0	3.34e-08						
+separable/20	20	then-steps	wrong, valid	False	2241	0	2.67e-05						
+separable/20	20	then-rescale	wrong, valid	False	1789	0	4.8e-05						
+separable/20	20	then-precision	wrong, valid	False	1356	0	6.96e-05						
+separable/20	20	then-scipy	wrong, valid	False	2374	0	2.07e-05						
+separable/20	20	then-starts	wrong, valid	False	7426	0	1.92e-06						
+funnel/2	2	default	found	True	46	0	8.9e-08	1	1				
+funnel/2	2	once	found	True	46	0	8.9e-08	1	1				
+funnel/2	2	strategy-0	found	False	29	0	0.000408	0.223	1				
+funnel/2	2	strategy-2	found	True	96	0	2.15e-09	1	1				
+funnel/2	2	tolerance	found	True	55	0	6.24e-09	1	1				
+funnel/2	2	gradient	found	True	36	3	8.9e-08	1	1				
+funnel/2	2	gradient-0	found	False	17	2	0.000408	0.223	1				
+funnel/2	2	simplex-first	found	True	57	0	2.17e-11	1	1				
+funnel/2	2	scipy	found	True	68	0	5.47e-14	1	1				
+funnel/2	2	scipy-gradient	found	True	32	18	5.63e-14	1	1				
+funnel/2	2	curvature-steps	found	True	53	0	8.9e-08	1	1				
+funnel/2	2	precision	found	True	55	0	8.9e-08	1	1				
+funnel/2	2	checked	found	True	69	0	8.9e-08	1	1				
+funnel/2	2	then-again	found	True	60	0	2.04e-11	1	1				
+funnel/2	2	then-hesse	found	True	56	0	8.9e-08	1	1				
+funnel/2	2	then-hesse-migrad	found	True	70	0	1.19e-14	1	1				
+funnel/2	2	then-strategy-2	found	True	70	0	2.04e-11	1	1				
+funnel/2	2	then-simplex	found	True	85	0	5.84e-26	1	1				
+funnel/2	2	then-tolerance	found	True	60	0	2.04e-11	1	1				
+funnel/2	2	then-steps	found	True	81	0	5.84e-26	1	1				
+funnel/2	2	then-rescale	found	True	70	0	2.05e-11	1	1				
+funnel/2	2	then-precision	found	True	55	0	8.9e-08	1	1				
+funnel/2	2	then-scipy	found	True	69	0	9.31e-16	1	1				
+funnel/2	2	then-starts	found	True	248	0	6.01e-08	0.999	1				
+funnel/3	3	default	found	True	67	0	2.43e-08	1	1				
+funnel/3	3	once	found	True	67	0	2.43e-08	1	1				
+funnel/3	3	strategy-0	found	False	40	0	0.000218	0.223	1				
+funnel/3	3	strategy-2	found	True	148	0	1.39e-05	1	1				
+funnel/3	3	tolerance	found	True	77	0	1.42e-10	1	1				
+funnel/3	3	gradient	found	True	51	3	2.43e-08	1	1				
+funnel/3	3	gradient-0	found	False	22	2	0.000218	0.223	1				
+funnel/3	3	simplex-first	found	True	144	0	1.75e-07	1	1				
+funnel/3	3	scipy	found	True	102	0	8.01e-11	1	1				
+funnel/3	3	scipy-gradient	found	True	42	20	8.03e-11	1	1				
+funnel/3	3	curvature-steps	found	True	78	0	2.43e-08	1	1				
+funnel/3	3	precision	found	True	76	0	2.43e-08	1	1				
+funnel/3	3	checked	found	True	98	0	2.43e-08	1	1				
+funnel/3	3	then-again	found	True	87	0	2.99e-12	1	1				
+funnel/3	3	then-hesse	found	True	83	0	2.43e-08	1	1				
+funnel/3	3	then-hesse-migrad	found	True	103	0	6.61e-15	1	1				
+funnel/3	3	then-strategy-2	found	True	103	0	2.99e-12	1	1				
+funnel/3	3	then-simplex	found	True	125	0	1.73e-23	1	1				
+funnel/3	3	then-tolerance	found	True	87	0	2.99e-12	1	1				
+funnel/3	3	then-steps	found	True	120	0	1.73e-23	1	1				
+funnel/3	3	then-rescale	found	True	103	0	3.1e-12	1	1				
+funnel/3	3	then-precision	found	True	76	0	2.43e-08	1	1				
+funnel/3	3	then-scipy	found	True	101	0	1.02e-14	1	1				
+funnel/3	3	then-starts	found	True	333	0	2.43e-08	1	1				
+funnel/10	10	default	found	True	197	0	5.11e-05	1	1				
+funnel/10	10	once	found	True	197	0	5.11e-05	1	1				
+funnel/10	10	strategy-0	found	False	111	0	5.11e-05	0.223	1				
+funnel/10	10	strategy-2	found	True	547	0	2.3e-06	1	1				
+funnel/10	10	tolerance	found	True	221	0	6.05e-07	1	1				
+funnel/10	10	gradient	found	True	177	2	5.11e-05	1	1				
+funnel/10	10	gradient-0	found	False	51	2	5.11e-05	0.223	1				
+funnel/10	10	simplex-first	found	True	449	0	4.21e-05	1	1				
+funnel/10	10	scipy	found	True	425	0	1.84e-14	1	1.01		491		
+funnel/10	10	scipy-gradient	found	True	135	29	4.26e-13	1	1.01				
+funnel/10	10	curvature-steps	found	True	216	0	5.12e-05	1	1				
+funnel/10	10	precision	found	True	206	0	5.11e-05	1	1				
+funnel/10	10	checked	found	True	312	0	5.11e-05	1	1				
+funnel/10	10	then-again	found	True	259	0	9.29e-10	1	1				
+funnel/10	10	then-hesse	found	True	283	0	5.11e-05	1	1				
+funnel/10	10	then-hesse-migrad	found	True	345	0	1.35e-09	1	1				
+funnel/10	10	then-strategy-2	found	True	345	0	9.29e-10	1	1				
+funnel/10	10	then-simplex	found	True	423	0	1.47e-09	1	1				
+funnel/10	10	then-tolerance	found	True	259	0	9.29e-10	1	1				
+funnel/10	10	then-steps	found	True	386	0	1.47e-09	1	1				
+funnel/10	10	then-rescale	found	True	353	0	9.35e-10	1	1		351		
+funnel/10	10	then-precision	found	True	206	0	5.11e-05	1	1				
+funnel/10	10	then-scipy	found	True	336	0	8.71e-12	1	1.01				
+funnel/10	10	then-starts	found	True	1082	0	7.78e-08	1	1		1076		
+funnel/20	20	default	found	True	523	0	2.03e-05	1	1				
+funnel/20	20	once	found	True	523	0	2.03e-05	1	1				
+funnel/20	20	strategy-0	found	False	250	0	2.03e-05	0.223	1				
+funnel/20	20	strategy-2	found	True	1342	0	2.5e-07	1	1				
+funnel/20	20	tolerance	found	True	564	0	9.7e-11	1	1				
+funnel/20	20	gradient	found	True	443	3	2.03e-05	1	1				
+funnel/20	20	gradient-0	found	False	90	3	2.03e-05	0.223	1				
+funnel/20	20	simplex-first	found	True	808	0	2.09e-06	0.965	7.48				
+funnel/20	20	scipy	found	True	962	0	1.01e-11	1	1.02		983		
+funnel/20	20	scipy-gradient	found	True	339	28	2.73e-13	1	1.02				
+funnel/20	20	curvature-steps	found	True	562	0	2.02e-05	1	1				
+funnel/20	20	precision	found	True	532	0	2.03e-05	1	1				
+funnel/20	20	checked	found	True	823	0	2.03e-05	1	1				
+funnel/20	20	then-again	found	True	645	0	9.7e-11	1	1				
+funnel/20	20	then-hesse	found	True	794	0	2.03e-05	1	1				
+funnel/20	20	then-hesse-migrad	found	True	916	0	2e-10	1	1				
+funnel/20	20	then-strategy-2	found	True	916	0	9.7e-11	1	1				
+funnel/20	20	then-simplex	found	True	1047	0	2.31e-10	1	1				
+funnel/20	20	then-tolerance	found	True	645	0	9.7e-11	1	1				
+funnel/20	20	then-steps	found	True	997	0	2.31e-10	1	1				
+funnel/20	20	then-rescale	found	True	930	0	9.75e-11	1	1		922		
+funnel/20	20	then-precision	found	True	532	0	2.03e-05	1	1				
+funnel/20	20	then-scipy	found	True	897	0	1.89e-12	1	1.02				
+funnel/20	20	then-starts	found	True	2753	0	2.12e-07	1	1		2755		
+funnel/100	100	default	found	True	6561	0	2.48e-06	1	1				
+funnel/100	100	once	found	True	6561	0	2.48e-06	1	1				
+funnel/100	100	strategy-0	found	False	1210	0	2.48e-06	0.223	1				
+funnel/100	100	strategy-2	found	True	16169	0	4.58e-08	1	1				
+funnel/100	100	tolerance	found	True	6762	0	3.09e-13	1	1				
+funnel/100	100	gradient	found	True	6161	3	2.48e-06	1	1				
+funnel/100	100	gradient-0	found	False	410	3	2.48e-06	0.223	1				
+funnel/100	100	simplex-first	found	True	6678	0	1.22e-08	0.999	14.4				
+funnel/100	100	scipy	found	True	8682	0	1.16e-10	1	1.11		8783		
+funnel/100	100	scipy-gradient	found	True	5581	30	2.76e-10	1	1.11				
+funnel/100	100	curvature-steps	found	True	6762	0	2.47e-06	1	1				
+funnel/100	100	precision	found	True	6570	0	2.48e-06	1	1				
+funnel/100	100	checked	found	True	11941	0	2.48e-06	1	1				
+funnel/100	100	then-again	found	True	7163	0	3.09e-13	1	1				
+funnel/100	100	then-hesse	found	True	11912	0	2.48e-06	1	1				
+funnel/100	100	then-hesse-migrad	found	True	12514	0	1.9e-12	1	1				
+funnel/100	100	then-strategy-2	found	True	12514	0	3.09e-13	1	1				
+funnel/100	100	then-simplex	found	True	13061	0	3.47e-12	1	1				
+funnel/100	100	then-tolerance	found	True	7163	0	3.09e-13	1	1				
+funnel/100	100	then-steps	found	True	13113	0	3.47e-12	1	1				
+funnel/100	100	then-rescale	found	True	12520	0	3.09e-13	1	1		12540		
+funnel/100	100	then-precision	found	True	6570	0	2.48e-06	1	1				
+funnel/100	100	then-scipy	found	True	12415	0	9.69e-15	1	1.11				
+funnel/100	100	then-starts	found	True	32411	0	2.48e-06	1	1				
+twist/2	2	default	found, not valid	False	546	0	0.000166	0.701	1.2		544		
+twist/2	2	once	found, not valid	False	546	0	0.000166	0.701	1.2		544		
+twist/2	2	strategy-0	wrong, valid	False	25	0	5.68	0.00254	0.912				
+twist/2	2	strategy-2	failed	False	422	0	0.515	0.174	12.6				
+twist/2	2	tolerance	failed	False	432	0	0.0399	0.416	11.3		433	0.26	5.88
+twist/2	2	gradient	found	True	285	62	0.000165	0.749	1.25		336	1.06	1.63
+twist/2	2	gradient-0	wrong, valid	False	13	2	5.68	0.00254	0.912				
+twist/2	2	simplex-first	found	True	237	0	0.000181	0.765	1.33				
+twist/2	2	scipy	found	True	509	0	4.7e-15	1	1.24		515		
+twist/2	2	scipy-gradient	found	True	191	171	3.02e-13	1	1.24		356		
+twist/2	2	curvature-steps	found, not valid	False	541	0	0.000881				553		
+twist/2	2	precision	found, not valid	False	555	0	0.000166	0.701	1.2		553		
+twist/2	2	checked	found	True	612	0	3.61e-06	0.941	1		651	0.929	
+twist/2	2	then-again	found	True	563	0	4.28e-05	0.704	1.1		603	0.938	1.19
+twist/2	2	then-hesse	found	True	556	0	0.000166	0.692	1.1		554	0.704	1.96
+twist/2	2	then-hesse-migrad	found	True	585	0	1.07e-05	1.02	1.06		574	0.702	1.6
+twist/2	2	then-strategy-2	found	True	575	0	4.28e-05	1.02	1.21		582	0.71	1.1
+twist/2	2	then-simplex	found	True	594	0	3.78e-06	1.02	1.05		604	0.963	1.24
+twist/2	2	then-tolerance	found	True	586	0	2.41e-07	1	1.01		604	0.982	1
+twist/2	2	then-steps	found	True	587	0	3.78e-06	1.02	1.05		606	0.963	1.24
+twist/2	2	then-rescale	found	True	572	0	4.26e-05	1.01	1.19	found, not valid	544		
+twist/2	2	then-precision	found, not valid	False	555	0	0.000166	0.701	1.2		553		
+twist/2	2	then-scipy	found	True	596	0	8.9e-15	1	1.24		603		
+twist/2	2	then-starts	found	True	1964	0	3.86e-05	0.932	1.14		1963	0.939	1.12
+twist/3	3	default	found, not valid	False	672	0	0.000357				663		
+twist/3	3	once	found, not valid	False	672	0	0.000357				663		
+twist/3	3	strategy-0	wrong, valid	False	40	0	5.68	0.00256	1				
+twist/3	3	strategy-2	failed	False	552	0	0.654	0.277	22.7			0.276	22.6
+twist/3	3	tolerance	failed	False	552	0	0.0347	0.427	8.64		545	0.413	9.33
+twist/3	3	gradient	found	True	308	73	0.000116	1	1.46		393	0.948	1.11
+twist/3	3	gradient-0	wrong, valid	False	18	3	5.68	0.00256	1				
+twist/3	3	simplex-first	found	True	350	0	8.08e-05	0.811	1.16		343	0.814	1.17
+twist/3	3	scipy	found	True	684	0	9.18e-13	1	1.24		644		
+twist/3	3	scipy-gradient	found	True	190	162	5e-14	1	1.24		356		
+twist/3	3	curvature-steps	found, not valid	False	636	0	0.000167				632		
+twist/3	3	precision	found, not valid	False	681	0	0.000357				672		
+twist/3	3	checked	found	True	806	0	1.31e-06	0.95	1.01		786	0.98	1
+twist/3	3	then-again	found	True	737	0	3.18e-05	1	1.17		717	0.983	1.03
+twist/3	3	then-hesse	found	True	688	0	0.000357	0.725	1.56		679	0.99	1.93
+twist/3	3	then-hesse-migrad	found	True	715	0	2.23e-05	0.782	1.47		718	0.814	1.14
+twist/3	3	then-strategy-2	found	True	727	0	1.98e-05	0.839	1.01		716	0.803	1.12
+twist/3	3	then-simplex	found	True	745	0	3.95e-05	1	1.22		723	0.983	1.03
+twist/3	3	then-tolerance	found	True	741	0	2.5e-07	1	1		734	0.98	1.01
+twist/3	3	then-steps	found	True	752	0	3.94e-05	1	1.22		730	0.983	1.03
+twist/3	3	then-rescale	found, not valid	False	672	0	0.000357				663		
+twist/3	3	then-precision	found, not valid	False	681	0	0.000357				672		
+twist/3	3	then-scipy	found	True	748	0	7.96e-15	1	1.24		743		
+twist/3	3	then-starts	found	True	2772	0	0.000134	0.757	1.2		2746	0.979	1.15
+twist/10	10	default	failed	False	1700	0	3.1	0.124	12.2		1714	0.0589	8.37
+twist/10	10	once	failed	False	1700	0	3.1	0.124	12.2		1714	0.0589	8.37
+twist/10	10	strategy-0	failed	False	1700	0	3.1	0.124	12.2		1714	0.0589	8.37
+twist/10	10	strategy-2	failed	False	1714	0	0.159	0.198	4.02		1709	0.141	2.88
+twist/10	10	tolerance	failed	False	1700	0	3.1	0.124	12.2		1714	0.0589	8.37
+twist/10	10	gradient	found	True	912	156	4.4e-05	0.948	1.12		918	0.878	1.08
+twist/10	10	gradient-0	wrong, valid	False	458	122	0.0717	0.298	5.72		492	0.404	5.25
+twist/10	10	simplex-first	failed	False	2580	0	0.0128			found, not valid	2531		
+twist/10	10	scipy	found	True	6296	0	3.96e-14	1	1.24		4283		
+twist/10	10	scipy-gradient	found	True	485	349	2.34e-12	1	1.25		866		
+twist/10	10	curvature-steps	failed	False	2241	0	0.361	0.15	6.48		1743	0.0537	8.64
+twist/10	10	precision	failed	False	1709	0	3.1	0.124	12.2		1723	0.0589	8.37
+twist/10	10	checked	found, not valid	False	3501	0	0.00394			failed	3947	0.213	3.46
+twist/10	10	then-again	found, not valid	False	3492	0	0.00394			failed	3938	0.213	3.46
+twist/10	10	then-hesse	failed	True	1786	0	3.1	0.196	47.8		1800	0.0862	15.8
+twist/10	10	then-hesse-migrad	found, not valid	False	3531	0	0.00075				4013	0.242	1.86
+twist/10	10	then-strategy-2	found, not valid	False	3887	0	0.00141			failed	3932	0.198	8.4
+twist/10	10	then-simplex	failed	False	3514	0	0.106	0.0538	6.41		3532	0.0563	6.75
+twist/10	10	then-tolerance	found, not valid	False	3926	0	6.69e-05	0.552	1.17	failed	3421	0.126	10.4
+twist/10	10	then-steps	failed	False	3429	0	0.115	0.0431	7.67		3435	0.0407	22.2
+twist/10	10	then-rescale	found	True	3338	0	7.32e-05	0.798	1.35	found, not valid	3626		
+twist/10	10	then-precision	failed	False	1709	0	3.1	0.124	12.2		1723	0.0589	8.37
+twist/10	10	then-scipy	found	True	3794	0	9.55e-12	1	1.24		4160		
+twist/10	10	then-starts	failed	False	8561	0	3.1	0.124	12.2		8582	0.0589	8.37
+twist/20	20	default	failed	False	5464	0	0.42	0.089	4.82		5489	0.167	9.24
+twist/20	20	once	failed	False	5464	0	0.42	0.089	4.82		5489	0.167	9.24
+twist/20	20	strategy-0	failed	False	5048	0	1.62	0.0835	6.19		5087	0.0885	7.52
+twist/20	20	strategy-2	found, not valid	False	4221	0	0.00104	0.238	1.69		4216	0.265	1.66
+twist/20	20	tolerance	failed	False	5464	0	0.42	0.089	4.82		5489	0.167	9.24
+twist/20	20	gradient	found	True	2327	170	6.78e-05	0.884	1.16		3024	0.861	1.19
+twist/20	20	gradient-0	found	True	4011	165	0.00012	0.92	1.23	wrong, valid	818	0.222	68.1
+twist/20	20	simplex-first	failed	False	7154	0	0.168	0.107	6.99		7189	0.0814	7.64
+twist/20	20	scipy	found	True	16385	0	1.57e-10	1	1.25		11386	0.999	
+twist/20	20	scipy-gradient	found	True	780	409	1.61e-12	1	1.25		1451		
+twist/20	20	curvature-steps	failed	False	4288	0	33.2	0.0296	26.7		5541	0.0937	2.87
+twist/20	20	precision	failed	False	5473	0	0.42	0.089	4.82		5498	0.167	9.24
+twist/20	20	checked	found, not valid	False	9800	0	0.000161			found	10408	0.996	1.02
+twist/20	20	then-again	found, not valid	False	9791	0	0.000161			found	9691	0.792	1.41
+twist/20	20	then-hesse	failed	False	5737	0	0.42	0.0184	51.6		5760	0.438	39.5
+twist/20	20	then-hesse-migrad	found, not valid	False	10405	0	0.000297				10410		
+twist/20	20	then-strategy-2	found, not valid	False	10091	0	0.000146				9782		
+twist/20	20	then-simplex	found, not valid	False	10566	0	0.000457			failed	9918	0.0746	2.4
+twist/20	20	then-tolerance	found, not valid	False	9665	0	1.89e-06			found	9876	0.992	1.02
+twist/20	20	then-steps	failed	False	9798	0	0.012	0.106	2.36		9791	0.0951	2.24
+twist/20	20	then-rescale	found	True	9578	0	0.000138	0.872	1.26	found, not valid	9796		
+twist/20	20	then-precision	failed	False	5473	0	0.42	0.089	4.82		5498	0.167	9.24
+twist/20	20	then-scipy	found	True	8985	0	1.51e-13	1	1.25		9892		
+twist/20	20	then-starts	failed	False	22376	0	0.42	0.089	4.82		22391	0.167	9.24
+twist/100	100	default	found, not valid	False	65462	0	9.27e-05			failed	70455		
+twist/100	100	once	found, not valid	False	65462	0	9.27e-05			failed	70455		
+twist/100	100	strategy-0	failed	False	100000	0					97090	0.0281	4.44
+twist/100	100	strategy-2	found	True	28479	0	6.92e-06	0.961	1.02		29153	0.964	1.09
+twist/100	100	tolerance	wrong, valid and accurate	True	43267	0	0.131	0.134	3.83	found, not valid	72484		
+twist/100	100	gradient	found	True	18339	257	0.000203	0.812	1.9		18814	0.607	1.65
+twist/100	100	gradient-0	found	True	68692	497	1.68e-05	0.992	1.08		53735	0.779	1.35
+twist/100	100	simplex-first	failed	False	100000	0							
+twist/100	100	scipy	found	True	88138	0	8.68e-12	1	1.25		98610		
+twist/100	100	scipy-gradient	found	True	7204	1397	7.84e-11	1	1.28		7611		1.27
+twist/100	100	curvature-steps	found, not valid	False	68880	0	0.00495				64491		
+twist/100	100	precision	found, not valid	False	65471	0	9.27e-05			failed	70464		
+twist/100	100	checked	found	True	82969	0	1.43e-08	1	1		91818	0.998	1.08
+twist/100	100	then-again	found	True	71623	0	4.52e-06	1	1.08		80345	0.75	1.69
+twist/100	100	then-hesse	found	True	70813	0	9.27e-05	0.817	1.13	failed	75806	0.777	14
+twist/100	100	then-hesse-migrad	found	True	71502	0	3.8e-06	0.858	1.1		85157	0.763	1.44
+twist/100	100	then-strategy-2	found	True	76968	0	3.36e-06	0.941	1.01		91231	0.742	1.07
+twist/100	100	then-simplex	found	True	71573	0	4.51e-06	1	1.08		80253	0.847	2.03
+twist/100	100	then-tolerance	found	True	71831	0	7.3e-08	0.992	1		77218	0.708	1.08
+twist/100	100	then-steps	found	True	72449	0	4.51e-06	1	1.08		79679	0.709	2.07
+twist/100	100	then-rescale	found, not valid	False	65462	0	9.27e-05			failed	70455		
+twist/100	100	then-precision	found, not valid	False	65471	0	9.27e-05			failed	70464		
+twist/100	100	then-scipy	found	True	73237	0	1.68e-11	1	1.24		86635		
+twist/100	100	then-starts	failed	False	100000	0							
+quartic/1	1	default	found	True	32	0	3.7e-05						
+quartic/1	1	once	found	True	32	0	3.7e-05						
+quartic/1	1	strategy-0	found	False	27	0	3.7e-05						
+quartic/1	1	strategy-2	found	True	39	0	3.7e-05						
+quartic/1	1	tolerance	found	True	50	0	6.94e-08						
+quartic/1	1	gradient	found	True	28	2	3.7e-05						
+quartic/1	1	gradient-0	found	False	19	2	3.7e-05						
+quartic/1	1	simplex-first	found	True	32	0	3.32e-08						
+quartic/1	1	scipy	found	True	51	0	2.11e-08						
+quartic/1	1	scipy-gradient	found	True	33	18	2.11e-08						
+quartic/1	1	curvature-steps	found	True	37	0	3.7e-05						
+quartic/1	1	precision	found	True	41	0	3.7e-05						
+quartic/1	1	checked	found	True	73	0	6.95e-08						
+quartic/1	1	then-again	found	True	57	0	6.95e-08						
+quartic/1	1	then-hesse	found	True	37	0	3.7e-05						
+quartic/1	1	then-hesse-migrad	found	True	62	0	6.94e-08						
+quartic/1	1	then-strategy-2	found	True	57	0	6.95e-08						
+quartic/1	1	then-simplex	found	True	65	0	3.55e-12						
+quartic/1	1	then-tolerance	found	True	57	0	6.95e-08						
+quartic/1	1	then-steps	found	True	66	0	6.95e-08						
+quartic/1	1	then-rescale	found	True	57	0	6.95e-08						
+quartic/1	1	then-precision	found	True	41	0	3.7e-05						
+quartic/1	1	then-scipy	found	True	65	0	2.15e-08						
+quartic/1	1	then-starts	found	True	189	0	1.81e-06						
+quartic/2	2	default	found	True	75	0	2.28e-05						
+quartic/2	2	once	found	True	75	0	2.28e-05						
+quartic/2	2	strategy-0	found	False	61	0	2.28e-05						
+quartic/2	2	strategy-2	found	True	90	0	7.26e-07						
+quartic/2	2	tolerance	found	False	145	0	5.02e-11						
+quartic/2	2	gradient	found	True	55	4	2.29e-05						
+quartic/2	2	gradient-0	found	False	37	4	2.29e-05						
+quartic/2	2	simplex-first	found	True	65	0	7.44e-06						
+quartic/2	2	scipy	found	False	90	0	2.15e-08						
+quartic/2	2	scipy-gradient	found	False	46	22	2.15e-08						
+quartic/2	2	curvature-steps	found	True	80	0	2.28e-05						
+quartic/2	2	precision	found	True	84	0	2.28e-05						
+quartic/2	2	checked	found	True	140	0	4.29e-08						
+quartic/2	2	then-again	found	False	117	0	4e-08						
+quartic/2	2	then-hesse	found	True	85	0	2.28e-05						
+quartic/2	2	then-hesse-migrad	found	False	127	0	4.24e-08						
+quartic/2	2	then-strategy-2	found	False	123	0	4e-08						
+quartic/2	2	then-simplex	found	True	138	0	1.38e-07						
+quartic/2	2	then-tolerance	found	False	158	0	4.77e-11						
+quartic/2	2	then-steps	found	False	153	0	3.68e-08						
+quartic/2	2	then-rescale	found	True	117	0	4.36e-08						
+quartic/2	2	then-precision	found	True	84	0	2.28e-05						
+quartic/2	2	then-scipy	found	False	155	0	3.09e-08						
+quartic/2	2	then-starts	found	True	451	0	8.7e-07						
+quartic/3	3	default	found	True	85	0	5.81e-06						
+quartic/3	3	once	found	True	85	0	5.81e-06						
+quartic/3	3	strategy-0	found	False	50	0	0.0031						
+quartic/3	3	strategy-2	found	False	124	0	1.38e-06						
+quartic/3	3	tolerance	found	False	189	0	2.14e-08						
+quartic/3	3	gradient	found	True	63	3	5.81e-06						
+quartic/3	3	gradient-0	found	False	28	2	0.0031						
+quartic/3	3	simplex-first	found	True	165	0	4.57e-06						
+quartic/3	3	scipy	found	False	258	0	3.35e-08						
+quartic/3	3	scipy-gradient	found	False	96	54	3.34e-08						
+quartic/3	3	curvature-steps	found	True	86	0	5.81e-06						
+quartic/3	3	precision	found	True	94	0	5.81e-06						
+quartic/3	3	checked	found	True	173	0	8.24e-08						
+quartic/3	3	then-again	found	False	139	0	2.9e-07						
+quartic/3	3	then-hesse	found	False	101	0	5.81e-06						
+quartic/3	3	then-hesse-migrad	found	True	164	0	1.32e-06						
+quartic/3	3	then-strategy-2	found	False	141	0	2.9e-07						
+quartic/3	3	then-simplex	found	True	168	0	2.4e-07						
+quartic/3	3	then-tolerance	found	False	139	0	2.9e-07						
+quartic/3	3	then-steps	found	True	210	0	2.41e-07						
+quartic/3	3	then-rescale	found	True	136	0	2.47e-07						
+quartic/3	3	then-precision	found	True	94	0	5.81e-06						
+quartic/3	3	then-scipy	found	False	159	0	6.1e-08						
+quartic/3	3	then-starts	found	False	833	0	7.35e-07						
+quartic/10	10	default	found	False	416	0	1.92e-06						
+quartic/10	10	once	found	False	416	0	1.92e-06						
+quartic/10	10	strategy-0	found	False	177	0	0.000953						
+quartic/10	10	strategy-2	found	False	446	0	5.97e-06						
+quartic/10	10	tolerance	found	False	906	0	5.23e-09						
+quartic/10	10	gradient	found	True	320	4	1.91e-06						
+quartic/10	10	gradient-0	found	False	59	3	0.000953						
+quartic/10	10	simplex-first	found	False	1543	0	7.3e-06						
+quartic/10	10	scipy	found	False	966	0	2.6e-08				953		
+quartic/10	10	scipy-gradient	found	False	241	71	5.71e-08						
+quartic/10	10	curvature-steps	found	False	417	0	1.92e-06						
+quartic/10	10	precision	found	False	425	0	1.92e-06						
+quartic/10	10	checked	found	False	782	0	4.69e-08						
+quartic/10	10	then-again	found	False	609	0	1.88e-06						
+quartic/10	10	then-hesse	found	False	526	0	1.92e-06						
+quartic/10	10	then-hesse-migrad	found	False	722	0	1.77e-06						
+quartic/10	10	then-strategy-2	found	False	698	0	3.2e-07						
+quartic/10	10	then-simplex	found	False	866	0	1.29e-07						
+quartic/10	10	then-tolerance	found	False	715	0	2.02e-08						
+quartic/10	10	then-steps	found	False	853	0	1.33e-07						
+quartic/10	10	then-rescale	found	False	643	0	3.21e-08						
+quartic/10	10	then-precision	found	False	425	0	1.92e-06						
+quartic/10	10	then-scipy	found	False	702	0	5.17e-08						
+quartic/10	10	then-starts	found	False	5092	0	1.92e-06						
+quartic/20	20	default	found	True	697	0	2.38e-06						
+quartic/20	20	once	found	True	697	0	2.38e-06						
+quartic/20	20	strategy-0	found	False	337	0	0.00116						
+quartic/20	20	strategy-2	found	False	1161	0	1.25e-05						
+quartic/20	20	tolerance	found	False	1427	0	5.73e-07						
+quartic/20	20	gradient	found	True	457	4	2.37e-06						
+quartic/20	20	gradient-0	found	False	99	3	0.00116						
+quartic/20	20	simplex-first	found	True	4128	0	9.16e-06						
+quartic/20	20	scipy	found	False	4293	0	1.03e-07				4272		
+quartic/20	20	scipy-gradient	found	False	653	182	1.12e-07						
+quartic/20	20	curvature-steps	found	True	698	0	2.38e-06						
+quartic/20	20	precision	found	True	706	0	2.38e-06						
+quartic/20	20	checked	found	False	1576	0	2.24e-08						
+quartic/20	20	then-again	found	False	1210	0	2.14e-07						
+quartic/20	20	then-hesse	found	False	1006	0	2.38e-06						
+quartic/20	20	then-hesse-migrad	found	False	1603	0	4.69e-08						
+quartic/20	20	then-strategy-2	found	False	1390	0	8.9e-08						
+quartic/20	20	then-simplex	found	False	1487	0	1.86e-07						
+quartic/20	20	then-tolerance	found	False	1210	0	2.14e-07						
+quartic/20	20	then-steps	found	False	1683	0	1.5e-07						
+quartic/20	20	then-rescale	found	False	1204	0	3.8e-09						
+quartic/20	20	then-precision	found	True	706	0	2.38e-06						
+quartic/20	20	then-scipy	found	False	1357	0	6.66e-08						
+quartic/20	20	then-starts	found	True	13303	0	2.38e-06						
+quartic/100	100	default	found	True	7377	0	5.17e-06						
+quartic/100	100	once	found	True	7377	0	5.17e-06						
+quartic/100	100	strategy-0	found	False	1615	0	0.00257						
+quartic/100	100	strategy-2	found	False	17681	0	6.5e-05						
+quartic/100	100	tolerance	found	False	15839	0	6.45e-06						
+quartic/100	100	gradient	found	True	6179	4	5.17e-06						
+quartic/100	100	gradient-0	found	False	419	3	0.00257						
+quartic/100	100	simplex-first	found	False	80391	0	0.000103						
+quartic/100	100	scipy	found	False	47331	0	1.29e-07				46196		
+quartic/100	100	scipy-gradient	found	False	6673	398	2.19e-07						
+quartic/100	100	curvature-steps	found	True	7378	0	5.17e-06						
+quartic/100	100	precision	found	True	7386	0	5.17e-06						
+quartic/100	100	checked	found	False	19335	0	7.3e-08						
+quartic/100	100	then-again	found	False	14119	0	8.07e-08						
+quartic/100	100	then-hesse	found	False	12926	0	5.17e-06						
+quartic/100	100	then-hesse-migrad	found	True	13740	0	5.16e-06						
+quartic/100	100	then-strategy-2	found	False	14731	0	7.48e-08						
+quartic/100	100	then-simplex	found	False	15389	0	1.76e-07				15402		
+quartic/100	100	then-tolerance	found	False	14119	0	8.07e-08						
+quartic/100	100	then-steps	found	False	16322	0	3.11e-07						
+quartic/100	100	then-rescale	found	False	13651	0	1.04e-07						
+quartic/100	100	then-precision	found	True	7386	0	5.17e-06						
+quartic/100	100	then-scipy	found	False	14633	0	8.31e-08						
+quartic/100	100	then-starts	failed	False	100000	0							
+wide/1	1	default	found	True	13	0	5.93e-16	1	1				
+wide/1	1	once	found	True	13	0	5.93e-16	1	1				
+wide/1	1	strategy-0	found	False	6	0	1.23e-08	1	1				
+wide/1	1	strategy-2	found	True	18	0	8.83e-14	1	1				
+wide/1	1	tolerance	found	True	13	0	5.93e-16	1	1				
+wide/1	1	gradient	found	True	15	1	5.93e-16	1	1				
+wide/1	1	gradient-0	found	False	4	1	1.23e-08	1	1				
+wide/1	1	simplex-first	found	True	23	0	9.26e-20	1	1				
+wide/1	1	scipy	found	True	15	0	2.47e-17	1	1				
+wide/1	1	scipy-gradient	found	True	11	4	6.77e-21	1	1				
+wide/1	1	curvature-steps	found	True	16	0	1.23e-08	1	1				
+wide/1	1	precision	found	True	22	0	5.93e-16	1	1				
+wide/1	1	checked	found	True	29	0	5.93e-16	1	1				
+wide/1	1	then-again	found	True	21	0	6.77e-21	1	1				
+wide/1	1	then-hesse	found	True	18	0	5.93e-16	1	1				
+wide/1	1	then-hesse-migrad	found	True	26	0	6.77e-21	1	1				
+wide/1	1	then-strategy-2	found	True	26	0	6.77e-21	1	1				
+wide/1	1	then-simplex	found	True	37	0	6.77e-21	1	1				
+wide/1	1	then-tolerance	found	True	21	0	6.77e-21	1	1				
+wide/1	1	then-steps	found	True	33	0	6.77e-21	1	1				
+wide/1	1	then-rescale	found	True	13	0	5.93e-16	1	1				
+wide/1	1	then-precision	found	True	22	0	5.93e-16	1	1				
+wide/1	1	then-scipy	found	True	22	0	5.93e-16	1	1				
+wide/1	1	then-starts	found	True	71	0	1.95e-20	1	1		69		
+wide/2	2	default	found	True	33	0	2.05e-17	1	1		35		
+wide/2	2	once	found	True	33	0	2.05e-17	1	1		35		
+wide/2	2	strategy-0	found	False	21	0	2.05e-17	1	1				
+wide/2	2	strategy-2	found	True	30	0	1.87e-07	1	1				
+wide/2	2	tolerance	found	True	33	0	2.05e-17	1	1		35		
+wide/2	2	gradient	found	True	29	3	2.83e-20	1	1		30		
+wide/2	2	gradient-0	found	False	9	3	2.83e-20	1	1				
+wide/2	2	simplex-first	found	True	50	0	8.16e-20	1	1		52		
+wide/2	2	scipy	found	True	29	0	7.55e-17	1	1				
+wide/2	2	scipy-gradient	found	True	19	5	1.42e-20	1	1		26		
+wide/2	2	curvature-steps	found	True	42	0	7.6e-18	1	1		40		
+wide/2	2	precision	found	True	42	0	2.05e-17	1	1		44		
+wide/2	2	checked	found	True	58	0	2.05e-17	1	1		60		
+wide/2	2	then-again	found	True	47	0	1.42e-20	1	1		49	0.98	1.02
+wide/2	2	then-hesse	found	True	45	0	2.05e-17	1	1		47		
+wide/2	2	then-hesse-migrad	found	True	59	0	1.42e-20	1	1		61	0.97	0.99
+wide/2	2	then-strategy-2	found	True	69	0	1.42e-20	1	1		63		
+wide/2	2	then-simplex	found	True	77	0	1.65e-18	1	1				
+wide/2	2	then-tolerance	found	True	47	0	1.42e-20	1	1		49	0.98	1.02
+wide/2	2	then-steps	found	True	70	0	1.65e-18	1	1		72		
+wide/2	2	then-rescale	found	True	33	0	2.05e-17	1	1		35		
+wide/2	2	then-precision	found	True	42	0	2.05e-17	1	1		44		
+wide/2	2	then-scipy	found	True	50	0	2.05e-17	1	1		54		
+wide/2	2	then-starts	found	True	161	0	2.05e-17	1	1		163		
+wide/3	3	default	found	True	39	0	1.84e-09	1	1				
+wide/3	3	once	found	True	39	0	1.84e-09	1	1				
+wide/3	3	strategy-0	found	False	23	0	1.84e-09	1.01	1.05				
+wide/3	3	strategy-2	found	True	46	0	2.02e-07	1	1				
+wide/3	3	tolerance	found	True	39	0	1.84e-09	1	1				
+wide/3	3	gradient	found	True	39	2	1.84e-09	1	1		43		
+wide/3	3	gradient-0	found	False	11	2	1.84e-09	1.01	1.05				
+wide/3	3	simplex-first	found	True	67	0	2.13e-15	1	1				
+wide/3	3	scipy	found	True	46	0	1.13e-11	1	1				
+wide/3	3	scipy-gradient	found	True	28	6	1.12e-11	1	1				
+wide/3	3	curvature-steps	found	True	52	0	3.44e-15	1	1				
+wide/3	3	precision	found	True	48	0	1.84e-09	1	1				
+wide/3	3	checked	found	True	70	0	1.84e-09	1	1				
+wide/3	3	then-again	found	True	59	0	1.42e-20	1	1				
+wide/3	3	then-hesse	found	True	55	0	1.84e-09	1	1				
+wide/3	3	then-hesse-migrad	found	True	75	0	1.42e-20	1	1				
+wide/3	3	then-strategy-2	found	True	75	0	1.42e-20	1	1		83		
+wide/3	3	then-simplex	found	True	103	0	9.7e-17	1	1		97		
+wide/3	3	then-tolerance	found	True	59	0	1.42e-20	1	1				
+wide/3	3	then-steps	found	True	93	0	9.7e-17	1	1		88		
+wide/3	3	then-rescale	found	True	39	0	1.84e-09	1	1				
+wide/3	3	then-precision	found	True	48	0	1.84e-09	1	1				
+wide/3	3	then-scipy	found	True	73	0	2.38e-16	1	1		65		
+wide/3	3	then-starts	found	True	235	0	4.65e-16	1	1				
+wide/10	10	default	found	True	151	0	3.08e-08	1	1				
+wide/10	10	once	found	True	151	0	3.08e-08	1	1				
+wide/10	10	strategy-0	found	False	65	0	3.08e-08	1.02	1.03				
+wide/10	10	strategy-2	found	True	234	0	2.25e-08	1	1				
+wide/10	10	tolerance	found	True	151	0	3.08e-08	1	1				
+wide/10	10	gradient	found	True	151	2	3.08e-08	1	1				
+wide/10	10	gradient-0	found	False	25	2	3.08e-08	1.02	1.03				
+wide/10	10	simplex-first	found	True	376	0	2.14e-05	1	1				
+wide/10	10	scipy	found	True	194	0	8.93e-11	1	1				
+wide/10	10	scipy-gradient	found	True	114	8	8.86e-11	1	1				
+wide/10	10	curvature-steps	found	True	192	0	1.28e-08	1	1				
+wide/10	10	precision	found	True	160	0	3.08e-08	1	1				
+wide/10	10	checked	found	True	266	0	3.08e-08	1	1				
+wide/10	10	then-again	found	True	213	0	6.06e-20	1	1				
+wide/10	10	then-hesse	found	True	237	0	3.08e-08	1	1				
+wide/10	10	then-hesse-migrad	found	True	299	0	6.74e-20	1	1				
+wide/10	10	then-strategy-2	found	True	307	0	6.06e-20	1	1		299		
+wide/10	10	then-simplex	found	True	364	0	3.1e-17	1	1		353		
+wide/10	10	then-tolerance	found	True	213	0	6.06e-20	1	1				
+wide/10	10	then-steps	found	True	347	0	3.1e-17	1	1		340		
+wide/10	10	then-rescale	found	True	151	0	3.08e-08	1	1				
+wide/10	10	then-precision	found	True	160	0	3.08e-08	1	1				
+wide/10	10	then-scipy	found	True	290	0	3.88e-18	1	1		268		
+wide/10	10	then-starts	found	True	932	0	1.05e-16	1	1		926		
+wide/20	20	default	found	True	397	0	1.91e-07	1	1				
+wide/20	20	once	found	True	397	0	1.91e-07	1	1				
+wide/20	20	strategy-0	found	False	126	0	1.91e-07	1.01	1.02				
+wide/20	20	strategy-2	found	True	664	0	4.83e-08	1	1				
+wide/20	20	tolerance	found	True	397	0	1.91e-07	1	1				
+wide/20	20	gradient	found	True	397	2	1.91e-07	1	1				
+wide/20	20	gradient-0	found	False	46	2	1.91e-07	1.01	1.02				
+wide/20	20	simplex-first	found	True	766	0	1.58e-13	1	1				
+wide/20	20	scipy	found	True	458	0	8.21e-12	1	1				
+wide/20	20	scipy-gradient	found	True	316	5	1.75e-19	1	1		341		
+wide/20	20	curvature-steps	found	True	478	0	5.84e-08	1	1				
+wide/20	20	precision	found	True	406	0	1.91e-07	1	1				
+wide/20	20	checked	found	True	697	0	1.91e-07	1	1				
+wide/20	20	then-again	found	True	519	0	1.42e-19	1	1				
+wide/20	20	then-hesse	found	True	668	0	1.91e-07	1	1				
+wide/20	20	then-hesse-migrad	found	True	790	0	1.48e-18	1	1				
+wide/20	20	then-strategy-2	found	True	812	0	1.42e-19	1	1		834		
+wide/20	20	then-simplex	found	True	894	0	4.2e-10	1	1				
+wide/20	20	then-tolerance	found	True	519	0	1.42e-19	1	1				
+wide/20	20	then-steps	found	True	871	0	4.2e-10	1	1				
+wide/20	20	then-rescale	found	True	397	0	1.91e-07	1	1				
+wide/20	20	then-precision	found	True	406	0	1.91e-07	1	1				
+wide/20	20	then-scipy	found	True	771	0	1.68e-16	1	1		729		
+wide/20	20	then-starts	found	True	2330	0	5.45e-14	1	1		2326		
+wide/100	100	default	found	True	6607	0	1.86e-14	1	1		6661		
+wide/100	100	once	found	True	6607	0	1.86e-14	1	1		6661		
+wide/100	100	strategy-0	found	False	1008	0	1.81e-13	1	1				
+wide/100	100	strategy-2	found	True	11304	0	1.83e-08	1	1				
+wide/100	100	tolerance	found	True	6607	0	1.86e-14	1	1		6661		
+wide/100	100	gradient	found	True	6207	4	1.86e-14	1	1		6287		
+wide/100	100	gradient-0	found	False	208	4	1.81e-13	1	1				
+wide/100	100	simplex-first	found	True	7075	0	1.83e-12	1	1		7063		
+wide/100	100	scipy	found	True	6359	0	1.64e-08	1	1				
+wide/100	100	scipy-gradient	found	True	5557	6	6.78e-19	1	1		5661		
+wide/100	100	curvature-steps	found	True	6794	0	1.51e-14	1	1		6786		
+wide/100	100	precision	found	True	6616	0	1.86e-14	1	1		6670		
+wide/100	100	checked	found	True	12041	0	1.86e-14	1	1		12141		
+wide/100	100	then-again	found	True	7209	0	5.94e-19	1	1		7263	0.993	
+wide/100	100	then-hesse	found	True	12012	0	1.86e-14	1	1		12112		
+wide/100	100	then-hesse-migrad	found	True	12614	0	5.94e-19	1	1		12714	0.999	
+wide/100	100	then-strategy-2	found	True	12726	0	5.94e-19	1	1		12988		
+wide/100	100	then-simplex	found	True	13132	0	2.96e-18	1	1		13292		
+wide/100	100	then-tolerance	found	True	7209	0	5.94e-19	1	1		7263	0.993	
+wide/100	100	then-steps	found	True	12985	0	2.96e-18	1	1		13197		
+wide/100	100	then-rescale	found	True	6607	0	1.86e-14	1	1		6661		
+wide/100	100	then-precision	found	True	6616	0	1.86e-14	1	1		6670		
+wide/100	100	then-scipy	found	True	12259	0	1.86e-14	1	1		12459		
+wide/100	100	then-starts	found	True	32311	0	1.86e-14	1	1		32572		
+edge/1	1	default	found	True	28	0	5.77e-06	0.956	0.956				
+edge/1	1	once	found	True	28	0	5.77e-06	0.956	0.956				
+edge/1	1	strategy-0	found	False	23	0	5.77e-06	0.498	0.498				
+edge/1	1	strategy-2	found	True	33	0	5.77e-06	0.956	0.956				
+edge/1	1	tolerance	found	True	40	0	5.34e-10	0.999	0.999				
+edge/1	1	gradient	found	True	24	2	5.76e-06	0.956	0.956				
+edge/1	1	gradient-0	found	False	15	2	5.76e-06	0.498	0.498				
+edge/1	1	simplex-first	found	True	41	0	1.02e-12	1	1				
+edge/1	1	scipy	found	True	19	0	2.5e-17	0.941	0.941				
+edge/1	1	scipy-gradient	found	True	16	3	7.52e-35	0.941	0.941				
+edge/1	1	curvature-steps	found	True	34	0	5.77e-06	0.956	0.956				
+edge/1	1	precision	found	True	37	0	5.77e-06	0.956	0.956				
+edge/1	1	checked	found	True	42	0	5.77e-06	0.956	0.956				
+edge/1	1	then-again	found	True	45	0	5.36e-10	0.999	0.999				
+edge/1	1	then-hesse	found	True	33	0	5.77e-06	0.956	0.956				
+edge/1	1	then-hesse-migrad	found	True	50	0	5.36e-10	0.999	0.999				
+edge/1	1	then-strategy-2	found	True	47	0	5.36e-10	0.999	0.999				
+edge/1	1	then-simplex	found	True	56	0	5.36e-10	0.999	0.999				
+edge/1	1	then-tolerance	found	True	45	0	5.36e-10	0.999	0.999				
+edge/1	1	then-steps	found	True	62	0	5.36e-10	0.999	0.999				
+edge/1	1	then-rescale	found	True	28	0	5.77e-06	0.956	0.956				
+edge/1	1	then-precision	found	True	37	0	5.77e-06	0.956	0.956				
+edge/1	1	then-scipy	found	True	47	0	6.25e-18	0.941	0.941				
+edge/1	1	then-starts	found	True	150	0	3.27e-11	1	1				
+edge/2	2	default	found	True	59	0	9.14e-05	0.915	0.98				
+edge/2	2	once	found	True	59	0	9.14e-05	0.915	0.98				
+edge/2	2	strategy-0	found	False	45	0	9.14e-05	0.661	0.859				
+edge/2	2	strategy-2	found	True	65	0	8.33e-05	0.968	0.993				
+edge/2	2	tolerance	found	True	72	0	1.75e-07	0.997	1				
+edge/2	2	gradient	found	True	41	5	9.14e-05	0.915	0.98				
+edge/2	2	gradient-0	found	False	23	5	9.14e-05	0.661	0.859				
+edge/2	2	simplex-first	found	True	75	0	6.07e-05	0.926	0.983				
+edge/2	2	scipy	found	True	40	0	3.62e-13	1.07	1.12				
+edge/2	2	scipy-gradient	found	True	28	6	3.65e-13	1.07	1.12				
+edge/2	2	curvature-steps	found	True	68	0	9.14e-05	0.915	0.98				
+edge/2	2	precision	found	True	68	0	9.14e-05	0.915	0.98				
+edge/2	2	checked	found	True	78	0	9.14e-05	0.914	0.979				
+edge/2	2	then-again	found	True	85	0	2.35e-06	0.967	0.993				
+edge/2	2	then-hesse	found	True	69	0	9.14e-05	0.914	0.979				
+edge/2	2	then-hesse-migrad	found	True	95	0	2.32e-06	0.967	0.993				
+edge/2	2	then-strategy-2	found	True	89	0	2.35e-06	0.968	0.994				
+edge/2	2	then-simplex	found	True	104	0	7.36e-06	1.01	1.04				
+edge/2	2	then-tolerance	found	True	91	0	1.17e-07	0.997	1				
+edge/2	2	then-steps	found	True	109	0	7.36e-06	1.01	1.04				
+edge/2	2	then-rescale	found	True	59	0	9.14e-05	0.915	0.98				
+edge/2	2	then-precision	found	True	68	0	9.14e-05	0.915	0.98				
+edge/2	2	then-scipy	found	True	96	0	1.37e-12	1.07	1.12				
+edge/2	2	then-starts	found	True	290	0	8.11e-06	0.947	0.989				
+edge/3	3	default	found	True	64	0	6.44e-05	1	1				
+edge/3	3	once	found	True	64	0	6.44e-05	1	1				
+edge/3	3	strategy-0	found	False	48	0	6.44e-05	0.97	1.13				
+edge/3	3	strategy-2	found	True	91	0	7.32e-07	1	1				
+edge/3	3	tolerance	found	True	72	0	8.94e-07	1	1				
+edge/3	3	gradient	found	True	48	4	6.44e-05	1	1				
+edge/3	3	gradient-0	found	False	22	4	6.44e-05	0.97	1.13				
+edge/3	3	simplex-first	found	True	88	0	1.38e-05	0.999	1				
+edge/3	3	scipy	found	True	54	0	1.19e-07	1.16	1.16				
+edge/3	3	scipy-gradient	found	True	36	6	1.19e-07	1.16	1.16				
+edge/3	3	curvature-steps	found	True	77	0	6.45e-05	1	1				
+edge/3	3	precision	found	True	73	0	6.44e-05	1	1				
+edge/3	3	checked	found	True	89	0	6.44e-05	1	1				
+edge/3	3	then-again	found	True	84	0	4.78e-10	0.998	1				
+edge/3	3	then-hesse	found	True	80	0	6.44e-05	1	1				
+edge/3	3	then-hesse-migrad	found	True	100	0	4.18e-10	0.998	1				
+edge/3	3	then-strategy-2	found	True	104	0	4.78e-10	1	1				
+edge/3	3	then-simplex	found	True	117	0	4.35e-06	1	1				
+edge/3	3	then-tolerance	found	True	84	0	4.78e-10	0.998	1				
+edge/3	3	then-steps	found	True	126	0	4.35e-06	1	1				
+edge/3	3	then-rescale	found	True	64	0	6.44e-05	1	1				
+edge/3	3	then-precision	found	True	73	0	6.44e-05	1	1				
+edge/3	3	then-scipy	found	True	114	0	1.19e-07	1.16	1.16				
+edge/3	3	then-starts	found	True	429	0	1.79e-07	1	1				
+edge/10	10	default	found	True	273	0	1.94e-06	1	1				
+edge/10	10	once	found	True	273	0	1.94e-06	1	1				
+edge/10	10	strategy-0	found	False	181	0	1.94e-06	0.955	1.5				
+edge/10	10	strategy-2	found	True	393	0	1.05e-07	1	1				
+edge/10	10	tolerance	found	True	295	0	2.17e-08	1	1		303		
+edge/10	10	gradient	found	True	181	6	1.94e-06	1	1				
+edge/10	10	gradient-0	found	False	55	6	1.94e-06	0.955	1.5				
+edge/10	10	simplex-first	found	True	430	0	0.0001	1	1				
+edge/10	10	scipy	found	True	200	0	1.79e-07	1.27	1.27				
+edge/10	10	scipy-gradient	found	True	140	6	1.79e-07	1.27	1.27				
+edge/10	10	curvature-steps	found	True	314	0	1.93e-06	1	1				
+edge/10	10	precision	found	True	282	0	1.94e-06	1	1				
+edge/10	10	checked	found	True	368	0	1.94e-06	1	1				
+edge/10	10	then-again	found	True	335	0	1.42e-13	1	1				
+edge/10	10	then-hesse	found	True	359	0	1.94e-06	1	1				
+edge/10	10	then-hesse-migrad	found	True	421	0	9.13e-13	1	1				
+edge/10	10	then-strategy-2	found	True	437	0	2.83e-13	1	1				
+edge/10	10	then-simplex	found	True	485	0	1.41e-07	1	1				
+edge/10	10	then-tolerance	found	True	335	0	1.42e-13	1	1				
+edge/10	10	then-steps	found	True	495	0	1.41e-07	1	1		497		
+edge/10	10	then-rescale	found	True	273	0	1.94e-06	1	1				
+edge/10	10	then-precision	found	True	282	0	1.94e-06	1	1				
+edge/10	10	then-scipy	found	True	473	0	1.79e-07	1.27	1.27				
+edge/10	10	then-starts	found	True	1805	0	1.94e-06	1	1				
+edge/20	20	default	found	True	618	0	1.15e-05	1	1				
+edge/20	20	once	found	True	618	0	1.15e-05	1	1				
+edge/20	20	strategy-0	found	False	347	0	1.15e-05	0.935	1.53				
+edge/20	20	strategy-2	found	True	1009	0	2.15e-07	1	1				
+edge/20	20	tolerance	found	True	659	0	3.15e-08	1	1				
+edge/20	20	gradient	found	True	444	6	1.15e-05	1	1				
+edge/20	20	gradient-0	found	False	93	6	1.15e-05	0.935	1.53				
+edge/20	20	simplex-first	found	True	1447	0	9.59e-06	1	1				
+edge/20	20	scipy	found	True	512	0	2.04e-07	1.33	1.33				
+edge/20	20	scipy-gradient	found	True	372	7	2.04e-07	1.33	1.33				
+edge/20	20	curvature-steps	found	True	685	0	1.15e-05	1	1				
+edge/20	20	precision	found	True	627	0	1.15e-05	1	1				
+edge/20	20	checked	found	True	898	0	1.15e-05	1	1				
+edge/20	20	then-again	found	True	740	0	1.27e-10	1	1				
+edge/20	20	then-hesse	found	True	889	0	1.15e-05	1	1				
+edge/20	20	then-hesse-migrad	found	True	1011	0	5.68e-11	1	1				
+edge/20	20	then-strategy-2	found	True	1025	0	1.27e-10	1	1				
+edge/20	20	then-simplex	found	True	1136	0	2.51e-06	1	1				
+edge/20	20	then-tolerance	found	True	740	0	1.27e-10	1	1				
+edge/20	20	then-steps	found	True	1162	0	2.51e-06	1	1		1160		
+edge/20	20	then-rescale	found	True	618	0	1.15e-05	1	1				
+edge/20	20	then-precision	found	True	627	0	1.15e-05	1	1				
+edge/20	20	then-scipy	found	True	1088	0	2.04e-07	1.33	1.33				
+edge/20	20	then-starts	found	True	4497	0	2.08e-08	0.999	1				
+edge/100	100	default	found	True	7568	0	2.73e-06	1	1				
+edge/100	100	once	found	True	7568	0	2.73e-06	1	1				
+edge/100	100	strategy-0	found	False	2085	0	2.73e-06	0.932	1.6				
+edge/100	100	strategy-2	found	True	13788	0	2.6e-05	1	1				
+edge/100	100	tolerance	found	True	7770	0	3.52e-07	1	1				
+edge/100	100	gradient	found	True	6170	8	2.74e-06	1	1				
+edge/100	100	gradient-0	found	False	419	8	2.74e-06	0.932	1.6				
+edge/100	100	simplex-first	found	True	22912	0	0.000196	1	1		22915		
+edge/100	100	scipy	found	True	6829	0	2.31e-07	1.44	1.44				
+edge/100	100	scipy-gradient	found	True	5829	10	2.31e-07	1.44	1.44				
+edge/100	100	curvature-steps	found	True	7769	0	8.85e-07	1	1				
+edge/100	100	precision	found	True	7577	0	2.73e-06	1	1				
+edge/100	100	checked	found	True	12928	0	2.73e-06	1	1				
+edge/100	100	then-again	found	True	8170	0	5.96e-11	0.999	1				
+edge/100	100	then-hesse	found	True	12919	0	2.73e-06	1	1				
+edge/100	100	then-hesse-migrad	found	True	13521	0	7.41e-12	1	1				
+edge/100	100	then-strategy-2	found	True	13589	0	5.96e-11	1	1				
+edge/100	100	then-simplex	found	True	14265	0	4.5e-08	1	1		14228		
+edge/100	100	then-tolerance	found	True	8170	0	5.96e-11	0.999	1				
+edge/100	100	then-steps	found	True	14310	0	4.5e-08	1	1		14315		
+edge/100	100	then-rescale	found	True	7568	0	2.73e-06	1	1				
+edge/100	100	then-precision	found	True	13671	0	4.51e-08	1	1		13731		
+edge/100	100	then-scipy	found	True	13892	0	2.31e-07	1.44	1.44				
+edge/100	100	then-starts	found	True	87409	0	4.78e-07	0.999	1				
+onoff/2	2	default	found	True	63	0	5.79e-05	0.998	1				
+onoff/2	2	once	found	True	63	0	5.79e-05	0.998	1				
+onoff/2	2	strategy-0	found	False	49	0	5.79e-05	0.988	1				
+onoff/2	2	strategy-2	found	True	77	0	5.59e-05	1	1				
+onoff/2	2	tolerance	found	True	68	0	3.11e-08	1	1				
+onoff/2	2	gradient	found	True	41	5	5.78e-05	0.999	1				
+onoff/2	2	gradient-0	found	False	23	5	5.78e-05	0.988	1				
+onoff/2	2	simplex-first	found	True	73	0	1.42e-07	1	1				
+onoff/2	2	scipy	found	True	54	0	8.41e-12	0.998	0.998				
+onoff/2	2	scipy-gradient	found	True	30	12	3.65e-12	0.998	0.998				
+onoff/2	2	curvature-steps	found	True	72	0	5.79e-05	0.998	1				
+onoff/2	2	precision	found	True	72	0	5.79e-05	0.998	1				
+onoff/2	2	checked	found	True	86	0	5.79e-05	0.999	1				
+onoff/2	2	then-again	found	True	77	0	1.28e-10	0.999	1				
+onoff/2	2	then-hesse	found	True	73	0	5.79e-05	0.999	1				
+onoff/2	2	then-hesse-migrad	found	True	87	0	1.3e-10	0.999	1				
+onoff/2	2	then-strategy-2	found	True	91	0	1.28e-10	1	1				
+onoff/2	2	then-simplex	found	True	105	0	1.54e-06	1	1				
+onoff/2	2	then-tolerance	found	True	77	0	1.28e-10	0.999	1				
+onoff/2	2	then-steps	found	True	97	0	1.54e-06	1	1				
+onoff/2	2	then-rescale	found	True	63	0	5.79e-05	0.998	1				
+onoff/2	2	then-precision	found	True	72	0	5.79e-05	0.998	1				
+onoff/2	2	then-scipy	found	True	96	0	6.99e-12	0.998	0.998				
+onoff/2	2	then-starts	found	True	180	0	3.59e-08	1	1				
+onoff/3	3	default	found	True	76	0	2.01e-07	1	1				
+onoff/3	3	once	found	True	76	0	2.01e-07	1	1				
+onoff/3	3	strategy-0	found	False	56	0	2.01e-07	0.996	1				
+onoff/3	3	strategy-2	found	True	75	0	0.000101	0.999	1				
+onoff/3	3	tolerance	found	True	76	0	2.01e-07	1	1				
+onoff/3	3	gradient	found	True	54	5	1.98e-07	1	1				
+onoff/3	3	gradient-0	found	False	26	5	1.98e-07	0.996	1				
+onoff/3	3	simplex-first	found	True	90	0	1.1e-05	0.999	1				
+onoff/3	3	scipy	found	True	70	0	1.74e-11	0.949	0.987				
+onoff/3	3	scipy-gradient	found	True	40	10	1.62e-11	0.949	0.987				
+onoff/3	3	curvature-steps	found	True	89	0	2.01e-07	1	1				
+onoff/3	3	precision	found	True	85	0	2.01e-07	1	1				
+onoff/3	3	checked	found	True	107	0	2.01e-07	1	1				
+onoff/3	3	then-again	found	True	96	0	3.61e-13	1	1				
+onoff/3	3	then-hesse	found	True	92	0	2.01e-07	1	1				
+onoff/3	3	then-hesse-migrad	found	True	112	0	4.16e-13	1	1				
+onoff/3	3	then-strategy-2	found	True	120	0	3.61e-13	1	1				
+onoff/3	3	then-simplex	found	True	137	0	3.49e-09	1	1				
+onoff/3	3	then-tolerance	found	True	96	0	3.61e-13	1	1				
+onoff/3	3	then-steps	found	True	126	0	3.49e-09	1	1				
+onoff/3	3	then-rescale	found	True	76	0	2.01e-07	1	1				
+onoff/3	3	then-precision	found	True	85	0	2.01e-07	1	1				
+onoff/3	3	then-scipy	found	True	124	0	5.1e-09	0.995	0.998				
+onoff/3	3	then-starts	found	True	136	0	2.01e-07	1	1				
+onoff/10	10	default	found	True	496	0	7.95e-05	0.999	1				
+onoff/10	10	once	found	True	496	0	7.95e-05	0.999	1				
+onoff/10	10	strategy-0	found	False	394	0	7.94e-05	0.842	1				
+onoff/10	10	strategy-2	found	True	696	0	1.63e-08	0.999	1				
+onoff/10	10	tolerance	found	True	552	0	4.24e-08	0.999	1				
+onoff/10	10	gradient	found	True	204	15	7.93e-05	1	1				
+onoff/10	10	gradient-0	found	False	78	15	7.93e-05	0.842	1				
+onoff/10	10	simplex-first	found	True	560	0	8.88e-05	0.999	1				
+onoff/10	10	scipy	found	True	309	0	1.31e-07	0.969	0.999				
+onoff/10	10	scipy-gradient	found	True	139	17	1.3e-07	0.969	0.999				
+onoff/10	10	curvature-steps	found	True	533	0	7.94e-05	0.999	1				
+onoff/10	10	precision	found	True	505	0	7.95e-05	0.999	1				
+onoff/10	10	checked	found	True	609	0	7.95e-05	1	1				
+onoff/10	10	then-again	found	True	558	0	3.56e-10	1	1				
+onoff/10	10	then-hesse	found	True	582	0	7.95e-05	1	1				
+onoff/10	10	then-hesse-migrad	found	True	644	0	1.63e-10	1	1				
+onoff/10	10	then-strategy-2	found	True	668	0	3.56e-10	0.999	1				
+onoff/10	10	then-simplex	found	True	709	0	7.28e-06	0.999	1				
+onoff/10	10	then-tolerance	found	True	558	0	3.56e-10	1	1				
+onoff/10	10	then-steps	found	True	686	0	7.28e-06	0.999	1				
+onoff/10	10	then-rescale	found	True	496	0	7.95e-05	0.999	1				
+onoff/10	10	then-precision	found	True	505	0	7.95e-05	0.999	1				
+onoff/10	10	then-scipy	found	True	710	0	2.41e-07	0.972	0.999				
+onoff/10	10	then-starts	found	True	500	0	7.95e-05	0.999	1				
+onoff/20	20	default	found	True	855	0	0.000188	0.998	1				
+onoff/20	20	once	found	True	855	0	0.000188	0.998	1				
+onoff/20	20	strategy-0	found	False	552	0	0.000188	0.471	0.997				
+onoff/20	20	strategy-2	found	True	1542	0	8.07e-10	1	1				
+onoff/20	20	tolerance	found	True	1029	0	8.19e-07	1	1				
+onoff/20	20	gradient	found	True	455	11	0.000188	0.998	1				
+onoff/20	20	gradient-0	found	False	104	11	0.000188	0.471	0.997				
+onoff/20	20	simplex-first	found	True	1385	0	2.81e-09	0.997	1				
+onoff/20	20	scipy	found	True	670	0	3.33e-07	0.988	0.999				
+onoff/20	20	scipy-gradient	found	True	370	15	3.34e-07	0.988	0.999				
+onoff/20	20	curvature-steps	found	True	937	0	0.000188	0.998	1				
+onoff/20	20	precision	found	True	864	0	0.000188	0.998	1				
+onoff/20	20	checked	found	True	1155	0	0.000188	0.998	1				
+onoff/20	20	then-again	found	True	975	0	4.64e-10	0.998	1				
+onoff/20	20	then-hesse	found	True	1126	0	0.000188	0.998	1				
+onoff/20	20	then-hesse-migrad	found	True	1246	0	3.71e-10	0.998	1				
+onoff/20	20	then-strategy-2	found	True	1308	0	4.64e-10	1	1				
+onoff/20	20	then-simplex	found	True	1340	0	4.9e-06	1	1				
+onoff/20	20	then-tolerance	found	True	975	0	4.64e-10	0.998	1				
+onoff/20	20	then-steps	found	True	1340	0	4.88e-06	1	1				
+onoff/20	20	then-rescale	found	True	855	0	0.000188	0.998	1				
+onoff/20	20	then-precision	found	True	864	0	0.000188	0.998	1				
+onoff/20	20	then-scipy	found	True	1378	0	2.51e-07	0.988	0.999				
+onoff/20	20	then-starts	found	True	859	0	0.000188	0.998	1				
+onoff/100	100	default	found	True	11278	0	2.09e-10	0.999	1				
+onoff/100	100	once	found	True	11278	0	2.09e-10	0.999	1				
+onoff/100	100	strategy-0	found	False	5506	0	0.000259	0.395	1.2				
+onoff/100	100	strategy-2	found	True	22485	0	2.56e-10	0.999	1				
+onoff/100	100	tolerance	found	True	12192	0	3.31e-06	0.999	1				
+onoff/100	100	gradient	found	True	6224	26	2.89e-10	0.998	1				
+onoff/100	100	gradient-0	found	False	464	25	0.000261	0.395	1.2				
+onoff/100	100	simplex-first	found	True	18405	0	0.000152	0.999	1				
+onoff/100	100	scipy	found	True	8298	0	2.14e-06	0.968	0.999		8292	0.967	
+onoff/100	100	scipy-gradient	found	True	5796	25	2.12e-06	0.967	0.999				
+onoff/100	100	curvature-steps	found	True	11510	0	2.09e-10	0.999	1				
+onoff/100	100	precision	found	True	11287	0	2.09e-10	0.999	1				
+onoff/100	100	checked	found	True	16830	0	2.09e-10	0.999	1				
+onoff/100	100	then-again	found	True	11690	0	2.18e-05	0.999	1		17236		
+onoff/100	100	then-hesse	found	True	16819	0	2.09e-10	0.999	1				
+onoff/100	100	then-hesse-migrad	found	True	17231	0	2.18e-05	0.999	1		22777		
+onoff/100	100	then-strategy-2	found	True	17319	0	2.18e-05	0.999	1		17522		
+onoff/100	100	then-simplex	found	True	18128	0	4.49e-07	0.999	1		17732		
+onoff/100	100	then-tolerance	found	True	11891	0	7.8e-08	0.999	1		17236		
+onoff/100	100	then-steps	found	True	18125	0	2.02e-10	0.999	1		18138		
+onoff/100	100	then-rescale	found	True	11278	0	2.09e-10	0.999	1				
+onoff/100	100	then-precision	found	True	11287	0	2.09e-10	0.999	1				
+onoff/100	100	then-scipy	found	True	17558	0	1.27e-06	0.968	0.999		17457		
+onoff/100	100	then-starts	found	True	11282	0	2.09e-10	0.999	1				
+templates/1	1	default	found	True	27	0	1.34e-06	1	1				
+templates/1	1	once	found	True	27	0	1.34e-06	1	1				
+templates/1	1	strategy-0	found	False	22	0	1.34e-06	0.999	0.999				
+templates/1	1	strategy-2	found	True	32	0	1.34e-06	1	1				
+templates/1	1	tolerance	found	True	32	0	5.64e-11	1	1				
+templates/1	1	gradient	found	True	23	3	1.35e-06	1	1				
+templates/1	1	gradient-0	found	False	14	3	1.35e-06	0.999	0.999				
+templates/1	1	simplex-first	found	True	43	0	6.62e-09	1	1				
+templates/1	1	scipy	found	True	29	0	4.81e-09	1	1				
+templates/1	1	scipy-gradient	found	True	19	10	0	1	1				
+templates/1	1	curvature-steps	found	True	28	0	1.34e-06	1	1				
+templates/1	1	precision	found	True	36	0	1.34e-06	1	1				
+templates/1	1	checked	found	True	43	0	1.34e-06	1	1				
+templates/1	1	then-again	found	True	33	0	8.19e-11	1	1				
+templates/1	1	then-hesse	found	True	32	0	1.34e-06	1	1				
+templates/1	1	then-hesse-migrad	found	True	38	0	8.09e-11	1	1				
+templates/1	1	then-strategy-2	found	True	40	0	8.19e-11	1	1				
+templates/1	1	then-simplex	found	True	49	0	8.55e-11	1	1				
+templates/1	1	then-tolerance	found	True	33	0	8.19e-11	1	1				
+templates/1	1	then-steps	found	True	43	0	8.19e-11	1	1				
+templates/1	1	then-rescale	found	True	27	0	1.34e-06	1	1				
+templates/1	1	then-precision	found	True	36	0	1.34e-06	1	1				
+templates/1	1	then-scipy	found	True	40	0	8.53e-07	1	1				
+templates/1	1	then-starts	found	True	183	0	1.34e-06	1	1				
+templates/2	2	default	found	True	53	0	4.11e-07	0.998	0.998				
+templates/2	2	once	found	True	53	0	4.11e-07	0.998	0.998				
+templates/2	2	strategy-0	found	False	41	0	4.17e-07	0.999	1				
+templates/2	2	strategy-2	found	True	67	0	1.04e-07	0.998	0.998				
+templates/2	2	tolerance	found	True	53	0	4.11e-07	0.998	0.998				
+templates/2	2	gradient	found	True	39	4	3.91e-07	0.999	0.999				
+templates/2	2	gradient-0	found	False	21	4	3.91e-07	0.999	1				
+templates/2	2	simplex-first	found	True	83	0	0.000152	0.997	0.998				
+templates/2	2	scipy	found	True	54	0	1.18e-09	0.982	0.982				
+templates/2	2	scipy-gradient	found	True	30	12	4.55e-13	0.982	0.982				
+templates/2	2	curvature-steps	found	True	56	0	4.11e-07	0.998	0.998				
+templates/2	2	precision	found	True	62	0	4.11e-07	0.998	0.998				
+templates/2	2	checked	found	True	76	0	4.11e-07	1	1				
+templates/2	2	then-again	found	True	67	0	1.22e-10	1	1				
+templates/2	2	then-hesse	found	True	63	0	4.11e-07	1	1				
+templates/2	2	then-hesse-migrad	found	True	77	0	1.13e-10	1	1				
+templates/2	2	then-strategy-2	found	True	81	0	1.22e-10	0.998	0.998				
+templates/2	2	then-simplex	found	True	97	0	5.35e-09	0.998	0.998				
+templates/2	2	then-tolerance	found	True	67	0	1.22e-10	1	1				
+templates/2	2	then-steps	found	True	87	0	5.98e-09	0.998	0.998				
+templates/2	2	then-rescale	found	True	53	0	4.11e-07	0.998	0.998				
+templates/2	2	then-precision	found	True	62	0	4.11e-07	0.998	0.998				
+templates/2	2	then-scipy	found	True	77	0	3.58e-07	0.982	0.982				
+templates/2	2	then-starts	found	True	390	0	1.73e-07	1	1				
+templates/3	3	default	found	True	135	0	4.58e-05	1	1				
+templates/3	3	once	found	True	135	0	4.58e-05	1	1				
+templates/3	3	strategy-0	found	False	115	0	4.79e-05	1	1.01				
+templates/3	3	strategy-2	found	True	145	0	8.12e-05	1	1				
+templates/3	3	tolerance	found	True	145	0	6.38e-07	1	1				
+templates/3	3	gradient	found	True	73	11	3.71e-06	1	1				
+templates/3	3	gradient-0	found	False	45	11	3.71e-06	0.991	1.03				
+templates/3	3	simplex-first	found	True	191	0	8.42e-06	1	1				
+templates/3	3	scipy	found	True	118	0	6.65e-08	1.09	1.1		114		
+templates/3	3	scipy-gradient	found	True	55	21	1.04e-08	1.09	1.1				
+templates/3	3	curvature-steps	found	True	136	0	4.58e-05	1	1				
+templates/3	3	precision	found	True	144	0	4.58e-05	1	1				
+templates/3	3	checked	found	True	164	0	4.58e-05	1	1				
+templates/3	3	then-again	found	True	151	0	3.93e-07	0.988	1.01				
+templates/3	3	then-hesse	found	True	151	0	4.58e-05	1	1				
+templates/3	3	then-hesse-migrad	found	True	167	0	4.44e-08	0.997	1				
+templates/3	3	then-strategy-2	found	True	169	0	3.93e-07	1	1				
+templates/3	3	then-simplex	found	True	191	0	2.03e-07	1	1				
+templates/3	3	then-tolerance	found	True	151	0	3.93e-07	0.988	1.01				
+templates/3	3	then-steps	found	True	192	0	1.97e-07	1	1		191		
+templates/3	3	then-rescale	found	True	135	0	4.58e-05	1	1				
+templates/3	3	then-precision	found	True	144	0	4.58e-05	1	1				
+templates/3	3	then-scipy	found	True	179	0	9.48e-07	1.01	1.01				
+templates/3	3	then-starts	found	True	752	0	6.96e-06	1	1				
+templates/10	10	default	found	True	926	0	6.07e-06	0.939	0.994				
+templates/10	10	once	found	True	926	0	6.07e-06	0.939	0.994				
+templates/10	10	strategy-0	found	False	824	0	6.07e-06	0.999	1.01				
+templates/10	10	strategy-2	found	True	950	0	0.000406	0.99	1.03				
+templates/10	10	tolerance	found	True	948	0	1.04e-07	0.939	0.994				
+templates/10	10	gradient	found	True	265	34	5.09e-06	0.978	0.999				
+templates/10	10	gradient-0	found	True	139	34	5.09e-06	0.993	1.01				
+templates/10	10	simplex-first	found	True	908	0	4.77e-06	0.939	0.994				
+templates/10	10	scipy	found	True	471	0	4.72e-05	0.55	0.991		484	0.588	0.99
+templates/10	10	scipy-gradient	found	True	166	32	2.97e-07	0.847	0.992				
+templates/10	10	curvature-steps	found	True	931	0	2.18e-06	0.939	0.994				
+templates/10	10	precision	found	True	935	0	6.07e-06	0.939	0.994				
+templates/10	10	checked	found	True	1027	0	6.07e-06	0.997	1				
+templates/10	10	then-again	found	True	988	0	2.14e-07	0.939	1				
+templates/10	10	then-hesse	found	True	1012	0	6.07e-06	0.997	1				
+templates/10	10	then-hesse-migrad	found	True	1074	0	7.36e-08	0.997	1				
+templates/10	10	then-strategy-2	found	True	1090	0	2.14e-07	0.939	0.994				
+templates/10	10	then-simplex	found	True	1156	0	1.44e-06	0.939	0.994				
+templates/10	10	then-tolerance	found	True	988	0	2.14e-07	0.939	1				
+templates/10	10	then-steps	found	True	1131	0	1.45e-06	0.939	0.993				0.994
+templates/10	10	then-rescale	found	True	926	0	6.07e-06	0.939	0.994				
+templates/10	10	then-precision	found	True	935	0	6.07e-06	0.939	0.994				
+templates/10	10	then-scipy	found	True	1082	0	1.51e-06	0.893	0.993				
+templates/10	10	then-starts	found	True	5462	0	1.88e-06	0.995	1.03		5463		
+templates/20	20	default	found, not valid	False	4294	0	4.41e-05						
+templates/20	20	once	found, not valid	False	4294	0	4.41e-05						
+templates/20	20	strategy-0	wrong, valid and accurate	True	3934	0	0.0925	0.272	0.993	failed	4242	0.948	1
+templates/20	20	strategy-2	found	True	1923	0	8.47e-05	0.779	1.06				
+templates/20	20	tolerance	found, not valid	True	4217	0	5.23e-06	0.98	1		4219	0.981	
+templates/20	20	gradient	found	True	660	85	3.51e-05	0.985	1.06				
+templates/20	20	gradient-0	wrong, valid and accurate	True	297	83	0.1	0.218	1				
+templates/20	20	simplex-first	found	True	3142	0	0.000235	0.779	1.13				
+templates/20	20	scipy	found	True	1692	0	0.00108	0.604	1.05		1797	0.616	1.06
+templates/20	20	scipy-gradient	found	True	436	67	0.000212	0.369	1.04				
+templates/20	20	curvature-steps	found, not valid	False	4393	0	5.31e-05				4395		
+templates/20	20	precision	found, not valid	False	4303	0	4.41e-05						
+templates/20	20	checked	found	True	5002	0	3.32e-05	0.962	1		5041	0.998	
+templates/20	20	then-again	found	True	4716	0	3.32e-05	0.993	1		4759	0.982	
+templates/20	20	then-hesse	found	True	4601	0	4.41e-05	0.779	1.06				
+templates/20	20	then-hesse-migrad	found	True	4694	0	4.08e-06	0.779	1.05				
+templates/20	20	then-strategy-2	found	True	5013	0	3.01e-05	0.997	1.01		5018	0.0126	0.118
+templates/20	20	then-simplex	found	True	4743	0	8.81e-06	0.779	0.997				
+templates/20	20	then-tolerance	found	True	5986	0	2.69e-07	0.779	1.07		6042		
+templates/20	20	then-steps	found	True	4796	0	9.93e-06	0.779	1.01		4801		0.997
+templates/20	20	then-rescale	found, not valid	False	4294	0	4.41e-05						
+templates/20	20	then-precision	found, not valid	False	4303	0	4.41e-05						
+templates/20	20	then-scipy	found	True	4707	0	1.98e-05	0.773	1.06				
+templates/20	20	then-starts	found	True	19582	0	1.56e-05	0.963	1.01		19541	0.962	
+templates/100	100	default	found	False	53444	0	0.000164	0.419	2.24		53447	0.42	
+templates/100	100	once	failed	True	28351	0	0.0129	0.718	1.21				
+templates/100	100	strategy-0	wrong, valid and accurate	True	22557	0	0.0136	0.0766	0.706		23167	0.0821	0.738
+templates/100	100	strategy-2	found	False	47606	0	0.00142	0.212	2		53731	0.159	1.85
+templates/100	100	tolerance	found	False	78890	0	2.3e-05	0.515	2.15		79800	0.504	2.16
+templates/100	100	gradient	found	False	18574	114	5.73e-05	0.57	2.1		18684	0.566	2.11
+templates/100	100	gradient-0	wrong, valid and accurate	True	655	111	0.0125	0.0743	0.686			0.0744	
+templates/100	100	simplex-first	wrong, valid and accurate	True	41585	0	0.015	0.0057	0.263	found	44884	0.397	2.25
+templates/100	100	scipy	failed	False	12928	0	0.0294	0.698	1.99		12635	0.788	1.3
+templates/100	100	scipy-gradient	found, not valid	True	5920	65	0.00505	0.792	2.55				
+templates/100	100	curvature-steps	found	False	41099	0	0.00081	0.451	2.19		41118		
+templates/100	100	precision	found	False	53453	0	0.000164	0.419	2.24		53456	0.42	
+templates/100	100	checked	found	True	58834	0	0.000164	0.989	1.11		58837		
+templates/100	100	then-again	found	False	66824	0	3.08e-05	0.502	2.16		66823		
+templates/100	100	then-hesse	found	True	58825	0	0.000164	0.989	1.11		58828		
+templates/100	100	then-hesse-migrad	found	False	72221	0	3.08e-05	0.502	2.16		72220		
+templates/100	100	then-strategy-2	found	False	59265	0	0.000164	0.42	2.24		59266		
+templates/100	100	then-simplex	found	False	59888	0	0.000161	0.417	2.24		59895		
+templates/100	100	then-tolerance	found	False	66824	0	3.08e-05	0.502	2.16		66823		
+templates/100	100	then-steps	found	False	60017	0	0.000161	0.417	2.24		60033		
+templates/100	100	then-rescale	found	False	53444	0	0.000164	0.419	2.24		53447	0.42	
+templates/100	100	then-precision	found	False	53453	0	0.000164	0.419	2.24		53456	0.42	
+templates/100	100	then-scipy	found	False	60600	0	0.000165	0.42	2.22		60601		2.2
+templates/100	100	then-starts	failed	False	100000	0							
+nonfinite/1	1	default	found	True	363	0	1.46e-08	1	1				
+nonfinite/1	1	once	failed	True	32	0	565	6.67	6.67				
+nonfinite/1	1	strategy-0	found	True	347	0	1.46e-08	1	1				
+nonfinite/1	1	strategy-2	found	True	368	0	1.46e-08	1	1				
+nonfinite/1	1	tolerance	found	True	363	0	1.46e-08	1	1				
+nonfinite/1	1	gradient	found	True	361	2	1.43e-08	1	1				
+nonfinite/1	1	gradient-0	found	True	345	2	1.43e-08	1	1				
+nonfinite/1	1	simplex-first	found	True	669	0	1.01e-06	1	1				
+nonfinite/1	1	scipy	found	True	27	0	1.71e-12	1	1				
+nonfinite/1	1	scipy-gradient	found	True	18	9	1.71e-12	1	1				
+nonfinite/1	1	curvature-steps	found	True	366	0	1.46e-08	1	1				
+nonfinite/1	1	precision	found	True	372	0	1.46e-08	1	1				
+nonfinite/1	1	checked	found	True	154	0	4.23e-10	1	1				
+nonfinite/1	1	then-again	found	True	374	0	1.16e-11	0.994	0.994				
+nonfinite/1	1	then-hesse	found	True	368	0	1.46e-08	1	1				
+nonfinite/1	1	then-hesse-migrad	found	True	379	0	1.15e-11	0.994	0.994				
+nonfinite/1	1	then-strategy-2	found	True	378	0	5.51e-12	1	1				
+nonfinite/1	1	then-simplex	found	True	390	0	1.18e-11	1	1				
+nonfinite/1	1	then-tolerance	found	True	374	0	1.16e-11	0.994	0.994				
+nonfinite/1	1	then-steps	found	True	386	0	1.14e-11	1	1				
+nonfinite/1	1	then-rescale	found	True	381	0	1.15e-11	1	1				
+nonfinite/1	1	then-precision	found	True	372	0	1.46e-08	1	1				
+nonfinite/1	1	then-scipy	found	True	378	0	4.26e-12	1	1				
+nonfinite/1	1	then-starts	found	True	1441	0	1.46e-08	1	1				
+nonfinite/2	2	default	found	True	509	0	1.64e-07	1	1				
+nonfinite/2	2	once	failed	True	41	0	1.07e+03	5.98	5.99				
+nonfinite/2	2	strategy-0	found	True	964	0	2.93e-08	1	1				
+nonfinite/2	2	strategy-2	found	True	519	0	1.61e-07	1	1				
+nonfinite/2	2	tolerance	found	True	509	0	1.64e-07	1	1				
+nonfinite/2	2	gradient	found	True	505	2	1.65e-07	1	1				
+nonfinite/2	2	gradient-0	found	True	960	2	2.86e-08	1	1				
+nonfinite/2	2	simplex-first	found	True	457	0	8.04e-06	0.999	0.999				
+nonfinite/2	2	scipy	failed	False	378	0	nan	0	0				
+nonfinite/2	2	scipy-gradient	failed	False	146	116	nan	0	0				
+nonfinite/2	2	curvature-steps	found	True	514	0	1.65e-07	1	1				
+nonfinite/2	2	precision	found	True	518	0	1.64e-07	1	1				
+nonfinite/2	2	checked	found	True	224	0	2.16e-05	1	1				
+nonfinite/2	2	then-again	found	True	519	0	5.02e-11	0.999	1				
+nonfinite/2	2	then-hesse	found	True	519	0	1.64e-07	1	1				
+nonfinite/2	2	then-hesse-migrad	found	True	529	0	5.06e-11	0.999	1				
+nonfinite/2	2	then-strategy-2	found	True	533	0	5.02e-11	1	1				
+nonfinite/2	2	then-simplex	found	True	552	0	1.5e-08	1	1				
+nonfinite/2	2	then-tolerance	found	True	519	0	5.02e-11	0.999	1				
+nonfinite/2	2	then-steps	found	True	544	0	1.49e-08	1	1				
+nonfinite/2	2	then-rescale	found	True	533	0	1.4e-11	1	1				
+nonfinite/2	2	then-precision	found	True	518	0	1.64e-07	1	1				
+nonfinite/2	2	then-scipy	found	True	545	0	2.51e-10	0.99	0.99		551		
+nonfinite/2	2	then-starts	found	True	3899	0	1.78e-08	1	1				
+nonfinite/3	3	default	found	True	2511	0	8.83e-06	1	1				
+nonfinite/3	3	once	failed	True	51	0	1.73e+03	6.18	9.77				
+nonfinite/3	3	strategy-0	failed	True	2478	0	53	1.18	2.04				
+nonfinite/3	3	strategy-2	found	True	2527	0	8.81e-06	1	1				
+nonfinite/3	3	tolerance	found	True	2527	0	1.26e-09	1	1				
+nonfinite/3	3	gradient	found	True	2499	3	8.76e-06	1	1				
+nonfinite/3	3	gradient-0	failed	True	2478	0	53	1.18	2.04				
+nonfinite/3	3	simplex-first	found	True	3100	0	1.39e-05	0.999	1				
+nonfinite/3	3	scipy	failed	False	510	0	nan	0	0				
+nonfinite/3	3	scipy-gradient	failed	False	162	116	nan	0	0				
+nonfinite/3	3	curvature-steps	found	True	2518	0	8.83e-06	1	1				
+nonfinite/3	3	precision	found	True	2520	0	8.83e-06	1	1				
+nonfinite/3	3	checked	found	True	270	0	1.41e-08	1	1				
+nonfinite/3	3	then-again	found	True	2525	0	1.32e-10	1	1				
+nonfinite/3	3	then-hesse	found	True	2527	0	8.83e-06	1	1				
+nonfinite/3	3	then-hesse-migrad	found	True	2541	0	1.42e-10	1	1				
+nonfinite/3	3	then-strategy-2	found	True	2547	0	1.32e-10	1	1				
+nonfinite/3	3	then-simplex	found	True	2568	0	3.5e-07	1	1				
+nonfinite/3	3	then-tolerance	found	True	2525	0	1.32e-10	1	1				
+nonfinite/3	3	then-steps	found	True	2555	0	3.5e-07	1	1				
+nonfinite/3	3	then-rescale	found	True	2547	0	3.12e-11	1	1				
+nonfinite/3	3	then-precision	found	True	2520	0	8.83e-06	1	1				
+nonfinite/3	3	then-scipy	found	True	2579	0	4.83e-11	0.988	0.994		2591		
+nonfinite/3	3	then-starts	found	True	5019	0	8.83e-06	1	1				
+nonfinite/10	10	default	failed	True	7897	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	once	failed	True	149	0	5.31e+03	3.86	8.98				
+nonfinite/10	10	strategy-0	failed	True	7800	0	3.33e+03	0.977	9.92				
+nonfinite/10	10	strategy-2	failed	True	7983	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	tolerance	failed	True	7897	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	gradient	failed	True	7897	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	gradient-0	failed	True	7800	0	3.33e+03	0.977	9.92				
+nonfinite/10	10	simplex-first	failed	True	9591	0	2.62e+03	1.27	7.17				
+nonfinite/10	10	scipy	failed	False	2606	0	nan	0	0				
+nonfinite/10	10	scipy-gradient	failed	False	406	220	nan	0	0				
+nonfinite/10	10	curvature-steps	failed	True	7918	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	precision	failed	True	7906	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	checked	found	True	878	0	1.51e-05	1	1				
+nonfinite/10	10	then-again	failed	True	15697	0	760	0.443	2.85				
+nonfinite/10	10	then-hesse	failed	True	7983	0	3.32e+03	0.554	6.08				
+nonfinite/10	10	then-hesse-migrad	failed	True	15783	0	760	0.443	2.85				
+nonfinite/10	10	then-strategy-2	failed	True	15794	0	761	0.443	2.85				
+nonfinite/10	10	then-simplex	found	True	17672	0	7.42e-05	0.999	1				
+nonfinite/10	10	then-tolerance	failed	True	15697	0	760	0.443	2.85				
+nonfinite/10	10	then-steps	failed	True	15831	0	761	0.443	2.85				
+nonfinite/10	10	then-rescale	failed	True	15794	0	136	0.422	1.95		15789	0.344	3.93
+nonfinite/10	10	then-precision	failed	True	15803	0	761	0.443	2.85				
+nonfinite/10	10	then-scipy	failed	False	10481	0	nan	0	0				
+nonfinite/10	10	then-starts	failed	True	7901	0	3.32e+03	0.554	6.08				
+nonfinite/20	20	default	failed	True	19763	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	once	failed	True	374	0	1.02e+04	3.73	16.8				
+nonfinite/20	20	strategy-0	failed	True	19479	0	6.52e+03	1.78	10.1				
+nonfinite/20	20	strategy-2	failed	True	20034	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	tolerance	failed	True	19763	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	gradient	failed	True	19763	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	gradient-0	failed	True	19479	0	6.52e+03	1.78	10.1				
+nonfinite/20	20	simplex-first	failed	True	23957	0	6.99e+03	1.66	7.35				
+nonfinite/20	20	scipy	failed	False	2928	0	nan	0	0				
+nonfinite/20	20	scipy-gradient	failed	False	588	117	nan	0	0				
+nonfinite/20	20	curvature-steps	failed	True	19804	0	6.8e+03	0.277	10.7				
+nonfinite/20	20	precision	failed	True	19772	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	checked	found	True	2278	0	1.74e-05	1	1				
+nonfinite/20	20	then-again	failed	True	39201	0	3.28e+03	0.653	5.65				
+nonfinite/20	20	then-hesse	failed	True	20034	0	6.8e+03	0.278	10.7				
+nonfinite/20	20	then-hesse-migrad	failed	True	39472	0	3.28e+03	0.653	5.65				
+nonfinite/20	20	then-strategy-2	failed	True	39485	0	3.28e+03	0.653	5.65				
+nonfinite/20	20	then-simplex	failed	True	43724	0	2.93e+03	0.907	4.7				
+nonfinite/20	20	then-tolerance	failed	True	39201	0	3.28e+03	0.653	5.65				
+nonfinite/20	20	then-steps	failed	True	39556	0	3.28e+03	0.653	5.65				
+nonfinite/20	20	then-rescale	failed	True	39483	0	1.35e+03	0.0689	3.46		39482	0.333	2.02
+nonfinite/20	20	then-precision	failed	True	39530	0	3.28e+03	0.653	5.66				5.65
+nonfinite/20	20	then-scipy	failed	False	22670	0	nan	0	0				
+nonfinite/20	20	then-starts	failed	True	19767	0	6.8e+03	0.278	10.7				
+nonfinite/100	100	default	failed	False	100000	0							
+nonfinite/100	100	once	failed	True	5774	0	5.3e+04	3.27	16.9				
+nonfinite/100	100	strategy-0	failed	False	100000	0							
+nonfinite/100	100	strategy-2	failed	False	100000	0							
+nonfinite/100	100	tolerance	failed	False	100000	0							
+nonfinite/100	100	gradient	failed	False	100000	0							
+nonfinite/100	100	gradient-0	failed	False	100000	0							
+nonfinite/100	100	simplex-first	failed	False	100000	0							
+nonfinite/100	100	scipy	failed	False	18168	0	nan	0	0				
+nonfinite/100	100	scipy-gradient	failed	False	6468	117	nan	0	0				
+nonfinite/100	100	curvature-steps	failed	False	100000	0							
+nonfinite/100	100	precision	failed	False	100000	0							
+nonfinite/100	100	checked	found	True	27905	0	4.76e-05	1	1				
+nonfinite/100	100	then-again	failed	False	100000	0							
+nonfinite/100	100	then-hesse	failed	False	100000	0							
+nonfinite/100	100	then-hesse-migrad	failed	False	100000	0							
+nonfinite/100	100	then-strategy-2	failed	False	100000	0							
+nonfinite/100	100	then-simplex	failed	False	100000	0							
+nonfinite/100	100	then-tolerance	failed	False	100000	0							
+nonfinite/100	100	then-steps	failed	False	100000	0							
+nonfinite/100	100	then-rescale	failed	False	100000	0							
+nonfinite/100	100	then-precision	failed	False	100000	0							
+nonfinite/100	100	then-scipy	failed	False	100000	0							
+nonfinite/100	100	then-starts	failed	False	100000	0							
+offset/1	1	default	found	True	11	0	9.08e-07	1	1				
+offset/1	1	once	found	True	11	0	9.08e-07	1	1				
+offset/1	1	strategy-0	found	False	6	0	9.08e-07	1	1				
+offset/1	1	strategy-2	found	True	16	0	9.08e-07	1	1				
+offset/1	1	tolerance	found	True	22	0	9.08e-07	1	1				
+offset/1	1	gradient	found	True	11	1	9.08e-07	1	1				
+offset/1	1	gradient-0	found	False	4	1	9.08e-07	1	1				
+offset/1	1	simplex-first	found	True	21	0	6.96e-13	1	1				
+offset/1	1	scipy	failed	True	9	0	1	1	1				
+offset/1	1	scipy-gradient	found	True	10	3	0	1	1				
+offset/1	1	curvature-steps	found	True	14	0	3.55e-13	1	1				
+offset/1	1	precision	found	True	20	0	9.08e-07	1	1				
+offset/1	1	checked	found	True	27	0	9.08e-07	1	1				
+offset/1	1	then-again	found	True	25	0	9.08e-07	1	1				
+offset/1	1	then-hesse	found	True	16	0	9.08e-07	1	1				
+offset/1	1	then-hesse-migrad	found	True	30	0	9.08e-07	1	1				
+offset/1	1	then-strategy-2	found	True	30	0	9.08e-07	1	1				
+offset/1	1	then-simplex	found	True	39	0	9.08e-07	1	1				
+offset/1	1	then-tolerance	found	True	25	0	9.08e-07	1	1				
+offset/1	1	then-steps	found	True	35	0	9.08e-07	1	1				
+offset/1	1	then-rescale	found	True	30	0	9.08e-07	1	1				
+offset/1	1	then-precision	found	True	20	0	9.08e-07	1	1				
+offset/1	1	then-scipy	found	True	20	0	9.08e-07	1	1				
+offset/1	1	then-starts	found	True	70	0	9.08e-07	1	1				
+offset/2	2	default	found	True	31	0	4.74e-14	1	1				
+offset/2	2	once	found	True	31	0	4.74e-14	1	1				
+offset/2	2	strategy-0	found	False	21	0	4.74e-14	1	1				
+offset/2	2	strategy-2	found	True	30	0	1.97e-06	1	1				
+offset/2	2	tolerance	found	True	31	0	4.74e-14	1	1				
+offset/2	2	gradient	found	True	23	3	6.25e-22	1	1				
+offset/2	2	gradient-0	found	False	9	3	6.25e-22	1	1				
+offset/2	2	simplex-first	found	True	47	0	6.78e-06	1	1		54		
+offset/2	2	scipy	failed	True	17	0	4.18	1	1				
+offset/2	2	scipy-gradient	found	True	21	7	4.54e-09	1	1				
+offset/2	2	curvature-steps	found	True	36	0	3.21e-16	1	1				
+offset/2	2	precision	found	True	40	0	4.74e-14	1	1				
+offset/2	2	checked	found	True	54	0	4.74e-14	1	1				
+offset/2	2	then-again	found	True	36	0	4.74e-14	1	1				
+offset/2	2	then-hesse	found	True	41	0	4.74e-14	1	1				
+offset/2	2	then-hesse-migrad	found	True	46	0	4.74e-14	1	1				
+offset/2	2	then-strategy-2	found	True	46	0	4.74e-14	1	1				
+offset/2	2	then-simplex	found	True	62	0	4.74e-14	1	1				
+offset/2	2	then-tolerance	found	True	36	0	4.74e-14	1	1				
+offset/2	2	then-steps	found	True	55	0	4.74e-14	1	1				
+offset/2	2	then-rescale	found	True	46	0	4.74e-14	1	1				
+offset/2	2	then-precision	found	True	40	0	4.74e-14	1	1				
+offset/2	2	then-scipy	found	True	48	0	4.74e-14	1	1				
+offset/2	2	then-starts	found	True	152	0	4.74e-14	1	1				
+offset/3	3	default	found	True	39	0	2.52e-10	1	1				
+offset/3	3	once	found	True	39	0	2.52e-10	1	1				
+offset/3	3	strategy-0	found	False	23	0	2.52e-10	1.01	1.05				
+offset/3	3	strategy-2	found	True	46	0	5.45e-07	1	1				
+offset/3	3	tolerance	found	True	39	0	2.52e-10	1	1				
+offset/3	3	gradient	found	True	33	2	1.75e-10	1	1				
+offset/3	3	gradient-0	found	False	11	2	1.75e-10	1.01	1.05				
+offset/3	3	simplex-first	found	True	61	0	6.23e-08	1	1				
+offset/3	3	scipy	failed	True	26	0	4.93	1	1				
+offset/3	3	scipy-gradient	found	True	29	7	1.22e-09	1	1				
+offset/3	3	curvature-steps	found	True	46	0	2.65e-11	1	1				
+offset/3	3	precision	found	True	48	0	2.52e-10	1	1				
+offset/3	3	checked	found	True	70	0	2.52e-10	1	1				
+offset/3	3	then-again	found	True	53	0	2.52e-10	1	1				
+offset/3	3	then-hesse	found	True	55	0	2.52e-10	1	1				
+offset/3	3	then-hesse-migrad	found	True	70	0	2.52e-10	1	1				
+offset/3	3	then-strategy-2	found	True	69	0	2.52e-10	1	1				
+offset/3	3	then-simplex	found	True	92	0	2.52e-10	1	1				
+offset/3	3	then-tolerance	found	True	53	0	2.52e-10	1	1				
+offset/3	3	then-steps	found	True	83	0	2.52e-10	1	1				
+offset/3	3	then-rescale	found	True	73	0	2.52e-10	1	1				
+offset/3	3	then-precision	found	True	48	0	2.52e-10	1	1				
+offset/3	3	then-scipy	found	True	65	0	2.52e-10	1	1				
+offset/3	3	then-starts	found	True	239	0	2.52e-10	1	1				
+offset/10	10	default	found	True	151	0	8.76e-06	1	1				
+offset/10	10	once	found	True	151	0	8.76e-06	1	1				
+offset/10	10	strategy-0	found	False	65	0	8.76e-06	1.02	1.03				
+offset/10	10	strategy-2	found	True	235	0	6.32e-10	1	1				
+offset/10	10	tolerance	found	True	155	0	8.76e-06	1	1				
+offset/10	10	gradient	found	True	131	2	8.75e-06	0.998	0.999				
+offset/10	10	gradient-0	found	False	25	2	8.75e-06	1.02	1.03				
+offset/10	10	simplex-first	found	True	357	0	2.32e-08	1	1				
+offset/10	10	scipy	failed	True	117	0	7.54	1	1				
+offset/10	10	scipy-gradient	found	True	112	6	3.06e-14	1	1				
+offset/10	10	curvature-steps	found	True	172	0	3.48e-09	1	1				
+offset/10	10	precision	found	True	160	0	8.76e-06	1	1				
+offset/10	10	checked	found	True	266	0	8.76e-06	1	1				
+offset/10	10	then-again	found	True	177	0	8.76e-06	1	1				
+offset/10	10	then-hesse	found	True	237	0	8.76e-06	1	1				
+offset/10	10	then-hesse-migrad	found	True	263	0	8.76e-06	1	1				
+offset/10	10	then-strategy-2	found	True	263	0	8.76e-06	1	1				
+offset/10	10	then-simplex	found	True	316	0	8.76e-06	1	1				
+offset/10	10	then-tolerance	found	True	177	0	8.76e-06	1	1				
+offset/10	10	then-steps	found	True	303	0	8.76e-06	1	1				
+offset/10	10	then-rescale	found	True	263	0	8.76e-06	1	1				
+offset/10	10	then-precision	found	True	160	0	8.76e-06	1	1				
+offset/10	10	then-scipy	found	True	268	0	8.76e-06	1	1				
+offset/10	10	then-starts	found	True	969	0	4.22e-06	1	1				
+offset/20	20	default	found	True	397	0	2.31e-07	1	1				
+offset/20	20	once	found	True	397	0	2.31e-07	1	1				
+offset/20	20	strategy-0	found	False	126	0	2.31e-07	1.01	1.02				
+offset/20	20	strategy-2	found	True	665	0	1.52e-08	1	1				
+offset/20	20	tolerance	found	True	397	0	2.31e-07	1	1				
+offset/20	20	gradient	found	True	357	2	2.36e-07	1.01	1.01				
+offset/20	20	gradient-0	found	False	46	2	2.36e-07	1.01	1.02				
+offset/20	20	simplex-first	found	True	867	0	2.17e-08	1	1				
+offset/20	20	scipy	failed	True	332	0	9.35	1	1				
+offset/20	20	scipy-gradient	found	True	319	8	2.25e-11	1	1				
+offset/20	20	curvature-steps	found	True	438	0	8.24e-09	1	1				
+offset/20	20	precision	found	True	406	0	2.31e-07	1	1				
+offset/20	20	checked	found	True	697	0	2.31e-07	1	1				
+offset/20	20	then-again	found	True	449	0	2.31e-07	1	1				
+offset/20	20	then-hesse	found	True	668	0	2.31e-07	1	1				
+offset/20	20	then-hesse-migrad	found	True	720	0	2.31e-07	1	1				
+offset/20	20	then-strategy-2	found	True	720	0	2.31e-07	1	1				
+offset/20	20	then-simplex	found	True	824	0	2.31e-07	1	1				
+offset/20	20	then-tolerance	found	True	449	0	2.31e-07	1	1				
+offset/20	20	then-steps	found	True	801	0	2.31e-07	1	1				
+offset/20	20	then-rescale	found	True	720	0	2.31e-07	1	1				
+offset/20	20	then-precision	found	True	406	0	2.31e-07	1	1				
+offset/20	20	then-scipy	found	True	729	0	2.31e-07	1	1				
+offset/20	20	then-starts	found	True	2523	0	2.31e-07	1	1				
+offset/100	100	default	found	True	6359	0	3.9e-13	1	1				
+offset/100	100	once	found	True	6359	0	3.9e-13	1	1				
+offset/100	100	strategy-0	found	False	1008	0	3.9e-13	1	1				
+offset/100	100	strategy-2	found	True	11307	0	6.96e-05	1	1				
+offset/100	100	tolerance	found	True	6359	0	3.9e-13	1	1				
+offset/100	100	gradient	found	True	5759	4	3.39e-13	0.936	0.936				
+offset/100	100	gradient-0	found	False	208	4	3.39e-13	1	1				
+offset/100	100	simplex-first	found	True	6860	0	2.5e-09	1	1				
+offset/100	100	scipy	failed	True	5652	0	19.5	1	1				
+offset/100	100	scipy-gradient	found	True	5560	9	2.28e-08	1	1				
+offset/100	100	curvature-steps	found	True	6560	0	2.06e-14	1	1				
+offset/100	100	precision	found	True	6368	0	3.9e-13	1	1				
+offset/100	100	checked	found	True	11739	0	3.9e-13	1	1				
+offset/100	100	then-again	found	True	6560	0	3.9e-13	1	1				
+offset/100	100	then-hesse	found	True	11710	0	3.9e-13	1	1				
+offset/100	100	then-hesse-migrad	found	True	11911	0	3.9e-13	1	1				
+offset/100	100	then-strategy-2	found	True	11911	0	3.9e-13	1	1				
+offset/100	100	then-simplex	found	True	12421	0	3.9e-13	1	1				
+offset/100	100	then-tolerance	found	True	6560	0	3.9e-13	1	1				
+offset/100	100	then-steps	found	True	12318	0	3.9e-13	0.998	0.998				
+offset/100	100	then-rescale	found	True	11911	0	3.9e-13	1	1				
+offset/100	100	then-precision	found	True	6368	0	3.9e-13	1	1				
+offset/100	100	then-scipy	found	True	12011	0	3.9e-13	1	1				
+offset/100	100	then-starts	found	True	33829	0	3.9e-13	1	1				
+noisy/1	1	default	found, not valid	True	224	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	once	found, not valid	True	80	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	strategy-0	found, not valid	False	354	0	0.000926						
+noisy/1	1	strategy-2	found	True	86	0	1.7e-11	1.07e-05	1.07e-05				
+noisy/1	1	tolerance	found, not valid	True	212	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	gradient	found, not valid	False	351	1	1.02e-07						
+noisy/1	1	gradient-0	found	False	6	1	6.65e-09	1.15	1.15				
+noisy/1	1	simplex-first	found	True	47	0	0.000625	2.16e-05	2.16e-05				
+noisy/1	1	scipy	failed	True	141	0	1	8.49e-07	8.49e-07				
+noisy/1	1	scipy-gradient	found, not valid	True	12	3	0	1.01	1.01				
+noisy/1	1	curvature-steps	found	True	87	0	1.12e-07	1.15e-05	1.15e-05				
+noisy/1	1	precision	found	True	98	0	0.000137	0.982	0.982				
+noisy/1	1	checked	found	True	111	0	0.000137	0.982	0.982				
+noisy/1	1	then-again	found	True	228	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-hesse	found, not valid	True	231	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-hesse-migrad	found	True	235	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-strategy-2	found, not valid	True	386	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-simplex	found, not valid	True	393	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-tolerance	found, not valid	True	372	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-steps	found, not valid	True	404	0	3.23e-05	5.95e-05	5.95e-05				
+noisy/1	1	then-rescale	found	True	255	0	3.23e-05	7.98e-09	7.98e-09				
+noisy/1	1	then-precision	found	True	244	0	3.23e-05	0.994	0.994				
+noisy/1	1	then-scipy	found, not valid	True	341	0	3.23e-05	0.614	0.614				
+noisy/1	1	then-starts	found	True	959	0	2.89e-07	1.55e-05	1.55e-05		946	1.25e-05	1.25e-05
+noisy/2	2	default	wrong, valid and accurate	True	82	0	0.58	9.65e-06	0.000112	failed	331	3.16e-05	0.00016
+noisy/2	2	once	wrong, valid and accurate	True	82	0	0.58	9.65e-06	0.000112	failed	95	3.16e-05	0.00016
+noisy/2	2	strategy-0	found, not valid	True	451	0	0.000179	0.000334	0.000652		344	0.000187	0.000353
+noisy/2	2	strategy-2	failed	False	534	0	3.46				386	1.38e-05	1.68e-05
+noisy/2	2	tolerance	failed	False	548	0	0.58				331	3.16e-05	0.00016
+noisy/2	2	gradient	found, not valid	False	497	4	8.98e-05			found	110	1.8e-05	9.1e-05
+noisy/2	2	gradient-0	found	False	21	3	8.94e-05	1	1		21		
+noisy/2	2	simplex-first	found, not valid	True	297	0	0.00159	2.55e-05	3.38e-05				
+noisy/2	2	scipy	failed	True	150	0	4.18	0.712	1.04		188	0.497	0.892
+noisy/2	2	scipy-gradient	found, not valid	True	76	46	4.11e-06	0.992	0.999				
+noisy/2	2	curvature-steps	wrong, valid and accurate	True	111	0	0.0669	2.56e-05	2.93e-05	found	122	1.16e-05	8.14e-05
+noisy/2	2	precision	found, not valid	False	511	0	8.23e-05			found	51	0.897	0.956
+noisy/2	2	checked	found, not valid	False	981	0	8.23e-05			found	69	0.895	0.957
+noisy/2	2	then-again	wrong, valid and accurate	True	88	0	0.58	9.65e-06	0.000112		340	3.16e-05	0.00016
+noisy/2	2	then-hesse	wrong, valid and accurate	True	96	0	0.58	9.65e-06	0.000112	failed	345	3.16e-05	0.00016
+noisy/2	2	then-hesse-migrad	wrong, valid and accurate	True	102	0	0.58	9.65e-06	0.000112		354	3.16e-05	0.00016
+noisy/2	2	then-strategy-2	wrong, valid and accurate	True	129	0	0.58	6.72e-06	7.63e-05	failed	596	3.16e-05	0.00016
+noisy/2	2	then-simplex	wrong, valid and accurate	True	117	0	0.58	9.65e-06	0.000112	failed	608	3.16e-05	0.00016
+noisy/2	2	then-tolerance	wrong, valid and accurate	True	88	0	0.58	9.65e-06	0.000112	failed	576	3.16e-05	0.00016
+noisy/2	2	then-steps	failed	False	590	0	0.419				851		
+noisy/2	2	then-rescale	wrong, valid	False	153	0	0.58	8.22e-08	1.4e-07		382	6.58e-08	1.12e-07
+noisy/2	2	then-precision	found	True	125	0	7.16e-07	0.998	1		389	0.996	
+noisy/2	2	then-scipy	failed	True	241	0	0.58	0.383	0.959		498	0.0722	0.938
+noisy/2	2	then-starts	wrong, valid and accurate	True	1777	0	0.58	9.65e-06	0.000112		1639	5.15e-06	2.75e-05
+noisy/3	3	default	failed	False	563	0	0.693				528	3.81e-07	8.87e-05
+noisy/3	3	once	failed	False	563	0	0.693				118	9.96e-05	0.000714
+noisy/3	3	strategy-0	failed	False	497	0	0.284	7.27e-05	0.000253		389	0.00018	0.00232
+noisy/3	3	strategy-2	failed	False	492	0	3.68	1.98e-05	0.000202		739		
+noisy/3	3	tolerance	failed	False	450	0	0.693	4.27e-05	0.00122		503	3.81e-07	8.87e-05
+noisy/3	3	gradient	found, not valid	False	438	5	8.26e-05	0.000177	0.000346		428	0.000146	0.000352
+noisy/3	3	gradient-0	found	False	20	4	6.92e-05	1	1		25		
+noisy/3	3	simplex-first	failed	False	438	0	0.523	0.00019	0.000312		707		
+noisy/3	3	scipy	failed	True	168	0	4.93	0.946	0.979		144	0.6	0.997
+noisy/3	3	scipy-gradient	found, not valid	True	64	18	1.16e-06	0.159	0.951			0.183	0.952
+noisy/3	3	curvature-steps	wrong, valid and accurate	True	188	0	0.574	1.83e-05	2.75e-05	failed	514	0.000173	0.00167
+noisy/3	3	precision	found, not valid	False	669	0	3.2e-05			found	79	0.947	0.999
+noisy/3	3	checked	found, not valid	False	1287	0	3.2e-05			found	115	0.978	1
+noisy/3	3	then-again	failed	False	1124	0	0.693			wrong, valid and accurate	538	3.81e-07	8.87e-05
+noisy/3	3	then-hesse	wrong, valid	False	583	0	0.693	4.27e-05	0.00122	failed	550	3.81e-07	8.87e-05
+noisy/3	3	then-hesse-migrad	wrong, valid and accurate	True	600	0	0.693	4.27e-05	0.00122		560	3.81e-07	8.87e-05
+noisy/3	3	then-strategy-2	failed	False	1123	0	0.693				928	3.81e-07	8.87e-05
+noisy/3	3	then-simplex	failed	False	1117	0	0.693				944	3.81e-07	8.87e-05
+noisy/3	3	then-tolerance	failed	False	901	0	0.693	4.27e-05	0.00122		906	3.81e-07	8.87e-05
+noisy/3	3	then-steps	found, not valid	False	1118	0	0.00314	0.000149	0.000601	failed	986	2.36e-06	0.000217
+noisy/3	3	then-rescale	failed	False	563	0	0.693			wrong, valid	579	9.32e-08	1.95e-07
+noisy/3	3	then-precision	found	True	656	0	8.99e-05	0.998	1		582	1	
+noisy/3	3	then-scipy	failed	True	855	0	0.693	0.575	0.958		696	0.96	0.987
+noisy/3	3	then-starts	wrong, valid and accurate	True	2322	0	6.2	1.24e-05	0.00029		2163		
+noisy/10	10	default	failed	False	1574	0	1.02	3.6e-05	0.000271		1480	7.38e-06	0.000339
+noisy/10	10	once	failed	False	388	0	1.06	3.36e-08	0.0748		282	1.81e-06	0.000101
+noisy/10	10	strategy-0	failed	False	1474	0	0.513	2.52e-05	0.00109		1510	5.93e-05	0.000113
+noisy/10	10	strategy-2	failed	False	1768	0	6.34	2.36e-06	4.9e-05		1859	1.14e-06	0.000115
+noisy/10	10	tolerance	failed	False	1692	0	0.966	3.3e-05	0.000251		1618	7.49e-06	0.00226
+noisy/10	10	gradient	found	False	1071	6	4.96e-05	6.4e-05	0.000129	found, not valid	1631	6.33e-05	0.00134
+noisy/10	10	gradient-0	found	False	30	4	7.48e-06	1.02	1.03		35		
+noisy/10	10	simplex-first	wrong, valid	False	616	0	0.138	5.89e-05	0.000406	failed	1687	5.78e-05	0.000186
+noisy/10	10	scipy	failed	False	399	0	7.54	4.3	8.47		698	2.68	7.46
+noisy/10	10	scipy-gradient	found, not valid	False	176	6	3.06e-14	0.313	3.24		178	0.47	2.72
+noisy/10	10	curvature-steps	failed	False	1740	0	4.88	1.86e-05	5.59e-05		1825	7.14e-05	0.000506
+noisy/10	10	precision	found, not valid	True	1731	0	0.000167	0.985	1.02		1707	1.2	1.32
+noisy/10	10	checked	found, not valid	True	1857	0	0.000167	1.15	1.59		1854	3.59	8.01
+noisy/10	10	then-again	failed	False	2751	0	1.02	3.6e-05	0.000271	wrong, valid and accurate	1513	7.38e-06	0.000339
+noisy/10	10	then-hesse	failed	False	1674	0	1.02	3.6e-05	0.000271		1582	7.38e-06	0.000339
+noisy/10	10	then-hesse-migrad	failed	False	2851	0	1.02	3.6e-05	0.000271	wrong, valid and accurate	1615	7.38e-06	0.000339
+noisy/10	10	then-strategy-2	failed	False	2866	0	1.02	3.6e-05	0.000271		2840	7.38e-06	0.000339
+noisy/10	10	then-simplex	failed	False	2912	0	1.02	2.87e-05	0.000409	wrong, valid	1792	7.34e-06	0.00035
+noisy/10	10	then-tolerance	failed	False	2767	0	1.02	3.6e-05	0.000271	wrong, valid and accurate	1513	7.38e-06	0.000339
+noisy/10	10	then-steps	failed	False	3015	0	0.985	4.84e-05	0.000179		3427	4.09e-06	0.000108
+noisy/10	10	then-rescale	wrong, valid	False	1959	0	1.02	1.04e-07	3.96e-06		1684	3.28e-08	4.17e-07
+noisy/10	10	then-precision	found	True	1815	0	5.71e-07	1.02	1.03		1682	1.01	
+noisy/10	10	then-scipy	failed	False	2172	0	1.02	0.654	4.06		2215	2.18	5.3
+noisy/10	10	then-starts	failed	False	9610	0	0.0106	3.9e-05	0.000124		9178	7.38e-06	0.000339
+noisy/20	20	default	failed	False	3939	0	5.6	4.48e-07	5.93e-05		4042	1.57e-06	3.04e-05
+noisy/20	20	once	failed	False	647	0	5.6	0.000214	0.00115		714	1.02e-05	0.00321
+noisy/20	20	strategy-0	failed	False	4737	0	4.23	6.02e-07	0.000502		4225	1.45e-07	4.46e-05
+noisy/20	20	strategy-2	failed	False	5481	0	8.59	2.36e-08	2.36e-05		4454	1.18e-07	1.49e-05
+noisy/20	20	tolerance	failed	False	4115	0	5.6	5.13e-07	0.000511		4068	1.58e-06	3.18e-05
+noisy/20	20	gradient	found, not valid	False	3753	5	3.06e-05	3.68e-05	0.00211		5138	3.88e-05	9.27e-05
+noisy/20	20	gradient-0	found	False	50	4	2.53e-05	1.01	1.02				
+noisy/20	20	simplex-first	failed	False	4356	0	4.91	1.64e-06	3.42e-05		4686	2.12e-06	3.44e-05
+noisy/20	20	scipy	failed	False	1490	0	9.35	1.3	7.27		1310	1.12	5.19
+noisy/20	20	scipy-gradient	found, not valid	False	395	13	2.25e-11	0.434	3.2			0.487	3.22
+noisy/20	20	curvature-steps	failed	False	4059	0	6.68	2.02e-06	7.65e-05		4938	2.42e-05	0.000155
+noisy/20	20	precision	found, not valid	False	4458	0	0.000447	3.82	6.7		4632	3.75	6.49
+noisy/20	20	checked	found, not valid	False	8701	0	0.000447	4.13	6.69		5022	1.6	5.82
+noisy/20	20	then-again	wrong, valid and accurate	True	3983	0	5.6	4.48e-07	5.93e-05		4084	1.57e-06	3.04e-05
+noisy/20	20	then-hesse	failed	False	4246	0	5.6	4.48e-07	5.93e-05		4351	1.57e-06	3.04e-05
+noisy/20	20	then-hesse-migrad	wrong, valid and accurate	True	4290	0	5.6	4.48e-07	5.93e-05		4393	1.57e-06	3.04e-05
+noisy/20	20	then-strategy-2	failed	False	7521	0	5.6	4.48e-07	5.93e-05		7707	1.46e-06	2.9e-05
+noisy/20	20	then-simplex	failed	False	7589	0	5.6	4.66e-07	6.04e-05		8292	2.05e-06	5.18e-05
+noisy/20	20	then-tolerance	wrong, valid and accurate	True	3983	0	5.6	4.48e-07	5.93e-05		4084	1.57e-06	3.04e-05
+noisy/20	20	then-steps	failed	False	8014	0	4.98	1.26e-06	3.12e-05		8506	2.28e-06	2.96e-05
+noisy/20	20	then-rescale	wrong, valid	False	4452	0	5.6	5.05e-08	1.62e-06		4510	4.02e-08	1.2e-06
+noisy/20	20	then-precision	found, not valid	True	7863	0	7.75e-05	1.05	1.18		11535	3.17	6.34
+noisy/20	20	then-scipy	failed	False	4905	0	5.6	0.637	4.22		5623	0.759	4.44
+noisy/20	20	then-starts	failed	False	23260	0	0.352	2.37e-05	8.15e-05		22551	2.62e-05	0.000101
+noisy/100	100	default	failed	False	58142	0	6.88	1.85e-09	1.72e-05		61713	1.35e-07	9.89e-05
+noisy/100	100	once	failed	False	8098	0	8.74	1	1		13341	1.39e-07	3.31e-05
+noisy/100	100	strategy-0	failed	False	58554	0	6.95	2.58e-09	0.00188		53632	1.07e-07	4.57e-05
+noisy/100	100	strategy-2	wrong, valid	False	25636	0	19.4	2.64e-09	9.79e-06	failed	61079	2.19e-09	0.000158
+noisy/100	100	tolerance	failed	False	59072	0	6.88	8.44e-09	0.00248		61609	1.34e-07	0.00146
+noisy/100	100	gradient	found	False	29998	5	5.77e-08	6.91e-06	0.000491		24546	6.9e-06	0.000101
+noisy/100	100	gradient-0	found	False	211	5	7.16e-05	1	1				
+noisy/100	100	simplex-first	failed	False	55837	0	16	9.95e-10	0.000318		59292	4.27e-08	0.00567
+noisy/100	100	scipy	failed	False	14033	0	19.5	0.352	2.3		8204	0.267	1.66
+noisy/100	100	scipy-gradient	found, not valid	False	6055	50	9.29e-19	0.0494	0.463		6007	0.0486	0.502
+noisy/100	100	curvature-steps	failed	False	57962	0	8.97	4.97e-09	6.4e-06		62295	8.43e-09	8.86e-06
+noisy/100	100	precision	found, not valid	False	57245	0	0.0002	0.754	3		57543	0.608	2.96
+noisy/100	100	checked	found, not valid	False	63133	0	0.0002	0.244	1.41	failed	100000		
+noisy/100	100	then-again	wrong, valid and accurate	True	58344	0	6.88	8.16e-09	1.72e-05		61923	1.35e-07	9.89e-05
+noisy/100	100	then-hesse	failed	False	63679	0	6.88	1.85e-09	1.72e-05		67252	1.35e-07	9.89e-05
+noisy/100	100	then-hesse-migrad	wrong, valid and accurate	True	63881	0	6.88	8.16e-09	1.72e-05		67462	1.35e-07	9.89e-05
+noisy/100	100	then-strategy-2	failed	False	100000	0							
+noisy/100	100	then-simplex	failed	False	100000	0							
+noisy/100	100	then-tolerance	wrong, valid and accurate	True	58344	0	6.88	8.16e-09	1.72e-05		61923	1.35e-07	9.89e-05
+noisy/100	100	then-steps	failed	False	100000	0							
+noisy/100	100	then-rescale	wrong, valid	False	64665	0	6.88	4.25e-09	9.28e-07		68269	4.54e-09	7.45e-07
+noisy/100	100	then-precision	failed	False	100000	0							
+noisy/100	100	then-scipy	failed	False	70408	0	6.88	0.24	1.13		72762	0.272	1.51
+noisy/100	100	then-starts	failed	False	100000	0							
+single/1	1	default	found	True	16	0	7.45e-07	0.974	0.974		14	0.946	0.946
+single/1	1	once	found	True	16	0	7.45e-07	0.974	0.974		14	0.946	0.946
+single/1	1	strategy-0	found	False	9	0	7.45e-07	1	1				
+single/1	1	strategy-2	found	True	66	0	1.69e-05	0.909	0.909		80	0.999	0.999
+single/1	1	tolerance	found	True	67	0	4.14e-07	0.772	0.772		14	0.946	0.946
+single/1	1	gradient	found	True	18	1	7.45e-07	0.995	0.995		17	0.882	0.882
+single/1	1	gradient-0	found	False	7	1	7.45e-07	1	1				
+single/1	1	simplex-first	found	True	57	0	5.21e-07	0.864	0.864		88	1	1
+single/1	1	scipy	failed	True	9	0	2.04e+03	1	1				
+single/1	1	scipy-gradient	found	True	8	3	0	1	1				
+single/1	1	curvature-steps	found	True	17	0	1.52e-06	1.02	1.02		39	0.789	0.789
+single/1	1	precision	found	True	22	0	2.67e-06	1	1		24		
+single/1	1	checked	found	True	29	0	2.67e-06	1	1		31	0.997	0.997
+single/1	1	then-again	found	True	19	0	7.45e-07	0.974	0.974		20	0.946	0.946
+single/1	1	then-hesse	found	True	27	0	7.45e-07	1	1		19	0.946	0.946
+single/1	1	then-hesse-migrad	found	True	30	0	7.45e-07	1	1		25	0.946	0.946
+single/1	1	then-strategy-2	found	True	90	0	2.67e-08	1	1		59	0.987	0.987
+single/1	1	then-simplex	found	True	50	0	7.45e-07	1.07	1.07		33	0.99	0.99
+single/1	1	then-tolerance	found	True	19	0	7.45e-07	0.974	0.974		20	0.946	0.946
+single/1	1	then-steps	found	True	29	0	7.45e-07	0.992	0.992		32	0.887	0.887
+single/1	1	then-rescale	found	True	24	0	7.45e-07	1.12	1.12		68	0.987	0.987
+single/1	1	then-precision	found	True	36	0	7.45e-07	1	1		34		
+single/1	1	then-scipy	found	True	25	0	7.45e-07	1	1				
+single/1	1	then-starts	found	True	102	0	3.67e-07	0.86	0.86		131	0.946	0.946
+single/2	2	default	found	True	134	0	1.35e-05	0.847	1		44	0.973	
+single/2	2	once	found, not valid	True	66	0	1.35e-05	0.556	0.784	found	44	0.973	1
+single/2	2	strategy-0	found	False	21	0	4.72e-07	1	1				
+single/2	2	strategy-2	found	True	47	0	8.68e-06	1.12	1.31		165	0.818	0.884
+single/2	2	tolerance	found	True	219	0	1.35e-05	0.82	1		141	1	
+single/2	2	gradient	found	True	31	2	2.63e-08	1.15	1.16		45	1	1.07
+single/2	2	gradient-0	found	False	13	2	2.63e-08	1	1				
+single/2	2	simplex-first	found	True	96	0	3.97e-06	0.703	0.963		80	0.919	1.02
+single/2	2	scipy	failed	True	17	0	9.58e+03	1	1				
+single/2	2	scipy-gradient	found	True	20	10	-2.27e-13	1	1		32		
+single/2	2	curvature-steps	found	True	64	0	1.29e-05	0.89	0.934		37	1.03	1.04
+single/2	2	precision	found	True	143	0	1.35e-05	0.847	1		53	0.973	
+single/2	2	checked	found	True	163	0	1.35e-05	0.847	1		79	1	
+single/2	2	then-again	found	True	142	0	1.35e-05	0.847	1		53	0.973	
+single/2	2	then-hesse	found	True	150	0	1.35e-05	0.847	1		66	1	
+single/2	2	then-hesse-migrad	found	True	158	0	1.35e-05	0.847	1		77	1	
+single/2	2	then-strategy-2	found	True	228	0	1.35e-05	0.861	1		67	0.945	1.04
+single/2	2	then-simplex	found	True	168	0	1.35e-05	0.856	0.868		93	0.845	0.845
+single/2	2	then-tolerance	found	True	377	0	1.35e-05	0.795	1		53	0.973	
+single/2	2	then-steps	found	True	158	0	1.35e-05	0.887	0.887		77	0.875	0.928
+single/2	2	then-rescale	found	True	237	0	1.35e-05	0.873	0.999		74	0.945	1.04
+single/2	2	then-precision	found	True	161	0	1.35e-05	1	1		75		
+single/2	2	then-scipy	found	True	155	0	1.35e-05	1	1		61		
+single/2	2	then-starts	found	True	387	0	1.35e-05	0.847	1		498	1	
+single/3	3	default	found	True	69	0	1.34e-05	0.924	0.956		64	0.93	0.988
+single/3	3	once	found	True	69	0	1.34e-05	0.924	0.956		64	0.93	0.988
+single/3	3	strategy-0	found	False	37	0	1.33e-06	1	1				
+single/3	3	strategy-2	found	True	83	0	3.67e-06	1.03	1.11		90	0.885	1.05
+single/3	3	tolerance	found, not valid	True	613	0	1.34e-05	1	1	found	459	0.893	
+single/3	3	gradient	found	True	59	3	3.46e-09	0.889	0.988		65	0.896	0.956
+single/3	3	gradient-0	found	False	19	3	3.46e-09	1	1				
+single/3	3	simplex-first	found	True	120	0	1.51e-05	1.05	1.09		130	0.919	0.971
+single/3	3	scipy	failed	True	26	0	1.6e+04	1	1				
+single/3	3	scipy-gradient	found	True	34	16	-2.27e-13	1	1		54		
+single/3	3	curvature-steps	found	True	69	0	1.09e-05	0.871	0.975		66	0.969	1.18
+single/3	3	precision	found	True	78	0	1.34e-05	0.924	0.956		73	0.93	0.988
+single/3	3	checked	found	True	114	0	1.34e-05	0.919	1		109	0.934	
+single/3	3	then-again	found	True	83	0	1.34e-05	0.924	0.956		79	0.93	0.988
+single/3	3	then-hesse	found	True	99	0	1.34e-05	0.919	1		94	0.934	
+single/3	3	then-hesse-migrad	found	True	114	0	1.34e-05	0.919	1		107	0.934	
+single/3	3	then-strategy-2	found, not valid	False	641	0	1.34e-05			found	215	0.862	1
+single/3	3	then-simplex	found	True	124	0	1.34e-05	0.9	0.994		210	0.814	0.909
+single/3	3	then-tolerance	found	True	83	0	1.34e-05	0.924	0.956		79	0.93	0.988
+single/3	3	then-steps	found	True	126	0	1.34e-05	0.94	0.99		112	0.933	0.939
+single/3	3	then-rescale	found	True	107	0	1.34e-05	0.893	0.957		113	0.909	1.04
+single/3	3	then-precision	found	True	108	0	1.34e-05	1	1		73	0.93	0.988
+single/3	3	then-scipy	found	True	97	0	1.34e-05	1	1		94		
+single/3	3	then-starts	found	True	730	0	1.34e-05	0.924	0.956		832	0.93	0.988
+single/10	10	default	found	True	1729	0	7.22e-05	0.673	1	found, not valid	1717	0.709	7.44
+single/10	10	once	found, not valid	False	236	0	7.61e-05	2.86	8.96		267	0.986	1.58
+single/10	10	strategy-0	found	False	158	0	4.16e-05	0.902	1.02		129	0.964	
+single/10	10	strategy-2	found, not valid	False	3789	0	3.53e-05	0.925	8.75		3390	0.735	7.83
+single/10	10	tolerance	found, not valid	False	2279	0	4.2e-05	0.793	8.27		2302	0.651	1
+single/10	10	gradient	found	False	927	5	3.05e-05	0.969	10.1		345	0.987	1.61
+single/10	10	gradient-0	found	False	45	4	3.07e-05	0.961	1.02		51	0.966	1.03
+single/10	10	simplex-first	found	False	1460	0	2.44e-05	0.788	8.93	found, not valid	3834		
+single/10	10	scipy	failed	True	117	0	5.15e+04	1	1				
+single/10	10	scipy-gradient	found	True	117	31	0	1	1		154		
+single/10	10	curvature-steps	found	False	1115	0	1.04e-05	0.893	7.91	found, not valid	2534		
+single/10	10	precision	found	True	1738	0	7.22e-05	0.673	1	found, not valid	1726	0.709	7.44
+single/10	10	checked	found	True	1848	0	7.22e-05	0.673	1	found, not valid	3646	0.748	1.05
+single/10	10	then-again	found	True	1753	0	7.22e-05	0.673	1	found, not valid	3637	0.748	1.05
+single/10	10	then-hesse	found	True	1819	0	7.22e-05	0.673	1	found, not valid	1823	0.71	7.44
+single/10	10	then-hesse-migrad	found	True	1843	0	7.22e-05	0.673	1	found, not valid	3405	0.908	10.4
+single/10	10	then-strategy-2	found	True	3541	0	7.22e-05	0.76	1	found, not valid	4513		
+single/10	10	then-simplex	found	True	2651	0	7.22e-05	0.831	1.06	found, not valid	4217		
+single/10	10	then-tolerance	found, not valid	True	3645	0	7.22e-05	0.567	1		3786	0.596	
+single/10	10	then-steps	found	False	3930	0	7.22e-05	0.989	9.73	found, not valid	4922		
+single/10	10	then-rescale	found	False	2614	0	7.22e-05	1.02	9.98	found, not valid	3694		
+single/10	10	then-precision	found	True	1856	0	7.22e-05	1	1		1848		
+single/10	10	then-scipy	found	True	2423	0	7.22e-05	1	1		1842		
+single/10	10	then-starts	found	True	7328	0	7.22e-05	0.673	1	found, not valid	12457	0.709	7.44
+single/20	20	default	found, not valid	False	4398	0	6.01e-05	0.801	8.7		4450	0.888	10.3
+single/20	20	once	found, not valid	False	595	0	6.01e-05	0.68	6.46		594	1.19	6.75
+single/20	20	strategy-0	found	True	295	0	6.87e-05	0.927	1.05		292		
+single/20	20	strategy-2	found, not valid	False	5120	0	8.1e-05	0.861	9.06		5275	0.803	1.11
+single/20	20	tolerance	found, not valid	True	5446	0	6.01e-05	1	3.91		5468	0.628	7.74
+single/20	20	gradient	found, not valid	False	4373	5	3.31e-05	0.837	9.71		4420	0.89	7.24
+single/20	20	gradient-0	found	True	86	5	3.31e-05	0.928	1.06		92	0.932	1.05
+single/20	20	simplex-first	found, not valid	True	8642	0	0.000181	1	6.29		8746	0.789	8.46
+single/20	20	scipy	failed	True	332	0	1.09e+05	1	1				
+single/20	20	scipy-gradient	found	True	355	60	4.55e-13	1	1		405		
+single/20	20	curvature-steps	found, not valid	False	4337	0	2.91e-05	0.803	8.21		4465	0.613	7.6
+single/20	20	precision	found, not valid	False	4407	0	6.01e-05	0.801	8.7		4459	0.888	10.3
+single/20	20	checked	found, not valid	False	4764	0	6.01e-05	0.847	7.19		8281	0.891	9.47
+single/20	20	then-again	found	True	4470	0	6.01e-05	0.801	8.7	found, not valid	8272	0.891	9.47
+single/20	20	then-hesse	found, not valid	False	4687	0	6.01e-05	0.802	8.7		4749	0.885	10.3
+single/20	20	then-hesse-migrad	found, not valid	False	9175	0	6.01e-05				9240		
+single/20	20	then-strategy-2	found, not valid	False	8544	0	6.01e-05	0.741	6.89		8663	0.802	8.67
+single/20	20	then-simplex	found, not valid	False	8665	0	6.01e-05	0.626	8.2		8763	0.717	8.47
+single/20	20	then-tolerance	found, not valid	False	9313	0	6.01e-05	0.792	7.21		9507	0.85	9.45
+single/20	20	then-steps	found, not valid	False	8570	0	6.01e-05	0.79	9.42		11347		
+single/20	20	then-rescale	found	False	7593	0	6.01e-05	0.862	12.7	found, not valid	10421		
+single/20	20	then-precision	found	True	4738	0	6.01e-05	1	1		4812		
+single/20	20	then-scipy	found	True	5512	0	6.01e-05	1	1		4794		
+single/20	20	then-starts	found	True	20504	0	0.0001	0.838	1.02	found, not valid	24363	0.888	10.3
+single/100	100	default	found, not valid	False	56996	0	0.000227	0.44	5.34		56708	0.291	3.34
+single/100	100	once	found, not valid	False	7353	0	0.000227	0.315	2.49		7405	0.242	1.85
+single/100	100	strategy-0	found	False	1824	0	0.000277	0.868	1.06		2026	0.871	1.05
+single/100	100	strategy-2	found, not valid	False	63106	0	0.000535	0.445	3.64		64858	0.396	3.38
+single/100	100	tolerance	found, not valid	False	62369	0	0.000227	0.374	3.8		61354	0.275	2.98
+single/100	100	gradient	found, not valid	False	55337	7	2.28e-05	0.434	4.75		55362	0.345	3.15
+single/100	100	gradient-0	found	True	416	7	2.28e-05	0.871	1.05		420		1.06
+single/100	100	simplex-first	failed	False	100000	0							
+single/100	100	scipy	failed	True	5652	0	9.02e+05	1	1				
+single/100	100	scipy-gradient	failed	True	5864	225	0.346	1	1		6149		
+single/100	100	curvature-steps	found, not valid	False	56986	0	0.000232	0.384	3.81		56643	0.28	2.99
+single/100	100	precision	found, not valid	False	57005	0	0.000227	0.44	5.34		56717	0.291	3.34
+single/100	100	checked	found, not valid	False	62813	0	0.000227	0.237	2.01		62487	0.149	1.55
+single/100	100	then-again	found	True	57331	0	0.000227	0.44	5.34		57037	0.291	3.34
+single/100	100	then-hesse	found, not valid	False	62649	0	0.000227	0.439	5.33	found	62343	0.292	3.34
+single/100	100	then-hesse-migrad	found	True	62982	0	0.000227	0.439	5.33		62664	0.292	3.34
+single/100	100	then-strategy-2	failed	False	100000	0							
+single/100	100	then-simplex	failed	False	100000	0							
+single/100	100	then-tolerance	failed	False	100000	0							
+single/100	100	then-steps	failed	False	100000	0							
+single/100	100	then-rescale	failed	False	100000	0							
+single/100	100	then-precision	found	True	62582	0	0.000227	1	1		62306		
+single/100	100	then-scipy	found, not valid	True	66236	0	0.000227	1	1		66431		
+single/100	100	then-starts	failed	False	100000	0							
+chain/2	2	default	found	True	55	0	5.68e-08	1	1				
+chain/2	2	once	found	True	55	0	5.68e-08	1	1				
+chain/2	2	strategy-0	found	False	45	0	5.68e-08	1.02	1.02				
+chain/2	2	strategy-2	found	True	65	0	4.12e-06	1	1				
+chain/2	2	tolerance	found	True	55	0	5.68e-08	1	1				
+chain/2	2	gradient	found	True	43	5	5.68e-08	1	1				
+chain/2	2	gradient-0	found	False	25	5	5.68e-08	1.02	1.02				
+chain/2	2	simplex-first	found	True	76	0	1.49e-08	1	1				
+chain/2	2	scipy	found	True	48	0	1.56e-12	1	1				
+chain/2	2	scipy-gradient	found	True	28	10	-1.42e-14	1	1				
+chain/2	2	curvature-steps	found	True	60	0	5.68e-08	1	1				
+chain/2	2	precision	found	True	64	0	5.68e-08	1	1				
+chain/2	2	checked	found	True	78	0	5.68e-08	1	1				
+chain/2	2	then-again	found	True	69	0	-1.42e-14	1	1				
+chain/2	2	then-hesse	found	True	65	0	5.68e-08	1	1				
+chain/2	2	then-hesse-migrad	found	True	79	0	0	1	1				
+chain/2	2	then-strategy-2	found	True	83	0	-1.42e-14	1	1				
+chain/2	2	then-simplex	found	True	98	0	6.55e-09	1	1				
+chain/2	2	then-tolerance	found	True	69	0	-1.42e-14	1	1				
+chain/2	2	then-steps	found	True	85	0	6.55e-09	1	1				
+chain/2	2	then-rescale	found	True	81	0	3.98e-13	1	1				
+chain/2	2	then-precision	found	True	64	0	5.68e-08	1	1				
+chain/2	2	then-scipy	found	True	88	0	1.71e-13	1	1				
+chain/2	2	then-starts	found	True	252	0	5.68e-08	1	1				
+chain/3	3	default	found	True	80	0	1.46e-08	1	1				
+chain/3	3	once	found	True	80	0	1.46e-08	1	1				
+chain/3	3	strategy-0	found	False	64	0	1.46e-08	1	1				
+chain/3	3	strategy-2	found	True	93	0	8e-06	1	1				
+chain/3	3	tolerance	found	True	80	0	1.46e-08	1	1				
+chain/3	3	gradient	found	True	56	6	1.46e-08	1	1				
+chain/3	3	gradient-0	found	False	28	6	1.46e-08	1	1				
+chain/3	3	simplex-first	found	True	120	0	9.78e-09	1	1				
+chain/3	3	scipy	found	True	72	0	6.68e-12	1	1				
+chain/3	3	scipy-gradient	found	True	39	11	1.99e-13	1	1				
+chain/3	3	curvature-steps	found	True	87	0	1.46e-08	1	1				
+chain/3	3	precision	found	True	89	0	1.46e-08	1	1				
+chain/3	3	checked	found	True	111	0	1.46e-08	1	1				
+chain/3	3	then-again	found	True	100	0	-1.42e-14	1	1				
+chain/3	3	then-hesse	found	True	96	0	1.46e-08	1	1				
+chain/3	3	then-hesse-migrad	found	True	116	0	-1.42e-14	1	1				
+chain/3	3	then-strategy-2	found	True	122	0	-1.42e-14	1	1				
+chain/3	3	then-simplex	found	True	155	0	3.94e-09	1	1				
+chain/3	3	then-tolerance	found	True	100	0	-1.42e-14	1	1				
+chain/3	3	then-steps	found	True	133	0	3.94e-09	1	1				
+chain/3	3	then-rescale	found	True	120	0	3.69e-13	1	1				
+chain/3	3	then-precision	found	True	89	0	1.46e-08	1	1				
+chain/3	3	then-scipy	found	True	136	0	3.6e-12	1	1				
+chain/3	3	then-starts	found	True	408	0	7.72e-09	1	1				
+chain/10	10	default	found	True	397	0	4.33e-06	1	1				
+chain/10	10	once	found	True	397	0	4.33e-06	1	1				
+chain/10	10	strategy-0	found	True	311	0	4.33e-06	0.999	1.01				
+chain/10	10	strategy-2	found	True	345	0	5.89e-05	1	1				
+chain/10	10	tolerance	found	True	332	0	5.5e-10	0.999	1.01				
+chain/10	10	gradient	found	True	197	12	4.33e-06	1	1				
+chain/10	10	gradient-0	found	True	71	12	4.33e-06	0.999	1.01				
+chain/10	10	simplex-first	found	True	726	0	2.23e-05	1	1				
+chain/10	10	scipy	found	True	368	0	1.04e-11	1	1				
+chain/10	10	scipy-gradient	found	True	148	22	2.84e-13	1	1				
+chain/10	10	curvature-steps	found	True	418	0	4.33e-06	1	1				
+chain/10	10	precision	found	True	406	0	4.33e-06	1	1				
+chain/10	10	checked	found	True	512	0	4.33e-06	1	1				
+chain/10	10	then-again	found	True	459	0	2.27e-13	1	1				
+chain/10	10	then-hesse	found	True	483	0	4.33e-06	1	1				
+chain/10	10	then-hesse-migrad	found	True	545	0	1.71e-13	1	1				
+chain/10	10	then-strategy-2	found	True	565	0	2.27e-13	1	1				
+chain/10	10	then-simplex	found	True	633	0	1.08e-06	1	1				
+chain/10	10	then-tolerance	found	True	459	0	2.27e-13	1	1				
+chain/10	10	then-steps	found	True	547	0	1.08e-06	1	1				
+chain/10	10	then-rescale	found	True	529	0	2.79e-12	1	1				
+chain/10	10	then-precision	found	True	406	0	4.33e-06	1	1				
+chain/10	10	then-scipy	found	True	974	0	1.99e-12	1	1		831		
+chain/10	10	then-starts	found	True	2136	0	2.49e-07	1	1				
+chain/20	20	default	found	True	1282	0	1.12e-05	1	1				
+chain/20	20	once	found	True	1282	0	1.12e-05	1	1				
+chain/20	20	strategy-0	found	True	1011	0	1.12e-05	0.988	1.03				
+chain/20	20	strategy-2	found	True	999	0	1.66e-06	1	1				
+chain/20	20	tolerance	found	True	1324	0	2e-08	1	1				
+chain/20	20	gradient	found	True	482	22	1.12e-05	1	1				
+chain/20	20	gradient-0	found	True	131	22	1.12e-05	0.988	1.03				
+chain/20	20	simplex-first	found	True	5471	0	3.31e-06	1	1				
+chain/20	20	scipy	found	True	1338	0	5e-12	1	1		1170		
+chain/20	20	scipy-gradient	found	True	384	33	4.55e-13	1	1				
+chain/20	20	curvature-steps	found	True	1323	0	1.12e-05	1	1				
+chain/20	20	precision	found	True	1291	0	1.12e-05	1	1				
+chain/20	20	checked	found	True	1582	0	1.12e-05	1	1				
+chain/20	20	then-again	found	True	1404	0	6.82e-13	1	1				
+chain/20	20	then-hesse	found	True	1553	0	1.12e-05	1	1				
+chain/20	20	then-hesse-migrad	found	True	1675	0	9.09e-13	1	1				
+chain/20	20	then-strategy-2	found	True	1715	0	6.82e-13	1	1				
+chain/20	20	then-simplex	found	True	1786	0	6.03e-06	1	1				
+chain/20	20	then-tolerance	found	True	1404	0	6.82e-13	1	1				
+chain/20	20	then-steps	found	True	1677	0	6.03e-06	1	1				
+chain/20	20	then-rescale	found	True	1645	0	7.28e-12	1	1				
+chain/20	20	then-precision	found	True	1291	0	1.12e-05	1	1				
+chain/20	20	then-scipy	found	True	2494	0	5.07e-11	1	1		2758		
+chain/20	20	then-starts	found	True	6146	0	8.18e-07	1	1.02				
+chain/100	100	default	found	True	8284	0	0.00111	0.592	0.877				
+chain/100	100	once	found	True	8284	0	0.00111	0.592	0.877				
+chain/100	100	strategy-0	found	True	8284	0	0.00111	0.592	0.877				
+chain/100	100	strategy-2	found	True	13323	0	1.44e-05	1	1				
+chain/100	100	tolerance	found	True	11112	0	7.95e-06	0.649	0.921				
+chain/100	100	gradient	found	True	484	39	0.00111	0.592	0.877				
+chain/100	100	gradient-0	found	True	484	39	0.00111	0.592	0.877				
+chain/100	100	simplex-first	found	True	69694	0	0.000723	0.654	0.957				
+chain/100	100	scipy	found	True	20800	0	1.96e-10	1	1		20407		
+chain/100	100	scipy-gradient	found	True	5869	118	0	1	1				
+chain/100	100	curvature-steps	found	True	8485	0	0.00111	0.592	0.877				
+chain/100	100	precision	found	True	8293	0	0.00111	0.592	0.877				
+chain/100	100	checked	found	True	13666	0	0.00111	1	1				
+chain/100	100	then-again	found	True	8887	0	0.000797	0.591	0.878				
+chain/100	100	then-hesse	found	True	13637	0	0.00111	1	1				
+chain/100	100	then-hesse-migrad	found	True	14239	0	6.87e-11	1	1				
+chain/100	100	then-strategy-2	found	True	20090	0	7.23e-11	1	1		20092		
+chain/100	100	then-simplex	found	True	15157	0	9.23e-11	1	1				
+chain/100	100	then-tolerance	found	True	11513	0	7.95e-06	0.649	0.921				
+chain/100	100	then-steps	found	True	14642	0	9.09e-11	1	1				
+chain/100	100	then-rescale	found	True	14443	0	9e-11	1	1		14845		
+chain/100	100	then-precision	found	True	8293	0	0.00111	0.592	0.877				
+chain/100	100	then-scipy	found	True	26660	0	3.63e-10	1	1		29702		
+chain/100	100	then-starts	found	True	56645	0	9.09e-12	1	1				
+student/1	1	default	found	True	21	0	1.64e-09	1	1				
+student/1	1	once	found	True	21	0	1.64e-09	1	1				
+student/1	1	strategy-0	found	False	16	0	1.64e-09	1	1				
+student/1	1	strategy-2	found	True	26	0	1.64e-09	1	1				
+student/1	1	tolerance	found	True	21	0	1.64e-09	1	1				
+student/1	1	gradient	found	True	19	2	1.64e-09	1	1				
+student/1	1	gradient-0	found	False	10	2	1.64e-09	1	1				
+student/1	1	simplex-first	found	True	31	0	7.11e-15	1	1				
+student/1	1	scipy	found	True	19	0	7.82e-14	1	1				
+student/1	1	scipy-gradient	found	True	14	5	3.2e-14	1	1				
+student/1	1	curvature-steps	found	True	24	0	1.64e-09	1	1				
+student/1	1	precision	found	True	30	0	1.64e-09	1	1				
+student/1	1	checked	found	True	37	0	1.64e-09	1	1				
+student/1	1	then-again	found	True	29	0	-7.11e-15	1	1				
+student/1	1	then-hesse	found	True	26	0	1.64e-09	1	1				
+student/1	1	then-hesse-migrad	found	True	34	0	0	1	1				
+student/1	1	then-strategy-2	found	True	36	0	-7.11e-15	1	1				
+student/1	1	then-simplex	found	True	45	0	7.11e-15	1	1				
+student/1	1	then-tolerance	found	True	29	0	-7.11e-15	1	1				
+student/1	1	then-steps	found	True	41	0	0	1	1				
+student/1	1	then-rescale	found	True	36	0	0	1	1				
+student/1	1	then-precision	found	True	30	0	1.64e-09	1	1				
+student/1	1	then-scipy	found	True	38	0	-7.11e-15	1	1				
+student/1	1	then-starts	found	True	139	0	2.45e-13	1	1				
+student/2	2	default	found	True	46	0	3e-05	1	1				
+student/2	2	once	found	True	46	0	3e-05	1	1				
+student/2	2	strategy-0	found	False	36	0	3e-05	1.02	1.02				
+student/2	2	strategy-2	found	True	58	0	1.81e-07	1	1				
+student/2	2	tolerance	found	True	51	0	6.91e-08	1	1				
+student/2	2	gradient	found	True	30	4	3e-05	1	1				
+student/2	2	gradient-0	found	False	16	4	3e-05	1.02	1.02				
+student/2	2	simplex-first	found	True	50	0	1.96e-05	1	1				
+student/2	2	scipy	found	True	51	0	7.11e-15	1	1				
+student/2	2	scipy-gradient	found	True	29	11	0	1	1				
+student/2	2	curvature-steps	found	True	51	0	3e-05	1	1				
+student/2	2	precision	found	True	55	0	3e-05	1	1				
+student/2	2	checked	found	True	69	0	3e-05	1	1				
+student/2	2	then-again	found	True	60	0	2.68e-11	1	1				
+student/2	2	then-hesse	found	True	56	0	3e-05	1	1				
+student/2	2	then-hesse-migrad	found	True	70	0	2.71e-11	1	1				
+student/2	2	then-strategy-2	found	True	76	0	2.68e-11	1	1				
+student/2	2	then-simplex	found	True	86	0	1.51e-07	1	1				
+student/2	2	then-tolerance	found	True	60	0	2.68e-11	1	1				
+student/2	2	then-steps	found	True	79	0	1.51e-07	1	1				
+student/2	2	then-rescale	found	True	72	0	2.88e-11	1	1				
+student/2	2	then-precision	found	True	55	0	3e-05	1	1				
+student/2	2	then-scipy	found	True	82	0	0	1	1				
+student/2	2	then-starts	found	True	270	0	4.25e-08	1	1				
+student/3	3	default	found	True	80	0	2.36e-05	1	1				
+student/3	3	once	found	True	80	0	2.36e-05	1	1				
+student/3	3	strategy-0	found	False	56	0	2.36e-05	1.02	1.11				
+student/3	3	strategy-2	found	True	102	0	5.56e-07	1	1				
+student/3	3	tolerance	found	True	88	0	1.97e-07	1	1				
+student/3	3	gradient	found	True	50	5	2.36e-05	1	1				
+student/3	3	gradient-0	found	False	22	5	2.36e-05	1.02	1.11				
+student/3	3	simplex-first	found	True	110	0	4.62e-07	1	1				
+student/3	3	scipy	found	True	92	0	1.07e-12	0.999	1				
+student/3	3	scipy-gradient	found	True	44	16	1.12e-12	0.999	1				
+student/3	3	curvature-steps	found	True	87	0	2.36e-05	1	1				
+student/3	3	precision	found	True	89	0	2.36e-05	1	1				
+student/3	3	checked	found	True	111	0	2.36e-05	1	1				
+student/3	3	then-again	found	True	100	0	8.95e-13	1	1				
+student/3	3	then-hesse	found	True	96	0	2.36e-05	1	1				
+student/3	3	then-hesse-migrad	found	True	116	0	2.09e-12	1	1				
+student/3	3	then-strategy-2	found	True	122	0	8.95e-13	1	1				
+student/3	3	then-simplex	found	True	138	0	1.89e-07	1	1				
+student/3	3	then-tolerance	found	True	100	0	8.95e-13	1	1				
+student/3	3	then-steps	found	True	127	0	1.89e-07	1	1				
+student/3	3	then-rescale	found	True	122	0	9.45e-13	1	1				
+student/3	3	then-precision	found	True	89	0	2.36e-05	1	1				
+student/3	3	then-scipy	found	True	140	0	1.35e-13	0.999	1				
+student/3	3	then-starts	found	True	466	0	2.84e-06	1	1				
+student/10	10	default	found	True	435	0	4.95e-06	1	1				
+student/10	10	once	found	True	435	0	4.95e-06	1	1				
+student/10	10	strategy-0	found	False	341	0	4.95e-06	1.07	1.41				
+student/10	10	strategy-2	found	True	579	0	6.73e-06	1	1				
+student/10	10	tolerance	found	True	481	0	3.73e-08	1	1				
+student/10	10	gradient	found	True	179	13	4.95e-06	1	1				
+student/10	10	gradient-0	found	False	69	13	4.95e-06	1.07	1.41				
+student/10	10	simplex-first	found	True	632	0	7.48e-05	1	1				
+student/10	10	scipy	found	True	456	0	5.4e-13	0.992	1				
+student/10	10	scipy-gradient	found	True	156	30	5.68e-14	0.992	1				
+student/10	10	curvature-steps	found	True	436	0	4.95e-06	1	1				
+student/10	10	precision	found	True	444	0	4.95e-06	1	1				
+student/10	10	checked	found	True	550	0	4.95e-06	1	1				
+student/10	10	then-again	found	True	497	0	2.07e-12	1	1				
+student/10	10	then-hesse	found	True	521	0	4.95e-06	1	1				
+student/10	10	then-hesse-migrad	found	True	583	0	3.1e-12	1	1				
+student/10	10	then-strategy-2	found	True	611	0	2.07e-12	1	1				
+student/10	10	then-simplex	found	True	638	0	4.44e-07	1	1				
+student/10	10	then-tolerance	found	True	497	0	2.07e-12	1	1				
+student/10	10	then-steps	found	True	607	0	4.44e-07	1	1				
+student/10	10	then-rescale	found	True	601	0	3.41e-12	1	1				
+student/10	10	then-precision	found	True	444	0	4.95e-06	1	1				
+student/10	10	then-scipy	found	True	720	0	2.16e-12	0.991	1				
+student/10	10	then-starts	found	True	2500	0	1.47e-06	1	1				
+student/20	20	default	found	True	1269	0	2.25e-05	1	1				
+student/20	20	once	found	True	1269	0	2.25e-05	1	1				
+student/20	20	strategy-0	found	False	926	0	2.25e-05	1.36	2.13				
+student/20	20	strategy-2	found	True	1483	0	7.24e-05	1	1				
+student/20	20	tolerance	found	True	1397	0	2.92e-07	1	1				
+student/20	20	gradient	found	True	459	19	2.25e-05	1	1				
+student/20	20	gradient-0	found	False	108	19	2.25e-05	1.36	2.13				
+student/20	20	simplex-first	found	True	3584	0	5.61e-05	1	1				
+student/20	20	scipy	found	True	1422	0	1.08e-12	0.997	1		1443		
+student/20	20	scipy-gradient	found	True	402	51	1.36e-12	0.997	1				
+student/20	20	curvature-steps	found	True	1270	0	2.25e-05	1	1				
+student/20	20	precision	found	True	1278	0	2.25e-05	1	1				
+student/20	20	checked	found	True	1569	0	2.25e-05	1	1				
+student/20	20	then-again	found	True	1351	0	3.92e-12	1	1				
+student/20	20	then-hesse	found	True	1540	0	2.25e-05	1	1				
+student/20	20	then-hesse-migrad	found	True	1622	0	3.41e-12	1	1				
+student/20	20	then-strategy-2	found	True	1692	0	3.24e-12	1	1				
+student/20	20	then-simplex	found	True	1781	0	1.69e-06	1	1				
+student/20	20	then-tolerance	found	True	1351	0	3.92e-12	1	1				
+student/20	20	then-steps	found	True	1664	0	1.69e-06	1	1				
+student/20	20	then-rescale	found	True	1660	0	3.92e-12	1	1				
+student/20	20	then-precision	found	True	1278	0	2.25e-05	1	1				
+student/20	20	then-scipy	found	True	2523	0	2.22e-12	0.997	1		2460		
+student/20	20	then-starts	found	True	7419	0	6.96e-06	1	1				
+student/100	100	default	found	True	14668	0	2.27e-05	1	1				
+student/100	100	once	found	True	14668	0	2.27e-05	1	1				
+student/100	100	strategy-0	found	False	9055	0	2.27e-05	2.32	4.04				
+student/100	100	strategy-2	found	True	21281	0	2.08e-05	1	1				
+student/100	100	tolerance	found	True	16114	0	1.59e-07	1	1				
+student/100	100	gradient	found	True	6840	39	2.26e-05	1	1				
+student/100	100	gradient-0	found	False	1013	39	2.26e-05	2.32	4.04				
+student/100	100	simplex-first	found	True	70519	0	2e-05	1	1				
+student/100	100	scipy	found	True	26153	0	5.46e-12	0.998	1		27062		
+student/100	100	scipy-gradient	found	True	5949	198	9.09e-13	0.998	1				
+student/100	100	curvature-steps	found	True	14817	0	2.46e-05	1	1				
+student/100	100	precision	found	True	14677	0	2.27e-05	1	1				
+student/100	100	checked	found	True	20048	0	2.27e-05	1	1				
+student/100	100	then-again	found	True	15070	0	3.64e-11	1	1				
+student/100	100	then-hesse	found	True	20019	0	2.27e-05	1	1				
+student/100	100	then-hesse-migrad	found	True	20421	0	3.09e-11	1	1				
+student/100	100	then-strategy-2	found	True	20719	0	3.32e-11	1	1				
+student/100	100	then-simplex	found	True	20967	0	3.94e-06	1	1				
+student/100	100	then-tolerance	found	True	15070	0	3.64e-11	1	1				
+student/100	100	then-steps	found	True	20627	0	3.94e-06	1	1				
+student/100	100	then-rescale	found	True	20619	0	2.86e-11	1	1				
+student/100	100	then-precision	found	True	14677	0	2.27e-05	1	1				
+student/100	100	then-scipy	found	True	22841	0	1.04e-09	0.998	1		23447		
+student/100	100	then-starts	found	True	84826	0	1.46e-05	1	1		85027		
+cauchy/1	1	default	wrong, valid and accurate	True	22	0	17.9	1.24	1.24				
+cauchy/1	1	once	wrong, valid and accurate	True	22	0	17.9	1.24	1.24				
+cauchy/1	1	strategy-0	wrong, valid	False	17	0	17.9	1.24	1.24				
+cauchy/1	1	strategy-2	wrong, valid and accurate	True	27	0	17.9	1.24	1.24				
+cauchy/1	1	tolerance	wrong, valid and accurate	True	27	0	17.9	1.24	1.24				
+cauchy/1	1	gradient	wrong, valid and accurate	True	20	2	17.9	1.24	1.24				
+cauchy/1	1	gradient-0	wrong, valid	False	11	2	17.9	1.24	1.24				
+cauchy/1	1	simplex-first	wrong, valid and accurate	True	27	0	17.9	1.24	1.24				
+cauchy/1	1	scipy	wrong, valid and accurate	True	23	0	17.9	1.25	1.25				
+cauchy/1	1	scipy-gradient	wrong, valid and accurate	True	16	7	17.9	1.25	1.25				
+cauchy/1	1	curvature-steps	wrong, valid and accurate	True	25	0	17.9	1.24	1.24				
+cauchy/1	1	precision	wrong, valid and accurate	True	31	0	17.9	1.24	1.24				
+cauchy/1	1	checked	wrong, valid and accurate	True	38	0	17.9	1.24	1.24				
+cauchy/1	1	then-again	wrong, valid and accurate	True	30	0	17.9	1.24	1.24				
+cauchy/1	1	then-hesse	wrong, valid and accurate	True	27	0	17.9	1.24	1.24				
+cauchy/1	1	then-hesse-migrad	wrong, valid and accurate	True	35	0	17.9	1.24	1.24				
+cauchy/1	1	then-strategy-2	wrong, valid and accurate	True	37	0	17.9	1.24	1.24				
+cauchy/1	1	then-simplex	wrong, valid and accurate	True	46	0	17.9	1.24	1.24				
+cauchy/1	1	then-tolerance	wrong, valid and accurate	True	30	0	17.9	1.24	1.24				
+cauchy/1	1	then-steps	wrong, valid and accurate	True	40	0	17.9	1.24	1.24				
+cauchy/1	1	then-rescale	wrong, valid and accurate	True	37	0	17.9	1.24	1.24				
+cauchy/1	1	then-precision	wrong, valid and accurate	True	31	0	17.9	1.24	1.24				
+cauchy/1	1	then-scipy	wrong, valid and accurate	True	39	0	17.9	1.25	1.25				
+cauchy/1	1	then-starts	found	True	179	0	7.57e-12	1	1				
+cauchy/2	2	default	found	True	124	0	4.37e-06	0.999	0.999				
+cauchy/2	2	once	found	True	124	0	4.37e-06	0.999	0.999				
+cauchy/2	2	strategy-0	found	False	104	0	4.37e-06	1.01	1.15				
+cauchy/2	2	strategy-2	found	True	135	0	1.29e-05	1	1				
+cauchy/2	2	tolerance	found	True	132	0	6.06e-10	1	1				
+cauchy/2	2	gradient	found	True	68	11	4.37e-06	0.999	0.999				
+cauchy/2	2	gradient-0	found	False	48	11	4.36e-06	1.01	1.15				
+cauchy/2	2	simplex-first	found	True	93	0	7.46e-05	1	1				
+cauchy/2	2	scipy	found	True	90	0	1.09e-12	0.996	0.996				
+cauchy/2	2	scipy-gradient	found	True	42	24	1.44e-12	0.996	0.996				
+cauchy/2	2	curvature-steps	found	True	118	0	3.24e-08	1	1				
+cauchy/2	2	precision	found	True	133	0	4.37e-06	0.999	0.999				
+cauchy/2	2	checked	found	True	147	0	4.37e-06	0.999	1				
+cauchy/2	2	then-again	found	True	138	0	2.1e-12	0.999	1				
+cauchy/2	2	then-hesse	found	True	134	0	4.37e-06	0.999	1				
+cauchy/2	2	then-hesse-migrad	found	True	148	0	1.92e-13	0.999	1				
+cauchy/2	2	then-strategy-2	found	True	154	0	2.1e-12	1	1				
+cauchy/2	2	then-simplex	found	True	167	0	4.44e-08	1	1				
+cauchy/2	2	then-tolerance	found	True	138	0	2.1e-12	0.999	1				
+cauchy/2	2	then-steps	found	True	156	0	4.44e-08	1	1				
+cauchy/2	2	then-rescale	found	True	150	0	2.7e-12	1	1				
+cauchy/2	2	then-precision	found	True	133	0	4.37e-06	0.999	0.999				
+cauchy/2	2	then-scipy	found	True	157	0	7.11e-15	0.996	0.996				
+cauchy/2	2	then-starts	found	True	536	0	2.2e-08	1	1				
+wells/1	1	default	wrong, valid and accurate	True	17	0	2	1.08	1.08				
+wells/1	1	once	wrong, valid and accurate	True	17	0	2	1.08	1.08				
+wells/1	1	strategy-0	wrong, valid	False	12	0	2	1.07	1.07				
+wells/1	1	strategy-2	wrong, valid and accurate	True	26	0	2	1.08	1.08				
+wells/1	1	tolerance	wrong, valid and accurate	True	17	0	2	1.08	1.08				
+wells/1	1	gradient	wrong, valid and accurate	True	15	2	2	1.08	1.08				
+wells/1	1	gradient-0	wrong, valid	False	8	2	2	1.07	1.07				
+wells/1	1	simplex-first	wrong, valid and accurate	True	25	0	2	1.08	1.08				
+wells/1	1	scipy	wrong, valid and accurate	True	23	0	2	1.08	1.08				
+wells/1	1	scipy-gradient	wrong, valid and accurate	True	16	7	2	1.08	1.08				
+wells/1	1	curvature-steps	wrong, valid and accurate	True	22	0	2	1.08	1.08				
+wells/1	1	precision	wrong, valid and accurate	True	26	0	2	1.08	1.08				
+wells/1	1	checked	wrong, valid and accurate	True	33	0	2	1.08	1.08				
+wells/1	1	then-again	wrong, valid and accurate	True	25	0	2	1.08	1.08				
+wells/1	1	then-hesse	wrong, valid and accurate	True	22	0	2	1.08	1.08				
+wells/1	1	then-hesse-migrad	wrong, valid and accurate	True	30	0	2	1.08	1.08				
+wells/1	1	then-strategy-2	wrong, valid and accurate	True	32	0	2	1.08	1.08				
+wells/1	1	then-simplex	wrong, valid and accurate	True	41	0	2	1.08	1.08				
+wells/1	1	then-tolerance	wrong, valid and accurate	True	25	0	2	1.08	1.08				
+wells/1	1	then-steps	wrong, valid and accurate	True	37	0	2	1.08	1.08				
+wells/1	1	then-rescale	wrong, valid and accurate	True	32	0	2	1.08	1.08				
+wells/1	1	then-precision	wrong, valid and accurate	True	26	0	2	1.08	1.08				
+wells/1	1	then-scipy	wrong, valid and accurate	True	34	0	2	1.08	1.08				
+wells/1	1	then-starts	found	True	121	0	1.93e-11	1	1				
+wells/2	2	default	wrong, valid and accurate	True	32	0	4	1.08	1.08				
+wells/2	2	once	wrong, valid and accurate	True	32	0	4	1.08	1.08				
+wells/2	2	strategy-0	wrong, valid	False	18	0	4	0.947	0.947				
+wells/2	2	strategy-2	wrong, valid and accurate	True	46	0	4	1.08	1.08				
+wells/2	2	tolerance	wrong, valid and accurate	True	32	0	4	1.08	1.08				
+wells/2	2	gradient	wrong, valid and accurate	True	32	2	4	1.08	1.08				
+wells/2	2	gradient-0	wrong, valid	False	10	2	4	0.947	0.947				
+wells/2	2	simplex-first	wrong, valid and accurate	True	41	0	4	1.08	1.08				
+wells/2	2	scipy	wrong, valid and accurate	True	40	0	4	1.08	1.08				
+wells/2	2	scipy-gradient	wrong, valid and accurate	True	28	6	4	1.08	1.08				
+wells/2	2	curvature-steps	wrong, valid and accurate	True	37	0	4	1.08	1.08				
+wells/2	2	precision	wrong, valid and accurate	True	41	0	4	1.08	1.08				
+wells/2	2	checked	wrong, valid and accurate	True	55	0	4	1.08	1.08				
+wells/2	2	then-again	wrong, valid and accurate	True	46	0	4	1.08	1.08				
+wells/2	2	then-hesse	wrong, valid and accurate	True	42	0	4	1.08	1.08				
+wells/2	2	then-hesse-migrad	wrong, valid and accurate	True	56	0	4	1.08	1.08				
+wells/2	2	then-strategy-2	wrong, valid and accurate	True	60	0	4	1.08	1.08				
+wells/2	2	then-simplex	wrong, valid and accurate	True	77	0	4	1.08	1.08				
+wells/2	2	then-tolerance	wrong, valid and accurate	True	46	0	4	1.08	1.08				
+wells/2	2	then-steps	wrong, valid and accurate	True	69	0	4	1.08	1.08				
+wells/2	2	then-rescale	wrong, valid and accurate	True	60	0	4	1.08	1.08				
+wells/2	2	then-precision	wrong, valid and accurate	True	41	0	4	1.08	1.08				
+wells/2	2	then-scipy	wrong, valid and accurate	True	63	0	4	1.08	1.08				
+wells/2	2	then-starts	found	True	285	0	5.2e-10	1	1				
+wells/3	3	default	wrong, valid and accurate	True	46	0	6	1.08	1.08				
+wells/3	3	once	wrong, valid and accurate	True	46	0	6	1.08	1.08				
+wells/3	3	strategy-0	wrong, valid	False	24	0	6	0.902	0.902				
+wells/3	3	strategy-2	wrong, valid and accurate	True	68	0	6	1.08	1.08				
+wells/3	3	tolerance	wrong, valid and accurate	True	46	0	6	1.08	1.08				
+wells/3	3	gradient	wrong, valid and accurate	True	46	2	6	1.08	1.08				
+wells/3	3	gradient-0	wrong, valid	False	12	2	6	0.902	0.902				
+wells/3	3	simplex-first	wrong, valid and accurate	True	87	0	6	1.08	1.08				
+wells/3	3	scipy	wrong, valid and accurate	True	58	0	6	1.08	1.08				
+wells/3	3	scipy-gradient	wrong, valid and accurate	True	40	6	6	1.08	1.08				
+wells/3	3	curvature-steps	wrong, valid and accurate	True	53	0	6	1.08	1.08				
+wells/3	3	precision	wrong, valid and accurate	True	55	0	6	1.08	1.08				
+wells/3	3	checked	wrong, valid and accurate	True	77	0	6	1.08	1.08				
+wells/3	3	then-again	wrong, valid and accurate	True	66	0	6	1.08	1.08				
+wells/3	3	then-hesse	wrong, valid and accurate	True	62	0	6	1.08	1.08				
+wells/3	3	then-hesse-migrad	wrong, valid and accurate	True	82	0	6	1.08	1.08				
+wells/3	3	then-strategy-2	wrong, valid and accurate	True	88	0	6	1.08	1.08				
+wells/3	3	then-simplex	wrong, valid and accurate	True	114	0	6	1.08	1.08				
+wells/3	3	then-tolerance	wrong, valid and accurate	True	66	0	6	1.08	1.08				
+wells/3	3	then-steps	wrong, valid and accurate	True	101	0	6	1.08	1.08				
+wells/3	3	then-rescale	wrong, valid and accurate	True	88	0	6	1.08	1.08				
+wells/3	3	then-precision	wrong, valid and accurate	True	55	0	6	1.08	1.08				
+wells/3	3	then-scipy	wrong, valid and accurate	True	92	0	6	1.08	1.08				
+wells/3	3	then-starts	wrong, valid and accurate	True	442	0	2	0.998	1.08				
+wells/10	10	default	wrong, valid and accurate	True	172	0	20	1.08	1.08				
+wells/10	10	once	wrong, valid and accurate	True	172	0	20	1.08	1.08				
+wells/10	10	strategy-0	wrong, valid	False	86	0	20	0.835	0.835				
+wells/10	10	strategy-2	wrong, valid and accurate	True	278	0	20	1.08	1.08				
+wells/10	10	tolerance	wrong, valid and accurate	True	172	0	20	1.08	1.08				
+wells/10	10	gradient	wrong, valid and accurate	True	172	2	20	1.08	1.08				
+wells/10	10	gradient-0	wrong, valid	False	46	2	20	0.835	0.835				
+wells/10	10	simplex-first	wrong, valid and accurate	True	559	0	20	1.08	1.08				
+wells/10	10	scipy	wrong, valid and accurate	True	256	0	20	1.08	1.08		362		
+wells/10	10	scipy-gradient	wrong, valid and accurate	True	153	7	20	1.08	1.08				
+wells/10	10	curvature-steps	wrong, valid and accurate	True	193	0	20	1.08	1.08				
+wells/10	10	precision	wrong, valid and accurate	True	181	0	20	1.08	1.08				
+wells/10	10	checked	wrong, valid and accurate	True	287	0	20	1.08	1.08				
+wells/10	10	then-again	wrong, valid and accurate	True	234	0	20	1.08	1.08				
+wells/10	10	then-hesse	wrong, valid and accurate	True	258	0	20	1.08	1.08				
+wells/10	10	then-hesse-migrad	wrong, valid and accurate	True	320	0	20	1.08	1.08				
+wells/10	10	then-strategy-2	wrong, valid and accurate	True	340	0	20	1.08	1.08				
+wells/10	10	then-simplex	wrong, valid and accurate	True	418	0	20	1.08	1.08				
+wells/10	10	then-tolerance	wrong, valid and accurate	True	234	0	20	1.08	1.08				
+wells/10	10	then-steps	wrong, valid and accurate	True	381	0	20	1.08	1.08				
+wells/10	10	then-rescale	wrong, valid and accurate	True	340	0	20	1.08	1.08				
+wells/10	10	then-precision	wrong, valid and accurate	True	181	0	20	1.08	1.08				
+wells/10	10	then-scipy	wrong, valid and accurate	True	351	0	20	1.08	1.08				
+wells/10	10	then-starts	wrong, valid and accurate	True	2130	0	10	1	1.08				
+frequency/1	1	default	wrong, valid and accurate	True	25	0	823	2.9	2.9				
+frequency/1	1	once	wrong, valid and accurate	True	25	0	823	2.9	2.9				
+frequency/1	1	strategy-0	wrong, valid	False	20	0	823	2.92	2.92				
+frequency/1	1	strategy-2	wrong, valid and accurate	True	30	0	823	2.9	2.9				
+frequency/1	1	tolerance	wrong, valid and accurate	True	30	0	823	2.9	2.9				
+frequency/1	1	gradient	wrong, valid and accurate	True	27	1	823	2.9	2.9				
+frequency/1	1	gradient-0	wrong, valid	False	18	1	823	2.92	2.92				
+frequency/1	1	simplex-first	wrong, valid and accurate	True	30	0	823	2.9	2.9				
+frequency/1	1	scipy	wrong, valid and accurate	True	37	0	735	2.5	2.5				
+frequency/1	1	scipy-gradient	wrong, valid and accurate	True	68	48	735	2.5	2.5		115		
+frequency/1	1	curvature-steps	wrong, valid and accurate	True	35	0	823	2.9	2.9				
+frequency/1	1	precision	wrong, valid and accurate	True	34	0	823	2.9	2.9				
+frequency/1	1	checked	wrong, valid and accurate	True	41	0	823	2.9	2.9				
+frequency/1	1	then-again	wrong, valid and accurate	True	31	0	823	2.9	2.9				
+frequency/1	1	then-hesse	wrong, valid and accurate	True	30	0	823	2.9	2.9				
+frequency/1	1	then-hesse-migrad	wrong, valid and accurate	True	36	0	823	2.9	2.9				
+frequency/1	1	then-strategy-2	wrong, valid and accurate	True	38	0	823	2.9	2.9				
+frequency/1	1	then-simplex	wrong, valid and accurate	True	47	0	823	2.9	2.9				
+frequency/1	1	then-tolerance	wrong, valid and accurate	True	31	0	823	2.9	2.9				
+frequency/1	1	then-steps	wrong, valid and accurate	True	41	0	823	2.9	2.9				
+frequency/1	1	then-rescale	wrong, valid and accurate	True	38	0	823	2.9	2.9				
+frequency/1	1	then-precision	wrong, valid and accurate	True	34	0	823	2.9	2.9				
+frequency/1	1	then-scipy	wrong, valid and accurate	True	109	0	823	2.9	2.9				
+frequency/1	1	then-starts	wrong, valid and accurate	True	126	0	766	2.55	2.55				
+frequency/2	2	default	wrong, valid and accurate	True	61	0	511	0.991	6.81				
+frequency/2	2	once	wrong, valid and accurate	True	61	0	511	0.991	6.81				
+frequency/2	2	strategy-0	wrong, valid	False	51	0	511	0.991	6.71				
+frequency/2	2	strategy-2	wrong, valid and accurate	True	66	0	511	0.992	8.37				
+frequency/2	2	tolerance	wrong, valid and accurate	True	68	0	511	0.991	6.81				
+frequency/2	2	gradient	wrong, valid and accurate	True	39	6	511	0.991	6.81				
+frequency/2	2	gradient-0	wrong, valid	False	23	6	511	0.991	6.71				
+frequency/2	2	simplex-first	wrong, valid and accurate	True	69	0	511	0.992	8.37				
+frequency/2	2	scipy	wrong, valid and accurate	True	70	0	512	1	12.2		76		
+frequency/2	2	scipy-gradient	wrong, valid and accurate	True	33	17	512	1	12.2				
+frequency/2	2	curvature-steps	wrong, valid and accurate	True	64	0	511	0.991	6.81				
+frequency/2	2	precision	wrong, valid and accurate	True	70	0	511	0.991	6.81				
+frequency/2	2	checked	wrong, valid and accurate	True	84	0	511	0.991	6.81				
+frequency/2	2	then-again	wrong, valid and accurate	True	71	0	511	0.992	6.81				
+frequency/2	2	then-hesse	wrong, valid and accurate	True	71	0	511	0.991	6.81				
+frequency/2	2	then-hesse-migrad	wrong, valid and accurate	True	81	0	511	0.991	6.81				
+frequency/2	2	then-strategy-2	wrong, valid and accurate	True	83	0	511	0.991	6.81				
+frequency/2	2	then-simplex	wrong, valid and accurate	True	99	0	511	0.991	6.81				
+frequency/2	2	then-tolerance	wrong, valid and accurate	True	71	0	511	0.992	6.81				
+frequency/2	2	then-steps	wrong, valid and accurate	True	90	0	511	0.991	6.81				
+frequency/2	2	then-rescale	wrong, valid and accurate	True	83	0	511	0.991	6.81				
+frequency/2	2	then-precision	wrong, valid and accurate	True	70	0	511	0.991	6.81				
+frequency/2	2	then-scipy	wrong, valid and accurate	True	182	0	511	0.996	6.85		167		
+frequency/2	2	then-starts	wrong, valid and accurate	True	298	0	511	0.991	6.81				
+frequency/3	3	default	wrong, valid and accurate	True	87	0	424	0.571	2.92				
+frequency/3	3	once	wrong, valid and accurate	True	87	0	424	0.571	2.92				
+frequency/3	3	strategy-0	wrong, valid	False	71	0	424	0.564	2.96				
+frequency/3	3	strategy-2	wrong, valid and accurate	True	67	0	436	0.516	4.9				
+frequency/3	3	tolerance	wrong, valid and accurate	True	94	0	424	0.571	2.92				
+frequency/3	3	gradient	wrong, valid and accurate	True	55	7	424	0.571	2.92				
+frequency/3	3	gradient-0	wrong, valid	False	27	7	424	0.564	2.96				
+frequency/3	3	simplex-first	wrong, valid and accurate	True	172	0	424	0.571	2.92				
+frequency/3	3	scipy	wrong, valid and accurate	True	120	0	443	0.562	24.2		116		24.1
+frequency/3	3	scipy-gradient	wrong, valid and accurate	True	47	23	443	0.562	24.1				
+frequency/3	3	curvature-steps	wrong, valid and accurate	True	92	0	424	0.571	2.92				
+frequency/3	3	precision	wrong, valid and accurate	True	96	0	424	0.571	2.92				
+frequency/3	3	checked	wrong, valid and accurate	True	118	0	424	0.571	2.92				
+frequency/3	3	then-again	wrong, valid and accurate	True	105	0	424	0.571	2.92				
+frequency/3	3	then-hesse	wrong, valid and accurate	True	103	0	424	0.571	2.92				
+frequency/3	3	then-hesse-migrad	wrong, valid and accurate	True	121	0	424	0.571	2.92				
+frequency/3	3	then-strategy-2	wrong, valid and accurate	True	127	0	424	0.571	2.92				
+frequency/3	3	then-simplex	wrong, valid and accurate	True	143	0	424	0.571	2.92				
+frequency/3	3	then-tolerance	wrong, valid and accurate	True	105	0	424	0.571	2.92				
+frequency/3	3	then-steps	wrong, valid and accurate	True	129	0	424	0.571	2.92				
+frequency/3	3	then-rescale	wrong, valid and accurate	True	121	0	424	0.571	2.92				
+frequency/3	3	then-precision	wrong, valid and accurate	True	96	0	424	0.571	2.92				
+frequency/3	3	then-scipy	wrong, valid and accurate	True	159	0	424	0.582	2.93				
+frequency/3	3	then-starts	found	True	513	0	4.9e-06	1	1				
+peaks-near/1	1	default	found	True	23	0	1.75e-08	1	1				
+peaks-near/1	1	once	found	True	23	0	1.75e-08	1	1				
+peaks-near/1	1	strategy-0	found	False	16	0	1.75e-08	1	1				
+peaks-near/1	1	strategy-2	found	True	28	0	1.75e-08	1	1				
+peaks-near/1	1	tolerance	found	True	23	0	1.75e-08	1	1				
+peaks-near/1	1	gradient	found	True	19	3	1.75e-08	1	1				
+peaks-near/1	1	gradient-0	found	False	8	3	1.75e-08	1	1				
+peaks-near/1	1	simplex-first	found	True	33	0	9.14e-12	1	1				
+peaks-near/1	1	scipy	found	True	21	0	7.11e-15	1	1				
+peaks-near/1	1	scipy-gradient	found	True	15	6	0	1	1				
+peaks-near/1	1	curvature-steps	found	True	26	0	1.75e-08	1	1				
+peaks-near/1	1	precision	found	True	32	0	1.75e-08	1	1				
+peaks-near/1	1	checked	found	True	39	0	1.75e-08	1	1				
+peaks-near/1	1	then-again	found	True	31	0	0	1	1				
+peaks-near/1	1	then-hesse	found	True	28	0	1.75e-08	1	1				
+peaks-near/1	1	then-hesse-migrad	found	True	36	0	0	1	1				
+peaks-near/1	1	then-strategy-2	found	True	38	0	0	1	1				
+peaks-near/1	1	then-simplex	found	True	47	0	0	1	1				
+peaks-near/1	1	then-tolerance	found	True	31	0	0	1	1				
+peaks-near/1	1	then-steps	found	True	41	0	0	1	1				
+peaks-near/1	1	then-rescale	found	True	38	0	0	1	1				
+peaks-near/1	1	then-precision	found	True	32	0	1.75e-08	1	1				
+peaks-near/1	1	then-scipy	found	True	40	0	1.42e-14	1	1				
+peaks-near/1	1	then-starts	found	True	487	0	1.75e-08	1	1				
+peaks-far/1	1	default	wrong, valid and accurate	True	24	0	273	2.58	2.58				
+peaks-far/1	1	once	wrong, valid and accurate	True	24	0	273	2.58	2.58				
+peaks-far/1	1	strategy-0	wrong, valid	False	19	0	273	2.59	2.59				
+peaks-far/1	1	strategy-2	wrong, valid and accurate	True	29	0	273	2.58	2.58				
+peaks-far/1	1	tolerance	wrong, valid and accurate	True	24	0	273	2.58	2.58				
+peaks-far/1	1	gradient	wrong, valid and accurate	True	26	1	273	2.58	2.58				
+peaks-far/1	1	gradient-0	wrong, valid	False	17	1	273	2.59	2.59				
+peaks-far/1	1	simplex-first	wrong, valid and accurate	True	31	0	273	2.58	2.58				
+peaks-far/1	1	scipy	wrong, valid and accurate	True	21	0	273	2.58	2.58		25		
+peaks-far/1	1	scipy-gradient	wrong, valid and accurate	True	15	6	273	2.58	2.58				
+peaks-far/1	1	curvature-steps	failed	False	390	0	158						
+peaks-far/1	1	precision	wrong, valid and accurate	True	33	0	273	2.58	2.58				
+peaks-far/1	1	checked	wrong, valid and accurate	True	40	0	273	2.58	2.58				
+peaks-far/1	1	then-again	wrong, valid and accurate	True	30	0	273	2.58	2.58				
+peaks-far/1	1	then-hesse	wrong, valid and accurate	True	29	0	273	2.58	2.58				
+peaks-far/1	1	then-hesse-migrad	wrong, valid and accurate	True	35	0	273	2.58	2.58				
+peaks-far/1	1	then-strategy-2	wrong, valid and accurate	True	39	0	273	2.58	2.58				
+peaks-far/1	1	then-simplex	wrong, valid and accurate	True	46	0	273	2.58	2.58				
+peaks-far/1	1	then-tolerance	wrong, valid and accurate	True	30	0	273	2.58	2.58				
+peaks-far/1	1	then-steps	wrong, valid and accurate	True	40	0	273	2.58	2.58				
+peaks-far/1	1	then-rescale	wrong, valid and accurate	True	37	0	273	2.58	2.58				
+peaks-far/1	1	then-precision	wrong, valid and accurate	True	33	0	273	2.58	2.58				
+peaks-far/1	1	then-scipy	wrong, valid and accurate	True	41	0	273	2.58	2.58				
+peaks-far/1	1	then-starts	found	True	838	0	6.04e-10	1	1		784		
+peaks-near/3	3	default	found	True	81	0	1.48e-06	1	1				
+peaks-near/3	3	once	found	True	81	0	1.48e-06	1	1				
+peaks-near/3	3	strategy-0	found	False	61	0	1.48e-06	1.01	1.04				
+peaks-near/3	3	strategy-2	found	True	107	0	2.16e-07	1	1				
+peaks-near/3	3	tolerance	found	True	89	0	5.26e-10	1	1				
+peaks-near/3	3	gradient	found	True	55	6	1.48e-06	1	1				
+peaks-near/3	3	gradient-0	found	False	25	6	1.48e-06	1.01	1.04				
+peaks-near/3	3	simplex-first	found	True	114	0	4.37e-06	1	1				
+peaks-near/3	3	scipy	found	True	82	0	9.81e-13	1	1.02				
+peaks-near/3	3	scipy-gradient	found	True	40	14	1.09e-12	1	1.02				
+peaks-near/3	3	curvature-steps	found	True	92	0	1.48e-06	1	1				
+peaks-near/3	3	precision	found	True	90	0	1.48e-06	1	1				
+peaks-near/3	3	checked	found	True	112	0	1.48e-06	1	1				
+peaks-near/3	3	then-again	found	True	101	0	1.56e-12	1	1				
+peaks-near/3	3	then-hesse	found	True	97	0	1.48e-06	1	1				
+peaks-near/3	3	then-hesse-migrad	found	True	117	0	2.98e-13	1	1				
+peaks-near/3	3	then-strategy-2	found	True	121	0	1.56e-12	1	1				
+peaks-near/3	3	then-simplex	found	True	140	0	2.79e-07	1	1				
+peaks-near/3	3	then-tolerance	found	True	101	0	1.56e-12	1	1				
+peaks-near/3	3	then-steps	found	True	125	0	2.79e-07	1	1				
+peaks-near/3	3	then-rescale	found	True	81	0	1.48e-06	1	1				
+peaks-near/3	3	then-precision	found	True	90	0	1.48e-06	1	1				
+peaks-near/3	3	then-scipy	found	True	125	0	1.18e-06	1	1.02				
+peaks-near/3	3	then-starts	found	True	1915	0	1.48e-06	1	1		2208		
+peaks-far/3	3	default	failed	False	746	0	134	0	0	wrong, valid and accurate	474	0.548	8.33e+03
+peaks-far/3	3	once	failed	False	58	0	134			wrong, valid and accurate	474	0.548	8.33e+03
+peaks-far/3	3	strategy-0	wrong, valid	False	306	0	132	3.52	589		311	2.19	370
+peaks-far/3	3	strategy-2	failed	False	775	0	134	0	0				
+peaks-far/3	3	tolerance	failed	False	746	0	134	0	0	wrong, valid and accurate	461	0.298	26.8
+peaks-far/3	3	gradient	failed	False	746	1	134	0	0	wrong, valid	884	0.6	7.87e+03
+peaks-far/3	3	gradient-0	wrong, valid	False	147	30	132	2.99	421		167	2.53	342
+peaks-far/3	3	simplex-first	wrong, valid	False	274	0	132	1.94	217		276	1.92	218
+peaks-far/3	3	scipy	wrong, valid and accurate	True	104	0	134	3.06	149			3.04	148
+peaks-far/3	3	scipy-gradient	wrong, valid and accurate	True	44	20	134	3.06	149				
+peaks-far/3	3	curvature-steps	failed	False	571	0	134						
+peaks-far/3	3	precision	failed	False	755	0	134	0	0	wrong, valid and accurate	483	0.548	8.33e+03
+peaks-far/3	3	checked	found	True	1029	0	3.02e-05	1	1	wrong, valid	503	0.738	1.25e+04
+peaks-far/3	3	then-again	found	True	1002	0	3.52e-09	1	1	wrong, valid	514	0.998	8.09e+03
+peaks-far/3	3	then-hesse	failed	False	782	0	134	0	0	wrong, valid	490	0.738	1.25e+04
+peaks-far/3	3	then-hesse-migrad	found	True	1038	0	3.52e-09	1	1	wrong, valid	542	0.988	8.63e+03
+peaks-far/3	3	then-strategy-2	failed	False	1538	0	134	0	0	wrong, valid	516	0.998	8.09e+03
+peaks-far/3	3	then-simplex	failed	False	1510	0	134	0	0	wrong, valid	524	0.997	8.15e+03
+peaks-far/3	3	then-tolerance	found	True	1006	0	6.49e-12	1	1	wrong, valid	727	0.893	1.79e+04
+peaks-far/3	3	then-steps	failed	False	1526	0	134	0	0	wrong, valid	526	0.997	8.15e+03
+peaks-far/3	3	then-rescale	failed	False	746	0	134	0	0	wrong, valid and accurate	474	0.548	8.33e+03
+peaks-far/3	3	then-precision	failed	False	755	0	134	0	0	wrong, valid and accurate	483	0.548	8.33e+03
+peaks-far/3	3	then-scipy	failed	False	761	0	134				592	0.032	6.78e+03
+peaks-far/3	3	then-starts	wrong, valid	False	3892	0	129	0.5	80	wrong, valid and accurate	3212	0.537	62.8
+peaks-near/10	10	default	found	True	394	0	5.38e-06	1	1				
+peaks-near/10	10	once	found	True	394	0	5.38e-06	1	1				
+peaks-near/10	10	strategy-0	found	False	302	0	5.38e-06	0.76	1.05				
+peaks-near/10	10	strategy-2	found	True	481	0	1.04e-05	1	1				
+peaks-near/10	10	tolerance	found	True	413	0	4.09e-07	1	1				
+peaks-near/10	10	gradient	found	True	192	12	5.38e-06	1	1				
+peaks-near/10	10	gradient-0	found	False	62	12	5.38e-06	0.76	1.05				
+peaks-near/10	10	simplex-first	found	True	776	0	5.4e-05	1	1				
+peaks-near/10	10	scipy	found	True	480	0	7.39e-09	0.997	1.05				
+peaks-near/10	10	scipy-gradient	found	True	160	32	9.34e-09	0.997	1.05				
+peaks-near/10	10	curvature-steps	found	True	409	0	5.38e-06	1	1				
+peaks-near/10	10	precision	found	True	403	0	5.38e-06	1	1				
+peaks-near/10	10	checked	found	True	509	0	5.38e-06	1	1				
+peaks-near/10	10	then-again	found	True	456	0	2.61e-12	1	1				
+peaks-near/10	10	then-hesse	found	True	480	0	5.38e-06	1	1				
+peaks-near/10	10	then-hesse-migrad	found	True	542	0	1.99e-13	1	1				
+peaks-near/10	10	then-strategy-2	found	True	552	0	2.61e-12	1	1				
+peaks-near/10	10	then-simplex	found	True	617	0	9.05e-07	1	1				
+peaks-near/10	10	then-tolerance	found	True	456	0	2.61e-12	1	1				
+peaks-near/10	10	then-steps	found	True	565	0	9.05e-07	1	1				
+peaks-near/10	10	then-rescale	found	True	394	0	5.38e-06	1	1				
+peaks-near/10	10	then-precision	found	True	403	0	5.38e-06	1	1				
+peaks-near/10	10	then-scipy	found	True	579	0	1.69e-06	0.998	1.02				
+peaks-near/10	10	then-starts	found	True	5018	0	5.38e-06	1	1		5611		
+peaks-far/10	10	default	wrong, valid and accurate	True	776	0	256	0.506	24.2				
+peaks-far/10	10	once	wrong, valid and accurate	True	776	0	256	0.506	24.2				
+peaks-far/10	10	strategy-0	wrong, valid	False	645	0	256	0.513	20.2				
+peaks-far/10	10	strategy-2	failed	False	1849	0	274				1308		
+peaks-far/10	10	tolerance	wrong, valid and accurate	True	1367	0	256	0.2	24.3		1374	0.107	
+peaks-far/10	10	gradient	wrong, valid and accurate	True	357	21	256	0.468	24.1				
+peaks-far/10	10	gradient-0	wrong, valid	False	220	20	256	0.502	20.5				
+peaks-far/10	10	simplex-first	found	True	749	0	0.000107	1	1				
+peaks-far/10	10	scipy	wrong, valid and accurate	True	1208	0	337	0.0466	8.38		1338	0.0416	8.23
+peaks-far/10	10	scipy-gradient	wrong, valid and accurate	True	229	105	337	0.0438	8.29		332	0.0418	8.33
+peaks-far/10	10	curvature-steps	failed	False	1074	0	378				1070		
+peaks-far/10	10	precision	wrong, valid and accurate	True	785	0	256	0.506	24.2				
+peaks-far/10	10	checked	wrong, valid and accurate	True	891	0	256	0.547	24.3				
+peaks-far/10	10	then-again	wrong, valid	False	1080	0	256	0.345	49.3				
+peaks-far/10	10	then-hesse	wrong, valid and accurate	True	866	0	256	0.547	24.3				
+peaks-far/10	10	then-hesse-migrad	wrong, valid	False	1357	0	256	0.458	51.8				
+peaks-far/10	10	then-strategy-2	wrong, valid and accurate	True	1232	0	256	0.165	24.3				
+peaks-far/10	10	then-simplex	wrong, valid and accurate	True	1144	0	256	0.182	24.3				
+peaks-far/10	10	then-tolerance	wrong, valid and accurate	True	1270	0	256	0.0422	24.3				
+peaks-far/10	10	then-steps	wrong, valid and accurate	True	1116	0	256	0.129	24.3				
+peaks-far/10	10	then-rescale	wrong, valid and accurate	True	776	0	256	0.506	24.2				
+peaks-far/10	10	then-precision	wrong, valid and accurate	True	785	0	256	0.506	24.2				
+peaks-far/10	10	then-scipy	wrong, valid	False	941	0	256	0.16	42.9				
+peaks-far/10	10	then-starts	wrong, valid and accurate	True	5257	0	256	0.506	24.2		5652		
+nonfinite/1	1	domain-limits	found	True	37	0	4.75e-09	1	1				
+nonfinite/1	1	return-inf	found	True	138	0	4.23e-10	1	1				
+nonfinite/2	2	domain-limits	found	True	71	0	3.13e-08	1	1				
+nonfinite/2	2	return-inf	found	True	201	0	2.16e-05	1	1				
+nonfinite/3	3	domain-limits	found	True	122	0	5.14e-05	0.999	1				
+nonfinite/3	3	return-inf	found	True	239	0	1.41e-08	1	1				
+nonfinite/10	10	domain-limits	found	True	712	0	2.11e-05	1	1				
+nonfinite/10	10	return-inf	found	True	763	0	1.51e-05	0.999	1				
+nonfinite/20	20	domain-limits	found	True	1958	0	7.78e-06	0.998	1				
+nonfinite/20	20	return-inf	found	True	1978	0	1.74e-05	0.998	0.999				
+nonfinite/100	100	domain-limits	found	True	33608	0	0.000164	0.998	1		34036		1.01
+nonfinite/100	100	return-inf	found	True	22523	0	4.76e-05	0.996	0.999				
