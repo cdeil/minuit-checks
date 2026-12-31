@@ -20,6 +20,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Two one-dimensional costs](../patches/root/profile-precision/quantized/README.md) round to identical values everywhere. The true endpoints coincide, yet no common signed error is within 3% of both. [Move a probe across the minima](https://christophdeil.com/minuit-checks/fit-cases/rounding.html).
 
+[Six counts and two double wells](../patches/root/profile-precision/finite-inputs/README.md) catch nonfinite calls in MINOS, missed lower minima and the failure of an automatic refit. The [Python script](../patches/root/profile-precision/finite-inputs/small.py) has no data files.
+
 [Fifteen binomial trials](../patches/root/profile-precision/scaled-path/shapes/README.md) produce a valid MINOS displacement off by 3.73%. Run [the three-parameter example](../patches/root/profile-precision/scaled-path/shapes/binomial.py) with NumPy and iminuit. A grid of 2,172 small fits and 144 further simulated fits compares three ways of recovering intervals.
 
 [Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.

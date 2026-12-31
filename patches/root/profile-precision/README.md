@@ -14,6 +14,8 @@ The [curvature experiment](curvature/README.md) reaches 17,956 of 17,992 eligibl
 
 [Likelihoods](likelihoods.py) · [Independent endpoint check](check_levels.py) · [Two-well example](alternative/remote-well.cxx) · [Counterexamples to the first design](independent/results.md) · [Retry from the failed point](alternative/results.md) · [Centered derivative steps](local-scaling/README.md) · [Residual check](continuation/README.md) · [Conditional fits on both platforms](basins/README.md)
 
+A [line fit, six counts and a double well](finite-inputs/README.md) show how missing nuisance steps lead to nonfinite model inputs. An early stop preserves every endpoint and coordinate in the main panel and loses 128 correct automatic refits in a separate test. Two replacements for the missing step recover hundreds of accurate sides but also add off-level contours.
+
 ## Why the regression appears
 
 The user precision survives a fit after [ROOT #24774](https://github.com/root-project/root/pull/24774). This fixes the stored state. It also exposes a numerical problem in the conditional minimizations inside MINOS and contours. At a large objective offset the numerical gradient samples an interval set by a target proportional to `sqrt(eps) (|F| + Up)`. At `eps = 1e-7` that interval can cover a sizeable fraction of a confidence interval. A biased gradient can leave MIGRAD above its EDM goal when it stops at its machine limit. Accepting that status without another check already gives [wrong intervals](../../audit-2026-12-30/probes/minos-rule-wrong-intervals.cxx).
