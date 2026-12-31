@@ -1,0 +1,230 @@
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -4,6 +4,8 @@
+
+ #include <Minuit2/FCNBase.h>
++#include <Minuit2/ContoursError.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+@@ -28,4 +30,5 @@
+ #include <Minuit2/MinimumError.h>
+ #include <Minuit2/SimplexMinimizer.h>
++#include <Minuit2/VariableMetricEDMEstimator.h>
+ #include <Minuit2/VariableMetricMinimizer.h>
+
+@@ -146,4 +149,56 @@
+    // The tolerance is non-zero to account for floating point effects
+    RunHessianExternalIndexingTest(fcn, /*tolerance=*/1e-12);
++}
++
++// Test at a non-stationary point, where a wrong Hessian also changes the predicted decrease.
++TEST(Minuit2, CentralHesseCovarianceAndEdm)
++{
++   using namespace ROOT::Minuit2;
++   struct FCN final : QuadraticFCNBase {
++      double Up() const override { return 2.5; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return QuadraticFCNBase::operator()(p);
++      }
++      mutable unsigned int calls = 0;
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("fixed", 0.);
++   state.Add("y", 0.25, 0.1);
++   state.Add("z", -0.125, 0.1);
++   MnStrategy strategy(1);
++   strategy.SetHessianCentralFDMixedDerivatives(true);
++   const auto result = MnHesse(strategy)(fcn, state);
++   ASSERT_TRUE(result.HasCovariance());
++   // The Hessian in (y,z) is [[20,8],[8,200]]. Covariance is 2*Up times its inverse.
++   const double scale = 2. * fcn.Up() / (20. * 200. - 8. * 8.);
++   EXPECT_NEAR(result.Covariance()(0, 0), 200. * scale, 1.e-6);
++   EXPECT_NEAR(result.Covariance()(0, 1), -8. * scale, 1.e-6);
++   EXPECT_NEAR(result.Covariance()(1, 1), 20. * scale, 1.e-6);
++   EXPECT_NEAR(result.Edm(), 1.9375, 1.e-5);
++   EXPECT_EQ(result.NFcn(), fcn.calls);
++}
++
++TEST(Minuit2, EdmOfQuadraticsAwayFromMinimum)
++{
++   using namespace ROOT::Minuit2;
++   const VariableMetricEDMEstimator estimate;
++   MnAlgebraicSymMatrix inverse1D(1);
++   inverse1D(0, 0) = 0.25;
++   MnAlgebraicVector gradient1D(1);
++   gradient1D(0) = 4.;
++   EXPECT_DOUBLE_EQ(estimate.Estimate(FunctionGradient(gradient1D), MinimumError(inverse1D, 0.)), 2.);
++
++   // At (1,1) the function x*x + x*y + 4*y*y is 6 above its minimum.
++   MnAlgebraicSymMatrix inverse2D(2);
++   inverse2D(0, 0) = 8. / 15.;
++   inverse2D(0, 1) = -1. / 15.;
++   inverse2D(1, 1) = 2. / 15.;
++   MnAlgebraicVector gradient2D(2);
++   gradient2D(0) = 3.;
++   gradient2D(1) = 9.;
++   EXPECT_NEAR(estimate.Estimate(FunctionGradient(gradient2D), MinimumError(inverse2D, 0.)), 6., 1.e-12);
+ }
+
+@@ -590,4 +645,41 @@
+ }
+
++TEST(Minuit2, DirectAndHessianDerivedG2WithFixedAndBoundedParameters)
++{
++   using namespace ROOT::Minuit2;
++   struct FCN final : QuadraticFCNWithHessian {
++      bool HasG2() const override { return direct; }
++      std::vector<double> G2(const std::vector<double> &) const override { return {2., 20., 200.}; }
++      bool direct = false;
++   } fcn;
++
++   MnUserParameters p;
++   p.Add("fixed", 0.3);
++   p.Add("upper", 0.75, 0.1);
++   p.SetUpperLimit(1, 1.);
++   p.Add("lower", 0.25, 0.1);
++   p.SetLowerLimit(2, 0.);
++
++   // The two one-sided coordinate maps reduce to these formulas away from the limit.
++   auto f = [&](double u, double v) {
++      return fcn({0.3, 2. - std::sqrt(1. + u * u), std::sqrt(1. + v * v) - 1.});
++   };
++   const double u = 0.75, v = 0.5, h = 1.e-4;
++   MnAlgebraicVector q(2);
++   q(0) = u;
++   q(1) = v;
++   const double f0 = f(u, v);
++   const double dxx = (f(u + h, v) + f(u - h, v) - 2. * f0) / (h * h);
++   const double dyy = (f(u, v + h) + f(u, v - h) - 2. * f0) / (h * h);
++   for (bool direct : {true, false}) {
++      SCOPED_TRACE(direct);
++      fcn.direct = direct;
++      MnAlgebraicVector g2(2);
++      ASSERT_TRUE(AnalyticalGradientCalculator(fcn, p.Trafo()).G2(MinimumParameters(q, f0), g2));
++      EXPECT_NEAR(g2(0), dxx, 3.e-6);
++      EXPECT_NEAR(g2(1), dyy, 3.e-6);
++   }
++}
++
+ // Changing the limits of a parameter that already has limits must not move its
+ // starting point. The internal value belongs to the previous transformation.
+@@ -756,4 +848,112 @@
+ }
+
++TEST(Minuit2, MinosEndpointsAndCallsAtNonUnitErrorDef)
++{
++   using namespace ROOT::Minuit2;
++   struct FCN final : FCNBase {
++      double Up() const override { return 2.3; }
++      static double Profile(double x) { return 7. + x * x * (1. + x * (0.3 + 0.1 * x)); }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double nuisanceResidual = p[1] - 0.8 * p[0];
++         return Profile(p[0]) + nuisanceResidual * nuisanceResidual;
++      }
++      mutable unsigned int calls = 0;
++   } fcn;
++
++   MnUserParameters p;
++   p.Add("x", 0.3, 0.4);
++   p.Add("y", -0.5, 0.4);
++   const auto minimum = MnMigrad(fcn, p)(0, 0.001);
++   ASSERT_TRUE(minimum.IsValid());
++   const auto before = fcn.calls;
++   const auto error = MnMinos(fcn, minimum).Minos(0);
++   ASSERT_TRUE(error.IsValid());
++   EXPECT_EQ(error.NFcn(), fcn.calls - before);
++   EXPECT_LT(error.Lower(), 0.);
++   EXPECT_GT(error.Upper(), 0.);
++   const double center = minimum.UserState().Value(0);
++   // The exact profile minimizes at y = 0.8*x; it is asymmetric in x.
++   for (double offset : {error.Lower(), error.Upper()})
++      EXPECT_NEAR(FCN::Profile(center + offset) - 7., fcn.Up(), 0.025 * fcn.Up());
++}
++
++namespace {
++
++class CountedContourQuadratic final : public ROOT::Minuit2::FCNBase {
++public:
++   double Up() const override { return 2.5; }
++   static double Evaluate(double x, double y)
++   {
++      const double u = x - 1.;
++      const double v = y + 2.;
++      return 3. + u * u + u * v + 4. * v * v;
++   }
++   double operator()(const std::vector<double> &p) const override
++   {
++      ++calls;
++      return Evaluate(p[0], p[1]);
++   }
++   mutable unsigned int calls = 0;
++};
++
++} // namespace
++
++TEST(Minuit2, ContourCoordinatesLevelSpacingAndCalls)
++{
++   using namespace ROOT::Minuit2;
++   const CountedContourQuadratic fcn;
++   MnUserParameters p;
++   p.Add("x", 2., 0.4);
++   p.Add("y", -1.5, 0.4);
++   const auto minimum = MnMigrad(fcn, p)();
++   ASSERT_TRUE(minimum.IsValid());
++   const auto before = fcn.calls;
++   const auto contour = MnContours(fcn, minimum).Contour(0, 1, 16);
++   ASSERT_EQ(contour().size(), 16u);
++   EXPECT_EQ(contour.NFcn(), fcn.calls - before);
++   std::vector<double> angles;
++   for (const auto &[x, y] : contour()) {
++      EXPECT_NEAR(CountedContourQuadratic::Evaluate(x, y), 3. + fcn.Up(), 0.02 * fcn.Up());
++      // Map the ellipse to a circle before comparing angular coverage.
++      const double dx = std::sqrt(15.) / 4. * (x - 1.);
++      const double dy = 2. * (y + 2. + (x - 1.) / 8.);
++      angles.push_back(std::atan2(dy, dx));
++   }
++   std::sort(angles.begin(), angles.end());
++   angles.push_back(angles.front() + 2. * std::acos(-1.));
++   for (unsigned int i = 1; i < angles.size(); ++i)
++      EXPECT_LT(angles[i] - angles[i - 1], 1.2);
++}
++
++TEST(Minuit2, SimplexObjectiveAndCalls)
++{
++   using namespace ROOT::Minuit2;
++   const CountedContourQuadratic fcn;
++   MnUserParameters p;
++   p.Add("x", -1.8, 0.4);
++   p.Add("y", 1.6, 0.4);
++   const auto minimum = MnSimplex(fcn, p)(1000, 1.e-7);
++   ASSERT_TRUE(minimum.IsValid());
++   const auto &state = minimum.UserState();
++   EXPECT_NEAR(minimum.Fval(), 3., 1.e-6);
++   EXPECT_NEAR(minimum.Fval(), CountedContourQuadratic::Evaluate(state.Value(0), state.Value(1)), 1.e-12);
++   EXPECT_EQ(minimum.NFcn(), fcn.calls);
++
++   const auto before = fcn.calls;
++   const auto capped = MnSimplex(fcn, p)(5, 1.e-7);
++   EXPECT_TRUE(capped.HasReachedCallLimit());
++   EXPECT_FALSE(capped.IsValid());
++   EXPECT_EQ(capped.NFcn(), fcn.calls - before);
++
++   p.SetValue(1, -2.);
++   p.Fix(1);
++   const auto oneDimensional = MnSimplex(fcn, p)(1000, 1.e-6);
++   ASSERT_TRUE(oneDimensional.IsValid());
++   const double x = oneDimensional.UserState().Value(0);
++   EXPECT_NEAR(oneDimensional.Fval(), CountedContourQuadratic::Evaluate(x, -2.), 1.e-12);
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
