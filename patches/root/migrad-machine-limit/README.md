@@ -1,5 +1,9 @@
 # MIGRAD and MINOS at the machine limit of the EDM
 
+**Independent replay, 2026-12-31. Hold both original changes.** A retry can report success on a one-dimensional shoulder nearly 50 `Up` above the unique minimum. Restricting the retry to the outer fit avoids changing the inner search, but still accepts this result. The original MINOS rule also accepts incorrect intervals. [Counterexample, controls and Linux replay](outer/README.md) · [Precision experiments and model-level remedies](../profile-precision/README.md)
+
+## Earlier experiment
+
 **State of 2026-12-24.** Developed locally and held back, not submitted. Two commits on ROOT [11a9e1b](https://github.com/root-project/root/tree/11a9e1b9e53/math/minuit2), which has [#24707](https://github.com/root-project/root/pull/24707), [#24773](https://github.com/root-project/root/pull/24773), [#24774](https://github.com/root-project/root/pull/24774), [#24775](https://github.com/root-project/root/pull/24775) and [#24791](https://github.com/root-project/root/pull/24791): [continue.patch](continue.patch) for MIGRAD and, on top of it, [minos.patch](minos.patch) for MINOS. Both came out of the review of #24774.
 
 With a coarse precision, or with large function values at the default precision, MIGRAD cannot bring the EDM below the machine limit, `Eps2 * |FCN|`. That is 6.3e-4 of the function value with a precision of 1e-7 and 6e-8 of it by default.

@@ -21,6 +21,17 @@ def compare(name, a, b, count):
         for key in ["valid", "minos"]:
             counts[key + "_gained"] += y[key] == "1" and x[key] != "1"
             counts[key + "_lost"] += y[key] != "1" and x[key] == "1"
+        if x["valid"] == "1" and y["valid"] == "1":
+            counts["paired_parent"] += 1
+            counts["changed_parent_summary"] += any(
+                x[k] != y[k] for k in ("gap", "nfcn")
+            )
+            if x["minos"] != "1" and y["minos"] == "1":
+                counts["added_on_previous_parent"] += 1
+                counts["added_outside_on_previous_parent"] += float(y["miss"]) > 0.03
+                worst["miss_on_previous_parent"] = max(
+                    worst["miss_on_previous_parent"], float(y["miss"])
+                )
         if y["minos"] == "1":
             counts["misses"] += float(y["miss"]) > 0.03
             counts["wrong_level"] += float(y["conditional"]) > 0.03

@@ -14,6 +14,8 @@ The [guarded experiment](experiments/guarded.patch) first runs the original mini
 
 For a recovered one-dimensional crossing it refits at the predicted endpoint, probes the nuisance curvature along covariance directions and their pairwise sums and differences, checks the profile at two nearby coordinates and releases the parameter to look for a lower minimum. For a recovered contour it refits the nuisance parameters at each proposed vertex. The extra checks are expensive. The approach is local and the covariance checks grow quadratically in the number of nuisance parameters. It is an experiment to test the recovery criterion.
 
+A separate test with **strictly convex objectives** also rules out the current retries. The guarded version passes a nonfinite nuisance coordinate to the model 15 times in a two-bin fit and still fails to find the upper endpoint. The original algorithm never calls this example with a nonfinite input. A second failure affects the failed-point retry in a five-parameter contour. [Two-bin reproducer](convex/two_bin.py) · [Convex models, both architectures](convex/README.md)
+
 ## Single-precision likelihoods
 
 The same 100 seeds per model, with float32 arithmetic and precision `1e-7`. A MINOS interval requires both sides valid. A complete contour has eight distinct vertices plus closure, at 68% for the first two parameters. Each table entry lists Gaussian, exponential decay and Poisson fits, in that order. On macOS one Poisson MIGRAD fails, leaving 200, 300 and 396 possible intervals. On Linux the denominators are 200, 300 and 400. Calls are totals on macOS over valid parent fits, including unsuccessful profiles. The double reference and independent scores are excluded.
