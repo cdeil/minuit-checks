@@ -66,6 +66,9 @@ main:has(#notes:checked) .matrix table {
 .matrix :is(.no, .unchecked) {
   color: var(--muted);
 }
+.compare td {
+  width: 27%;
+}
 .terms {
   display: grid;
   grid-template-columns: max-content 1fr;

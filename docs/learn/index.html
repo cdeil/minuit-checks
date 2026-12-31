@@ -2371,6 +2371,13 @@ return min2 if valid, else min1</pre>
               FUMILI drops it. This is the Gauss–Newton approximation. The dropped term is zero for a model that is
               linear in its parameters and small when the residuals are small.
             </p>
+            <p>
+              <b>iminuit does not offer FUMILI yet.</b> You can use it in ROOT. A prototype for iminuit needs 336 calls of
+              the model in place of 912 for a fit with 20 parameters. With 3 to 5 parameters and HESSE at the end, the gain
+              is small. Before iminuit can offer it, Minuit2 needs a fix: FUMILI does not converge if a parameter ends at
+              its limit.
+              <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">Measurements and open questions ↗</a>
+            </p>
             <h3>When it works and when it does not</h3>
             <p>
               A trial step costs one evaluation of F, and an accepted one a second pass over the data for the gradient

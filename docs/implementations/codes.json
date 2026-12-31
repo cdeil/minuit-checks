@@ -17,8 +17,13 @@
   },
   {
    "id": "fumili",
-   "label": "FUMILI or least squares",
-   "about": "A faster way to fit sums of squares, which uses the derivative of every single term."
+   "label": "FUMILI",
+   "about": "A minimizer for sums over data points, such as least squares and likelihoods. It uses the derivative of the model at every point."
+  },
+  {
+   "id": "leastsq",
+   "label": "Other least-squares method",
+   "about": "A Gauss-Newton or Levenberg-Marquardt method, which also uses the single terms of the sum."
   },
   {
    "id": "scan",
@@ -114,8 +119,13 @@
     },
     "fumili": {
      "v": "yes",
-     "note": "Needs a function that provides its own terms",
+     "note": "Three step methods. Needs a function that provides its own terms",
      "src": "math/minuit2/src/FumiliBuilder.cxx#L30"
+    },
+    "leastsq": {
+     "v": "no",
+     "note": "ROOT fits can use GSLMultiFit, outside of Minuit2",
+     "src": ""
     },
     "scan": {
      "v": "yes",
@@ -199,6 +209,10 @@
     {
      "text": "Least-squares comparison",
      "path": "ports/residuals/README.md"
+    },
+    {
+     "text": "FUMILI measurements",
+     "path": "notes/fumili.md"
     }
    ]
   },
@@ -229,7 +243,12 @@
     },
     "fumili": {
      "v": "no",
-     "note": "Minuit2 has it, iminuit does not expose it",
+     "note": "Compiled with Minuit2 but not offered. A prototype exists",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "no",
+     "note": "Minuit.scipy does not offer least_squares",
      "src": ""
     },
     "scan": {
@@ -314,6 +333,10 @@
     {
      "text": "Benchmarks",
      "path": "notes/benchmarks.md"
+    },
+    {
+     "text": "FUMILI for iminuit",
+     "path": "notes/fumili.md"
     }
    ]
   },
@@ -345,6 +368,11 @@
     "fumili": {
      "v": "no",
      "note": "No least-squares method in these sources",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "no",
+     "note": "",
      "src": ""
     },
     "scan": {
@@ -454,10 +482,14 @@
      "src": "src/minimize/mod.rs#L160"
     },
     "fumili": {
+     "v": "no",
+     "note": "Listed there as a possible later addition",
+     "src": ""
+    },
+    "leastsq": {
      "v": "yes",
-     "note": "Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback",
-     "src": "src/least_squares.rs#L310",
-     "word": "other method"
+     "note": "MnLeastSquares: Levenberg-Marquardt, with MIGRAD as fallback",
+     "src": "src/least_squares.rs#L310"
     },
     "scan": {
      "v": "yes",
@@ -574,6 +606,11 @@
      "src": "src/minuit.jl#L619"
     },
     "fumili": {
+     "v": "no",
+     "note": "Left out until a user asks for it",
+     "src": ""
+    },
+    "leastsq": {
      "v": "no",
      "note": "It has least-squares costs, but fits them with MIGRAD",
      "src": ""
@@ -693,6 +730,11 @@
      "note": "Both ROOT versions of FUMILI",
      "src": "src/pyminuit/minuit2/fumili.py#L283"
     },
+    "leastsq": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
     "scan": {
      "v": "yes",
      "note": "One parameter at a time",
@@ -796,6 +838,11 @@
      "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/CombinedMinimumBuilder.java#L12"
     },
     "fumili": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "leastsq": {
      "v": "no",
      "note": "",
      "src": ""
@@ -907,6 +954,11 @@
      "note": "",
      "src": ""
     },
+    "leastsq": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
     "scan": {
      "v": "yes",
      "note": "One parameter at a time",
@@ -1012,6 +1064,11 @@
     "fumili": {
      "v": "no",
      "note": "Minuit2 has it, the wrapper does not include it",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "no",
+     "note": "",
      "src": ""
     },
     "scan": {
@@ -1121,6 +1178,11 @@
      "note": "iminuit does not have it",
      "src": ""
     },
+    "leastsq": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
     "scan": {
      "v": "via",
      "note": "iminuit",
@@ -1226,6 +1288,11 @@
     "fumili": {
      "v": "no",
      "note": "ROOT has a separate class for it, TFumili",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "no",
+     "note": "",
      "src": ""
     },
     "scan": {
@@ -1366,6 +1433,151 @@
    "language": "C, Fortran",
    "url": "https://c-minuit.sourceforge.net/contents_background.html",
    "what": "C interface to Fortran MINUIT; only its documentation was read."
+  }
+ ],
+ "tables": [
+  {
+   "id": "differences",
+   "title": "iminuit, plain Minuit2 and Minuit2 in ROOT",
+   "about": "The same engine, but not the same defaults and features. \"Up\" is the error definition (errordef).",
+   "link": {
+    "text": "Why, and ideas for both",
+    "path": "notes/iminuit-and-minuit2/README.md"
+   },
+   "columns": [
+    "Topic",
+    "iminuit",
+    "Plain Minuit2 (C++)",
+    "ROOT interface (Minuit2Minimizer)"
+   ],
+   "rows": [
+    [
+     "Tolerance",
+     "0.1",
+     "0.1",
+     "0.01"
+    ],
+    [
+     "EDM goal of MIGRAD",
+     "0.002 · tol · Up, shown as edm_goal",
+     "same, not stored",
+     "same, not stored"
+    ],
+    [
+     "Strategy",
+     "0, 1, 2 (default 1)",
+     "0 to 3 (default 1)",
+     "0 to 3 (default 1)"
+    ],
+    [
+     "Retry of a failed MIGRAD",
+     "up to 4 times, strategy 2, SIMPLEX in between",
+     "no. MnMinimize tries SIMPLEX once",
+     "no. Algorithm Minimize tries SIMPLEX once"
+    ],
+    [
+     "HESSE after MIGRAD",
+     "only if MIGRAD does it",
+     "only if MIGRAD does it",
+     "also on request (SetValidError)"
+    ],
+    [
+     "Calls of the result",
+     "total since the last reset",
+     "calls for this minimum",
+     "calls for this minimum"
+    ],
+    [
+     "MINOS",
+     "uses the strategy",
+     "strategy is an argument",
+     "always strategy 1, tolerance at least 0.01"
+    ],
+    [
+     "MINOS finds a lower minimum",
+     "flag, result unchanged",
+     "flag",
+     "minimizes again, result changes"
+    ],
+    [
+     "Failed MINOS side",
+     "HESSE error and a flag",
+     "same",
+     "same"
+    ],
+    [
+     "Scan",
+     "grid in all parameters",
+     "one parameter after the other",
+     "one parameter after the other"
+    ],
+    [
+     "Contour level",
+     "joint probability, 68 % by default",
+     "Up, which is 39 % for two parameters",
+     "Up"
+    ],
+    [
+     "Contour",
+     "closed, can be interpolated",
+     "open",
+     "open"
+    ],
+    [
+     "Error of a fixed parameter",
+     "step size",
+     "step size",
+     "0"
+    ],
+    [
+     "Covariance with fixed parameters",
+     "full size, zeros",
+     "free parameters only",
+     "full size, zeros"
+    ],
+    [
+     "Covariance status",
+     "five booleans",
+     "−1 to 3, plus booleans",
+     "−1 to 3"
+    ],
+    [
+     "Global correlation",
+     "no",
+     "yes",
+     "yes"
+    ],
+    [
+     "Covariance as start",
+     "only on the same object",
+     "yes",
+     "yes"
+    ],
+    [
+     "Iterations",
+     "not public",
+     "yes",
+     "printed"
+    ],
+    [
+     "Trace callback",
+     "no",
+     "yes, cannot stop the fit",
+     "by print level"
+    ],
+    [
+     "Analytical G2 and Hessian",
+     "yes",
+     "yes",
+     "Hessian"
+    ],
+    [
+     "SciPy minimizers, cost functions",
+     "yes",
+     "no",
+     "other minimizers, RooFit"
+    ]
+   ]
   }
  ]
 }

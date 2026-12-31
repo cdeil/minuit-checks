@@ -92,18 +92,31 @@
 <td class="via" title="iminuit retries by default"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L229">via</a><small>iminuit retries by default</small></td>
 <td class="yes" title="MINIMIZE, as in Fortran"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L2669">yes</a><small>MINIMIZE, as in Fortran</small></td>
 </tr>
-<tr><th>FUMILI or least squares</th>
-<td class="yes" title="Needs a function that provides its own terms"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx#L30">yes</a><small>Needs a function that provides its own terms</small></td>
-<td class="no" title="Minuit2 has it, iminuit does not expose it">–<small>Minuit2 has it, iminuit does not expose it</small></td>
+<tr><th>FUMILI</th>
+<td class="yes" title="Three step methods. Needs a function that provides its own terms"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx#L30">yes</a><small>Three step methods. Needs a function that provides its own terms</small></td>
+<td class="no" title="Compiled with Minuit2 but not offered. A prototype exists">–<small>Compiled with Minuit2 but not offered. A prototype exists</small></td>
 <td class="no" title="No least-squares method in these sources">–<small>No least-squares method in these sources</small></td>
-<td class="yes" title="Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/least_squares.rs#L310">other method</a><small>Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback</small></td>
-<td class="no" title="It has least-squares costs, but fits them with MIGRAD">–<small>It has least-squares costs, but fits them with MIGRAD</small></td>
+<td class="no" title="Listed there as a possible later addition">–<small>Listed there as a possible later addition</small></td>
+<td class="no" title="Left out until a user asks for it">–<small>Left out until a user asks for it</small></td>
 <td class="yes" title="Both ROOT versions of FUMILI"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/fumili.py#L283">yes</a><small>Both ROOT versions of FUMILI</small></td>
 <td class="no">–</td>
 <td class="no">–</td>
 <td class="no" title="Minuit2 has it, the wrapper does not include it">–<small>Minuit2 has it, the wrapper does not include it</small></td>
 <td class="no" title="iminuit does not have it">–<small>iminuit does not have it</small></td>
 <td class="no" title="ROOT has a separate class for it, TFumili">–<small>ROOT has a separate class for it, TFumili</small></td>
+</tr>
+<tr><th>Other least-squares method</th>
+<td class="no" title="ROOT fits can use GSLMultiFit, outside of Minuit2">–<small>ROOT fits can use GSLMultiFit, outside of Minuit2</small></td>
+<td class="no" title="Minuit.scipy does not offer least_squares">–<small>Minuit.scipy does not offer least_squares</small></td>
+<td class="no">–</td>
+<td class="yes" title="MnLeastSquares: Levenberg-Marquardt, with MIGRAD as fallback"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/least_squares.rs#L310">yes</a><small>MnLeastSquares: Levenberg-Marquardt, with MIGRAD as fallback</small></td>
+<td class="no" title="It has least-squares costs, but fits them with MIGRAD">–<small>It has least-squares costs, but fits them with MIGRAD</small></td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no">–</td>
 </tr>
 <tr><th>SCAN</th>
 <td class="yes" title="One parameter at a time"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ScanBuilder.cxx#L42">yes</a><small>One parameter at a time</small></td>
@@ -283,7 +296,8 @@
 <dt>MIGRAD</dt><dd>The main minimizer: it walks downhill with gradients and learns the curvature on the way.</dd>
 <dt>SIMPLEX</dt><dd>A slower minimizer that only compares function values and needs no gradient.</dd>
 <dt>MIGRAD with SIMPLEX fallback</dt><dd>One call that runs MIGRAD and switches to SIMPLEX when MIGRAD fails (MINIMIZE in the original).</dd>
-<dt>FUMILI or least squares</dt><dd>A faster way to fit sums of squares, which uses the derivative of every single term.</dd>
+<dt>FUMILI</dt><dd>A minimizer for sums over data points, such as least squares and likelihoods. It uses the derivative of the model at every point.</dd>
+<dt>Other least-squares method</dt><dd>A Gauss-Newton or Levenberg-Marquardt method, which also uses the single terms of the sum.</dd>
 <dt>SCAN</dt><dd>Evaluates the function on a grid of parameter values and keeps the best point.</dd>
 <dt>HESSE</dt><dd>Computes symmetric parameter errors and correlations from the second derivatives at the minimum.</dd>
 <dt>MINOS</dt><dd>Finds asymmetric errors by following the function away from the minimum while refitting the other parameters.</dd>
@@ -305,6 +319,41 @@
         <b>–</b> not there. Read on 31 December 2026 at the commits named below. Correct a cell in
         <a href="https://github.com/cdeil/minuit-checks/blob/main/docs/implementations/codes.json">codes.json</a>.
       </p>
+      <!-- begin tables -->
+<div class="heading" id="differences">
+  <h2>iminuit, plain Minuit2 and Minuit2 in ROOT</h2>
+  <span>The same engine, but not the same defaults and features. &quot;Up&quot; is the error definition (errordef).</span>
+  <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">Why, and ideas for both ↗</a>
+</div>
+<div class="scroll">
+<table class="wide compare">
+<thead><tr><th>Topic</th><th>iminuit</th><th>Plain Minuit2 (C++)</th><th>ROOT interface (Minuit2Minimizer)</th></tr></thead>
+<tbody>
+<tr><th>Tolerance</th><td>0.1</td><td>0.1</td><td>0.01</td></tr>
+<tr><th>EDM goal of MIGRAD</th><td>0.002 · tol · Up, shown as edm_goal</td><td>same, not stored</td><td>same, not stored</td></tr>
+<tr><th>Strategy</th><td>0, 1, 2 (default 1)</td><td>0 to 3 (default 1)</td><td>0 to 3 (default 1)</td></tr>
+<tr><th>Retry of a failed MIGRAD</th><td>up to 4 times, strategy 2, SIMPLEX in between</td><td>no. MnMinimize tries SIMPLEX once</td><td>no. Algorithm Minimize tries SIMPLEX once</td></tr>
+<tr><th>HESSE after MIGRAD</th><td>only if MIGRAD does it</td><td>only if MIGRAD does it</td><td>also on request (SetValidError)</td></tr>
+<tr><th>Calls of the result</th><td>total since the last reset</td><td>calls for this minimum</td><td>calls for this minimum</td></tr>
+<tr><th>MINOS</th><td>uses the strategy</td><td>strategy is an argument</td><td>always strategy 1, tolerance at least 0.01</td></tr>
+<tr><th>MINOS finds a lower minimum</th><td>flag, result unchanged</td><td>flag</td><td>minimizes again, result changes</td></tr>
+<tr><th>Failed MINOS side</th><td>HESSE error and a flag</td><td>same</td><td>same</td></tr>
+<tr><th>Scan</th><td>grid in all parameters</td><td>one parameter after the other</td><td>one parameter after the other</td></tr>
+<tr><th>Contour level</th><td>joint probability, 68 % by default</td><td>Up, which is 39 % for two parameters</td><td>Up</td></tr>
+<tr><th>Contour</th><td>closed, can be interpolated</td><td>open</td><td>open</td></tr>
+<tr><th>Error of a fixed parameter</th><td>step size</td><td>step size</td><td>0</td></tr>
+<tr><th>Covariance with fixed parameters</th><td>full size, zeros</td><td>free parameters only</td><td>full size, zeros</td></tr>
+<tr><th>Covariance status</th><td>five booleans</td><td>−1 to 3, plus booleans</td><td>−1 to 3</td></tr>
+<tr><th>Global correlation</th><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><th>Covariance as start</th><td>only on the same object</td><td>yes</td><td>yes</td></tr>
+<tr><th>Iterations</th><td>not public</td><td>yes</td><td>printed</td></tr>
+<tr><th>Trace callback</th><td>no</td><td>yes, cannot stop the fit</td><td>by print level</td></tr>
+<tr><th>Analytical G2 and Hessian</th><td>yes</td><td>yes</td><td>Hessian</td></tr>
+<tr><th>SciPy minimizers, cost functions</th><td>yes</td><td>no</td><td>other minimizers, RooFit</td></tr>
+</tbody>
+</table>
+</div>
+<!-- end tables -->
       <div class="heading" id="codes">
         <h2>The codes one by one</h2>
         <span>What it is, what is good about it, and how it was checked here</span>
@@ -315,14 +364,14 @@
   <p class="note">Rewrite · C++ · LGPL-2.1-or-later · read at 5a24534344</p>
   <p>The object-oriented C++ rewrite of MINUIT, part of the ROOT framework and also available as a stand-alone library. Several other packages in this table wrap it or were ported from it. It covers every row of this table. The Fortran commands SEEK, IMPROVE and SAVE have no counterpart here.</p>
   <p><b>Worth learning from.</b> Each step of a fit is an unchangeable object, so MINOS and contours cannot damage the minimum. HESSE, MINOS and contours all take a finished minimum as input, which keeps the parts separate.</p>
-  <p><b>Checked here.</b> It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/report.md">Review of the interface</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Shared fit traces</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a></p>
+  <p><b>Checked here.</b> It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/report.md">Review of the interface</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Shared fit traces</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">FUMILI measurements</a></p>
 </section>
 <section class="code" id="iminuit">
   <h3><a href="https://github.com/scikit-hep/iminuit">iminuit</a></h3>
   <p class="note">Wrapper · Python, C++ · MIT, with Minuit2 under LGPL-2.1-or-later · read at 19c95f37 (develop, after 2.34.0)</p>
   <p>The Python interface to Minuit2. It adds cost functions for common statistical fits, plots and notebook displays. Almost everything a user of Minuit2 needs is there. FUMILI and the iteration history of Minuit2 are not exposed. The global correlations are only reachable through an internal object.</p>
   <p><b>Worth learning from.</b> A failed fit is retried automatically with a higher strategy and SIMPLEX. All settings and results are on one object. It counts function, gradient and second-derivative calls separately.</p>
-  <p><b>Checked here.</b> Used in most of our fit studies. Seven matched fits needed the same number of function calls in iminuit and NativeMinuit.jl. 400 fits in 4 threads of free-threaded Python gave the same results as one after the other, 3.8 times faster. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/cost-fits/README.md">Matched fits with Julia</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/README.md">Collection of fit cases</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/benchmarks.md">Benchmarks</a></p>
+  <p><b>Checked here.</b> Used in most of our fit studies. Seven matched fits needed the same number of function calls in iminuit and NativeMinuit.jl. 400 fits in 4 threads of free-threaded Python gave the same results as one after the other, 3.8 times faster. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/cost-fits/README.md">Matched fits with Julia</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/README.md">Collection of fit cases</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/benchmarks.md">Benchmarks</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">FUMILI for iminuit</a></p>
 </section>
 <section class="code" id="fortran">
   <h3><a href="https://github.com/apc-llc/cernlib">Fortran MINUIT</a></h3>
