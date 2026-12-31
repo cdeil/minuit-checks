@@ -2,7 +2,9 @@
 
 **Start with `seed-edm` in ROOT and `contour-rounding` in iminuit.** Both fix a reproducible problem without changing the optimization strategy. Follow with `minos-float32-test` before the dependency update and `poisson-deviance-fit` for large counts.
 
-Branch links open the patch or its reproduction instructions. All contributions are local. No upstream submission is implied by a branch name.
+Branch links open the patch or its reproduction instructions. No upstream submission is implied by a branch name.
+
+**Status on 31 December, evening.** The first six (`seed-edm`, `fixed-limit-value`, `matrix-move-storage`, `contour-rounding`, `minos-float32-test`, `poisson-deviance-fit`) passed a [second review](patches/review-1231/README.md) and are prepared as pull requests for a last personal check. `poisson-deviance-fit` moved to `8a5ccb24` after the review found a jump for single-precision counts without Numba. `matrix-move-storage` is `df947011df` with the same tree and a corrected title. All other rows are local.
 
 ## ROOT · ready to submit individually
 

@@ -14,7 +14,7 @@ An independent pass over the first three ROOT and the first three iminuit change
 
 ## Standalone Minuit2 tests
 
-All nine ROOT branches of the first group were rebuilt from the branch commits with [check.sh](../root/validation-1231/check.sh). Each new test fails with the headers and library of the reference. With the change, Release and Debug with assertions and AddressSanitizer pass 31 of 31 unit tests (32 of 32 for the matrix change), and the 14 standalone CTests pass. This repeats the [earlier record](../root/validation-1231/tests.tsv).
+All nine ROOT branches of the first group were rebuilt from the branch commits with [check.sh](../root/validation-1231/check.sh) on both machines. Each new test fails with the headers and library of the reference. With the change, Release and Debug with assertions and AddressSanitizer pass 31 of 31 unit tests (32 of 32 for the matrix change), and the 14 standalone CTests pass. On Linux the sanitizer ran without the leak check for these builds. With the leak check, the reference reports 1,424 bytes in 100 allocations and `matrix-move-storage` reports nothing. This repeats the [earlier record](../root/validation-1231/tests.tsv).
 
 ## SIMPLEX memory
 
@@ -24,6 +24,8 @@ All nine ROOT branches of the first group were rebuilt from the branch commits w
 |---|---:|---:|---:|
 | Reference, macOS arm64 | 350.8 MB | 700.5 MB | 1,049.9 MB |
 | With `matrix-move-storage`, macOS arm64 | 1.8 MB | 2.1 MB | 2.7 MB |
+| Reference, Linux x86-64 | 302.1 MB | 603.5 MB | 904.7 MB |
+| With `matrix-move-storage`, Linux x86-64 | 0.9 MB | 1.1 MB | 1.1 MB |
 
 Each replaced vertex loses one vector of 200 doubles. 200,000 × 1,600 bytes is 320 MB.
 
@@ -80,5 +82,5 @@ Python-only branches, tested with the compiled module of the reference on macOS 
 | Branch | New tests on develop | Full suite |
 |---|---|---|
 | `contour-rounding` `82ae89f4` | 1 fails (`RuntimeError`) | 1,043 passed, 4 skipped |
-| `minos-float32-test` `34853982` | passes, as intended | 1,043 passed, 4 skipped |
+| `minos-float32-test` `34853982` | passes, as intended; fails with the build against ROOT master (the interval of the mean is invalid) | 1,043 passed, 4 skipped |
 | `poisson-deviance-fit` `8a5ccb24` | 5 fail | 1,048 passed, 4 skipped; `tests/test_cost.py` without Numba 332 passed |
