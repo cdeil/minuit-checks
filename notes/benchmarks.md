@@ -33,7 +33,7 @@ the four implementations and accurate covariance in all 32 fits. The
 largest fitted-parameter difference was `8.98e-7` of a standard error,
 including the background slope.
 
-See the [reproduction commands, patch and CSVs](patches/iminuit/fit-benchmarks/)
+See the [reproduction commands, patch and CSVs](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/fit-benchmarks)
 for both timing studies, their scope and the solver comparison.
 
 ## RooFit and iminuit
@@ -74,7 +74,7 @@ Median milliseconds per fit, including MIGRAD and HESSE, measured on 2026-12-21.
   distribution. Apple M5 Pro on macOS with Python 3.14.10 and Intel Core
   i5-14600K on Linux with Python 3.14.8.
 
-[Script](checks/roofit.py) · [Quartiles, medians and fit agreement](data/roofit-2026-12-21.csv)
+[Script](../checks/roofit.py) · [Quartiles, medians and fit agreement](../data/roofit-2026-12-21.csv)
 
 Run from this repository, with `IMINUIT` pointing to a checkout of the
 revision above with its Minuit2 submodule initialized.
@@ -111,7 +111,7 @@ Both use ROOT Minuit2 6.42.00. The snapshots include other changes as well.
   The change does not affect `log=True`. All fits passed the benchmark's validity
   and parameter checks. The Numba parallel comparison uses six threads and fast math.
 
-[Timings, interquartile ranges and round counts](data/iminuit-2026-12-20.csv)
+[Timings, interquartile ranges and round counts](../data/iminuit-2026-12-20.csv)
 cover 28 cases on develop and four reference fits on each machine.
 Rows starting with `test_nll[` measure one cost evaluation. The others measure fits.
 The samples are synthetic and seeded. The machines were an Apple M5 Pro on macOS
@@ -121,7 +121,7 @@ pytest-benchmark 5.3.1.
 
 ### Optimizers
 
-The [December 20 optimizer comparison](data/optimizers-2026-12-20.csv) covers
+The [December 20 optimizer comparison](../data/optimizers-2026-12-20.csv) covers
 16 random targets at each of 2, 10 and 100 dimensions on the Mac.
 Methods 0, 1 and 2 are MIGRAD strategies. LN_ denotes NLopt 2.11.0.
 The other rows use SciPy. Calls and errors are separate medians over all
@@ -131,7 +131,7 @@ solver's own success flag. With 100 parameters, strategies 0 and 1 took
 0.0000014. The example is separable, so these numbers do not predict the
 ranking for correlated fits.
 
-Run [the script](checks/minimizers.py) in the same environment
+Run [the script](../checks/minimizers.py) in the same environment
 with `nlopt==2.11.0` installed. Use `OPENBLAS_NUM_THREADS=1`. This run uses
 a different random sequence from the historical table below.
 
@@ -168,7 +168,7 @@ The RooFit figures below are historical and use separately generated samples.
 
 The numbers on iminuit's [benchmark page](https://scikit-hep.org/iminuit/benchmark.html) were measured in 2022 and 2023
 on a laptop from 2018. Here they are repeated on two current machines. All times are medians; the full table is in
-[data/timings.csv](data/timings.csv) (milliseconds).
+[data/timings.csv](../data/timings.csv) (milliseconds).
 
 | | Mac | Linux |
 |---|---|---|
@@ -241,7 +241,7 @@ Starting the threads costs time on every call. With few points that makes a fit 
 Up to about 100,000 points, fewer threads are faster. The page should recommend `NUMBA_NUM_THREADS`.
 
 **New option: free-threaded Python.** 400 independent fits in 4 threads ran 3.8 times faster than one after the other, with exactly the same results
-([checks/threads.py](checks/threads.py), Python 3.14t). With normal Python there is no gain. The page does not mention this yet.
+([checks/threads.py](../checks/threads.py), Python 3.14t). With normal Python there is no gain. The page does not mention this yet.
 
 ### Call overhead
 

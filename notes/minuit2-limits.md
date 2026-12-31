@@ -3,11 +3,11 @@
 The fix for values next to a two-sided limit is [root-project/root#24707](https://github.com/root-project/root/pull/24707).
 Its first run of the full ROOT test suite on 2026-12-18 failed. This page looks at why and at the ways to go on.
 Nothing here is decided, and nothing was posted on the pull request.
-Background: [the moved start value](overview.md#the-moved-start-value-1106-and-1260).
+Background: [the moved start value](../contributions/README.md).
 
 ## Update after testing the fits
 
-Both [smaller bands](patches/root/two-sided/band.md) passed 141/141 Linux RooFit tests. I would now review the outer 1% first. The original narrow prototype preserved the most earlier results. It also left a rounding problem just outside its threshold and more fits claiming success at the wrong point on the small two-parameter grid. The [Intel follow-up](patches/root/two-sided/ci.md) is independent.
+Both [smaller bands](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/band.md) passed 141/141 Linux RooFit tests. I would now review the outer 1% first. The original narrow prototype preserved the most earlier results. It also left a rounding problem just outside its threshold and more fits claiming success at the wrong point on the small two-parameter grid. The [Intel follow-up](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/ci.md) is independent.
 
 ## Initial assessment
 
@@ -34,7 +34,7 @@ Four more failures on one macOS runner are graphics tests and unrelated.
 
 Both RooFit tests depend on the same property: a value that is converted to internal coordinates and back comes out
 unchanged. The Intel macOS failure is separate. The reference uses the double sine and the implementation
-uses the long-double sine. An [x87 experiment](patches/root/two-sided/ci.md#intel--different-sine-overloads)
+uses the long-double sine. An [x87 experiment](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/ci.md#intel--different-sine-overloads)
 reproduces all three differences even with the narrow formula, which uses no cosine for these inputs.
 
 ## Why results change away from the limits
@@ -46,7 +46,7 @@ limit. That is half of all values. The pull request text says that results chang
 ## How often does a value survive the round trip?
 
 Two million random values per range in six ranges, by distance to the nearer limit as a fraction of the range.
-"Narrow" is the prototype described below. Script: [checks/minuit2-limits/rt.cxx](checks/minuit2-limits/rt.cxx).
+"Narrow" is the prototype described below. Script: [checks/minuit2-limits/rt.cxx](../checks/minuit2-limits/rt.cxx).
 
 | Distance to the nearer limit | Old | Submitted | Narrow |
 |---|---|---|---|
@@ -93,14 +93,14 @@ Checked on macOS so far:
 ### Follow-up on Linux and macOS
 
 The [interactive comparison](https://christophdeil.com/minuit-checks/limits/) and
-[compiled replay](checks/minuit2-limits/replay.sh) cover the transform alone.
+[compiled replay](../checks/minuit2-limits/replay.sh) cover the transform alone.
 The standalone Minuit2 build also includes the minimizer changes from
 [the original patch](https://github.com/root-project/root/commit/69784e8243adead44187addc5d2a9c233203d022).
 The narrower version passed all 14 GoogleTest cases and 14 CTests on Apple silicon
 (Apple Clang 21, C++17) and Linux x86-64 (GCC 16.2.1, C++20).
 The extended round-trip test failed against both stock and the original patch on Linux.
 
-On Linux, [rt.cxx](checks/minuit2-limits/rt.cxx) produced matching stock and narrow checksums
+On Linux, [rt.cxx](../checks/minuit2-limits/rt.cxx) produced matching stock and narrow checksums
 for 7,719,419 sampled values outside the band. Within the band, 75.00% of 4,280,581
 samples came back exactly, up from 0.00%. Exact fractions differ by platform.
 The random fit sweep showed a small difference on Linux. For each of four starting
@@ -108,8 +108,8 @@ bands between 10⁻¹⁶ and 10⁻⁸·⁹ of the interval, the number of fits f
 with cost greater than 0.01 above the true minimum stayed at 85 out of 3000.
 Invalid fits went from one to zero, and mean calls from 76.2 to 76.3.
 
-A [Linux RooFit replay](patches/root/two-sided/ci.md) reproduced both failures on the submitted version
-and passed all 141 active cases in both test files with the narrow patch. A [separate test change](patches/root/two-sided/sine-test.patch)
+A [Linux RooFit replay](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/ci.md) reproduced both failures on the submitted version
+and passed all 141 active cases in both test files with the narrow patch. A [separate test change](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/sine-test.patch)
 addresses the large-angle mismatch at the original tolerance. Full ROOT CI and Intel macOS remain unverified.
 
 ### A separate HESSE problem
@@ -124,11 +124,11 @@ of 10¹⁴ the narrow conversion keeps the center near 1.5. HESSE then steps to
 evaluations land to the right of the minimum. The reported error is 0.54737
 and the state is valid.
 
-The [isolated step experiment](checks/minuit2-limits/hesse/) limits both
+The [isolated step experiment](../checks/minuit2-limits/hesse) limits both
 the initial step and its floor. This gives 0.99999 here. In the [extended comparison](https://christophdeil.com/minuit-checks/limits/#steps)
 at 10¹⁴ the result for a correlated pair is 1.02061. Enabling symmetric mixed
 derivatives as well gives 0.99994. A cost rounded to 0.001 gives 0.94868.
-The [50 native runs](docs/limits/stress.tsv) show why a fixed percentage
+The [50 native runs](../docs/limits/stress.tsv) show why a fixed percentage
 needs more testing with noise, both endpoints and custom precision.
 Keep this investigation separate from the conversion patch.
 

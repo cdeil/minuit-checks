@@ -95,7 +95,7 @@ uv run pytest -n auto
 | Build the documentation | `uvx nox -s doc` |
 | Tests with the oldest supported versions | `uvx nox -s mintest` |
 
-nox does not have to be installed, and it is not needed for daily work ([details](ideas.md#is-nox-needed)).
+nox does not have to be installed, and it is not needed for daily work ([details](https://github.com/cdeil/minuit-checks/blob/8275e11/ideas.md#is-nox-needed)).
 
 ## What CI does
 
@@ -110,8 +110,8 @@ nox does not have to be installed, and it is not needed for daily work ([details
 Pull requests from first-time contributors need a click on "Approve and run" before anything starts.
 
 `release.yml` also builds for the browser (Pyodide, for teaching) and for iOS (for iPhone apps written in Python).
-Both were added in September 2026. More on [iOS](ideas.md#why-is-there-an-ios-build), [uv and Python](ideas.md#why-does-testyml-install-both-uv-and-python)
-and [mold](ideas.md#is-mold-still-useful).
+Both were added in September 2026. More on [iOS](https://github.com/cdeil/minuit-checks/blob/8275e11/ideas.md#why-is-there-an-ios-build), [uv and Python](https://github.com/cdeil/minuit-checks/blob/8275e11/ideas.md#why-does-testyml-install-both-uv-and-python)
+and [mold](https://github.com/cdeil/minuit-checks/blob/8275e11/ideas.md#is-mold-still-useful).
 
 ## How a release works
 
@@ -153,7 +153,7 @@ If a wheel fails, nothing is uploaded: fix it on `develop` and push `main` again
   without being published.
 - The `pypi` environment has no required reviewer. Anyone who can push to `main` can publish.
 
-**Could be better** (details in [ideas.md](ideas.md#release-and-ci))
+**Could be better** (details in [ideas.md](https://github.com/cdeil/minuit-checks/blob/8275e11/ideas.md#release-and-ci))
 
 - A real button: start a workflow by hand on `develop` that checks the version and moves `main` itself.
 - The contributor guide links to `doc/README.md`, which does not exist. It means `doc/release.md`.

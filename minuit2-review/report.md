@@ -1,8 +1,8 @@
 # Minuit2 and iminuit: review of the API and of state handling
 
-Review of 2026-12-22. Six fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and three for ROOT ([#24784](https://github.com/root-project/root/pull/24784), [#24789](https://github.com/root-project/root/pull/24789) and [#24791](https://github.com/root-project/root/pull/24791)). Three additions to the Minuit2 interface are developed and held back, see section 10. The current state of all pull requests is in the [overview](../overview.md).
+Review of 2026-12-22. Six fixes came out of it so far: three for iminuit ([#1348](https://github.com/scikit-hep/iminuit/pull/1348), [#1349](https://github.com/scikit-hep/iminuit/pull/1349), [#1350](https://github.com/scikit-hep/iminuit/pull/1350)) and three for ROOT ([#24784](https://github.com/root-project/root/pull/24784), [#24789](https://github.com/root-project/root/pull/24789) and [#24791](https://github.com/root-project/root/pull/24791)). Three additions to the Minuit2 interface are developed and held back, see section 10. The current state of all pull requests is in the [overview](../contributions/README.md).
 
-**What was reviewed.** Minuit2 in ROOT `master` at `3ed7ebb667a` (2026-12-21, includes our five merged pull requests), iminuit `develop` at `9a236302`, the notes and patches in minuit-checks, and for comparison FORTRAN MINUIT 96.03, minuit2-rs, ganesh, basin, argmin, Ceres, NLopt, GSL, SciPy, lmfit, Optim.jl and RooFit's result class. Six research agents each wrote detailed notes with file and line references; they are in [`notes/`](notes/), and their test programs in [`probes/`](probes/).
+**What was reviewed.** Minuit2 in ROOT `master` at `3ed7ebb667a` (2026-12-21, includes our five merged pull requests), iminuit `develop` at `9a236302`, the notes and patches in minuit-checks, and for comparison FORTRAN MINUIT 96.03, minuit2-rs, ganesh, basin, argmin, Ceres, NLopt, GSL, SciPy, lmfit, Optim.jl and RooFit's result class. Six research agents each wrote detailed notes with file and line references; they are in [`notes/`](notes/), and their test programs in [`probes/`](https://github.com/cdeil/minuit-checks/tree/8275e11/minuit2-review/probes).
 
 **How sure each statement is.** "Run" means a small program reproduced it against that ROOT version, built standalone, or against iminuit. "Re-run" means I executed the program again myself in a second pass and saw the same result; that now covers every item in section 4 except where the table says otherwise. "Read" means it follows from the code and was not executed. Line counts for savings are estimates. Section 10 describes the second pass.
 
@@ -124,7 +124,7 @@ Sizes: S is under about 30 source lines plus a test, M up to about 150. "Removes
 
 ### 5.1 Small fixes, no API change
 
-Each has a reproducer in [`probes/`](probes/).
+Each has a reproducer in [`probes/`](https://github.com/cdeil/minuit-checks/tree/8275e11/minuit2-review/probes).
 
 | # | Fix | Finding | Size | Note |
 |---|---|---|---|---|
@@ -317,7 +317,7 @@ Not run again: M13 (the sanitizer build of that probe was not kept; I re-read th
 - **Limit of the fix:** `MnHesse` does not know the EDM goal, so a minimum that was above the maximum EDM stays invalid even if the EDM after HESSE is within the goal. Storing the goal in the minimum (proposal S1) would decide that case. MIGRAD is not affected; it decides the status itself.
 - It merges cleanly with the eight pull requests that were open.
 
-**Three additions are developed and held back.** They are local branches on ROOT `master`, with tests, and are not submitted, to leave the ROOT maintainers room and to wait for feedback in [iminuit #1351](https://github.com/scikit-hep/iminuit/issues/1351). The patches and what their tests show are in [patches/root/interface](../patches/root/interface/).
+**Three additions are developed and held back.** They are local branches on ROOT `master`, with tests, and are not submitted, to leave the ROOT maintainers room and to wait for feedback in [iminuit #1351](https://github.com/scikit-hep/iminuit/issues/1351). The patches and what their tests show are in [patches/root/interface](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/interface).
 
 | Branch | Adds | Lines, with test |
 |---|---|---:|

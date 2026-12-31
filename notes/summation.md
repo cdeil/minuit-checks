@@ -3,7 +3,7 @@
 Background: [#1175](https://github.com/scikit-hep/iminuit/pull/1175) removes the sort before the sum in `UnbinnedNLL`.
 The open question in its review is whether a more precise sum is worth its cost. Measured on 2026-12-18 with
 NumPy 2.5.5, numba 0.68.1 and Python 3.14 on the two machines of the [benchmarks](benchmarks.md).
-Scripts: [checks/summation/](checks/summation).
+Scripts: [checks/summation/](../checks/summation).
 
 ## In short
 
@@ -68,7 +68,7 @@ values are subtracted term by term, the total near the minimum is of order one a
 After [#1175](https://github.com/scikit-hep/iminuit/pull/1175) four functions still have a numba version:
 `chi2`, `poisson_chi2`, `multinomial_chi2` and the soft L1 loss of `LeastSquares`.
 Measured with iminuit `develop` on the Mac and 2.33.0 on Linux, numba 0.68.1.
-Scripts: [jit_sizes.py](checks/summation/jit_sizes.py), [jit_fit.py](checks/summation/jit_fit.py).
+Scripts: [jit_sizes.py](../checks/summation/jit_sizes.py), [jit_fit.py](../checks/summation/jit_fit.py).
 
 ### One call
 
