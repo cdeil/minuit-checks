@@ -1,0 +1,205 @@
+.intro,
+.interpretation p {
+  max-width: 90ch;
+  margin: 10px 0 16px;
+}
+.lab {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.options,
+.offsets,
+.legend,
+.picks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.options {
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.offsets span {
+  margin-right: 6px;
+  font-weight: 650;
+}
+.legend {
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.left {
+  color: var(--green);
+}
+.right {
+  color: var(--orange);
+}
+.legend span::before {
+  content: '';
+  display: inline-block;
+  width: 19px;
+  margin-right: 7px;
+  border-bottom: 3px solid;
+  vertical-align: middle;
+}
+.legend .right::before {
+  border-bottom-style: dashed;
+}
+.plots,
+.probe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 16px 18px 0;
+}
+figcaption {
+  font-size: 16px;
+  font-weight: 660;
+  text-align: center;
+}
+.plots svg {
+  width: 100%;
+  overflow: visible;
+}
+.plots svg text {
+  font-size: 13px;
+  stroke: none;
+}
+.plots .rule {
+  stroke: #dbe4df;
+  stroke-width: 1;
+}
+.plots .pointer {
+  stroke: #637c73;
+  stroke-dasharray: 3 3;
+  stroke-width: 1.5;
+}
+.plots .curve {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.plots .dash {
+  stroke-dasharray: 6 4;
+}
+.plots .mark {
+  stroke: white;
+  stroke-width: 1.5;
+}
+.units {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 7px 18px 14px;
+}
+.probe {
+  border-top: 1px solid var(--line);
+  padding-bottom: 16px;
+  align-items: center;
+  gap: 4%;
+}
+.probe label {
+  font-weight: 620;
+}
+.probe output {
+  font: 14px var(--mono);
+}
+#x {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+  margin: 12px 0;
+}
+td,
+th {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+td,
+th:not(:first-child) {
+  text-align: right;
+}
+#outcome {
+  padding: 12px 18px;
+  background: var(--tint);
+  font-weight: 550;
+}
+.interpretation {
+  max-width: 850px;
+  margin-top: 25px;
+}
+.interpretation table {
+  background: white;
+}
+@media (max-width: 760px) {
+  .plots,
+  .probe {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .plots svg text {
+    font-size: 16px;
+  }
+  .interpretation th,
+  .interpretation td {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .interpretation th {
+    white-space: normal;
+  }
+  .interpretation th span {
+    display: none;
+  }
+  .options,
+  .plots,
+  .probe {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .legend,
+  .offsets,
+  .picks {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .picks button,
+  .offsets button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .units {
+    margin: 10px 12px;
+  }
+  .probe td,
+  .probe th {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  .probe th {
+    white-space: normal;
+  }
+}
+@media (max-width: 420px) {
+  .plots svg text {
+    font-size: 18px;
+  }
+  .legend {
+    display: grid;
+    gap: 2px;
+  }
+  .picks,
+  .offsets {
+    gap: 5px;
+  }
+  .picks button,
+  .offsets button {
+    padding: 5px;
+  }
+  #outcome {
+    padding: 10px 12px;
+  }
+}

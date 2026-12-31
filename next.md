@@ -6,6 +6,8 @@ The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below a
 
 **Keep the precision through a fit. The conditional minimizations still need a fix.** The problem affects the ROOT development version after [#24774](https://github.com/root-project/root/pull/24774). The bundled Minuit2 in iminuit 2.34.0 predates it.
 
+The [one-parameter rounding example](patches/root/profile-precision/quantized/README.md) shows a limit of the accuracy target. Two strongly convex functions return identical float32 values everywhere. Any common estimate of their upper errors misses at least one by 3.85%. [Explore the two curves](https://christophdeil.com/minuit-checks/fit-cases/rounding.html).
+
 With single-precision costs and `precision = 1e-7`, [three likelihoods](patches/root/profile-precision/README.md) give the following numbers of complete intervals. There are 2,000 data sets per model and at most 18,000 intervals before failures of the initial fit.
 
 | Method | macOS arm64 | Linux x86-64 |

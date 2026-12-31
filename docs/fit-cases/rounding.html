@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rounding and MINOS · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="rounding.css" />
+    <script type="module" src="rounding.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../transforms/">Limits</a><a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a><a href="../history/">History</a>
+          <a href="../checks/" aria-current="location">Checks</a><a href="../issues/">Issues</a
+          ><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Can MINOS see the difference?</h1>
+        <span>One parameter · float32</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/profile-precision/quantized"
+          >Proof and reproduction ↗</a
+        >
+      </div>
+      <p class="intro">
+        These two costs have unique minima on opposite sides of zero. With an offset of 8192.5, they return
+        <strong>the same float32 value at every x</strong>. Reduce the offset before rounding and watch the two minima
+        appear.
+      </p>
+      <noscript
+        ><p>JavaScript draws the two curves. The recorded fits and analytical comparison are below.</p></noscript
+      >
+      <section class="lab" hidden id="lab" aria-label="Compare function values">
+        <div class="options">
+          <div role="group" aria-label="Offset added before rounding" class="offsets">
+            <span>Offset</span>
+            <button data-offset="8192.5" aria-pressed="true">8192.5</button>
+            <button data-offset="64.5" aria-pressed="false">64.5</button>
+            <button data-offset="0" aria-pressed="false">Zero</button>
+          </div>
+          <div class="legend">
+            <span class="left">Minimum on the left</span><span class="right">Minimum on the right</span>
+          </div>
+        </div>
+        <div class="plots">
+          <figure>
+            <figcaption>Before rounding</figcaption>
+            <svg
+              id="exact"
+              viewBox="0 0 504 224"
+              role="img"
+              aria-label="The two smooth convex costs reach their minima at minus and plus 0.021107."
+            ></svg>
+          </figure>
+          <figure>
+            <figcaption>What the solver sees</figcaption>
+            <svg id="seen" viewBox="0 0 504 224" role="img" aria-labelledby="outcome"></svg>
+          </figure>
+        </div>
+        <p class="units">
+          Both charts show one million times the cost above the offset. The vertical scales can differ. The dots trace
+          the values at x.
+        </p>
+        <div class="probe">
+          <div>
+            <label for="x">Probe at x = <output id="position" for="x">−0.021107</output></label>
+            <input id="x" type="range" min="-22500" max="22500" value="-21107" step="1" />
+            <div class="picks">
+              <button data-pick="1">Left minimum</button><button data-pick="0">Zero</button
+              ><button data-pick="-1">Right minimum</button>
+            </div>
+          </div>
+          <table aria-label="Values at selected x in millionths">
+            <thead>
+              <tr>
+                <th>Curve</th>
+                <th>Before rounding</th>
+                <th>After rounding</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="left" scope="row">Left</th>
+                <td id="before-left"></td>
+                <td id="after-left"></td>
+              </tr>
+              <tr>
+                <th class="right" scope="row">Right</th>
+                <td id="before-right"></td>
+                <td id="after-right"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="outcome" role="status"></p>
+      </section>
+      <section class="interpretation">
+        <h2>Nearly right endpoints, wrong errors</h2>
+        <p>
+          The reference interval spans −0.548131 to +0.548131 for either cost when the requested rise is 0.30. MINOS
+          reports how far each end lies from the fitted center. Moving that center by 0.0211 changes the two reported
+          errors in opposite directions.
+        </p>
+        <div class="scroll">
+          <table aria-label="Reference results and recorded fit at the original offset">
+            <thead>
+              <tr>
+                <th>Cost</th>
+                <th>Center</th>
+                <th>Lower error</th>
+                <th>Upper error</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="left">Left<span> minimum</span></th>
+                <td>−0.021107</td>
+                <td>−0.527024</td>
+                <td>+0.569238</td>
+              </tr>
+              <tr>
+                <th scope="row" class="right">Right<span> minimum</span></th>
+                <td>+0.021107</td>
+                <td>−0.569238</td>
+                <td>+0.527024</td>
+              </tr>
+              <tr>
+                <th scope="row">MINOS<span> on either rounded cost</span></th>
+                <td>≈ 0</td>
+                <td>−0.547901</td>
+                <td>+0.547901</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>The closest possible common answer still misses by at least 3.85% on one of the costs.</strong> The
+          two ranges of acceptable upper errors at 3% do not overlap. More function calls alone cannot distinguish the
+          costs at the original offset.
+        </p>
+        <p>
+          The last row records ROOT Minuit2 at
+          <a href="https://github.com/root-project/root/tree/5a24534344/math/minuit2">5a24534344</a> and iminuit 2.34.0
+          on macOS and Linux, using precision 10⁻⁷ and offset 8192.5. Both returned valid errors in 13 calls. The plots
+          use JavaScript formulas and round once with <code>Math.fround</code>. The controls change the illustration
+          only.
+        </p>
+        <p>
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/profile-precision/quantized/witness.py"
+            >Run the Python example ↗</a
+          >
+          ·
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/profile-precision/stable"
+            >Better arithmetic for three likelihoods ↗</a
+          >
+          · <a href="./">Compare fit recovery</a>
+        </p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/">Verification and benchmarks</a>
+    </footer>
+  </body>
+</html>
