@@ -18,6 +18,8 @@ On Linux, the baseline has a leak in move assignment of the matrix types. To sep
 
 Copy a patch against that revision to `patches/topic.patch` in the scratch directory and run `bash "$scripts/check.sh" topic`. Use a short name containing lower-case letters, digits or hyphens. The scratch copy is restored from the reference, so each patch should include its dependencies. The script runs the new test file against the original headers and library first. Review `logs/topic/link-before` and `logs/topic/before` for the expected missing API or failing assertion. A compilation failure for any other reason is inconclusive. The Release and Debug builds use the new source and tests. The default parallelism is four and can be changed with `JOBS`.
 
+When comparing a change that deliberately moves the initial fit, use `profile_levels.py --all --allow-parent-change`. The default rejects a changed initial result. The opt-in mode counts those cases and checks the new, lost and revised endpoints at the corresponding centers. For changed complete contours it counts both individual level failures and the number of contours with eight distinct vertices all within 3% of the requested rise. A contour can fail more than once. These checks cover sampled vertices and leave interpolation between vertices untested.
+
 ## Exact source for each experiment
 
 [The catalog](catalog.tsv) names the cumulative patch for each build. It includes superseded and unsuccessful experiments. A row identifies the input by its SHA-256 digest and by the Git tree obtained by applying it to the complete reference revision. A row is evidence of source identity only. Several experiments deliberately change which fits count as valid.

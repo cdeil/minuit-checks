@@ -111,7 +111,7 @@ def instrument(rows):
     )
 
 
-def compare(x, y, i, counts, worst):
+def compare(x, y, i, counts, worst, *, allow_parent_change=False):
     params, left = x.split(b"#", 1)
     right_params, right = y.split(b"#", 1)
     if params != right_params:
@@ -125,7 +125,9 @@ def compare(x, y, i, counts, worst):
         counts["no paired minimum"] += 1
         return
     if before["MIGRAD"] != after["MIGRAD"]:
-        raise ValueError(f"Different parent on {i}")
+        if not allow_parent_change:
+            raise ValueError(f"Different parent on {i}")
+        counts["changed paired minimum"] += 1
     counts["changed record with paired minimum"] += 1
     old = precise.minos(before)
     new = precise.minos(after)
@@ -161,7 +163,8 @@ def compare(x, y, i, counts, worst):
 
     def check_contour(record, prefix):
         points = np.array([float.fromhex(t.decode()) for t in record]).reshape(8, 2)
-        if len(set(map(tuple, points))) != 8:
+        good = len(set(map(tuple, points))) == 8
+        if not good:
             counts[prefix + "duplicate vertex"] += 1
         label = prefix + "vertex"
         for p in points:
@@ -169,8 +172,11 @@ def compare(x, y, i, counts, worst):
             counts[label if prefix else "new vertex"] += 1
             worst[label] = max(worst[label], abs(value - 1))
             if abs(value - 1) > 0.03:
+                good = False
                 counts[prefix + "missed level"] += 1
                 print(label, i, p, value)
+        outcome = "eight distinct vertices within 3%" if good else "failed contour check"
+        counts[(prefix or "new ") + outcome] += 1
 
     first, second = [r["CONTOUR"].split()[4:] for r in (before, after)]
     if len(first) == 16 and len(second) != 16:
@@ -191,6 +197,11 @@ def main():
     parser.add_argument("--fits", type=int, default=12000)
     parser.add_argument(
         "--all", action="store_true", help="Replay every case without rounded tables"
+    )
+    parser.add_argument(
+        "--allow-parent-change",
+        action="store_true",
+        help="Also compare the profile levels when both minima are valid but different",
     )
     args = parser.parse_args()
     if args.fits <= 0:
@@ -224,7 +235,14 @@ def main():
             with tables[0].open("rb") as a, tables[1].open("rb") as b:
                 for i, x, y in zip(rows, a, b, strict=True):
                     if i in selected and x != y:
-                        compare(x, y, i, counts, worst)
+                        compare(
+                            x,
+                            y,
+                            i,
+                            counts,
+                            worst,
+                            allow_parent_change=args.allow_parent_change,
+                        )
         print(dict(counts), dict(worst))
 
 

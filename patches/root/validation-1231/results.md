@@ -4,6 +4,8 @@
 
 The catalog contains 86 cumulative diffs from [ROOT 5a24534344](https://github.com/root-project/root/tree/5a24534344ecfc010308504c07caa97495aa58d6). It includes alternatives, superseded designs and deliberately unsuccessful experiments. Applying a single row to the reference reconstructs the complete source tree for that experiment. The [tree check](catalog.py) verifies the patch digest and resulting Git tree.
 
+The full ROOT comparison covers all 86 catalog entries on macOS and 85 on Linux. No compared test changed its outcome. The one missing Linux result is the superseded `migrad-only` test, which did not compile. Its replacement `outer-machine-limit` is included.
+
 ## Reading the tests
 
 Each [test row](tests.tsv) identifies a platform and a source variant. A dash means no result in that column. The base row is the unmodified reference. The reference result describes running the proposed Minuit2 unit tests against the reference headers and library.

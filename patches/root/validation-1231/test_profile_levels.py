@@ -34,6 +34,16 @@ class Profiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nonnegative"):
             profile(2, [1, 2], [-0.5, 0], [0.0])
 
+    def test_changed_parent(self):
+        before = b"0 1 0 0 1 0 0#" + ROW.encode()
+        after = before.replace(b"MIGRAD 5", b"MIGRAD 6")
+        counts, worst = Counter(), Counter()
+        with self.assertRaisesRegex(ValueError, "Different parent"):
+            compare(before, after, 0, counts, worst)
+        compare(before, after, 0, counts, worst, allow_parent_change=True)
+        self.assertEqual(counts["changed paired minimum"], 1)
+        self.assertEqual(counts["changed valid side"], 0)
+
     def test_instrument(self):
         self.assertIn("active = {1,4,8}", instrument([4, 1, 8]))
         self.assertNotIn("binary_search", instrument(None))
@@ -92,6 +102,10 @@ class Profiles(unittest.TestCase):
             "lost contour",
             "changed complete contour",
             "revised missed level",
+            "new eight distinct vertices within 3%",
+            "lost eight distinct vertices within 3%",
+            "old eight distinct vertices within 3%",
+            "revised failed contour check",
         ]:
             self.assertEqual(counts[key], 1)
         for key in ["vertex", "lost vertex", "old vertex"]:
