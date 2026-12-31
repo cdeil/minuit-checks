@@ -7,3 +7,7 @@ The [general retry](axis-retry-all.patch) also needs tests for nuisance paramete
 The [limit probe](probe.cxx) tests a crossing near a bound. For `x² + x⁴/8`, the unit crossing is about 0.948145, just inside an upper limit of 0.95. The [near-limit](minos-near-limit.patch) and [first-limit](minos-first-limit.patch) alternatives need a dedicated bounded grid.
 
 Each patch is a separate experiment on ROOT `5a24534344`. Use the [standalone runner](../../root/validation-1231/README.md), copying each desired patch to the scratch `patches` directory. For the independent sweep, copy the `axis` sources and scripts into scratch before executing `run.sh` there. Pass the absolute standalone build directory as the first argument.
+
+## Integrated test results
+
+In ROOT with RooFit on Linux x86-64 with implicit multithreading, the four variants compared here matched the reference outcomes (737/738, HistFactory failing). On macOS arm64, `minos-first-limit` and `axis-retry-two` matched the reference (720/721). In the `minos-near-limit` and `axis-retry-all` runs the thread test `testRWLock` stalled and was stopped. Both runs had 719/721 passes. The extra failure remains unexplained. These results belong only to the experiments on this page. None is recommended for submission.
