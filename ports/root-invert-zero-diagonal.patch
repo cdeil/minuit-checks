@@ -1,0 +1,47 @@
+diff --git a/math/minuit2/src/MnMatrix.cxx b/math/minuit2/src/MnMatrix.cxx
+index f3a9512001..92f25fb05b 100644
+--- a/math/minuit2/src/MnMatrix.cxx
++++ b/math/minuit2/src/MnMatrix.cxx
+@@ -31,7 +31,7 @@ int mnvert(ROOT::Minuit2::LASymMatrix &a)
+
+    for (unsigned int i = 0; i < nrow; i++) {
+       double si = a(i, i);
+-      if (si < 0.)
++      if (si <= 0.)
+          return 1;
+       s(i) = 1. / std::sqrt(si);
+    }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..3987d15647 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -6,6 +6,7 @@
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
+ #include <Minuit2/MnHesse.h>
++#include <Minuit2/MnGlobalCorrelationCoeff.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
+@@ -1537,6 +1538,21 @@ TEST(Minuit2, InitialCovarianceWithFixedParameter)
+    EXPECT_NEAR(state.IntCovariance()(0, 0), 0.5, 1.e-12);
+ }
+
++TEST(Minuit2, InvertSymMatrixWithZeroDiagonal)
++{
++   using namespace ROOT::Minuit2;
++
++   for (const unsigned zero : {0U, 1U}) {
++      MnAlgebraicSymMatrix a(2);
++      a(0, 0) = a(1, 1) = 1.;
++      a(0, 1) = 0.;
++      a(zero, zero) = 0.;
++      const MnGlobalCorrelationCoeff cc(a);
++      EXPECT_FALSE(cc.IsValid());
++      EXPECT_NE(Invert(a), 0);
++   }
++}
++
+ TEST(Minuit2, InvertSymMatrix)
+ {
+    using namespace ROOT::Minuit2;

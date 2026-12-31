@@ -1,0 +1,92 @@
+diff --git a/doc/reference.rst b/doc/reference.rst
+index 911a0390..71f379b2 100644
+--- a/doc/reference.rst
++++ b/doc/reference.rst
+@@ -22,6 +22,7 @@ These methods and properties you will probably use a lot:
+     Minuit.fixed
+     Minuit.limits
+     Minuit.covariance
++    Minuit.global_correlation
+     Minuit.valid
+     Minuit.accurate
+     Minuit.fval
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 644c1b3d..e51fac3b 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -426,6 +426,26 @@ class Minuit:
+         """
+         return self._covariance
+
++    @property
++    def global_correlation(self) -> dict[str, float] | None:
++        """
++        Return the global correlation coefficient for each free parameter.
++
++        The coefficient is the largest correlation with a linear combination of all
++        other free parameters, between zero and one. It comes from the fit covariance;
++        check :attr:`fmin` to assess the quality of that covariance.
++
++        The result is `None` if the fit is invalid, the state has changed since the
++        fit, or Minuit2 cannot compute the coefficients.
++        """
++        if not self.valid or self._fmin_does_not_exist_or_last_state_was_modified():
++            return None
++        coefficients = self._last_state.globalcc
++        if coefficients is None or any(not 0 <= c <= 1 for c in coefficients):
++            return None
++        names = (p.name for p in self._last_state if not p.is_fixed and not p.is_const)
++        return {name: float(c) for name, c in zip(names, coefficients, strict=True)}
++
+     @property
+     def npar(self) -> int:
+         """Get number of parameters."""
+diff --git a/tests/test_minuit.py b/tests/test_minuit.py
+index e7dbec3c..3f0580a5 100644
+--- a/tests/test_minuit.py
++++ b/tests/test_minuit.py
+@@ -384,6 +384,44 @@ def test_covariance():
+     assert c["x", "x"] == approx(1.0)
+
+
++def test_global_correlation():
++    inverse = np.linalg.inv([[1, 0.6, 0.6], [0.6, 1, 0], [0.6, 0, 1]])
++
++    def objective(a, b, c, d):
++        x = np.array([a, c, d])
++        return x @ inverse @ x + (b - 2) ** 2
++
++    m = Minuit(objective, 1, 2, 1, 1)
++    assert m.global_correlation is None
++    m.fixed["b"] = True
++    m.simplex()
++    assert m.global_correlation is None
++    m.strategy = 0
++    m.migrad()
++    assert not m.accurate
++    assert m.global_correlation == pytest.approx(
++        {"a": np.sqrt(0.72), "c": 0.75, "d": 0.75}, abs=1e-4
++    )
++    m.hesse()
++    assert m.accurate
++    expected = m.global_correlation
++    assert expected == pytest.approx(
++        {"a": np.sqrt(0.72), "c": 0.75, "d": 0.75}, abs=1e-4
++    )
++    m.errordef = 3
++    assert m.global_correlation == pytest.approx(expected)
++    m.fixed["b"] = False
++    assert m.global_correlation is None
++    m.migrad().hesse()
++    assert m.global_correlation == pytest.approx({**expected, "b": 0}, abs=1e-7)
++
++
++def test_global_correlation_with_covariance_forced_positive_definite():
++    m = Minuit(lambda x, y: (x - y) ** 2, 1, 2).migrad()
++    assert m.fmin.has_made_posdef_covar
++    assert m.global_correlation == pytest.approx({"x": 0.99800399, "y": 0.99800399})
++
++
+ @pytest.mark.parametrize("fixed", (None, "x", "y", "z"))
+ def test_covariance_correlated_with_fixed(fixed):
+     hess = np.array([[4.0, 1.0, 0.5], [1.0, 3.0, -1.0], [0.5, -1.0, 2.0]])

@@ -1,0 +1,151 @@
+diff --git a/src/fcn.cpp b/src/fcn.cpp
+index cef59139..2b5c9217 100644
+--- a/src/fcn.cpp
++++ b/src/fcn.cpp
+@@ -153,6 +153,8 @@ std::string result_has_wrong_size_message(const std::vector<double>& x, unsigned
+ } // namespace
+
+ double FCN::check_value(double r, const std::vector<double>& x) const {
++  if (std::isfinite(r)) return r;
++  ++nfcn_nonfinite_;
+   if (std::isnan(r)) {
+     if (throw_nan_)
+       throw std::runtime_error(result_contains_nan_message(x));
+@@ -200,6 +202,7 @@ void bind_fcn(py::module_& m) {
+       .def("gradient", &FCN::Gradient)
+       .def("_ndata", &FCN::ndata)
+       .def_readwrite("_nfcn", &FCN::nfcn_)
++      .def_readwrite("_nfcn_nonfinite", &FCN::nfcn_nonfinite_)
+       .def_readwrite("_ngrad", &FCN::ngrad_)
+       .def_readwrite("_ng2", &FCN::ng2_)
+       .def_readwrite("_nhessian", &FCN::nhessian_)
+@@ -218,10 +221,12 @@ void bind_fcn(py::module_& m) {
+           [](const FCN& self) {
+             return py::make_tuple(self.fcn_, self.grad_, self.g2_, self.hessian_,
+                                   self.array_call_, self.errordef_, self.throw_nan_,
+-                                  self.nfcn_, self.ngrad_, self.ng2_, self.nhessian_);
++                                  self.nfcn_, self.ngrad_, self.ng2_, self.nhessian_,
++                                  self.nfcn_nonfinite_);
+           },
+           [](py::tuple tp) {
+-            if (tp.size() != 11) throw std::runtime_error("FCN invalid state");
++            if (tp.size() != 11 && tp.size() != 12)
++              throw std::runtime_error("FCN invalid state");
+             FCN fcn{
+                 tp[0], tp[1], tp[2], tp[3], tp[4].cast<bool>(), tp[5].cast<double>()};
+             fcn.throw_nan_ = tp[6].cast<bool>();
+@@ -229,6 +234,7 @@ void bind_fcn(py::module_& m) {
+             fcn.ngrad_ = tp[8].cast<unsigned>();
+             fcn.ng2_ = tp[9].cast<unsigned>();
+             fcn.nhessian_ = tp[10].cast<unsigned>();
++            if (tp.size() == 12) fcn.nfcn_nonfinite_ = tp[11].cast<unsigned>();
+             return fcn;
+           }))
+
+diff --git a/src/fcn.hpp b/src/fcn.hpp
+index c7764ed2..e53f69b7 100644
+--- a/src/fcn.hpp
++++ b/src/fcn.hpp
+@@ -45,6 +45,7 @@ struct FCN : ROOT::Minuit2::FCNBase {
+   cfcn_t cfcn_ = nullptr;
+   bool throw_nan_ = false;
+   mutable unsigned nfcn_ = 0, ngrad_ = 0, ng2_ = 0, nhessian_ = 0;
++  mutable unsigned nfcn_nonfinite_ = 0;
+ };
+
+ #endif
+diff --git a/src/iminuit/_core.pyi b/src/iminuit/_core.pyi
+index dd368e2d..c3375397 100644
+--- a/src/iminuit/_core.pyi
++++ b/src/iminuit/_core.pyi
+@@ -147,6 +147,7 @@ class FCN(FCNBase):
+         int,
+         int,
+         int,
++        int,
+     ]: ...
+     def __init__(
+         self,
+@@ -184,6 +185,12 @@ class FCN(FCNBase):
+     @_nfcn.setter
+     def _nfcn(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None: ...
+     @property
++    def _nfcn_nonfinite(self) -> int: ...
++    @_nfcn_nonfinite.setter
++    def _nfcn_nonfinite(
++        self, arg0: typing.SupportsInt | typing.SupportsIndex
++    ) -> None: ...
++    @property
+     def _ng2(self) -> int: ...
+     @_ng2.setter
+     def _ng2(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None: ...
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 644c1b3d..719ac3c7 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -525,6 +525,11 @@ class Minuit:
+         """Get total number of function calls."""
+         return self._fcn._nfcn
+
++    @property
++    def nfcn_nonfinite(self) -> int:
++        """Get the number of function calls that returned NaN or infinity."""
++        return self._fcn._nfcn_nonfinite
++
+     @property
+     def ngrad(self) -> int:
+         """Get total number of gradient calls."""
+@@ -791,6 +796,7 @@ class Minuit:
+         self._last_state = self._init_state
+         self._fmin = None
+         self._fcn._nfcn = 0
++        self._fcn._nfcn_nonfinite = 0
+         self._fcn._ngrad = 0
+         self._fcn._ng2 = 0
+         self._fcn._nhessian = 0
+diff --git a/tests/test_minuit.py b/tests/test_minuit.py
+index e7dbec3c..731a855b 100644
+--- a/tests/test_minuit.py
++++ b/tests/test_minuit.py
+@@ -1728,6 +1728,41 @@ def test_non_invertible():
+     assert m.covariance is None
+
+
++def nonfinite_objective(x):
++    if x == 0:
++        return np.nan
++    if x == 1:
++        return np.inf
++    if x == 2:
++        return -np.inf
++    return x * x
++
++
++def test_nfcn_nonfinite():
++    import pickle
++
++    m = Minuit(nonfinite_objective, 3)
++    assert m.nfcn_nonfinite == 0
++    for x in range(4):
++        m.fcn([x])
++    assert m.nfcn == 4
++    assert m.nfcn_nonfinite == 3
++    assert pickle.loads(pickle.dumps(m)).nfcn_nonfinite == 3
++
++    # The first eleven entries are the old FCN pickle state.
++    legacy = type(m.fcn).__new__(type(m.fcn))
++    legacy.__setstate__(m.fcn.__getstate__()[:11])
++    assert legacy._nfcn == 4
++    assert legacy._nfcn_nonfinite == 0
++
++    m.throw_nan = True
++    with pytest.raises(RuntimeError, match="result is NaN"):
++        m.fcn([0])
++    assert m.nfcn_nonfinite == 4
++    m.reset()
++    assert m.nfcn == m.nfcn_nonfinite == 0
++
++
+ def test_function_without_local_minimum():
+     m = Minuit(lambda a: -a, 0)
+     m.migrad()
