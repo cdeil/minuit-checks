@@ -1,0 +1,2317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MINUIT terms, piece by piece · MINUIT Checks</title>
+    <meta
+      name="description"
+      content="What the names in Minuit2 code, logs and iminuit flags mean: G2, EDM, dcovar, the variable metric builder, the state objects, HESSE, MINOS and FUMILI, checked against the source."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="./learn.css" />
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a>
+          <a href="../learn/" aria-current="page">Learn</a>
+          <a href="../transforms/">Limits</a>
+          <a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a>
+          <a href="../history/">History</a>
+          <a href="../checks/">Checks</a>
+          <a href="../issues/">Issues</a>
+          <a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>MINUIT terms, piece by piece</h1>
+        <span>What the names in Minuit2 code, logs and iminuit flags mean, checked against the source</span>
+        <a class="last" href="#glossary">Glossary ↓</a>
+        <a href="../">Watch the algorithms run →</a>
+      </div>
+      <div class="learn">
+        <aside class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#picture">The big picture</a></li>
+            <li><a href="#coordinates">External and internal</a></li>
+            <li><a href="#gradient">Gradient, G2, gstep</a></li>
+            <li><a href="#seed">The seed</a></li>
+            <li><a href="#migrad">Variable metric · MIGRAD</a></li>
+            <li><a href="#edm">EDM and convergence</a></li>
+            <li><a href="#objects">State objects and flags</a></li>
+            <li><a href="#lifecycle">Lifecycle of a fit</a></li>
+            <li><a href="#hesse">HESSE</a></li>
+            <li><a href="#minos">MINOS and contours</a></li>
+            <li><a href="#others">SIMPLEX, SCAN, MINIMIZE</a></li>
+            <li><a href="#fumili">FUMILI</a></li>
+            <li><a href="#analytic">Your own derivatives</a></li>
+            <li><a href="#strategy">Strategy 0, 1, 2, 3</a></li>
+            <li><a href="#glossary">Glossary</a></li>
+          </ol>
+        </aside>
+        <article>
+          <p class="versions">
+            <b>What this describes.</b> ROOT Minuit2 at
+            <a href="https://github.com/root-project/root/tree/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2"
+              >master <code>5a24534</code></a
+            >
+            (2026-12-28) and iminuit at
+            <a href="https://github.com/scikit-hep/iminuit/tree/27c13b6c2b423f9a4d95aea8b5807d4b6173a768"
+              >develop <code>27c13b6</code></a
+            >. That iminuit builds Minuit2 from ROOT 6.42.00, which lacks a few recent changes. Those are marked
+            <span class="tag">master only</span>. Every class name links to the file at the pinned commit.
+            <b>Notation.</b> <i>x</i> are your parameters, <i>u</i> the internal ones the minimizer steps in.
+            <i>g</i> is the gradient, <i>H</i> the Hessian and <i>V</i> the estimate of <i>H</i><sup>−1</sup>, all in
+            <i>u</i>. <i>n</i> counts the free parameters.
+          </p>
+
+          <section id="picture">
+            <h2><a class="permalink" href="#picture">1 · The big picture</a></h2>
+            <p class="lead">
+              MINUIT minimizes a function F of n parameters that you supply. Then it measures the shape of F around
+              the minimum. In a fit, F is a χ² or a negative log-likelihood, and that shape gives the parameter
+              uncertainties.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Term</th>
+                    <th>Meaning</th>
+                    <th>Minuit2</th>
+                    <th>iminuit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>FCN</th>
+                    <td>
+                      The function to minimize. It receives one vector with all parameters, fixed ones included, and
+                      returns one number.
+                    </td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FCNBase.h"><code>FCNBase</code></a><code>::operator()</code></td>
+                    <td>first argument of <code>Minuit(fcn, …)</code></td>
+                  </tr>
+                  <tr>
+                    <th id="up">Up, errordef</th>
+                    <td>
+                      The rise of F that corresponds to one standard deviation: 1 for χ², 0.5 for −ln L. It scales
+                      every error, the convergence goal and the MINOS target. It does not move the minimum.
+                    </td>
+                    <td><code>FCNBase::Up()</code></td>
+                    <td><code>Minuit.errordef</code></td>
+                  </tr>
+                  <tr>
+                    <th>Parameter</th>
+                    <td>A name, a value, a step size called “error”, optional limits and a fixed flag.</td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinuitParameter.h"><code>MinuitParameter</code></a></td>
+                    <td><code>values</code>, <code>errors</code>, <code>limits</code>, <code>fixed</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Command</th>
+                    <th>What it does</th>
+                    <th>Minuit2</th>
+                    <th>iminuit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><a href="#migrad">MIGRAD</a></th>
+                    <td>
+                      Finds a local minimum with a quasi-Newton method: the gradient plus a running estimate of the
+                      inverse Hessian.
+                    </td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnMigrad.h"><code>MnMigrad</code></a></td>
+                    <td><code>Minuit.migrad()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#hesse">HESSE</a></th>
+                    <td>
+                      Measures all second derivatives at the current point by finite differences and inverts the
+                      matrix. That gives the covariance. The parameters do not move.
+                    </td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnHesse.cxx"><code>MnHesse</code></a></td>
+                    <td><code>Minuit.hesse()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#minos">MINOS</a></th>
+                    <td>
+                      For one parameter, finds on each side where the profile of F lies Up above the minimum. Gives
+                      asymmetric errors.
+                    </td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMinos.cxx"><code>MnMinos</code></a></td>
+                    <td><code>Minuit.minos()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#contours">CONTOUR</a></th>
+                    <td>Points on the curve where the profile of F over two parameters lies Up above the minimum.</td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnContours.cxx"><code>MnContours</code></a></td>
+                    <td><code>Minuit.mncontour()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#others">SIMPLEX</a></th>
+                    <td>Nelder–Mead search without derivatives. No covariance.</td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnSimplex.h"><code>MnSimplex</code></a></td>
+                    <td><code>Minuit.simplex()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#others">SCAN</a></th>
+                    <td>Evaluates F on a line of points for each parameter in turn and keeps the best one.</td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnScan.cxx"><code>MnScan</code></a></td>
+                    <td><code>Minuit.scan()</code> is a separate grid scan in Python</td>
+                  </tr>
+                  <tr>
+                    <th><a href="#others">MINIMIZE</a></th>
+                    <td>MIGRAD. If that fails, SIMPLEX and then MIGRAD again.</td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnMinimize.h"><code>MnMinimize</code></a></td>
+                    <td>a similar retry loop inside <code>migrad()</code></td>
+                  </tr>
+                  <tr>
+                    <th><a href="#fumili">FUMILI</a></th>
+                    <td>
+                      Gauss–Newton method for sums over data points. Builds the Hessian from first derivatives of the
+                      model.
+                    </td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFumiliMinimize.cxx"><code>MnFumiliMinimize</code></a></td>
+                    <td>not available</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="panel">
+              <div class="svgwrap"><svg viewBox="0 0 760 150" role="img" aria-label="A typical fit: start values, seed, MIGRAD iterations, HESSE, then the result, with HESSE, MINOS and contours as follow-ups."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><rect class="node" x="8" y="22" width="118" height="46" rx="6"/><text x="67.0" y="41.5" text-anchor="middle">Start</text><text class="small" x="67.0" y="57.5" text-anchor="middle">values, steps</text><rect class="node" x="154" y="22" width="96" height="46" rx="6"/><text x="202.0" y="41.5" text-anchor="middle">Seed</text><text class="small" x="202.0" y="57.5" text-anchor="middle">F, g, G2, V₀</text><rect class="node hot" x="278" y="22" width="132" height="46" rx="6"/><text x="344.0" y="41.5" text-anchor="middle">MIGRAD loop</text><text class="small" x="344.0" y="57.5" text-anchor="middle">step, line search</text><rect class="node" x="438" y="22" width="110" height="46" rx="6"/><text x="493.0" y="41.5" text-anchor="middle">HESSE</text><text class="small" x="493.0" y="57.5" text-anchor="middle">strategy ≥ 1</text><rect class="node done" x="576" y="22" width="176" height="46" rx="6"/><text x="664.0" y="41.5" text-anchor="middle">FunctionMinimum</text><text class="small" x="664.0" y="57.5" text-anchor="middle">values, covariance, flags</text><path class="flow" d="M126 45.0 L152 45.0" marker-end="url(#ah)"/><path class="flow" d="M250 45.0 L276 45.0" marker-end="url(#ah)"/><path class="flow" d="M410 45.0 L436 45.0" marker-end="url(#ah)"/><path class="flow" d="M548 45.0 L574 45.0" marker-end="url(#ah)"/><path class="flow" d="M368 22 C368 2 320 2 320 20" marker-end="url(#ah)"/><path class="flow" d="M493 68 L493 86 L344 86 L344 70" marker-end="url(#ah)"/><text class="small" x="418" y="101" text-anchor="middle">EDM too large: iterate again</text><rect class="node" x="560" y="104" width="60" height="30" rx="6"/><text x="590.0" y="123.5" text-anchor="middle">HESSE</text><path class="flow" d="M590.0 68 L590.0 102" marker-end="url(#ah)"/><rect class="node" x="630" y="104" width="60" height="30" rx="6"/><text x="660.0" y="123.5" text-anchor="middle">MINOS</text><path class="flow" d="M660.0 68 L660.0 102" marker-end="url(#ah)"/><rect class="node" x="700" y="104" width="54" height="30" rx="6"/><text x="727.0" y="123.5" text-anchor="middle">contour</text><path class="flow" d="M727.0 68 L727.0 102" marker-end="url(#ah)"/><text class="small" x="552" y="124" text-anchor="end">follow-ups on the minimum</text></svg></div>
+              <figcaption>
+                A typical fit. <code>m.migrad()</code> covers the top row, including the HESSE call inside MIGRAD.
+                <code>m.hesse()</code> and <code>m.minos()</code> work on the stored minimum afterwards.
+              </figcaption>
+            </figure>
+            <p>
+              The <a href="../">Algorithms page</a> plays these steps call by call on a two-parameter valley. This
+              page explains the vocabulary behind them.
+            </p>
+          </section>
+
+          <section id="coordinates">
+            <h2><a class="permalink" href="#coordinates">2 · External and internal parameters</a></h2>
+            <p class="lead">
+              Your function sees <b>external</b> values x. The minimizer works on <b>internal</b> values u, one per
+              free parameter. Without limits u = x. With limits, u is unbounded and a fixed formula maps it into the
+              allowed range, so no step can leave it.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Limits</th>
+                    <th>x from u</th>
+                    <th>Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>none</th>
+                    <td><span class="formula">x = u</span></td>
+                    <td>none</td>
+                  </tr>
+                  <tr>
+                    <th>a ≤ x ≤ b</th>
+                    <td><span class="formula">x = a + (b − a)(sin u + 1)/2</span></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterTransformation.cxx"><code>SinParameterTransformation</code></a></td>
+                  </tr>
+                  <tr>
+                    <th>x ≥ a</th>
+                    <td><span class="formula">x = a + √(u² + 1) − 1</span></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterTransformation.cxx"><code>SqrtLowParameterTransformation</code></a></td>
+                  </tr>
+                  <tr>
+                    <th>x ≤ b</th>
+                    <td><span class="formula">x = b − √(u² + 1) + 1</span></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterTransformation.cxx"><code>SqrtUpParameterTransformation</code></a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A fixed parameter has no internal coordinate. So the internal index of a parameter differs from its
+              external index as soon as an earlier one is fixed. <code>IntOfExt</code> and <code>ExtOfInt</code>
+              convert between the two.
+            </p>
+            <h3>Why derivatives are internal</h3>
+            <p>
+              Everything the minimizer computes lives in u: the gradient g, the second derivatives G2, the matrix V,
+              the EDM and each step. Numerical derivatives step in u, and <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFcn.cxx"><code>MnFcn</code></a> converts each trial point to x
+              before it calls your function. A gradient that you supply in x is converted with the chain rule.
+            </p>
+            <div class="eq"><math display="block"><mrow><mfrac><mrow><mo>∂</mo><mi>F</mi></mrow><mrow><mo>∂</mo><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>∂</mo><mi>F</mi></mrow><mrow><mo>∂</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div>
+            <p>
+              At a two-sided limit dx/du = 0. The internal gradient vanishes there whatever F does.
+              <a href="../transforms/#problems">The Limits page shows what follows from that →</a>
+            </p>
+            <h3>Back to your coordinates</h3>
+            <p>After a fit, three conversions produce what you read.</p>
+            <ul>
+              <li>Values: x = Int2ext(u).</li>
+              <li>
+                Covariance: the internal matrix times the slope of the map for each index, scaled by 2·Up.
+                <div class="eq"><math display="block"><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>2</mn><mspace width="0.3em"></mspace><mi mathvariant="normal">Up</mi><mspace width="0.3em"></mspace><msub><mi>V</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.3em"></mspace><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><mi>d</mi><msub><mi>u</mi><mi>j</mi></msub></mrow></mfrac></mrow></math></div>
+              </li>
+              <li>
+                Error of a limited parameter: the internal error σ<sub>u</sub> = √(2·Up·V<sub>ii</sub>) is pushed
+                through the map in both directions and averaged
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserTransformation.cxx#L109"><code>Int2extError</code></a>).
+                <div class="eq"><math display="block"><mrow><msub><mi>σ</mi><mi>x</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo fence="true" stretchy="true">(</mo><mrow><mo fence="true">|</mo><mrow><mi>x</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><msub><mi>σ</mi><mi>u</mi></msub><mo fence="true" stretchy="false">)</mo><mo>−</mo><mi>x</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo fence="true" stretchy="false">)</mo></mrow><mo fence="true">|</mo></mrow><mo>+</mo><mrow><mo fence="true">|</mo><mrow><mi>x</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>−</mo><msub><mi>σ</mi><mi>u</mi></msub><mo fence="true" stretchy="false">)</mo><mo>−</mo><mi>x</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo fence="true" stretchy="false">)</mo></mrow><mo fence="true">|</mo></mrow><mo fence="true" stretchy="true">)</mo></mrow></math></div>
+              </li>
+            </ul>
+            <p class="quirk">
+              <b>Two formulas for one error.</b> For a limited parameter the reported error and the square root of
+              the covariance diagonal come from different formulas and need not agree. Measured with iminuit 2.34.0
+              for F = ((x − 0.2)/0.5)² on [0, 1]: <code>m.errors</code> gives 0.588 and
+              <code>sqrt(m.covariance[0, 0])</code> gives 0.499.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserTransformation.cxx"><code>MnUserTransformation</code></a> owns the list of parameters, the index maps, the precision and the three
+                  transformations. <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserParameterState.cxx"><code>MnUserParameterState</code></a> stores both views: <code>Params()</code> and
+                  <code>Covariance()</code> in x, <code>IntParameters()</code> and <code>IntCovariance()</code> in u.
+                  <span class="tag">master only</span> <code>StartAwayFromLimits</code> in
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ModularFunctionMinimizer.cxx"><code>ModularFunctionMinimizer</code></a> moves a start that sits on the flat spot of a two-sided limit slightly
+                  inside.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>Minuit.limits</code> sets the limits. Internal values are not exposed in iminuit. In Minuit2
+                  logs they appear as “Internal parameters”, next to “External parameters”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="gradient">
+            <h2><a class="permalink" href="#gradient">3 · The numerical gradient: g, G2 and gstep</a></h2>
+            <p class="lead">
+              Without a gradient from you, MINUIT measures derivatives by evaluating F at u ± h for one free
+              parameter at a time. The same two calls give the slope and the curvature along that coordinate. The
+              curvature is what the code calls <b>G2</b>.
+            </p>
+            <div class="eq"><math display="block"><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>h</mi><msub><mi>e</mi><mi>i</mi></msub><mo fence="true" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>−</mo><mi>h</mi><msub><mi>e</mi><mi>i</mi></msub><mo fence="true" stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mspace width="1.4em"></mspace><msub><mi mathvariant="normal">G2</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>h</mi><msub><mi>e</mi><mi>i</mi></msub><mo fence="true" stretchy="false">)</mo><mo>+</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>−</mo><mi>h</mi><msub><mi>e</mi><mi>i</mi></msub><mo fence="true" stretchy="false">)</mo><mo>−</mo><mn>2</mn><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo fence="true" stretchy="false">)</mo></mrow><msup><mi>h</mi><mn>2</mn></msup></mfrac><mspace width="1.4em"></mspace><msub><mi mathvariant="normal">gstep</mi><mi>i</mi></msub><mo>=</mo><mi>h</mi></mrow></math></div>
+            <figure class="panel">
+              <div class="svgwrap"><svg viewBox="0 0 640 240" role="img" aria-label="Left: the two-point formulas for the first and second derivative. Right: the estimated distance to the minimum as the drop to the bottom of the local parabola."><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><g transform="translate(0 0)"><line class="axis" x1="14" y1="210.0" x2="286" y2="210.0"/><line class="drop" x1="34.0" y1="47.4" x2="34.0" y2="210.0"/><line class="drop" x1="74.1" y1="116.2" x2="74.1" y2="210.0"/><line class="drop" x1="114.2" y1="156.1" x2="114.2" y2="210.0"/><path class="curve" d="M26.1 30.0 L29.1 36.7 L32.1 43.3 L35.2 49.7 L38.2 55.9 L41.2 61.9 L44.2 67.8 L47.2 73.5 L50.3 79.0 L53.3 84.3 L56.3 89.4 L59.3 94.4 L62.4 99.2 L65.4 103.8 L68.4 108.2 L71.4 112.5 L74.4 116.7 L77.5 120.6 L80.5 124.4 L83.5 128.0 L86.5 131.5 L89.6 134.8 L92.6 138.0 L95.6 141.0 L98.6 143.8 L101.6 146.5 L104.7 149.1 L107.7 151.5 L110.7 153.7 L113.7 155.8 L116.8 157.8 L119.8 159.6 L122.8 161.3 L125.8 162.8 L128.8 164.2 L131.9 165.5 L134.9 166.6 L137.9 167.6 L140.9 168.5 L144.0 169.2 L147.0 169.8 L150.0 170.3 L153.0 170.6 L156.0 170.8 L159.1 170.9 L162.1 170.9 L165.1 170.8 L168.1 170.5 L171.2 170.1 L174.2 169.6 L177.2 169.0 L180.2 168.3 L183.2 167.5 L186.3 166.5 L189.3 165.5 L192.3 164.3 L195.3 163.1 L198.4 161.7 L201.4 160.3 L204.4 158.7 L207.4 157.0 L210.4 155.3 L213.5 153.4 L216.5 151.5 L219.5 149.4 L222.5 147.3 L225.6 145.1 L228.6 142.8 L231.6 140.4 L234.6 137.9 L237.6 135.4 L240.7 132.7 L243.7 130.0 L246.7 127.2 L249.7 124.3 L252.8 121.4 L255.8 118.3 L258.8 115.2 L261.8 112.1 L264.8 108.8 L267.9 105.5 L270.9 102.2 L273.9 98.7 L276.9 95.2 L280.0 91.7 L283.0 88.0 L286.0 84.4"/><line class="hotline" x1="34.0" y1="47.4" x2="114.2" y2="156.1"/><line class="measure" x1="74.1" y1="101.8" x2="74.1" y2="116.2"/><text class="hot" x="65.1" y="128.2" text-anchor="end">sag</text><circle class="pt" cx="34.0" cy="47.4" r="4.2"/><circle class="pt now" cx="74.1" cy="116.2" r="4.2"/><circle class="pt" cx="114.2" cy="156.1" r="4.2"/><line class="axis" x1="34.0" y1="210.0" x2="34.0" y2="215.0"/><text x="34.0" y="230.0" text-anchor="middle">u−h</text><line class="axis" x1="74.1" y1="210.0" x2="74.1" y2="215.0"/><text x="74.1" y="230.0" text-anchor="middle">u</text><line class="axis" x1="114.2" y1="210.0" x2="114.2" y2="215.0"/><text x="114.2" y="230.0" text-anchor="middle">u+h</text><text class="hot" x="90.1" y="83.8">slope of the chord = g</text><text x="251.6" y="152.5" text-anchor="middle">F(u)</text><text class="title" x="14" y="18">Two calls give g and G2</text></g><line class="grid" x1="320" y1="8" x2="320" y2="232"/><g transform="translate(326 0)"><line class="axis" x1="14" y1="210.0" x2="286" y2="210.0"/><line class="drop" x1="149.5" y1="167.3" x2="149.5" y2="210.0"/><line class="drop" x1="74.1" y1="116.2" x2="74.1" y2="210.0"/><path class="curve" d="M26.1 30.0 L29.1 36.7 L32.1 43.3 L35.2 49.7 L38.2 55.9 L41.2 61.9 L44.2 67.8 L47.2 73.5 L50.3 79.0 L53.3 84.3 L56.3 89.4 L59.3 94.4 L62.4 99.2 L65.4 103.8 L68.4 108.2 L71.4 112.5 L74.4 116.7 L77.5 120.6 L80.5 124.4 L83.5 128.0 L86.5 131.5 L89.6 134.8 L92.6 138.0 L95.6 141.0 L98.6 143.8 L101.6 146.5 L104.7 149.1 L107.7 151.5 L110.7 153.7 L113.7 155.8 L116.8 157.8 L119.8 159.6 L122.8 161.3 L125.8 162.8 L128.8 164.2 L131.9 165.5 L134.9 166.6 L137.9 167.6 L140.9 168.5 L144.0 169.2 L147.0 169.8 L150.0 170.3 L153.0 170.6 L156.0 170.8 L159.1 170.9 L162.1 170.9 L165.1 170.8 L168.1 170.5 L171.2 170.1 L174.2 169.6 L177.2 169.0 L180.2 168.3 L183.2 167.5 L186.3 166.5 L189.3 165.5 L192.3 164.3 L195.3 163.1 L198.4 161.7 L201.4 160.3 L204.4 158.7 L207.4 157.0 L210.4 155.3 L213.5 153.4 L216.5 151.5 L219.5 149.4 L222.5 147.3 L225.6 145.1 L228.6 142.8 L231.6 140.4 L234.6 137.9 L237.6 135.4 L240.7 132.7 L243.7 130.0 L246.7 127.2 L249.7 124.3 L252.8 121.4 L255.8 118.3 L258.8 115.2 L261.8 112.1 L264.8 108.8 L267.9 105.5 L270.9 102.2 L273.9 98.7 L276.9 95.2 L280.0 91.7 L283.0 88.0 L286.0 84.4"/><path class="model" d="M26.1 30.3 L29.1 36.9 L32.1 43.4 L35.2 49.7 L38.2 55.8 L41.2 61.8 L44.2 67.6 L47.2 73.2 L50.3 78.7 L53.3 84.0 L56.3 89.2 L59.3 94.2 L62.4 99.0 L65.4 103.7 L68.4 108.2 L71.4 112.5 L74.4 116.7 L77.5 120.7 L80.5 124.5 L83.5 128.2 L86.5 131.7 L89.6 135.0 L92.6 138.2 L95.6 141.2 L98.6 144.1 L101.6 146.7 L104.7 149.3 L107.7 151.6 L110.7 153.8 L113.7 155.8 L116.8 157.7 L119.8 159.4 L122.8 160.9 L125.8 162.3 L128.8 163.5 L131.9 164.6 L134.9 165.4 L137.9 166.1 L140.9 166.7 L144.0 167.1 L147.0 167.3 L150.0 167.3 L153.0 167.2 L156.0 167.0 L159.1 166.5 L162.1 165.9 L165.1 165.1 L168.1 164.2 L171.2 163.1 L174.2 161.9 L177.2 160.4 L180.2 158.8 L183.2 157.1 L186.3 155.2 L189.3 153.1 L192.3 150.8 L195.3 148.4 L198.4 145.8 L201.4 143.1 L204.4 140.2 L207.4 137.1 L210.4 133.9 L213.5 130.5 L216.5 126.9 L219.5 123.2 L222.5 119.3 L225.6 115.2 L228.6 111.0 L231.6 106.6 L234.6 102.1 L237.6 97.4 L240.7 92.5 L243.7 87.4 L246.7 82.2 L249.7 76.9 L252.8 71.3 L255.8 65.6 L258.8 59.7 L261.8 53.7 L264.8 47.5 L267.9 41.2 L270.9 34.6 L273.9 27.9"/><line class="drop" x1="74.1" y1="116.2" x2="36.1" y2="116.2"/><line class="drop" x1="149.5" y1="167.3" x2="36.1" y2="167.3"/><line class="measure" x1="44.1" y1="116.2" x2="44.1" y2="167.3"/><text class="hot" x="51.1" y="147.9">EDM</text><line class="step" x1="76.1" y1="198.0" x2="146.5" y2="198.0" marker-end="url(#arrow)"/><text x="111.8" y="191.0" text-anchor="middle">Newton step</text><circle class="pt now" cx="74.1" cy="116.2" r="4.2"/><circle class="pt model" cx="149.5" cy="167.3" r="4.2"/><line class="axis" x1="74.1" y1="210.0" x2="74.1" y2="215.0"/><text x="74.1" y="230.0" text-anchor="middle">u</text><line class="axis" x1="149.5" y1="210.0" x2="149.5" y2="215.0"/><text x="149.5" y="230.0" text-anchor="middle">u − g/G2</text><text x="234.5" y="90.3" text-anchor="end">local parabola</text><text x="263.1" y="140.7" text-anchor="middle">F(u)</text><text class="title" x="14" y="18">EDM = expected drop of F</text></g></svg></div>
+              <figcaption>
+                Left: the chord through the two outer points gives g. The sag of the middle point below the chord
+                gives G2 = 2·sag/h². Right: g and G2 define a local parabola. Its bottom lies g²/(2·G2) lower. That
+                drop is the <a href="#edm">EDM</a> in one dimension.
+              </figcaption>
+            </figure>
+            <p>
+              G2 is the diagonal of the Hessian in internal coordinates, ∂²F/∂u<sub>i</sub>². It holds no
+              correlations. MINUIT uses it to choose the next step h, as the first guess of the error matrix
+              V<sub>ii</sub> = 1/G2<sub>i</sub>, to notice a start on a ridge, and as the fallback matrix when HESSE
+              fails.
+            </p>
+            <h3>How the step is chosen</h3>
+            <pre class="code">dfmin = 8 * eps2 * (|F| + Up)                <span class="cm">  # a change of F just above rounding noise</span>
+for each free parameter i:
+    for cycle in 1 .. GradientNCycles:
+        optstp = sqrt(dfmin / (|G2[i]| + eps2 + |g[i]| * eps2))
+        h = max(optstp, 0.1 * |gstep[i]|)
+        if parameter has limits: h = min(h, 0.5)
+        h = min(h, 10 * |gstep[i]|)
+        h = max(h, 8 * eps * eps, 8 * eps2 * |u[i]|)
+        if |h - h_previous| / h &lt; GradientStepTolerance: break   <span class="cm">  # before spending calls</span>
+        gstep[i] = h
+        g[i], G2[i] = two-point formulas with step h             <span class="cm">  # 2 calls</span>
+        if |g_previous - g[i]| / (|g[i]| + dfmin / h) &lt; GradientTolerance: break</pre>
+            <p>
+              <code>optstp</code> is the step at which a parabola with curvature G2 changes F by about
+              <code>dfmin</code>: large curvature, small step
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/Numerical2PGradientCalculator.cxx#L118">source</a>). One gradient costs between
+              2n and 2n × GradientNCycles calls. Each later gradient starts from the previous g, G2 and gstep.
+            </p>
+            <h3>The very first values</h3>
+            <p>
+              The first gradient needs a g, G2 and gstep before any call. The function
+              <code>calculateInitialGradient</code> invents them from your step size alone. It assumes that F rises by
+              Up when the parameter moves by its step
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/InitialGradientCalculator.cxx#L63">source</a>).
+            </p>
+            <pre class="code">dirin = 0.5 * (|u(x + error) - u| + |u(x - error) - u|)  <span class="cm">  # the step size in internal coordinates</span>
+dirin = max(dirin, 8 * eps2 * (|u| + eps2))
+G2    = 2 * Up / dirin**2
+gstep = max(8 * eps2 * (|u| + eps2), 0.1 * dirin)        <span class="cm">  # at most 0.5 with limits</span>
+g     = G2 * dirin</pre>
+            <p>
+              This is where the start values of <code>Minuit.errors</code> enter MIGRAD. The name
+              “InitialGradientCalculator” survives as the file name. The class is gone.
+            </p>
+            <h3 id="precision">Machine precision</h3>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMachinePrecision.cxx"><code>MnMachinePrecision</code></a> holds two numbers. <code>eps</code> = 4 × DBL_EPSILON ≈ 8.9·10⁻¹⁶ and
+              <code>eps2</code> = 2√eps ≈ 6.0·10⁻⁸
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMachinePrecision.cxx#L25">source</a>). Setting
+              <code>Minuit.precision = p</code> replaces them by eps = p and eps2 = 2√p. Use it when F is computed in
+              single precision or carries numerical noise. A larger value widens every finite-difference step, here
+              and in HESSE, and loosens four thresholds: the “no improvement” test of the line search, the
+              positive-definite test, the machine-accuracy stop and the smallest allowed step.
+            </p>
+            <h3 id="negative-g2">Negative G2</h3>
+            <p>
+              G2<sub>i</sub> ≤ 0 means that F curves downward along coordinate i at this point. The start sits on a
+              ridge or beyond an inflection point, or the step was so small that noise decided the sign. Then 1/G2
+              is useless as a variance. The seed generator repairs this with <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/NegativeG2LineSearch.cxx"><code>NegativeG2LineSearch</code></a>.
+            </p>
+            <ol>
+              <li>Take the first coordinate with G2 ≤ 0.</li>
+              <li>
+                Search along that single coordinate in the downhill direction. The first trial step is gstep, or 1
+                with an analytical gradient.
+              </li>
+              <li>Move there and recompute the whole gradient.</li>
+              <li>
+                Repeat while any G2 ≤ 0, at most 2n + 1 times
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/NegativeG2LineSearch.cxx#L122">source</a>).
+              </li>
+              <li>Rebuild V as diag(1/G2) with <a href="#dcovar">dcovar</a> = 1.</li>
+            </ol>
+            <p class="quirk">
+              <b>If a G2 stays negative,</b> its 1/G2 stays negative on the diagonal. If that makes the EDM of the
+              seed negative, the matrix is marked <code>MnNotPosDef</code> and MIGRAD returns without iterating:
+              “Initial matrix not pos.def.”
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/Numerical2PGradientCalculator.cxx"><code>Numerical2PGradientCalculator</code></a> (“2P” for two points), <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/InitialGradientCalculator.cxx"><code>InitialGradientCalculator</code></a>,
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionGradient.h"><code>FunctionGradient</code></a> for the triple g, G2, gstep, and <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/HessianGradientCalculator.cxx"><code>HessianGradientCalculator</code></a> for the refined
+                  gradient inside HESSE. The cycle counts and tolerances come from <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnStrategy.cxx"><code>MnStrategy</code></a>, see the
+                  <a href="#strategy">strategy table</a>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>FMin.nfcn</code> grows by at least 2n per gradient. iminuit does not expose g2 or gstep. With
+                  <code>print_level = 3</code> the calculator prints a table “Parameter Gradient g2 step”. At level 2
+                  the seed reports “Negative G2 found - new state”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="seed">
+            <h2><a class="permalink" href="#seed">4 · The seed</a></h2>
+            <p class="lead">
+              Before the first step MIGRAD needs a complete state: the point, F, the gradient, a first error matrix
+              and an EDM. The seed generator builds it.
+            </p>
+            <pre class="code">u = internal start values;  F = FCN(u)                  <span class="cm">  # 1 call</span>
+g, G2, gstep = gradient(u)                              <span class="cm">  # initial guess, then two-point cycles</span>
+if the user state already has a covariance:             <span class="cm">  # for example a second MIGRAD call</span>
+    V = that covariance in internal coordinates;  dcovar = 0
+else:
+    V = diag(1 / G2[i]), with 1 where G2[i] &lt;= eps;  dcovar = 1
+edm = 0.5 * g' V g
+if no covariance and any G2[i] &lt;= 0:
+    state = NegativeG2LineSearch(state)
+if strategy == 2 and no covariance:
+    state = MnHesse(state)                              <span class="cm">  # full V before the first step</span>
+return MinimumSeed(state, transformation)</pre>
+            <p>
+              Only strategy 2 computes the full matrix in the seed. Strategy 3 does not
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnStrategy.h#L279">source</a>).
+            </p>
+            <h3 id="dcovar">dcovar</h3>
+            <p>
+              Every error matrix carries a number <code>Dcovar()</code>: the estimated relative change of V in its
+              last update. 1 means “a guess”. 0 means “computed by HESSE or taken over from an earlier result”. Three
+              places read it.
+            </p>
+            <ul>
+              <li>The convergence test of MIGRAD multiplies the EDM by (1 + 3·dcovar).</li>
+              <li>At strategy 1 MIGRAD runs HESSE at the end if dcovar &gt; 0.05.</li>
+              <li>A matrix counts as <a href="#accurate">accurate</a> only if dcovar &lt; 0.1.</li>
+            </ul>
+            <p class="quirk">
+              <b>A restart inherits the old matrix.</b> A second <code>m.migrad()</code> starts from the previous V
+              with dcovar = 0. That skips the negative-G2 search and the HESSE of the seed. It can also end with an
+              “accurate” covariance at strategy 0 although HESSE never ran. Seen with iminuit 2.34.0 on the
+              Rosenbrock function: <code>has_accurate_covar</code> is False after the first call and True after the
+              second.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnSeedGenerator.cxx"><code>MnSeedGenerator</code></a> returns a <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumSeed.h"><code>MinimumSeed</code></a>: one <code>MinimumState</code>, the
+                  <code>MnUserTransformation</code> and a valid flag that is always true. SIMPLEX and SCAN use
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexSeedGenerator.cxx"><code>SimplexSeedGenerator</code></a>, which takes the invented initial gradient and spends one call.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  With <code>print_level = 2</code>: “MnSeedGenerator Initial state: FCN = … Edm = … NCalls = …”.
+                  <code>Minuit.hesse()</code> without a fit builds such a seed and reports the algorithm as
+                  “External”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="migrad">
+            <h2><a class="permalink" href="#migrad">5 · The variable metric method: MIGRAD</a></h2>
+            <p class="lead">
+              Near a minimum F is close to a parabola, and one Newton step reaches its bottom. The step needs the
+              inverse Hessian. MIGRAD never measures the Hessian inside its loop. It keeps a matrix V that
+              approximates the inverse and corrects it after every step.
+            </p>
+            <div class="eq"><math display="block"><mrow><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>d</mi><mo fence="true" stretchy="false">)</mo><mo>≈</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo fence="true" stretchy="false">)</mo><mo>+</mo><msup><mi>g</mi><mi mathvariant="normal">T</mi></msup><mi>d</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>d</mi><mi mathvariant="normal">T</mi></msup><mi>H</mi><mi>d</mi><mspace width="1.4em"></mspace><mi>d</mi><mo>=</mo><mo>−</mo><msup><mi>H</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi><mo>≈</mo><mo>−</mo><mi>V</mi><mi>g</mi></mrow></math></div>
+            <p>
+              The correction uses one observation per iteration: the gradient changed by γ when the point moved by δ.
+              Methods of this kind are called quasi-Newton. MINUIT’s older name is <b>variable metric</b>: V acts as
+              a metric that turns a gradient into a step, and it changes in every iteration. At the minimum V is the
+              inverse Hessian, and the covariance matrix is 2·Up·V.
+            </p>
+            <h3 id="builder">Who is who: application, minimizer, seed generator, builder</h3>
+            <p>
+              Each minimizer is split over four classes. The <b>application</b> is the public API: it holds your
+              function, the parameter state and the strategy. The <b>minimizer</b> pairs a seed generator with a
+              builder. The <b>seed generator</b> makes the first state. The <b>builder</b> runs the iterations and
+              builds the <code>FunctionMinimum</code>. So <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx"><code>VariableMetricBuilder</code></a> is simply the class with the MIGRAD
+              loop.
+            </p>
+            <div class="scroll">
+              <table class="terms classes">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>Minimizer</th>
+                    <th>Seed generator</th>
+                    <th>Builder</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnMigrad.h"><code>MnMigrad</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/VariableMetricMinimizer.h"><code>VariableMetricMinimizer</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnSeedGenerator.cxx"><code>MnSeedGenerator</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx"><code>VariableMetricBuilder</code></a></td>
+                  </tr>
+                  <tr>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnSimplex.h"><code>MnSimplex</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/SimplexMinimizer.h"><code>SimplexMinimizer</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexSeedGenerator.cxx"><code>SimplexSeedGenerator</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexBuilder.cxx"><code>SimplexBuilder</code></a></td>
+                  </tr>
+                  <tr>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnScan.cxx"><code>MnScan</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/ScanMinimizer.h"><code>ScanMinimizer</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexSeedGenerator.cxx"><code>SimplexSeedGenerator</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ScanBuilder.cxx"><code>ScanBuilder</code></a></td>
+                  </tr>
+                  <tr>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnMinimize.h"><code>MnMinimize</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/CombinedMinimizer.h"><code>CombinedMinimizer</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnSeedGenerator.cxx"><code>MnSeedGenerator</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/CombinedMinimumBuilder.cxx"><code>CombinedMinimumBuilder</code></a></td>
+                  </tr>
+                  <tr>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFumiliMinimize.cxx"><code>MnFumiliMinimize</code></a></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliMinimizer.cxx"><code>FumiliMinimizer</code></a></td>
+                    <td>its own, inside <code>Minimize</code></td>
+                    <td><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx"><code>FumiliBuilder</code></a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The base classes are <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnApplication.cxx"><code>MnApplication</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ModularFunctionMinimizer.cxx"><code>ModularFunctionMinimizer</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumSeedGenerator.h"><code>MinimumSeedGenerator</code></a> and
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MinimumBuilder.cxx"><code>MinimumBuilder</code></a>. <code>ModularFunctionMinimizer::Minimize</code> does the common work. It wraps your
+              function in <code>MnFcn</code>, which converts coordinates and counts calls. It picks the gradient
+              calculator. It sets the default call limit 200 + 100n + 5n². It asks for the seed, multiplies the
+              tolerance by Up and hands over to the builder. The variable metric builder owns two helpers: an EDM estimator
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricEDMEstimator.cxx"><code>VariableMetricEDMEstimator</code></a>) and an error updator (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumErrorUpdator.h"><code>MinimumErrorUpdator</code></a>), the rule that corrects
+              V.
+            </p>
+            <h3>One iteration</h3>
+            <ol>
+              <li><b>Step.</b> d = −V g. It must point downhill: g<sup>T</sup>d &lt; 0.</li>
+              <li>
+                <b>Line search.</b> <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnLineSearch.cxx"><code>MnLineSearch</code></a> looks along d using function values only. It first tries the
+                full step, λ = 1. A parabola through F(u), the known slope g<sup>T</sup>d and F(u + d) predicts the
+                best λ. If the prediction lies within 0.05 of 1 and the full step went downhill, λ = 1 is accepted
+                after that single call. Otherwise it evaluates at the predicted λ, kept between 0.05 and 5, and
+                refines with parabolas through three points. It stops after about a dozen calls
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnLineSearch.cxx#L67"><code>maxiter = 12</code></a>) and returns the best point it
+                has seen.
+              </li>
+              <li><b>Gradient</b> at the new point: 2n calls or more.</li>
+              <li><b>EDM</b> from the new gradient, see the <a href="#edm">next section</a>.</li>
+              <li><b>Update</b> V from δ = u′ − u and γ = g′ − g.</li>
+            </ol>
+            <h3 id="update">The update formulas: Davidon and BFGS</h3>
+            <div class="eq"><math display="block"><mrow><msup><mi>V</mi><mo>′</mo></msup><mo>=</mo><mi>V</mi><mo>+</mo><mfrac><mrow><mi>δ</mi><msup><mi>δ</mi><mi mathvariant="normal">T</mi></msup></mrow><mrow><msup><mi>δ</mi><mi mathvariant="normal">T</mi></msup><mi>γ</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mo fence="true" stretchy="false">(</mo><mi>V</mi><mi>γ</mi><mo fence="true" stretchy="false">)</mo><mo fence="true" stretchy="false">(</mo><mi>V</mi><mi>γ</mi><msup><mo fence="true" stretchy="false">)</mo><mi mathvariant="normal">T</mi></msup></mrow><mrow><msup><mi>γ</mi><mi mathvariant="normal">T</mi></msup><mi>V</mi><mi>γ</mi></mrow></mfrac></mrow></math></div>
+            <p>
+              This is the rank-two formula of Davidon, Fletcher and Powell (DFP). In the source δ<sup>T</sup>γ is
+              <code>delgam</code> and γ<sup>T</sup>Vγ is <code>gvg</code>. If <code>delgam &gt; gvg</code>, the code
+              adds one more term (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/DavidonErrorUpdator.cxx#L85">source</a>).
+            </p>
+            <div class="eq"><math display="block"><mrow><msup><mi>V</mi><mo>′</mo></msup><mo>→</mo><msup><mi>V</mi><mo>′</mo></msup><mo>+</mo><mo fence="true" stretchy="false">(</mo><msup><mi>γ</mi><mi mathvariant="normal">T</mi></msup><mi>V</mi><mi>γ</mi><mo fence="true" stretchy="false">)</mo><mspace width="0.3em"></mspace><mi>w</mi><msup><mi>w</mi><mi mathvariant="normal">T</mi></msup><mspace width="1.4em"></mspace><mi>w</mi><mo>=</mo><mfrac><mi>δ</mi><mrow><msup><mi>δ</mi><mi mathvariant="normal">T</mi></msup><mi>γ</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>V</mi><mi>γ</mi></mrow><mrow><msup><mi>γ</mi><mi mathvariant="normal">T</mi></msup><mi>V</mi><mi>γ</mi></mrow></mfrac></mrow></math></div>
+            <p>
+              With that term the result is the BFGS update. So <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/DavidonErrorUpdator.cxx"><code>DavidonErrorUpdator</code></a> switches between DFP and BFGS
+              from step to step. The update is skipped and V kept if <code>delgam</code> = 0 or
+              <code>gvg</code> ≤ 0. A negative <code>delgam</code> only prints “first derivatives increasing along
+              search line”: F is not convex along the step. The new dcovar is the mean of the old one and the
+              relative change of the matrix.
+            </p>
+            <div class="eq"><math display="block"><mrow><msup><mi mathvariant="normal">dcovar</mi><mo>′</mo></msup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo fence="true" stretchy="true">(</mo><mi mathvariant="normal">dcovar</mi><mo>+</mo><mfrac><mrow><mo>∑</mo><mrow><mo fence="true">|</mo><mrow><msubsup><mi>V</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>′</mo></msubsup><mo>−</mo><msub><mi>V</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mo fence="true">|</mo></mrow></mrow><mrow><mo>∑</mo><mrow><mo fence="true">|</mo><msubsup><mi>V</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>′</mo></msubsup><mo fence="true">|</mo></mrow></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></math></div>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/BFGSErrorUpdator.cxx"><code>BFGSErrorUpdator</code></a> applies the BFGS formula always. ROOT’s <code>Minuit2Minimizer</code> selects it
+              for the algorithm name “bfgs”. <code>MnMigrad</code>, and with it iminuit, always uses the Davidon
+              updator.
+            </p>
+            <h3 id="posdef">MnPosDef: forcing a usable matrix</h3>
+            <p>
+              A step can only go downhill if V is positive definite. If g<sup>T</sup>d &gt; 0 or the EDM turns
+              negative, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnPosDef.cxx"><code>MnPosDef</code></a> repairs V.
+            </p>
+            <ol>
+              <li>If a diagonal element is ≤ 0, add a constant to the whole diagonal so that the smallest becomes 0.5.</li>
+              <li>Scale to unit diagonal and look at the smallest and largest eigenvalue.</li>
+              <li>
+                If the smallest exceeds <code>max(1e-12, eps2)</code> × max(largest, 1), the matrix is accepted as it
+                is now.
+              </li>
+              <li>
+                Otherwise multiply each diagonal element of V by 1 + <code>pAdd</code>, with
+                <code>pAdd</code> = 0.001 × largest − smallest, and set the status to <code>MnMadePosDef</code>
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnPosDef.cxx#L144">source</a>).
+              </li>
+            </ol>
+            <p>
+              <span class="tag">master only</span> A shifted Cholesky test skips the eigenvalue computation when the
+              matrix is clearly fine. HESSE calls the same class on the Hessian itself.
+            </p>
+            <h3>The loop as pseudocode</h3>
+            <p>
+              <code>VariableMetricBuilder::Minimum</code> exists twice. The inner one iterates. The outer one calls
+              it, decides about HESSE and may call it again.
+            </p>
+            <pre class="code"># inner loop: Minimum(fcn, gc, seed, result, maxfcn, edmval)
+s = result[-1]
+edm = s.edm * (1 + 3 * s.dcovar)
+loop:
+    d = -s.V * s.g
+    if g.g &lt;= 0: break                              <span class="cm">  # all derivatives zero</span>
+    gdel = d.g
+    if gdel &gt; 0:                                    <span class="cm">  # "Matrix not pos.def, gdel = ... &gt; 0"</span>
+        s = MnPosDef(s);  d = -s.V * s.g;  gdel = d.g
+        if gdel &gt; 0: return minimum(result + [s])   <span class="cm">  # no flag is set</span>
+    lam, Fnew = MnLineSearch(s.u, d, gdel)
+    if |Fnew - s.F| &lt;= |s.F| * eps:                 <span class="cm">  # "No improvement in line search"</span>
+        result += [s with the new call count];  break
+    u = s.u + lam * d
+    g = gradient(u, start from s.g)
+    edm = 0.5 * g' s.V g                            <span class="cm">  # new gradient, old matrix</span>
+    if edm is NaN: return minimum(result + [s])     <span class="cm">  # "Edm is NaN; stop iterations"</span>
+    if edm &lt; 0:                                     <span class="cm">  # "Matrix not pos.def., try to make pos.def."</span>
+        s = MnPosDef(s);  edm = 0.5 * g' s.V g
+        if edm &lt; 0: return minimum(result + [s])    <span class="cm">  # "Matrix still not pos.def.; stop iterations"</span>
+    V = updator.Update(s, u, g)
+    s = State(u, V, g, edm, ncalls);  result += [s]
+    edm = edm * (1 + 3 * V.dcovar)
+while edm &gt; edmval and ncalls &lt; maxfcn
+
+if ncalls &gt;= maxfcn:                                <span class="cm">  # "Call limit exceeded"</span>
+    return minimum(result, MnReachedCallLimit)
+if edm &gt; edmval:
+    if edm &lt; 10 * edmval: return minimum(result)    <span class="cm">  # "Edm is close to limit"</span>
+    if edm &lt; eps2 * |F|:  return minimum(result)    <span class="cm">  # "Edm is limited by Machine accuracy"</span>
+    return minimum(result, MnAboveMaxEdm)           <span class="cm">  # "Iterations finish without convergence"</span>
+return minimum(result)</pre>
+            <pre class="code"># outer loop: Minimum(fcn, gc, seed, strategy, maxfcn, edmval)
+edmval = 0.002 * edmval                             <span class="cm">  # edmval arrives as tol * Up</span>
+if no free parameters or seed invalid or seed.edm &lt; 0:
+    return FunctionMinimum(seed)                    <span class="cm">  # "Initial matrix not pos.def."</span>
+result = [seed.state];  limit = maxfcn;  ipass = 0
+repeat:
+    again = false
+    min = inner_loop(result, limit, edmval)
+    if min.reached_call_limit: return min
+    if ipass &gt; 0 and not min.valid: return min      <span class="cm">  # "invalid after second try"</span>
+    edm = result[-1].edm                            <span class="cm">  # without the dcovar factor</span>
+  <span class="cm">  # the threshold is inf, 0.05, -inf for strategy 0, 1, &gt;= 2</span>
+    if min.dcovar &gt; strategy.HessianRecomputeThreshold:
+        st = MnHesse(strategy, force pos.def.)(min.state)
+        result += [st]
+        if not st.valid: break                      <span class="cm">  # "Invalid Hessian - exit the minimization"</span>
+        edm = st.edm
+        if edm &gt; edmval:
+            if edm &gt;= eps2 * |F|: again = true      <span class="cm">  # "Tolerance not sufficient, continue ..."</span>
+            else: warn                              <span class="cm">  # "Reached machine accuracy limit"</span>
+    if ipass == 0: limit = 1.3 * maxfcn
+    ipass += 1
+until not again
+
+if edm &gt; 10 * edmval:                               <span class="cm">  # "No convergence; Edm ... is above tolerance"</span>
+    min.Add(result[-1], MnAboveMaxEdm)
+elif result[-1].error.reached_call_limit:           <span class="cm">  # HESSE ran out of calls</span>
+    min.Add(result[-1], MnReachedCallLimit)
+elif result[-1].error.available:
+    min.Add(result[-1])                             <span class="cm">  # this sets "valid"</span>
+return min</pre>
+            <figure class="panel">
+              <div class="svgwrap"><svg viewBox="0 0 790 470" role="img" aria-label="Flow of VariableMetricBuilder: the inner iteration loop on the left, the outer loop with HESSE and the final EDM check on the right."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><text class="title" x="46" y="18">Inner loop · one pass of iterations</text><rect class="node" x="46" y="34" width="250" height="36" rx="6"/><text x="171.0" y="56.5" text-anchor="middle">step d = −V g</text><rect class="node" x="46" y="90" width="250" height="36" rx="6"/><text x="171.0" y="112.5" text-anchor="middle">gᵀd &lt; 0 ?   else MnPosDef</text><rect class="node" x="46" y="146" width="250" height="36" rx="6"/><text x="171.0" y="168.5" text-anchor="middle">line search → λ, F(u + λd)</text><rect class="node" x="46" y="202" width="250" height="36" rx="6"/><text x="171.0" y="224.5" text-anchor="middle">new gradient g′ at u + λd</text><rect class="node hot" x="46" y="258" width="250" height="36" rx="6"/><text x="171.0" y="280.5" text-anchor="middle">EDM = ½ g′ᵀ V g′</text><rect class="node" x="46" y="314" width="250" height="36" rx="6"/><text x="171.0" y="336.5" text-anchor="middle">update V → V′, dcovar</text><rect class="node dec" x="46" y="370" width="250" height="36" rx="6"/><text x="171.0" y="392.5" text-anchor="middle">EDM·(1+3·dcovar) &lt; goal ?</text><path class="flow" d="M171.0 70 L171.0 88" marker-end="url(#ah)"/><path class="flow" d="M171.0 126 L171.0 144" marker-end="url(#ah)"/><path class="flow" d="M171.0 182 L171.0 200" marker-end="url(#ah)"/><path class="flow" d="M171.0 238 L171.0 256" marker-end="url(#ah)"/><path class="flow" d="M171.0 294 L171.0 312" marker-end="url(#ah)"/><path class="flow" d="M171.0 350 L171.0 368" marker-end="url(#ah)"/><path class="flow" d="M46 388.0 L14 388.0 L14 52.0 L44 52.0" marker-end="url(#ah)"/><text class="small" x="20" y="382.0" >no</text><path class="flow" d="M296 164.0 L346 164.0" marker-end="url(#ah)"/><text class="small" x="352" y="168.0" text-anchor="start">no change in F: stop</text><path class="flow" d="M296 108.0 L346 108.0" marker-end="url(#ah)"/><text class="small" x="352" y="112.0" text-anchor="start">still uphill: stop</text><path class="flow" d="M296 276.0 L346 276.0" marker-end="url(#ah)"/><text class="small" x="352" y="280.0" text-anchor="start">NaN or &lt; 0: stop</text><path class="flow" d="M171.0 406 L171.0 432" marker-end="url(#ah)"/><text class="small" x="179.0" y="423">yes, or call limit</text><rect class="node done" x="46" y="434" width="250" height="30" rx="6"/><text x="171.0" y="453.5" text-anchor="middle">return FunctionMinimum + flag</text><text class="title" x="516" y="18">Outer loop · up to HESSE</text><rect class="node" x="516" y="34" width="240" height="36" rx="6"/><text x="636.0" y="56.5" text-anchor="middle">run inner loop</text><rect class="node dec" x="516" y="100" width="240" height="36" rx="6"/><text x="636.0" y="122.5" text-anchor="middle">call limit, or 2nd pass invalid ?</text><rect class="node dec" x="516" y="166" width="240" height="46" rx="6"/><text x="636.0" y="185.5" text-anchor="middle">dcovar &gt; threshold ?</text><text class="small" x="636.0" y="201.5" text-anchor="middle">∞ · 0.05 · −∞ for strategy 0 · 1 · 2</text><rect class="node hot" x="516" y="244" width="240" height="46" rx="6"/><text x="636.0" y="263.5" text-anchor="middle">HESSE at the current point</text><text class="small" x="636.0" y="279.5" text-anchor="middle">new V, g, EDM · dcovar = 0</text><rect class="node dec" x="516" y="322" width="240" height="46" rx="6"/><text x="636.0" y="341.5" text-anchor="middle">EDM &gt; goal and above</text><text class="small" x="636.0" y="357.5" text-anchor="middle">machine limit eps2·|F| ?</text><rect class="node done" x="516" y="400" width="240" height="46" rx="6"/><text x="636.0" y="419.5" text-anchor="middle">EDM &gt; 10 × goal ?</text><text class="small" x="636.0" y="435.5" text-anchor="middle">yes: above max EDM · no: valid</text><path class="flow" d="M636.0 70 L636.0 98" marker-end="url(#ah)"/><path class="flow" d="M636.0 136 L636.0 164" marker-end="url(#ah)"/><text class="small" x="644.0" y="152" text-anchor="start">no</text><path class="flow" d="M636.0 212 L636.0 242" marker-end="url(#ah)"/><text class="small" x="644.0" y="230" text-anchor="start">yes</text><path class="flow" d="M636.0 290 L636.0 320" marker-end="url(#ah)"/><path class="flow" d="M636.0 368 L636.0 398" marker-end="url(#ah)"/><text class="small" x="644.0" y="386" text-anchor="start">no</text><path class="flow" d="M756 345 L782 345 L782 52 L758 52" marker-end="url(#ah)"/><text class="small" x="761" y="339">yes</text><path class="flow" d="M516 189 L494 189 L494 423 L514 423" marker-end="url(#ah)"/><text class="small" x="488" y="183" text-anchor="end">no</text><path class="flow" d="M516 118 L476 118" marker-end="url(#ah)"/><text class="small" x="470" y="114" text-anchor="end">yes:</text><text class="small" x="470" y="129" text-anchor="end">return</text></svg></div>
+              <figcaption>
+                The same control flow as a picture. The inner loop ends on convergence, on the call limit or when it
+                cannot go on. The outer loop adds HESSE and sends the fit back in if the EDM from HESSE is too
+                large.
+              </figcaption>
+            </figure>
+            <h3 id="log">A real log</h3>
+            <p>
+              F = (x − 1)² + (y − 2)² + 0.3xy from (0, 0) with Up = 1, iminuit 2.34.0 and
+              <code>print_level = 2</code>, shortened. iminuit starts each line with the level, here I for info, and
+              the class.
+            </p>
+            <pre class="code">I MnSeedGenerator Initial state: FCN =                 5 Edm =       4.999999999 NCalls =      5
+I VariableMetricBuilder Start iterating until Edm is &lt; 0.0002 with call limit = 420
+I VariableMetricBuilder    0 - FCN =                 5 Edm =       4.999999999 NCalls =      5
+I VariableMetricBuilder    1 - FCN =      0.5357142857 Edm =     0.03228635204 NCalls =     11
+I VariableMetricBuilder    2 - FCN =      0.4987212276 Edm =   4.670804735e-27 NCalls =     17
+I VariableMetricBuilder After Hessian
+I VariableMetricBuilder    3 - FCN =      0.4987212276 Edm =   1.350917623e-26 NCalls =     27</pre>
+            <ul>
+              <li>The goal 0.0002 is 0.002 × 0.1 × 1. The call limit 420 is 200 + 100·2 + 5·2².</li>
+              <li>The seed costs 5 calls: one for F and two per parameter for the gradient.</li>
+              <li>
+                Its EDM is 5: g = (−2, −4) and G2 = (2, 2), so V = diag(½, ½) and ½ g<sup>T</sup>Vg = 5.
+              </li>
+              <li>Each iteration costs 6 calls: two in the line search and four for the gradient.</li>
+              <li>
+                State 3 is the HESSE at the end, 10 calls: one at the point, four for the diagonal, four to refine
+                the gradient and one for the single mixed derivative.
+              </li>
+            </ul>
+            <h3>Things the source does that the names do not tell</h3>
+            <ul class="quirks">
+              <li>
+                <b>The stored EDM mixes two iterations.</b> It is computed from the new gradient and the matrix
+                before the update
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L296">source</a>). The
+                state then stores the updated matrix next to it.
+              </li>
+              <li>
+                <b>“Made pos. def.” describes the last operation, not the history.</b> The next update returns a
+                plain <code>MnPosDef</code> matrix again. The flag survives only if the repair was the last change,
+                or if it comes from HESSE.
+              </li>
+              <li>
+                <b>The last check can overwrite the verdict of the inner loop.</b> The inner loop compares
+                EDM × (1 + 3·dcovar) with the goal. The final check compares the plain EDM with ten times the goal
+                and sets the flag anew through <code>Add</code>
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L186">source</a>).
+              </li>
+              <li>
+                <b>A seed-only result carries F in its EDM field.</b> With no free parameters, or a seed EDM below
+                zero, the function returns <code>FunctionMinimum(seed, up)</code>. That constructor passes the
+                function value where the EDM belongs
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionMinimum.h#L51">source</a>) and sets no
+                failure flag.
+                <a href="https://github.com/cdeil/minuit-checks/blob/main/ready.md">Proposed fix: seed-edm ↗</a>
+              </li>
+              <li>
+                <b>The second pass gets 30% more calls.</b> A comment speaks of 80% first.
+                The code gives the first pass the full limit and later passes 1.3 times the limit
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L178">source</a>).
+              </li>
+            </ul>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx"><code>VariableMetricBuilder</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/VariableMetricMinimizer.h"><code>VariableMetricMinimizer</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnMigrad.h"><code>MnMigrad</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnLineSearch.cxx"><code>MnLineSearch</code></a>,
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/DavidonErrorUpdator.cxx"><code>DavidonErrorUpdator</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/BFGSErrorUpdator.cxx"><code>BFGSErrorUpdator</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnPosDef.cxx"><code>MnPosDef</code></a>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>Minuit.migrad()</code> fills <code>Minuit.fmin</code>. With <code>print_level = 2</code> each
+                  iteration prints one line “<code>3 - FCN = … Edm = … NCalls = …</code>” after “Start iterating until
+                  Edm is &lt; …”. Warnings such as “Matrix not pos.def, gdel = … &gt; 0” appear from level 1.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="edm">
+            <h2><a class="permalink" href="#edm">6 · EDM and convergence</a></h2>
+            <p class="lead">
+              The EDM is the estimated <b>vertical</b> distance to the minimum: how far F would still drop if the
+              local parabola were exact. It has the units of F, so it can be compared with Up.
+            </p>
+            <div class="eq"><math display="block"><mrow><mi mathvariant="normal">EDM</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="0.3em"></mspace><msup><mi>g</mi><mi mathvariant="normal">T</mi></msup><mi>V</mi><mi>g</mi></mrow></math></div>
+            <p>
+              Put the Newton step d = −Vg into the parabola of the previous section, and F falls by exactly this
+              amount. In one dimension it is g²/(2·G2), the drop in the <a href="#gradient">figure above</a>. A
+              parameter that is off by Δ raises F by Up·(Δ/σ)². So EDM/Up measures the squared distance to the
+              minimum in units of the errors.
+            </p>
+            <h3 id="edm-goal">The goal: 0.002 · tol · Up</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th>Where</th>
+                    <th>What happens to the tolerance</th>
+                    <th>Default</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>You</th>
+                    <td><code>Minuit.tol</code>, the second argument of <code>MnMigrad::operator()</code></td>
+                    <td>0.1</td>
+                  </tr>
+                  <tr>
+                    <th><code>ModularFunctionMinimizer</code></th>
+                    <td>
+                      × Up, and not below eps2 of a default <code>MnMachinePrecision</code>
+                      (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ModularFunctionMinimizer.cxx#L97">source</a>)
+                    </td>
+                    <td>0.1 · Up</td>
+                  </tr>
+                  <tr>
+                    <th><code>VariableMetricBuilder</code></th>
+                    <td>× 0.002 (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L63">source</a>)</td>
+                    <td>2·10⁻⁴ · Up</td>
+                  </tr>
+                  <tr>
+                    <th><code>FumiliBuilder</code></th>
+                    <td>× 0.0001 instead (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx#L38">source</a>)</td>
+                    <td>10⁻⁵ · Up</td>
+                  </tr>
+                  <tr>
+                    <th><code>SimplexBuilder</code></th>
+                    <td>no factor, and a <a href="#others">different EDM</a></td>
+                    <td>0.1 · Up</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              At the default goal EDM/Up = 2·10⁻⁴. That corresponds to parameters within √(2·10⁻⁴) ≈ 1.4% of their
+              error from the minimum, as far as the parabola holds. iminuit recomputes the goal in Python for
+              <code>FMin.edm_goal</code>
+              (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/minuit.py#L2540"><code>_edm_goal</code></a>). It does not read it back from C++.
+              The comment in <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnApplication.h#L50"><code>MnApplication.h</code></a>
+              still says “edm &lt; tolerance * 10**-3”. The code uses 0.002 and multiplies by Up.
+            </p>
+            <h3 id="above-max-edm">“Above max EDM” and the factor 10</h3>
+            <p>
+              The loop stops as converged when EDM × (1 + 3·dcovar) falls below the goal. If it stops for another
+              reason, the result is still accepted while that number stays below <b>10 × goal</b>. Only above that,
+              and above the machine limit described below, the minimum gets the flag <code>MnAboveMaxEdm</code>. The outer function repeats the test with the
+              plain EDM of the last state. <code>IsAboveMaxEdm()</code> is also true when the EDM is NaN. After its
+              own HESSE call iminuit applies the same factor 10
+              (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/hesse.cpp#L24">source</a>). So compare with the goal only through the flag,
+              never by hand.
+            </p>
+            <h3 id="machine-limit">The machine-accuracy stop</h3>
+            <p>
+              F is known to a relative precision of about eps. An EDM below eps2·|F| cannot be resolved. If the inner
+              loop stops above the goal but below that limit, it returns a <b>valid</b> minimum with the warning “Edm
+              is limited by Machine accuracy”. With F ≈ 10⁶ the limit is 0.06, far above the default goal of 2·10⁻⁴.
+              A constant offset in F therefore loosens the test. Subtracting it restores the test. After HESSE the
+              limit works differently: it only stops further passes, and the test against 10 × goal still applies.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricEDMEstimator.cxx"><code>VariableMetricEDMEstimator</code></a> computes ½ g<sup>T</sup>Vg. The tests are in
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L359"><code>VariableMetricBuilder.cxx</code></a>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>FMin.edm</code>, <code>FMin.edm_goal</code> and <code>FMin.is_above_max_edm</code>. The printed
+                  fit summary shows “EDM = … (Goal: …)”. In logs: “Start iterating until Edm is &lt; …” and “Edm = …”
+                  on every iteration line.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="objects">
+            <h2><a class="permalink" href="#objects">7 · The state objects and their flags</a></h2>
+            <p class="lead">
+              Minuit2 has two families of objects. The <code>Minimum…</code> classes hold what the minimizer works
+              with, in internal coordinates. The <code>MnUser…</code> classes hold what you read and edit, in
+              external coordinates. A <code>FunctionMinimum</code> contains both.
+            </p>
+            <div class="nest" role="img" aria-label="How the state objects nest">
+              <div class="obj">
+                <b>FunctionMinimum</b> <span>the result of a minimizer</span>
+                <div class="row">
+                  <div class="obj">
+                    <b>MinimumSeed</b> <span>where it started</span>
+                    <div class="row">
+                      <div class="obj leaf"><b>MinimumState</b></div>
+                      <div class="obj leaf user"><b>MnUserTransformation</b></div>
+                    </div>
+                  </div>
+                  <div class="obj">
+                    <b>vector&lt;MinimumState&gt;</b> <span>one per iteration, the last one counts</span>
+                    <div class="row">
+                      <div class="obj leaf">
+                        <b>MinimumParameters</b>
+                        <span>u · F · last step <code>dirin</code></span>
+                      </div>
+                      <div class="obj leaf">
+                        <b>FunctionGradient</b>
+                        <span>g · G2 · gstep · analytical?</span>
+                      </div>
+                      <div class="obj leaf">
+                        <b>MinimumError</b>
+                        <span>V · dcovar · status</span>
+                      </div>
+                      <div class="obj leaf plain"><span>edm · nfcn</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="obj leaf plain"><span>Up · above max EDM · reached call limit</span></div>
+                  <div class="obj user">
+                    <b>MnUserParameterState</b> <span>the last state in your coordinates, built on demand</span>
+                    <div class="row">
+                      <div class="obj leaf user">
+                        <b>MnUserParameters</b>
+                        <span>wraps MnUserTransformation: the list of MinuitParameter</span>
+                      </div>
+                      <div class="obj leaf user">
+                        <b>MnUserCovariance</b>
+                        <span>free parameters only</span>
+                      </div>
+                      <div class="obj leaf plain">
+                        <span>internal values and covariance · F · edm · nfcn · valid · covariance status</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="note">
+              Green: internal coordinates. Orange: external coordinates. Each <code>Minimum…</code> object and the
+              <code>FunctionMinimum</code> is a shared pointer to its data. Copies are cheap and share the content.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Holds</th>
+                    <th>Good to know</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumParameters.h"><code>MinimumParameters</code></a></th>
+                    <td>the internal vector u, F(u), a step vector <code>dirin</code>, a valid flag</td>
+                    <td>
+                      <code>dirin</code> becomes the reported error when no error matrix exists, as after SIMPLEX.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionGradient.h"><code>FunctionGradient</code></a></th>
+                    <td>g, G2, gstep, and whether it is analytical</td>
+                    <td>An analytical gradient has no gstep and may have no G2.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumError.h"><code>MinimumError</code></a></th>
+                    <td>V (<code>InvHessian()</code>), dcovar, one status</td>
+                    <td><code>Matrix()</code> returns 2·V. The covariance is 2·Up·V.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumState.h"><code>MinimumState</code></a></th>
+                    <td>parameters + error + gradient + edm + nfcn</td>
+                    <td>
+                      Valid if the parameters are valid and, when an error matrix is present, that matrix is valid.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumSeed.h"><code>MinimumSeed</code></a></th>
+                    <td>the first state and the transformation</td>
+                    <td>The precision travels with the transformation.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionMinimum.h"><code>FunctionMinimum</code></a></th>
+                    <td>seed, all states, Up, two flags, the user state</td>
+                    <td><code>Fval()</code>, <code>Edm()</code>, <code>Error()</code> … forward to the last state.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserParameterState.cxx"><code>MnUserParameterState</code></a></th>
+                    <td>parameters and covariance in x, internal copies, F, edm, nfcn</td>
+                    <td>What an application starts from and what it stores as its new state after a fit.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserParameters.cxx"><code>MnUserParameters</code></a></th>
+                    <td>a thin wrapper around the transformation</td>
+                    <td>The API to add, fix and limit parameters by name or number.</td>
+                  </tr>
+                  <tr>
+                    <th><a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnUserCovariance.h"><code>MnUserCovariance</code></a></th>
+                    <td>a packed symmetric matrix</td>
+                    <td>
+                      Rows for free parameters only. iminuit expands it to all parameters and fills zeros for fixed
+                      ones.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="error-status">The status of an error matrix</h3>
+            <p>
+              A <code>MinimumError</code> has exactly one status
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumError.h#L30">source</a>).
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Set when</th>
+                    <th>Matrix valid?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>MnUnset</code></th>
+                    <td>There is no matrix: results of SIMPLEX and SCAN, states stored without one.</td>
+                    <td>not available</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnPosDef</code></th>
+                    <td>The normal case: a seed matrix, a MIGRAD update, a successful HESSE.</td>
+                    <td>yes</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnMadePosDef</code></th>
+                    <td><code>MnPosDef</code> had to change the matrix, in the MIGRAD loop or in HESSE.</td>
+                    <td>yes</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnNotPosDef</code></th>
+                    <td>
+                      HESSE found a Hessian that is not positive definite and was told not to force it (strategy 3).
+                      Or the seed EDM stayed negative after the negative-G2 search.
+                    </td>
+                    <td>yes</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnHesseFailed</code></th>
+                    <td>HESSE found a zero second derivative for a parameter, or an analytical Hessian failed.</td>
+                    <td>no</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnInvertFailed</code></th>
+                    <td>The Hessian could not be inverted.</td>
+                    <td>no</td>
+                  </tr>
+                  <tr>
+                    <th><code>MnReachedCallLimit</code></th>
+                    <td>HESSE ran out of calls.</td>
+                    <td>no</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p id="accurate">
+              <b>Accurate</b> means status <code>MnPosDef</code> and dcovar &lt; 0.1
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinimumError.h#L83">source</a>). HESSE sets dcovar to 0, so a matrix from HESSE
+              that needed no repair is accurate. The word says how the matrix was obtained. It does not say that the
+              numbers are right. <a href="../limits/#hesse">HESSE can be wrong and “accurate” →</a>
+            </p>
+            <h3 id="valid">How IsValid() is computed</h3>
+            <pre class="code">MinimumError::IsValid()          = available and status in (MnPosDef, MnMadePosDef, MnNotPosDef)
+MinimumState::IsValid()          = parameters valid and (no error matrix or error matrix valid)
+FunctionMinimum::IsValid()       = last state valid and not IsAboveMaxEdm()
+                                   and not HasReachedCallLimit()
+FunctionMinimum::IsAboveMaxEdm() = flag set by the minimizer, or Edm() is NaN</pre>
+            <p>
+              The quality of the covariance does not enter (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionMinimum.h#L103">source</a>).
+              A minimum with a matrix that was forced positive definite, that is not positive definite, or that is
+              only approximate is valid. Only the three failure statuses of HESSE make the last state invalid, and
+              with it the minimum.
+            </p>
+            <h3 id="fmin-flags">The iminuit flags</h3>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th><code>FMin</code> attribute</th>
+                    <th>Computed as</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>is_valid</code></th>
+                    <td>
+                      <code>FunctionMinimum::IsValid()</code>, and False if the EDM is negative
+                      (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/util.py#L607">source</a>). <code>Minuit.valid</code> is the
+                      same.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><code>has_valid_parameters</code></th>
+                    <td>An alias of <code>is_valid</code>. It is not <code>HasValidParameters()</code> of Minuit2.</td>
+                  </tr>
+                  <tr>
+                    <th><code>has_accurate_covar</code></th>
+                    <td>status <code>MnPosDef</code> and dcovar &lt; 0.1. <code>Minuit.accurate</code> is the same.</td>
+                  </tr>
+                  <tr>
+                    <th><code>has_posdef_covar</code></th>
+                    <td>
+                      status is exactly <code>MnPosDef</code>. It is False after a forced repair and False when no
+                      matrix exists.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><code>has_made_posdef_covar</code></th>
+                    <td>status is <code>MnMadePosDef</code></td>
+                  </tr>
+                  <tr>
+                    <th><code>hesse_failed</code></th>
+                    <td>
+                      status is <code>MnHesseFailed</code>, <code>MnInvertFailed</code>,
+                      <code>MnReachedCallLimit</code> or <code>MnNotPosDef</code>
+                      (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/functionminimum.cpp#L27">source</a>). In Minuit2 <code>HesseFailed()</code>
+                      covers the first only.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><code>has_covariance</code></th>
+                    <td>
+                      status is not <code>MnUnset</code>. It stays True for a failed HESSE, while
+                      <code>Minuit.covariance</code> is then None.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><code>is_above_max_edm</code></th>
+                    <td>the flag of the minimum, or the EDM is NaN</td>
+                  </tr>
+                  <tr>
+                    <th><code>has_reached_call_limit</code></th>
+                    <td>the flag of the minimum, set by the minimizer or by iminuit after HESSE</td>
+                  </tr>
+                  <tr>
+                    <th><code>has_parameters_at_limit</code></th>
+                    <td>
+                      Python only: a free limited parameter lies closer than half its error to a limit.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="covariance-status">Covariance status −1 to 3</h3>
+            <p>
+              <code>MnUserParameterState::CovarianceStatus()</code> condenses the status into one number
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnUserParameterState.cxx#L151">source</a>). ROOT shows it as
+              “CovarianceStatus” in the printed state and returns it from <code>CovMatrixStatus()</code>. iminuit does
+              not expose the number.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Meaning in the source</th>
+                    <th>iminuit equivalent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>−1</th>
+                    <td>no matrix</td>
+                    <td><code>has_covariance</code> is False</td>
+                  </tr>
+                  <tr>
+                    <th>0</th>
+                    <td>
+                      a matrix exists but HESSE failed, or it is valid but not positive definite. Also a covariance
+                      that you supplied.
+                    </td>
+                    <td><code>hesse_failed</code> is True</td>
+                  </tr>
+                  <tr>
+                    <th>1</th>
+                    <td>valid, positive definite, dcovar ≥ 0.1: the approximation from MIGRAD</td>
+                    <td><code>has_posdef_covar</code> and not <code>has_accurate_covar</code></td>
+                  </tr>
+                  <tr>
+                    <th>2</th>
+                    <td>forced positive definite</td>
+                    <td><code>has_made_posdef_covar</code></td>
+                  </tr>
+                  <tr>
+                    <th>3</th>
+                    <td>accurate</td>
+                    <td><code>has_accurate_covar</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="quirk">
+              The comment in the header reads “3 accurate and not pos def”. The code assigns 3 to
+              <code>IsAccurate()</code>, which requires positive definite.
+            </p>
+          </section>
+
+          <section id="lifecycle">
+            <h2><a class="permalink" href="#lifecycle">8 · The lifecycle of a fit</a></h2>
+            <p class="lead">
+              Minuit2 itself keeps no session. Each call takes a state and returns a new object. The “state machine”
+              you experience is the bookkeeping of the application classes and, in Python, of the
+              <code>Minuit</code> object.
+            </p>
+            <figure class="panel">
+              <div class="svgwrap"><svg viewBox="0 0 790 330" role="img" aria-label="Lifecycle of a fit in iminuit: from the start state through MIGRAD to a minimum, and what the follow-up algorithms and edits do."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><rect class="node" x="30" y="30" width="170" height="58" rx="6"/><text x="115.0" y="47.5" text-anchor="middle">No minimum</text><text class="small" x="115.0" y="63.5" text-anchor="middle">start values and steps</text><text class="small" x="115.0" y="79.5" text-anchor="middle">fmin = None</text><rect class="node done" x="340" y="30" width="190" height="58" rx="6"/><text x="435.0" y="47.5" text-anchor="middle">Minimum</text><text class="small" x="435.0" y="63.5" text-anchor="middle">fmin, values, errors</text><text class="small" x="435.0" y="79.5" text-anchor="middle">covariance if V is valid</text><rect class="node done" x="626" y="30" width="150" height="58" rx="6"/><text x="701.0" y="55.5" text-anchor="middle">Minimum + MINOS</text><text class="small" x="701.0" y="71.5" text-anchor="middle">merrors filled</text><rect class="node warn" x="340" y="200" width="190" height="58" rx="6"/><text x="435.0" y="217.5" text-anchor="middle">Edited state</text><text class="small" x="435.0" y="233.5" text-anchor="middle">private copy of the values</text><text class="small" x="435.0" y="249.5" text-anchor="middle">old fmin still shown</text><rect class="node" x="30" y="200" width="170" height="58" rx="6"/><text x="115.0" y="217.5" text-anchor="middle">Seed-only minimum</text><text class="small" x="115.0" y="233.5" text-anchor="middle">algorithm “External”</text><text class="small" x="115.0" y="249.5" text-anchor="middle">no iterations</text><path class="flow" d="M200 56 L338 56" marker-end="url(#ah)"/><text class="small" x="269" y="48" text-anchor="middle">migrad()</text><text class="small" x="269" y="72" text-anchor="middle">simplex() · scan()</text><path class="flow" d="M400 30 C400 4 470 4 470 28" marker-end="url(#ah)"/><text class="small" x="480" y="16">hesse(): one more state, flags set anew</text><path class="flow" d="M530 59 L624 59" marker-end="url(#ah)"/><text class="small" x="577" y="52" text-anchor="middle">minos()</text><text class="small" x="577" y="75" text-anchor="middle">needs valid</text><path class="flow" d="M400 88 L400 198" marker-end="url(#ah)"/><text class="small" x="393" y="132" text-anchor="end">assign values,</text><text class="small" x="393" y="147" text-anchor="end">errors, limits</text><text class="small" x="393" y="162" text-anchor="end">or fixed</text><path class="flow" d="M470 200 L470 90" marker-end="url(#ah)"/><text class="small" x="477" y="132">migrad()</text><text class="small" x="477" y="147">starts from the edit,</text><text class="small" x="477" y="162">keeps V if still valid</text><path class="flow" d="M340 229 L202 229" marker-end="url(#ah)"/><text class="small" x="271" y="221" text-anchor="middle">hesse() · minos()</text><text class="small" x="271" y="245" text-anchor="middle">mncontour()</text><path class="flow" d="M115 88 L115 198" marker-end="url(#ah)"/><text class="small" x="122" y="148" text-anchor="start">hesse()</text><path class="flow" d="M200 206 L338 86" marker-end="url(#ah)"/><text class="small" x="232" y="160" text-anchor="end">then HESSE</text><path class="flow" d="M700 88 L700 300 L10 300 L10 59 L28 59" marker-end="url(#ah)"/><text class="small" x="400" y="316" text-anchor="middle">reset() from any state</text></svg></div>
+              <figcaption>
+                What a <code>Minuit</code> object can be in. Internally it holds a start state, a current state and
+                at most one minimum. The minimum is “current” only while the current state is the very object inside
+                it.
+              </figcaption>
+            </figure>
+            <h3>Inside one MIGRAD call</h3>
+            <ol class="flowlist">
+              <li>
+                <b>User state → seed.</b> <code>MnUserParameterState</code> gives the internal start, the step sizes
+                and, if present, the old covariance.
+              </li>
+              <li>
+                <b>Seed → iterations.</b> Each accepted step appends a <code>MinimumState</code>. With storage level
+                0 of the builder the intermediate ones keep only F, EDM and the call count.
+              </li>
+              <li><b>Iterations → HESSE</b>, depending on strategy and dcovar. HESSE appends one more state.</li>
+              <li>
+                <b>States → FunctionMinimum</b> with its two flags. Its user state is built from the last state.
+              </li>
+              <li>
+                <b>FunctionMinimum → application.</b> <code>MnApplication</code> replaces its own state with
+                <code>min.UserState()</code>. A second call continues from there.
+              </li>
+            </ol>
+            <h3>What the covariance status is afterwards</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th>After</th>
+                    <th>Matrix comes from</th>
+                    <th>Status code</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>MIGRAD, strategy 0</th>
+                    <td>the updates of the loop</td>
+                    <td>1, or 3 if the last updates changed little</td>
+                  </tr>
+                  <tr>
+                    <th>MIGRAD, strategy 1</th>
+                    <td>HESSE if dcovar &gt; 0.05, otherwise the updates</td>
+                    <td>3, 2 after a repair, 0 if HESSE fails</td>
+                  </tr>
+                  <tr>
+                    <th>MIGRAD, strategy 2</th>
+                    <td>always HESSE</td>
+                    <td>3, 2 after a repair, 0 if HESSE fails</td>
+                  </tr>
+                  <tr>
+                    <th>HESSE</th>
+                    <td>finite differences at the current point</td>
+                    <td>3, 2, or 0 on failure</td>
+                  </tr>
+                  <tr>
+                    <th>SIMPLEX, SCAN</th>
+                    <td>nothing</td>
+                    <td>−1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>What an edit does to the state in Minuit2</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th><code>MnUserParameterState</code> method</th>
+                    <th>Effect on the covariance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>SetValue</code>, <code>SetError</code></th>
+                    <td>none. The old matrix stays and seeds the next MIGRAD.</td>
+                  </tr>
+                  <tr>
+                    <th><code>Fix</code></th>
+                    <td>
+                      The row and column are removed by <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnCovarianceSqueeze.cxx"><code>MnCovarianceSqueeze</code></a>: invert, drop, invert back. The rest
+                      stays valid.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th><code>Release</code></th>
+                    <td>The matrix is declared invalid. The next seed starts from 1/G2 again.</td>
+                  </tr>
+                  <tr>
+                    <th><code>SetLimits</code>, <code>RemoveLimits</code></th>
+                    <td>The matrix is declared invalid. The internal value is recomputed from the external one.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>What each action does in iminuit</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th><code>fmin</code></th>
+                    <th><code>covariance</code></th>
+                    <th><code>merrors</code></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>migrad()</code></th>
+                    <td>new, algorithm “Migrad”</td>
+                    <td>from the minimum if its matrix is valid, else None</td>
+                    <td>cleared</td>
+                  </tr>
+                  <tr>
+                    <th><code>simplex()</code>, <code>scan()</code></th>
+                    <td>new, “Simplex” or “Scan”</td>
+                    <td>None</td>
+                    <td>cleared</td>
+                  </tr>
+                  <tr>
+                    <th><code>hesse()</code> on the current minimum</th>
+                    <td>
+                      one more state. Flags are set anew: EDM &gt; 10 × goal gives above max EDM, a call limit in
+                      HESSE gives call limit.
+                    </td>
+                    <td>replaced</td>
+                    <td>kept</td>
+                  </tr>
+                  <tr>
+                    <th><code>hesse()</code> without a minimum or after an edit</th>
+                    <td>
+                      a new minimum from a seed at the current values, algorithm “External”, then as above
+                    </td>
+                    <td>replaced</td>
+                    <td>cleared</td>
+                  </tr>
+                  <tr>
+                    <th><code>minos()</code></th>
+                    <td>
+                      unchanged apart from call counts and time. It first runs <code>hesse()</code> if the minimum is
+                      missing, edited or has no covariance, and raises <code>RuntimeError</code> if the minimum is
+                      not valid.
+                    </td>
+                    <td>unchanged</td>
+                    <td>filled for the requested parameters</td>
+                  </tr>
+                  <tr>
+                    <th>assign to <code>values</code>, <code>errors</code>, <code>limits</code>, <code>fixed</code></th>
+                    <td>
+                      the old object stays and keeps reporting the old result. So do <code>valid</code> and
+                      <code>accurate</code>.
+                    </td>
+                    <td>old matrix stays visible</td>
+                    <td>kept</td>
+                  </tr>
+                  <tr>
+                    <th><code>errordef = v</code></th>
+                    <td>
+                      Up of the minimum changes. Errors rescale. EDM, goal and flags are not recomputed.
+                    </td>
+                    <td>rescaled</td>
+                    <td>cleared if v changed</td>
+                  </tr>
+                  <tr>
+                    <th><code>tol</code>, <code>strategy</code>, <code>precision</code></th>
+                    <td colspan="3">nothing until the next algorithm runs</td>
+                  </tr>
+                  <tr>
+                    <th><code>reset()</code></th>
+                    <td>None</td>
+                    <td>None</td>
+                    <td>cleared, counters zeroed</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="quirk">
+              <b>An edit does not clear the old result.</b> After <code>m.values["x"] = 3</code>,
+              <code>m.valid</code>, <code>m.fmin</code> and <code>m.covariance</code> still describe the previous
+              minimum. iminuit only notes that the current state is now a private copy
+              (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/minuit.py#L2513"><code>_copy_state_if_needed</code></a>). The next
+              <code>hesse()</code>, <code>minos()</code> or <code>mncontour()</code> notices and starts from a fresh
+              seed.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnApplication.cxx"><code>MnApplication</code></a> for the C++ bookkeeping, <code>FunctionMinimum::Add</code> for appended states.
+                  <span class="tag">master only</span> <code>MnHesse</code> on a <code>FunctionMinimum</code> uses
+                  <code>AddKeepingStatus</code> and leaves the two flags alone. In 6.42.00 it reset both to “valid”.
+                  iminuit bypasses that overload and sets the flags itself.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>Minuit.fmin</code>, <code>Minuit.valid</code>, <code>Minuit.accurate</code>,
+                  <code>Minuit.covariance</code>, <code>Minuit.merrors</code> and <code>FMin.algorithm</code>.
+                  <code>hesse()</code> warns “Hesse invalidated the previous minimum” when a valid minimum turns
+                  invalid.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="hesse">
+            <h2><a class="permalink" href="#hesse">9 · HESSE</a></h2>
+            <p class="lead">
+              HESSE measures the full matrix of second derivatives at the current point and inverts it. It does not
+              move the parameters. It replaces the matrix, the gradient and the EDM of the state.
+            </p>
+            <h3>Diagonal first</h3>
+            <p>
+              After one call at the point itself, each free parameter gets its own loop. The aim is a step d that
+              makes the sag large against rounding noise and small against higher-order terms:
+              <code>aimsag</code> = √eps2 · (|F| + Up) ≈ 2.4·10⁻⁴ · (|F| + Up)
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnHesse.cxx#L195">source</a>).
+            </p>
+            <pre class="code">d = max(|gstep[i]|, 8 * eps2 * (|u[i]| + eps2))
+for cycle in 1 .. HessianNCycles:
+    sag = 0.5 * (F(u + d) + F(u - d) - 2 * F(u))        <span class="cm">  # 2 calls</span>
+    if sag == 0: retry with 10 * d, at most 5 step sizes; then fail    <span class="cm">  # MnHesseFailed</span>
+    G2[i] = 2 * sag / d**2;  g[i] = (F(u + d) - F(u - d)) / (2 * d)
+    d_new = sqrt(2 * aimsag / |G2[i]|)                  <span class="cm">  # at most 0.5 with limits</span>
+    if |d_new - d| / d_new &lt; HessianStepTolerance: break
+    if |G2[i] - G2_before| / G2[i] &lt; HessianG2Tolerance: break
+    d = d_new, kept within a factor 10 of the last step
+if calls &gt; maxcalls: fail                               <span class="cm">  # MnReachedCallLimit</span></pre>
+            <p>
+              The step that the mixed derivatives use afterwards is the last one at which F was evaluated. From
+              strategy 1 on, <code>HessianGradientCalculator</code> then refines the first derivatives with shrinking
+              steps.
+            </p>
+            <h3>Mixed derivatives</h3>
+            <div class="eq"><math display="block"><mrow><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><msub><mi>e</mi><mi>j</mi></msub><mo fence="true" stretchy="false">)</mo><mo>+</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo fence="true" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo fence="true" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo fence="true" stretchy="false">(</mo><mi>u</mi><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><msub><mi>e</mi><mi>j</mi></msub><mo fence="true" stretchy="false">)</mo></mrow><mrow><msub><mi>d</mi><mi>i</mi></msub><msub><mi>d</mi><mi>j</mi></msub></mrow></mfrac></mrow></math></div>
+            <p>
+              Only the first term is new, so each pair costs one call: n(n − 1)/2 in total
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnHesse.cxx#L364">source</a>). This is a forward difference. Strategy 3
+              switches to a central difference with four calls per pair. An FCN can declare pairs whose mixed
+              derivative is always zero with <code>SecondDerivativeAlwaysVanishes</code>. Those are skipped.
+            </p>
+            <h3>From Hessian to error matrix</h3>
+            <ol>
+              <li><code>MnPosDef</code> checks H and repairs it if needed.</li>
+              <li>
+                H is inverted. If that fails, the result is a diagonal matrix from 1/G2 with status
+                <code>MnInvertFailed</code>.
+              </li>
+              <li>
+                The EDM is recomputed as ½ g<sup>T</sup>Vg with the new gradient and the new V.
+              </li>
+              <li>
+                Status and dcovar: <code>MnPosDef</code> with dcovar = 0 if no repair was needed. That is the
+                <a href="#accurate">accurate</a> case. After a repair: <code>MnMadePosDef</code>, or
+                <code>MnNotPosDef</code> with the unrepaired matrix if forcing is switched off.
+              </li>
+            </ol>
+            <p>
+              The cost is about 1 + 2n × cycles + n(n − 1)/2 calls, plus the gradient refinement. The covariance
+              matrix that you read is 2·Up·V, converted to external coordinates.
+            </p>
+            <h3>How it fails</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th>Log line</th>
+                    <th>Cause</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>“2nd derivative zero for parameter …”</th>
+                    <td>F did not change at all for five steps, the last 10⁴ times the first: an unused parameter</td>
+                    <td><code>MnHesseFailed</code>, minimum invalid</td>
+                  </tr>
+                  <tr>
+                    <th>“Maximum number of allowed function calls exhausted”</th>
+                    <td>the call limit was passed during the diagonal loop</td>
+                    <td><code>MnReachedCallLimit</code>, minimum invalid</td>
+                  </tr>
+                  <tr>
+                    <th>“Matrix inversion fails”</th>
+                    <td>H is singular</td>
+                    <td><code>MnInvertFailed</code>, minimum invalid</td>
+                  </tr>
+                  <tr>
+                    <th>“Matrix forced pos-def by adding to diagonal …”</th>
+                    <td>H has a negative or tiny eigenvalue: a saddle, a flat direction or noise</td>
+                    <td><code>MnMadePosDef</code>, minimum stays valid, errors unreliable</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              In the three failing cases the stored matrix is a diagonal fallback and
+              <code>Minuit.covariance</code> is None.
+            </p>
+            <p class="quirk">
+              <b>A failed HESSE zeroes every error.</b> Without a valid matrix the user state takes the errors from
+              <code>dirin</code>, and MIGRAD leaves that vector at zero. Seen with iminuit 2.34.0 for F = (x − 1)²
+              and an unused second parameter: <code>m.errors</code> is 0 for both parameters, also for the
+              well-measured x.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnHesse.cxx"><code>MnHesse</code></a> has three entry points: from a user state, from a <code>FunctionMinimum</code>, and the
+                  internal one from a <code>MinimumState</code> that MIGRAD uses. With an analytical gradient and
+                  <code>HasHessian()</code> it takes your Hessian instead and only checks and inverts it.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>Minuit.hesse()</code>, then <code>Minuit.errors</code>, <code>Minuit.covariance</code>,
+                  <code>FMin.has_accurate_covar</code>, <code>FMin.hesse_failed</code>. For what the finite
+                  differences can get wrong near limits, see the
+                  <a href="../limits/#hesse">HESSE probes</a>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="minos">
+            <h2><a class="permalink" href="#minos">10 · MINOS and contours</a></h2>
+            <p class="lead">
+              MINOS does not trust the parabola. For one parameter it asks: how far can I move it, with all other
+              parameters re-fitted, until the best achievable F has risen by Up? It answers separately for each side.
+            </p>
+            <div class="eq"><math display="block"><mrow><munder><mi mathvariant="normal">min</mi><mi mathvariant="normal">other parameters</mi></munder><mi>F</mi><mo fence="true" stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mo>…</mo><mo fence="true" stretchy="false">)</mo><mo>=</mo><msub><mi>F</mi><mi mathvariant="normal">min</mi></msub><mo>+</mo><mi mathvariant="normal">Up</mi></mrow></math></div>
+            <figure class="panel">
+              <div class="svgwrap"><svg viewBox="0 0 640 276" role="img" aria-label="MINOS searches where the profile of F rises by Up on each side of the minimum. The HESSE parabola gives the starting points."><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><line class="axis" x1="40" y1="192.0" x2="620" y2="192.0"/><line class="level" x1="40" y1="119.8" x2="620" y2="119.8"/><text x="618" y="112.8" text-anchor="end">aim = Fmin + Up</text><text x="618" y="185.0" text-anchor="end">Fmin</text><path class="model" d="M104.1 31.2 L107.7 38.2 L111.3 45.0 L114.8 51.7 L118.4 58.2 L121.9 64.6 L125.5 70.8 L129.1 76.9 L132.6 82.8 L136.2 88.5 L139.8 94.1 L143.3 99.5 L146.9 104.8 L150.4 109.9 L154.0 114.9 L157.6 119.7 L161.1 124.4 L164.7 128.9 L168.2 133.2 L171.8 137.4 L175.4 141.5 L178.9 145.4 L182.5 149.1 L186.1 152.7 L189.6 156.1 L193.2 159.3 L196.8 162.4 L200.3 165.4 L203.9 168.2 L207.4 170.8 L211.0 173.3 L214.6 175.6 L218.1 177.8 L221.7 179.8 L225.2 181.7 L228.8 183.4 L232.4 185.0 L235.9 186.4 L239.5 187.6 L243.1 188.7 L246.6 189.6 L250.2 190.4 L253.8 191.0 L257.3 191.5 L260.9 191.8 L264.4 191.9 L268.0 191.9 L271.6 191.8 L275.1 191.5 L278.7 191.0 L282.2 190.4 L285.8 189.6 L289.4 188.7 L292.9 187.6 L296.5 186.3 L300.1 184.9 L303.6 183.4 L307.2 181.7 L310.8 179.8 L314.3 177.8 L317.9 175.6 L321.4 173.3 L325.0 170.8 L328.6 168.1 L332.1 165.3 L335.7 162.4 L339.2 159.3 L342.8 156.0 L346.4 152.6 L349.9 149.0 L353.5 145.3 L357.1 141.4 L360.6 137.4 L364.2 133.2 L367.8 128.8 L371.3 124.3 L374.9 119.7 L378.4 114.8 L382.0 109.9 L385.6 104.7 L389.1 99.4 L392.7 94.0 L396.2 88.4 L399.8 82.7 L403.4 76.8 L406.9 70.7 L410.5 64.5 L414.1 58.1 L417.6 51.6 L421.2 44.9 L424.7 38.1 L428.3 31.1"/><path class="curve" d="M143.3 28.1 L146.9 40.4 L150.4 52.0 L154.0 62.9 L157.6 73.2 L161.1 82.9 L164.7 92.0 L168.2 100.6 L171.8 108.6 L175.4 116.1 L178.9 123.2 L182.5 129.8 L186.1 135.9 L189.6 141.7 L193.2 147.0 L196.8 152.0 L200.3 156.6 L203.9 160.8 L207.4 164.7 L211.0 168.3 L214.6 171.6 L218.1 174.6 L221.7 177.3 L225.2 179.8 L228.8 181.9 L232.4 183.9 L235.9 185.6 L239.5 187.1 L243.1 188.4 L246.6 189.4 L250.2 190.3 L253.8 191.0 L257.3 191.5 L260.9 191.8 L264.4 191.9 L268.0 191.9 L271.6 191.8 L275.1 191.5 L278.7 191.1 L282.2 190.5 L285.8 189.8 L289.4 189.0 L292.9 188.0 L296.5 187.0 L300.1 185.8 L303.6 184.5 L307.2 183.2 L310.8 181.7 L314.3 180.2 L317.9 178.6 L321.4 176.8 L325.0 175.1 L328.6 173.2 L332.1 171.3 L335.7 169.2 L339.2 167.2 L342.8 165.0 L346.4 162.8 L349.9 160.6 L353.5 158.3 L357.1 155.9 L360.6 153.5 L364.2 151.0 L367.8 148.5 L371.3 146.0 L374.9 143.4 L378.4 140.8 L382.0 138.1 L385.6 135.4 L389.1 132.7 L392.7 129.9 L396.2 127.1 L399.8 124.3 L403.4 121.4 L406.9 118.5 L410.5 115.6 L414.1 112.7 L417.6 109.8 L421.2 106.8 L424.7 103.8 L428.3 100.8 L431.9 97.8 L435.4 94.7 L439.0 91.7 L442.6 88.6 L446.1 85.5 L449.7 82.4 L453.2 79.3 L456.8 76.2 L460.4 73.1 L463.9 70.0 L467.5 66.8 L471.1 63.7 L474.6 60.5 L478.2 57.3 L481.7 54.2 L485.3 51.0 L488.9 47.8 L492.4 44.7 L496.0 41.5 L499.6 38.3 L503.1 35.1 L506.7 31.9 L510.2 28.7"/><line class="axis" x1="157.6" y1="192.0" x2="157.6" y2="197.0"/><text x="157.6" y="212.0" text-anchor="middle">min − σ</text><line class="axis" x1="266.2" y1="192.0" x2="266.2" y2="197.0"/><text x="266.2" y="212.0" text-anchor="middle">min</text><line class="axis" x1="374.8" y1="192.0" x2="374.8" y2="197.0"/><text x="374.8" y="212.0" text-anchor="middle">min + σ</text><line class="drop" x1="157.6" y1="192.0" x2="157.6" y2="73.4"/><circle class="pt" cx="157.6" cy="73.4" r="4.2"/><line class="drop" x1="374.8" y1="192.0" x2="374.8" y2="143.5"/><circle class="pt" cx="374.8" cy="143.5" r="4.2"/><circle class="pt now" cx="266.2" cy="192.0" r="4.2"/><line class="drop" x1="177.2" y1="119.8" x2="177.2" y2="230.0"/><circle class="pt model" cx="177.2" cy="119.8" r="4.6"/><line class="drop" x1="405.4" y1="119.8" x2="405.4" y2="230.0"/><circle class="pt model" cx="405.4" cy="119.8" r="4.6"/><line class="step" x1="266.2" y1="230.0" x2="403.4" y2="230.0" marker-end="url(#arrow2)"/><line class="step" x1="266.2" y1="230.0" x2="179.2" y2="230.0" marker-end="url(#arrow2)"/><text class="hot" x="335.8" y="247.0" text-anchor="middle">upper = σ(1+a)</text><text class="hot" x="221.7" y="247.0" text-anchor="middle">lower</text><text x="528.6" y="75.1">profile of F</text><text x="347.6" y="44.0" text-anchor="end">HESSE parabola</text></svg></div>
+              <figcaption>
+                Open circles: the first trial on each side, one HESSE error σ from the minimum. Filled orange: the
+                crossings that MINOS searches. It measures positions as minimum ± σ(1 + a), so a = 0 means “HESSE
+                was right”. Every point on the solid curve costs one fit of the other parameters.
+              </figcaption>
+            </figure>
+            <h3>The search</h3>
+            <ol>
+              <li>
+                <b>Start.</b> <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMinos.cxx"><code>MnMinos</code></a> fixes the parameter one HESSE error σ beside its fitted value, cut at a
+                limit. It moves the other
+                parameters to where the covariance predicts them, Δu<sub>j</sub> = ± C<sub>ij</sub>/σ<sub>i</sub>
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMinos.cxx#L150">source</a>).
+              </li>
+              <li>
+                <b>First fit.</b> <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFunctionCross.cxx"><code>MnFunctionCross</code></a> runs MIGRAD over the remaining parameters and gets F₀. A
+                parabola through the minimum predicts the crossing at a = √(Up/(F₀ − F<sub>min</sub>)) − 1, kept
+                between −0.5 and 1 (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFunctionCross.cxx#L128">source</a>).
+              </li>
+              <li><b>Second fit</b> there. A straight line through both points gives the third position.</li>
+              <li>
+                <b>Then parabolas</b> through three points, replacing one each time, until F is within 0.01·Up of
+                the aim and a moves by less than 0.01.
+              </li>
+            </ol>
+            <p>
+              Each inner fit uses strategy − 1 and half the tolerance
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFunctionCross.cxx#L38">source</a>). At most 30 fits are tried per side,
+              and a may not exceed 100. The default call limit per side is 2(n + 1)(200 + 100n + 5n²).
+            </p>
+            <h3>How one side ends: MnCross</h3>
+            <div class="scroll">
+              <table class="terms wrap1">
+                <thead>
+                  <tr>
+                    <th>Outcome</th>
+                    <th><code>MnCross</code></th>
+                    <th>iminuit <code>MError</code></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>crossing found</th>
+                    <td>valid, with the value a</td>
+                    <td><code>upper_valid</code> / <code>lower_valid</code></td>
+                  </tr>
+                  <tr>
+                    <th>stopped at a parameter limit with F still below the aim</th>
+                    <td>valid, <code>AtLimit()</code></td>
+                    <td><code>at_upper_limit</code> / <code>at_lower_limit</code></td>
+                  </tr>
+                  <tr>
+                    <th>an inner MIGRAD hit its call limit</th>
+                    <td>invalid, <code>AtMaxFcn()</code></td>
+                    <td><code>at_upper_max_fcn</code> / <code>at_lower_max_fcn</code></td>
+                  </tr>
+                  <tr>
+                    <th>an inner fit found F below F<sub>min</sub> − 0.01·Up</th>
+                    <td>invalid, <code>NewMinimum()</code></td>
+                    <td><code>upper_new_min</code> / <code>lower_new_min</code></td>
+                  </tr>
+                  <tr>
+                    <th>an inner fit was invalid, or the search did not converge</th>
+                    <td>invalid, no other flag</td>
+                    <td>only <code>upper_valid</code> / <code>lower_valid</code> False</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinosError.h"><code>MinosError</code></a> combines the two sides. <code>Upper()</code> returns σ(1 + a), or the distance to the
+              limit if the search ended there.
+            </p>
+            <p class="quirk">
+              <b>An invalid side still returns a number.</b> If the search failed, <code>Upper()</code> and
+              <code>Lower()</code> return plus and minus the HESSE error
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinosError.h#L78">source</a>). Seen with iminuit
+              2.34.0 and a call limit of 3: <code>merrors["x"].upper</code> equals <code>errors["x"]</code> while
+              <code>is_valid</code> is False. Read the flags before the numbers.
+            </p>
+            <h3 id="contours">Contours</h3>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnContours.cxx"><code>MnContours</code></a> traces the curve on which the profile over two parameters lies Up above the minimum.
+            </p>
+            <ol>
+              <li>
+                MINOS on x and on y gives four extreme points. For each, one more MIGRAD with that parameter fixed
+                at its MINOS edge finds the other coordinate.
+              </li>
+              <li>
+                Each further point goes between the two neighbours that are furthest apart, measured in units of
+                the MINOS widths. From their midpoint <code>MnFunctionCross</code> searches perpendicular to the
+                connecting line, now with both parameters fixed in every inner fit.
+              </li>
+              <li>
+                If that search fails, it retries from a quarter and from three quarters of the way. After that the
+                function returns the points it has. That can be fewer than requested.
+              </li>
+            </ol>
+            <p>
+              The call limit is 100·(points + 5)·(n + 1)
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnContours.cxx#L39">source</a>). The result is a <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/ContoursError.h"><code>ContoursError</code></a>: the
+              points, the two <code>MinosError</code> and the call count.
+              <a href="../issues/">The Issues page checks how well the points hit the target →</a>
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMinos.cxx"><code>MnMinos</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFunctionCross.cxx"><code>MnFunctionCross</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnCross.h"><code>MnCross</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MinosError.h"><code>MinosError</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnContours.cxx"><code>MnContours</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/ContoursError.h"><code>ContoursError</code></a>.
+                  <code>MnMinos</code> asserts that the minimum is valid. <span class="tag">master only</span> A
+                  parameter that already sits exactly on its limit returns “at limit” without a search.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>Minuit.minos()</code> fills <code>Minuit.merrors</code>. Its <code>cl</code> argument scales
+                  Up for the duration of the call. <code>Minuit.mncontour()</code> returns the points and repeats the
+                  first one to close the curve. In logs: “New minimum found while scanning parameter …”, “parameter
+                  … is at Upper limit”, “could not find Upper Value for Parameter …”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="others">
+            <h2><a class="permalink" href="#others">11 · SIMPLEX, SCAN and the combined minimizer</a></h2>
+            <h3>SIMPLEX</h3>
+            <p class="lead">
+              The simplex method of Nelder and Mead moves n + 1 points downhill and uses no derivatives. It copes
+              with a poor start and with functions that are not smooth. It converges slowly and delivers no
+              covariance.
+            </p>
+            <ul>
+              <li>
+                <b>First simplex.</b> The start point plus one point per coordinate, displaced by 10 × gstep. Here
+                gstep comes from the <a href="#gradient">invented initial gradient</a>, so from your step sizes.
+              </li>
+              <li>
+                <b>Moves.</b> Reflect the worst point through the centre of the others (α = 1), expand (γ = 2) or
+                contract (β = 0.5). MINUIT adds one move: a parabola through three points on that line picks the
+                distance.
+              </li>
+              <li>
+                <b>Its own EDM.</b> Here the EDM is F(worst point) − F(best point) of the current simplex
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/SimplexParameters.h#L51">source</a>). The loop ends when this and its
+                previous value are both below tol·Up, without the factor 0.002
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexBuilder.cxx#L196">source</a>).
+              </li>
+              <li>
+                <b>Result.</b> A state with parameters and a step vector, and no error matrix. The reported errors
+                are the extent of the last simplex per coordinate, scaled by √(Up/EDM).
+              </li>
+            </ul>
+            <h3>SCAN</h3>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ScanBuilder.cxx"><code>ScanBuilder</code></a> takes one free parameter after the other. <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterScan.cxx"><code>MnParameterScan</code></a> evaluates F at 41 points
+              across ± 2 errors, or less if a limit is nearer, and moves the parameter to the best point. This is
+              not a grid over all parameters. The result has EDM 0 and no error matrix, and it always counts as
+              valid. <code>MnScan::Scan</code> returns the points of one such line for plotting.
+            </p>
+            <p>
+              iminuit does not use it. <code>Minuit.scan()</code> is a full grid in Python
+              (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/minuit.py#L932">source</a>). Afterwards it builds a seed at the best point to get an
+              EDM.
+            </p>
+            <h3>MINIMIZE: the combined minimizer</h3>
+            <pre class="code">min = MIGRAD(seed, strategy)
+if min is valid: return min
+# "Migrad method fails, will try with simplex method first"
+min1 = SIMPLEX(seed)
+if min1 is not valid: return min1
+min2 = MIGRAD(new seed from min1, strategy 2)
+return min2 if valid, else min1</pre>
+            <p>
+              iminuit has its own version inside <code>Minuit.migrad(iterate=5, use_simplex=True)</code>
+              (<a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/minuit.py#L2883"><code>_robust_low_level_fit</code></a>). If the first
+              MIGRAD is invalid and did not hit the call limit, it switches to strategy 2 and runs SIMPLEX followed
+              by MIGRAD, up to four more times.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexBuilder.cxx"><code>SimplexBuilder</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexParameters.cxx"><code>SimplexParameters</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ScanBuilder.cxx"><code>ScanBuilder</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterScan.cxx"><code>MnParameterScan</code></a>,
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/CombinedMinimumBuilder.cxx"><code>CombinedMinimumBuilder</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/CombinedMinimizer.h"><code>CombinedMinimizer</code></a>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  After <code>Minuit.simplex()</code>: <code>FMin.has_covariance</code> is False,
+                  <code>Minuit.covariance</code> is None, and the goal shown is tol·Up. Warnings: “Simplex did not
+                  converge, edm &gt; minedm” and “Simplex did not converge, #fcn calls exhausted”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="fumili">
+            <h2><a class="permalink" href="#fumili">12 · FUMILI</a></h2>
+            <p class="lead">
+              FUMILI is for functions that are a sum over data points, a χ² or a log-likelihood. For those the
+              Hessian can be approximated from first derivatives of the model at each point. No matrix has to be
+              learned step by step as in MIGRAD.
+            </p>
+            <p>For a χ² with residuals r<sub>k</sub> = (model<sub>k</sub> − data<sub>k</sub>)/σ<sub>k</sub>:</p>
+            <div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msubsup><mi>r</mi><mi>k</mi><mn>2</mn></msubsup><mspace width="1.4em"></mspace><mfrac><mrow><mo>∂</mo><mi>F</mi></mrow><mrow><mo>∂</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><mn>2</mn><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>r</mi><mi>k</mi></msub><mfrac><mrow><mo>∂</mo><msub><mi>r</mi><mi>k</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mspace width="1.4em"></mspace><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><mn>2</mn><munder><mo>∑</mo><mi>k</mi></munder><mfrac><mrow><mo>∂</mo><msub><mi>r</mi><mi>k</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mfrac><mrow><mo>∂</mo><msub><mi>r</mi><mi>k</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>p</mi><mi>j</mi></msub></mrow></mfrac></mrow></math></div>
+            <p>
+              The exact Hessian has a second term, 2 Σ r<sub>k</sub> ∂²r<sub>k</sub>/∂p<sub>i</sub>∂p<sub>j</sub>.
+              FUMILI drops it. This is the Gauss–Newton approximation. The dropped term is zero for a model that is
+              linear in its parameters and small when the residuals are small.
+            </p>
+            <h3>What the function must provide</h3>
+            <p>
+              The method needs the structure of the sum, so a plain <code>FCNBase</code> is not enough. The function
+              must derive from <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FumiliFCNBase.h"><code>FumiliFCNBase</code></a> and implement <code>EvaluateAll</code>, which fills F, the gradient
+              and the approximate Hessian in one pass over the data. ROOT ships <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliStandardChi2FCN.cxx"><code>FumiliStandardChi2FCN</code></a> and
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliStandardMaximumLikelihoodFCN.cxx"><code>FumiliStandardMaximumLikelihoodFCN</code></a> and adapts its fit functions with <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FumiliFCNAdapter.h"><code>FumiliFCNAdapter</code></a>. With any
+              other function <code>FumiliMinimizer</code> prints “Wrong FCN type; try to use default minimizer” and
+              returns an invalid minimum.
+            </p>
+            <h3>The pieces</h3>
+            <ul>
+              <li>
+                <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliGradientCalculator.cxx"><code>FumiliGradientCalculator</code></a> calls <code>EvaluateAll</code> and converts the gradient and the
+                Hessian to internal coordinates. G2 is the diagonal of that Hessian.
+              </li>
+              <li>
+                <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliErrorUpdator.cxx"><code>FumiliErrorUpdator</code></a> does not update anything. It inverts the fresh Hessian: V = H<sup>−1</sup>.
+                With the line-search method it first multiplies the diagonal by 1 + <code>lambda</code>, the damping
+                of Marquardt. This is not the λ of the line search.
+              </li>
+              <li>
+                The seed is built inside <code>FumiliMinimizer::Minimize</code> at the start point. Its EDM field is
+                set to 10¹⁰, an arbitrary large value (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliMinimizer.cxx#L74">source</a>).
+              </li>
+              <li>
+                The EDM goal is 0.0001·tol·Up, twenty times tighter than in MIGRAD. The outer loop is like the one
+                of MIGRAD: iterate, run HESSE depending on strategy and dcovar, repeat while the EDM is above the
+                goal and still falling.
+              </li>
+            </ul>
+            <h3>Three ways to take the step</h3>
+            <p>
+              The Gauss–Newton step is d = −Vg, as in MIGRAD. <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx"><code>FumiliBuilder</code></a> has three methods to make it safe
+              (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FumiliBuilder.h#L136">source</a>). ROOT selects them with the option
+              “FumiliMethod”.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Option</th>
+                    <th>What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>trust region<br /><small>the default</small></th>
+                    <td>“tr”</td>
+                    <td>
+                      Keeps a radius Δ inside which the parabola is trusted. It starts at 0.3 × max(1, |u₀|). A step
+                      shorter than Δ is taken as it is. A longer one is replaced by the <b>dogleg</b> step: along the
+                      steepest descent to its best point, then towards the Gauss–Newton point until the path leaves
+                      the radius.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>scaled trust region</th>
+                    <td>“trs”</td>
+                    <td>The same, with lengths measured in units of 1/√H<sub>ii</sub> for each coordinate.</td>
+                  </tr>
+                  <tr>
+                    <th>line search</th>
+                    <td>“ls”</td>
+                    <td>
+                      Takes the full step. If F does not fall, runs <code>MnLineSearch</code> along it. The damping
+                      <code>lambda</code> starts at 0.001, shrinks tenfold after a good step and grows tenfold after
+                      a bad one.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>After each trust-region step the code compares the real change of F with the predicted one.</p>
+            <pre class="code">rho = (F_new - F) / (g.d + 0.5 * d' H d)        <span class="cm">  # actual over predicted change</span>
+if rho &lt; 0.25:                         radius = 0.5 * radius
+elif rho &gt; 0.75 and step at the radius: radius = min(3 * radius, 100 * |d|)
+accept the new point only if rho &gt; 0.1          <span class="cm">  # else stay and retry with the new radius</span></pre>
+            <h3>When it works and when it does not</h3>
+            <p>
+              Each iteration costs one pass over the data and no finite differences. That is fast when the dropped
+              term is small: a good model, small residuals, parameters that enter almost linearly. Far from the
+              minimum, with large residuals or strongly curved models, the approximate Hessian misleads and the trust
+              region has to do the work. If H is singular, the inversion fails and a diagonal matrix with status
+              <code>MnInvertFailed</code> is used.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx"><code>FumiliBuilder</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliMinimizer.cxx"><code>FumiliMinimizer</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FumiliFCNBase.h"><code>FumiliFCNBase</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliGradientCalculator.cxx"><code>FumiliGradientCalculator</code></a>,
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliErrorUpdator.cxx"><code>FumiliErrorUpdator</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnFumiliMinimize.cxx"><code>MnFumiliMinimize</code></a>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  Nothing in iminuit: FUMILI is not bound. In ROOT it is the algorithm “Fumili” of
+                  <code>Minuit2Minimizer</code>. Its log says “Using Fumili with a trust region algorithm …”.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="analytic">
+            <h2><a class="permalink" href="#analytic">13 · Your own derivatives</a></h2>
+            <p class="lead">
+              An FCN can supply derivatives in external coordinates. Minuit2 asks three yes-or-no questions and
+              uses what is there.
+            </p>
+            <div class="scroll">
+              <table class="terms">
+                <thead>
+                  <tr>
+                    <th><code>FCNBase</code></th>
+                    <th>Returns</th>
+                    <th>iminuit</th>
+                    <th>Used for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>HasGradient()</code><br /><code>Gradient(x)</code></th>
+                    <td>∂F/∂x for all parameters, fixed ones included</td>
+                    <td><code>Minuit(fcn, grad=…)</code></td>
+                    <td>every gradient in the MIGRAD loop</td>
+                  </tr>
+                  <tr>
+                    <th><code>HasG2()</code><br /><code>G2(x)</code></th>
+                    <td>the diagonal ∂²F/∂x²</td>
+                    <td><code>g2=…</code></td>
+                    <td>the seed matrix and the negative-G2 search</td>
+                  </tr>
+                  <tr>
+                    <th><code>HasHessian()</code><br /><code>Hessian(x)</code></th>
+                    <td>the full matrix, flattened row by row</td>
+                    <td><code>hessian=…</code></td>
+                    <td>HESSE, and G2 if <code>G2</code> is missing</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/AnalyticalGradientCalculator.cxx"><code>AnalyticalGradientCalculator</code></a> converts to internal coordinates. The gradient gets one factor dx/du.
+              Second derivatives get two, plus a term from the curvature of the map.
+            </p>
+            <div class="eq"><math display="block"><mrow><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>F</mi></mrow><mrow><mo>∂</mo><msubsup><mi>u</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac><mo>=</mo><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac><msup><mo fence="true" stretchy="true">)</mo><mn>2</mn></msup><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>F</mi></mrow><mrow><mo>∂</mo><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><msubsup><mi>u</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac><mfrac><mrow><mo>∂</mo><mi>F</mi></mrow><mrow><mo>∂</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div>
+            <h3>What changes with an analytical gradient</h3>
+            <ul>
+              <li>
+                <b>Seed without G2.</b> If the FCN has neither <code>G2</code> nor <code>Hessian</code>, the whole
+                seed is computed with the numerical calculator, because the first matrix needs G2. The loop then
+                uses your gradient.
+              </li>
+              <li>
+                <b>Seed with G2 or Hessian.</b> The seed uses your values for the diagonal. A full Hessian is not
+                used as the first matrix. The line that would do so is commented out.
+              </li>
+              <li>
+                <b>No gstep.</b> An analytical gradient has no step sizes. The negative-G2 search then starts with a
+                step of 1.
+              </li>
+              <li>
+                <b>HESSE.</b> It uses <code>Hessian</code> if present. Otherwise it falls back to finite differences
+                and first runs the numerical gradient to get steps and G2. It then prints the two gradients side by
+                side at warning level: “Analytical calculator … numerical … g2 …”.
+              </li>
+            </ul>
+            <h3 id="checkgradient">CheckGradient</h3>
+            <p>
+              The source still contains a check that compares a user gradient with a numerical one and stops with
+              “Minuit does not accept user specified Gradient” if they disagree. At this commit it does not run. The
+              code sits in <code>MnSeedGenerator.cxx</code> behind
+              <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnSeedGenerator.cxx#L248"><code>#if 0</code></a>, and <code>FCNGradientBase</code> has no
+              <code>CheckGradient()</code> method. No strategy level checks your gradient. The iminuit documentation
+              of <code>strategy</code> still says that level 1
+              <a class="src" href="https://github.com/scikit-hep/iminuit/blob/27c13b6c2b423f9a4d95aea8b5807d4b6173a768/src/iminuit/minuit.py#L249">“checks user-provided gradient”</a>.
+            </p>
+            <div class="where">
+              <div>
+                <h4>In the code</h4>
+                <p>
+                  <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FCNBase.h"><code>FCNBase</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FCNGradientBase.h"><code>FCNGradientBase</code></a>, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/AnalyticalGradientCalculator.cxx"><code>AnalyticalGradientCalculator</code></a> and, for functions that answer
+                  in internal coordinates, a path that exists for RooFit, <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ExternalInternalGradientCalculator.cxx"><code>ExternalInternalGradientCalculator</code></a>. The choice is made
+                  in <code>ModularFunctionMinimizer::Minimize</code>.
+                </p>
+              </div>
+              <div>
+                <h4>What you see</h4>
+                <p>
+                  <code>FMin.ngrad</code>, <code>FMin.ng2</code> and <code>FMin.nhessian</code> count your functions.
+                  <code>FMin.nfcn</code> stays low because the two-point cycles disappear.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy">
+            <h2><a class="permalink" href="#strategy">14 · Strategy 0, 1, 2 and 3</a></h2>
+            <p class="lead">
+              The strategy is a bundle of settings in <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnStrategy.cxx"><code>MnStrategy</code></a> that trades calls for care. It has no effect on
+              the EDM goal.
+            </p>
+            <div class="scroll">
+              <table class="terms numbers strategy">
+                <thead>
+                  <tr>
+                    <th>Setting</th>
+                    <th>0</th>
+                    <th>1</th>
+                    <th>2</th>
+                    <th>3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th class="group" colspan="5">Behaviour</th>
+                  </tr>
+                  <tr>
+                    <th>HESSE in the seed <small>ComputeInitialHessian</small></th>
+                    <td>no</td>
+                    <td>no</td>
+                    <td>yes</td>
+                    <td>no</td>
+                  </tr>
+                  <tr>
+                    <th>HESSE at the end of MIGRAD <small>HessianRecomputeThreshold</small></th>
+                    <td>never</td>
+                    <td>if dcovar &gt; 0.05</td>
+                    <td>always</td>
+                    <td>always</td>
+                  </tr>
+                  <tr>
+                    <th>Refine the gradient inside HESSE <small>RefineGradientInHessian</small></th>
+                    <td>no</td>
+                    <td>yes</td>
+                    <td>yes</td>
+                    <td>yes</td>
+                  </tr>
+                  <tr>
+                    <th>Central differences for mixed derivatives <small>HessianCentralFDMixedDerivatives</small></th>
+                    <td>no</td>
+                    <td>no</td>
+                    <td>no</td>
+                    <td>yes</td>
+                  </tr>
+                  <tr>
+                    <th>Force the HESSE matrix positive definite <small>HessianForcePosDef</small></th>
+                    <td>yes</td>
+                    <td>yes</td>
+                    <td>yes</td>
+                    <td>no</td>
+                  </tr>
+                  <tr>
+                    <th class="group" colspan="5">Numerical gradient</th>
+                  </tr>
+                  <tr>
+                    <th>GradientNCycles</th>
+                    <td>2</td>
+                    <td>3</td>
+                    <td>5</td>
+                    <td>5</td>
+                  </tr>
+                  <tr>
+                    <th>GradientStepTolerance</th>
+                    <td>0.5</td>
+                    <td>0.3</td>
+                    <td>0.1</td>
+                    <td>0.1</td>
+                  </tr>
+                  <tr>
+                    <th>GradientTolerance</th>
+                    <td>0.1</td>
+                    <td>0.05</td>
+                    <td>0.02</td>
+                    <td>0.02</td>
+                  </tr>
+                  <tr>
+                    <th class="group" colspan="5">HESSE</th>
+                  </tr>
+                  <tr>
+                    <th>HessianNCycles</th>
+                    <td>3</td>
+                    <td>5</td>
+                    <td>7</td>
+                    <td>7</td>
+                  </tr>
+                  <tr>
+                    <th>HessianStepTolerance</th>
+                    <td>0.5</td>
+                    <td>0.3</td>
+                    <td>0.1</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <th>HessianG2Tolerance</th>
+                    <td>0.1</td>
+                    <td>0.05</td>
+                    <td>0.02</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <th>HessianGradientNCycles</th>
+                    <td>1</td>
+                    <td>2</td>
+                    <td>6</td>
+                    <td>6</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>The default is 1. A number above 3 means 3.</li>
+              <li>
+                <code>MnStrategy</code> also has a <code>StorageLevel</code>. No Minuit2 code reads it at this commit.
+                The level that decides how many states are kept belongs to the builder:
+                <code>MinimumBuilder::SetStorageLevel</code>.
+              </li>
+              <li>
+                iminuit accepts 0, 1 and 2. The single settings are attributes of <code>Minuit.strategy</code>, for
+                example <code>m.strategy.hessian_ncycles</code>.
+              </li>
+              <li>
+                The HESSE at the end of MIGRAD always forces a positive definite matrix, at strategy 3 too. The
+                “no” in the table applies to a separate HESSE call.
+              </li>
+              <li>
+                MINOS and contours run their inner fits one level lower (<code>NextLower()</code>). iminuit raises
+                the level to 2 when MIGRAD has to retry.
+              </li>
+              <li>
+                Sources: <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnStrategy.cxx#L100"><code>MnStrategy.cxx</code></a>
+                and the table in <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnStrategy.h#L18"><code>MnStrategy.h</code></a>.
+              </li>
+            </ul>
+          </section>
+
+          <section id="glossary">
+            <h2><a class="permalink" href="#glossary">15 · Glossary</a></h2>
+            <p class="lead">Terms from the source, from iminuit and from the logs, in alphabetical order.</p>
+            <dl class="glossary">
+              <dt>above max EDM</dt>
+              <dd>
+                The flag <code>MnAboveMaxEdm</code>: the fit stopped with an EDM more than ten times the goal.
+                <a href="#above-max-edm">§6</a>
+              </dd>
+              <dt>accurate covariance</dt>
+              <dd>
+                Status <code>MnPosDef</code> and dcovar &lt; 0.1. In practice: from HESSE, without repair.
+                <a href="#accurate">§7</a>
+              </dd>
+              <dt>aim</dt>
+              <dd>In MINOS: F<sub>min</sub> + Up, the level whose crossing is searched. <a href="#minos">§10</a></dd>
+              <dt>aimsag</dt>
+              <dd>In HESSE: the sag of F that the step should produce. <a href="#hesse">§9</a></dd>
+              <dt>aopt</dt>
+              <dd>
+                In <code>MnFunctionCross</code>: the crossing position a. The crossing lies σ(1 + a) from the
+                minimum, with σ the HESSE error.
+                <a href="#minos">§10</a>
+              </dd>
+              <dt>BFGS</dt>
+              <dd>
+                The update formula of Broyden, Fletcher, Goldfarb and Shanno. The Davidon updator switches to it
+                when <code>delgam &gt; gvg</code>. <a href="#update">§5</a>
+              </dd>
+              <dt>builder</dt>
+              <dd>
+                The class that runs the iterations of one algorithm and builds the <code>FunctionMinimum</code>.
+                <a href="#builder">§5</a>
+              </dd>
+              <dt>“Call limit exceeded”</dt>
+              <dd>
+                The inner MIGRAD loop used at least <code>maxfcn</code> calls. The minimum gets
+                <code>MnReachedCallLimit</code> and is invalid. <a href="#migrad">§5</a>
+              </dd>
+              <dt>covariance status</dt>
+              <dd>A code from −1 to 3 in <code>MnUserParameterState</code>. <a href="#covariance-status">§7</a></dd>
+              <dt>Davidon, DFP</dt>
+              <dd>
+                The rank-two update of V by Davidon, Fletcher and Powell. <code>DavidonErrorUpdator</code> is the
+                default updator of MIGRAD. <a href="#update">§5</a>
+              </dd>
+              <dt>dcovar</dt>
+              <dd>
+                Estimated relative change of V in its last update. 1 for a guess, 0 after HESSE.
+                In logs: “Error matrix change” and “dcov”. <a href="#dcovar">§4</a>
+              </dd>
+              <dt>delgam, gvg</dt>
+              <dd>
+                In the updators: δ<sup>T</sup>γ and γ<sup>T</sup>Vγ. “delgam &lt; 0 : first derivatives increasing
+                along search line” means that F is not convex along the step. <a href="#update">§5</a>
+              </dd>
+              <dt>dirin</dt>
+              <dd>
+                A step vector stored with the parameters. It becomes the reported error when no error matrix exists.
+                <a href="#objects">§7</a>
+              </dd>
+              <dt>dogleg</dt>
+              <dd>The two-segment step of FUMILI’s trust region. <a href="#fumili">§12</a></dd>
+              <dt>EDM</dt>
+              <dd>
+                Estimated distance to the minimum, ½ g<sup>T</sup>Vg, in units of F. “Edm” in logs.
+                <a href="#edm">§6</a>
+              </dd>
+              <dt>“Edm is close to limit”</dt>
+              <dd>The loop stopped between one and ten times the goal. The minimum is valid. <a href="#above-max-edm">§6</a></dd>
+              <dt>“Edm is limited by Machine accuracy”</dt>
+              <dd>The EDM is below eps2·|F|. The minimum is valid. <a href="#machine-limit">§6</a></dd>
+              <dt>eps, eps2</dt>
+              <dd>
+                The two numbers of <code>MnMachinePrecision</code>: 8.9·10⁻¹⁶ and 2√eps = 6.0·10⁻⁸ by default.
+                <a href="#precision">§3</a>
+              </dd>
+              <dt>errordef</dt>
+              <dd>See Up.</dd>
+              <dt>error matrix</dt>
+              <dd>
+                In Minuit2: V, the inverse Hessian estimate in internal coordinates, held by
+                <code>MinimumError</code>. The covariance is 2·Up·V. <a href="#objects">§7</a>
+              </dd>
+              <dt>error updator</dt>
+              <dd>The rule that corrects V after a step. <a href="#update">§5</a></dd>
+              <dt>external, internal</dt>
+              <dd>Your coordinates x and the minimizer’s coordinates u. <a href="#coordinates">§2</a></dd>
+              <dt>FCN</dt>
+              <dd>The function to minimize. <a href="#picture">§1</a></dd>
+              <dt>“Function Value”, “Edm”, “Internal parameters”</dt>
+              <dd>
+                Printed forms of a state. <code>FunctionMinimum</code> prints “Valid”, “Function calls”, “Minimum
+                value”, “Edm”, “Internal parameters”, “Internal covariance matrix”, “External parameters” and, if
+                invalid, the reasons “State is invalid”, “Edm is above max”, “Reached call limit”. At debug level
+                <code>MnApplication</code> lists every iteration with “FVAL = … Edm = … Nfcn = …”, “Error matrix
+                change” and “Internal parameters”. <a href="#objects">§7</a>
+              </dd>
+              <dt>FunctionMinimum</dt>
+              <dd>The result object of a minimizer: seed, states, Up and two flags. <a href="#objects">§7</a></dd>
+              <dt>FUMILI</dt>
+              <dd>Gauss–Newton minimizer for sums over data points. <a href="#fumili">§12</a></dd>
+              <dt>g, grd</dt>
+              <dd>The gradient in internal coordinates. <a href="#gradient">§3</a></dd>
+              <dt>G2, g2</dt>
+              <dd>
+                The second derivative along each internal coordinate, the diagonal of the Hessian.
+                <a href="#gradient">§3</a>
+              </dd>
+              <dt>gdel</dt>
+              <dd>
+                g<sup>T</sup>d, the slope of F along the step. Positive means uphill: “Matrix not pos.def, gdel = …
+                &gt; 0”. <a href="#migrad">§5</a>
+              </dd>
+              <dt>gstep</dt>
+              <dd>The step h used for the last numerical derivative of each parameter. <a href="#gradient">§3</a></dd>
+              <dt>HESSE</dt>
+              <dd>Full second-derivative matrix by finite differences, inverted. <a href="#hesse">§9</a></dd>
+              <dt>“Initial matrix not pos.def.”</dt>
+              <dd>The EDM of the seed is negative. MIGRAD returns the seed. <a href="#negative-g2">§3</a></dd>
+              <dt>InvHessian</dt>
+              <dd>The accessor for V in <code>MinimumError</code>. <a href="#objects">§7</a></dd>
+              <dt>“Iterations finish without convergence”</dt>
+              <dd>
+                The inner loop ended with EDM × (1 + 3·dcovar) above ten times the goal and above the machine limit.
+                It sets <code>MnAboveMaxEdm</code>. <a href="#above-max-edm">§6</a>
+              </dd>
+              <dt>line search</dt>
+              <dd>The one-dimensional search for the best fraction λ of a step. <a href="#migrad">§5</a></dd>
+              <dt>made pos. def.</dt>
+              <dd>
+                <code>MnMadePosDef</code>: <code>MnPosDef</code> had to change the matrix. In ROOT: “Covar was made
+                pos def”. <a href="#posdef">§5</a>
+              </dd>
+              <dt>“Matrix not pos.def.”</dt>
+              <dd>
+                From <code>VariableMetricBuilder</code>: the step points uphill or the EDM is negative. V is
+                repaired. If that does not help, the loop ends. <a href="#posdef">§5</a>
+              </dd>
+              <dt>MIGRAD</dt>
+              <dd>The variable metric minimizer. <a href="#migrad">§5</a></dd>
+              <dt>MinimumState</dt>
+              <dd>Parameters, error matrix, gradient, EDM and call count of one iteration. <a href="#objects">§7</a></dd>
+              <dt>MINOS</dt>
+              <dd>Asymmetric errors from the profile of F. <a href="#minos">§10</a></dd>
+              <dt>“Minuit did not converge”</dt>
+              <dd>
+                Not a string of Minuit2 at this commit. The nearest is
+                <a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/Minuit2Minimizer.cxx#L689">“Minimization did NOT converge, …”</a> from
+                ROOT’s <code>Minuit2Minimizer</code>, followed by the reason: “Covar is not pos def” (status 5),
+                “Covar was made pos def” (1), “Hesse is not valid” (2), “Edm is above max” (3), “Reached call limit”
+                (4). iminuit does not use that class.
+              </dd>
+              <dt>MnFcn</dt>
+              <dd>
+                The wrapper around your function that converts internal to external values and counts calls.
+                <a href="#coordinates">§2</a>
+              </dd>
+              <dt>MnPosDef</dt>
+              <dd>
+                Two things: the class that forces a matrix positive definite, and the normal status of an error
+                matrix. <a href="#posdef">§5</a>
+              </dd>
+              <dt>negative G2</dt>
+              <dd>F curves downward along a coordinate. The seed runs a line search. <a href="#negative-g2">§3</a></dd>
+              <dt>nfcn</dt>
+              <dd>
+                The number of FCN calls. The default limit is 200 + 100n + 5n²
+                (<a class="src" href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnApplication.cxx#L36">source</a>).
+              </dd>
+              <dt>“No improvement in line search”</dt>
+              <dd>
+                The best point of the line search differs from the current F by less than eps·|F|. The loop ends
+                and the last EDM decides about the flag. <a href="#migrad">§5</a>
+              </dd>
+              <dt>precision</dt>
+              <dd>The assumed relative accuracy of F. <a href="#precision">§3</a></dd>
+              <dt>print level</dt>
+              <dd>
+                <code>Minuit.print_level</code> is passed to <code>MnPrint</code>: 0 errors, 1 warnings, 2 info with
+                one line per iteration, 3 debug. iminuit starts each line with E, W, I or D and the class name.
+                <a href="#log">§5</a>
+              </dd>
+              <dt>profile</dt>
+              <dd>F minimized over all other parameters, as a function of one or two. <a href="#minos">§10</a></dd>
+              <dt>sag</dt>
+              <dd>
+                How far F at the centre lies below the mean of F at u ± d: ½(F(u + d) + F(u − d)) − F(u). Then
+                G2 = 2·sag/d². <a href="#hesse">§9</a>
+              </dd>
+              <dt>seed</dt>
+              <dd>The complete first state of a minimizer. <a href="#seed">§4</a></dd>
+              <dt>SIMPLEX</dt>
+              <dd>Nelder–Mead minimizer without derivatives. <a href="#others">§11</a></dd>
+              <dt>slam</dt>
+              <dd>In <code>MnLineSearch</code>: λ, the fraction of the step. <a href="#migrad">§5</a></dd>
+              <dt>strategy</dt>
+              <dd>A bundle of settings that trades calls for care. <a href="#strategy">§14</a></dd>
+              <dt>tolerance, tol</dt>
+              <dd>The user number behind the EDM goal 0.002·tol·Up. <a href="#edm-goal">§6</a></dd>
+              <dt>trust region</dt>
+              <dd>The radius within which FUMILI trusts its parabola. <a href="#fumili">§12</a></dd>
+              <dt>Up</dt>
+              <dd>
+                The rise of F that defines one standard deviation. <code>errordef</code> in iminuit.
+                <a href="#up">§1</a>
+              </dd>
+              <dt>user state</dt>
+              <dd><code>MnUserParameterState</code>: parameters and covariance in your coordinates. <a href="#objects">§7</a></dd>
+              <dt>valid</dt>
+              <dd>
+                Of a minimum: the last state is valid, and neither “above max EDM” nor “reached call limit” is set.
+                <a href="#valid">§7</a>
+              </dd>
+              <dt>variable metric</dt>
+              <dd>Quasi-Newton: a method that learns the inverse Hessian from gradient changes. <a href="#migrad">§5</a></dd>
+              <dt>VariableMetricBuilder</dt>
+              <dd>The class that contains the MIGRAD loop. <a href="#builder">§5</a></dd>
+            </dl>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+    </footer>
+  </body>
+</html>

@@ -5,6 +5,7 @@
 | Page | Question |
 |---|---|
 | [Algorithms](https://christophdeil.com/minuit-checks/) | How do MIGRAD and SIMPLEX search? What do HESSE and MINOS measure after MIGRAD? |
+| [Learn](https://christophdeil.com/minuit-checks/learn/) | What are G2, EDM, dcovar and the variable metric builder? How do the state objects and flags of Minuit2 and iminuit fit together? |
 | [Code](https://christophdeil.com/minuit-checks/code/) | How large are the implementations and test suites? Where does each algorithm live? |
 | [Limits](https://christophdeil.com/minuit-checks/transforms/) | How does a flux limit in iminuit become a sine or square root inside MIGRAD? |
 | [Precision](https://christophdeil.com/minuit-checks/transforms/precision.html) | Can a better formula in ordinary double precision beat extra bits? Try the live C++ calculation. |

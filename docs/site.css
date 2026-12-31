@@ -934,7 +934,8 @@ tr.breakdown td {
 @media (max-width: 600px) {
   nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
     gap: 0 6px;
     overflow: visible;
   }
