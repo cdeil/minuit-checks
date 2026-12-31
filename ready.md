@@ -4,6 +4,8 @@
 
 Branch links open the patch or its reproduction instructions. No upstream submission is implied by a branch name.
 
+**Submitted:** `seed-edm` as [#24877](https://github.com/root-project/root/pull/24877), `fixed-limit-value` as [#24878](https://github.com/root-project/root/pull/24878), `matrix-move-storage` as [#24879](https://github.com/root-project/root/pull/24879).
+
 **Status on 31 December, evening.** The first six (`seed-edm`, `fixed-limit-value`, `matrix-move-storage`, `contour-rounding`, `minos-float32-test`, `poisson-deviance-fit`) passed a [second review](patches/review-1231/README.md) and are prepared as pull requests for a last personal check. `poisson-deviance-fit` moved to `8a5ccb24` after the review found a jump for single-precision counts without Numba. `matrix-move-storage` is `df947011df` with the same tree and a corrected title. A second group is prepared in the same way: `call-counts` (the five call-count rows as five commits, because their tests conflict as separate pull requests), `minos-covariance`, `contour-sigma`, `copy-minuit` and `citation-doi`. `minos-retry` (the refit variant of the second MINOS discovery) is validated and prepared too. All other rows are local.
 
 ## ROOT · ready to submit individually
