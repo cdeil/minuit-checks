@@ -1,0 +1,66 @@
+diff --git a/src/functionminimum_extra.cpp b/src/functionminimum_extra.cpp
+index 7ceb6d83..3c50a717 100644
+--- a/src/functionminimum_extra.cpp
++++ b/src/functionminimum_extra.cpp
+@@ -4,4 +4,5 @@
+ #include <Minuit2/AnalyticalGradientCalculator.h>
+ #include <Minuit2/FunctionMinimum.h>
++#include <Minuit2/InitialGradientCalculator.h>
+ #include <Minuit2/MinimumState.h>
+ #include <Minuit2/MnMatrix.h>
+@@ -70,5 +71,5 @@ FunctionMinimum init2(const MnUserTransformation& trafo, darray py_par,
+                                 "match the number of free parameters");
+
+-  MnAlgebraicVector val{n}, step{n}, g{n}, g2{n};
++  MnAlgebraicVector val{n}, step{n}, g{n};
+   MnAlgebraicSymMatrix hess_inv{n};
+   for (unsigned i = 0; i < n; ++i) {
+@@ -83,11 +84,12 @@ FunctionMinimum init2(const MnUserTransformation& trafo, darray py_par,
+     // Chain rule: df/dint = df/dext * dext/dint.
+     g(i) = grad_in(i) * di;
+-    // TODO: use diagonal elements of inverted IntCovariance for G2
+-    g2(i) = 1.0 / step(i);
+   }
+
+   MinimumParameters minp{val, step, fval};
+   MinimumError err{hess_inv, exact_hess_inv ? 0. : 1.};
+-  FunctionGradient grad{g, g2, step};
++  // An approximate SciPy inverse Hessian can be the identity in external units.
++  // Initialize finite differences from the user steps, as in a fresh Minuit fit.
++  const auto initial = calculateInitialGradient(minp, trafo, up);
++  FunctionGradient grad{g, initial.G2(), initial.Gstep()};
+
+   const double edm = VariableMetricEDMEstimator().Estimate(grad, err);
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 38a69029..e7a94856 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -143,4 +143,28 @@ def test_scipy_bounded(stra, grad, lower, upper):
+
+
++@pytest.mark.parametrize("fixed", [False, True])
++def test_scipy_hesse_step(fixed):
++    # At the solution L-BFGS-B returns the identity as its inverse Hessian.
++    # A step of one in external units would span many times the entire box.
++    unit = 1e-12
++    start = 2.5 * unit
++    sigma = 0.1 * unit
++
++    def cost(y, x):
++        return y**2 + ((x - start) / sigma) ** 2
++
++    def gradient(y, x):
++        return [2 * y, 2 * (x - start) / sigma**2]
++
++    m = Minuit(cost, 0, start, grad=gradient)
++    m.fixed["y"] = fixed
++    m.limits["x"] = (unit, 5 * unit)
++    m.errors["x"] = sigma
++    m.scipy()
++    assert m.valid
++    assert m.accurate
++    assert_allclose(m.covariance["x", "x"], sigma**2, rtol=1e-4, atol=0)
++
++
+ def test_scipy_bounded_edm():
+     m = Minuit(lambda x: 0.5 * x**2, x=0.08, grad=lambda x: [x])

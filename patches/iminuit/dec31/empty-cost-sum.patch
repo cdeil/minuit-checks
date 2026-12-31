@@ -1,0 +1,31 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..ea6a55e8 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -794,5 +794,5 @@ class CostSum(Cost, Sequence):
+                     self._items.append(item)
+         signatures, self._maps = merge_signatures(self._items, annotations=True)
+-        super().__init__(signatures, max(c.verbose for c in self._items))
++        super().__init__(signatures, max((c.verbose for c in self._items), default=0))
+
+     def _split(self, args: Sequence[float]):
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..d5f49e9c 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2110,4 +2110,15 @@ def test_CostSum_1(use_grad):
+
+
++@pytest.mark.parametrize("items", ((), (0,), (0.0, 0)))
++def test_CostSum_empty(items):
++    cost = CostSum(*items)
++    assert len(cost) == 0
++    assert cost.npar == 0
++    assert cost.ndata == 0
++    assert cost() == 0
++    assert cost.has_grad
++    assert_equal(cost.grad(), np.empty(0))
++
++
+ def test_CostSum_2():
+     ref = NormalConstraint("a", 1, 2), NormalConstraint(("b", "a"), (1, 1), (2, 2))

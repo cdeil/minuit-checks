@@ -1,0 +1,93 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 38f98641..a46fd106 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -2602,6 +2602,8 @@ class NormalConstraint(Cost):
+     """
+
+-    __slots__ = "_cov", "_covinv", "_expected", "_std"
++    __slots__ = "_cov", "_covinv", "_expected", "_factor", "_std"
+
++    _covinv: NDArray  # used by older serialized constraints
++    _factor: NDArray | None
+     _std: NDArray | None
+
+@@ -2638,5 +2640,5 @@ class NormalConstraint(Cost):
+             raise ValueError("size of error does not match size of value")
+         self._std = None
+-        self._covinv = np.empty(0)
++        self._factor = None
+         if self._cov.ndim == 1:
+             # Keep the original standard deviations even if their squares are
+@@ -2648,5 +2650,5 @@ class NormalConstraint(Cost):
+             if not is_positive_definite(self._cov):
+                 raise ValueError("covariance matrix is not positive definite")
+-            self._covinv = np.linalg.inv(self._cov)
++            self._factor = np.linalg.inv(np.linalg.cholesky(self._cov))
+         else:
+             raise ValueError("covariance matrix cannot have more than two dimensions")
+@@ -2679,7 +2681,7 @@ class NormalConstraint(Cost):
+             if not np.all(cov > 0):
+                 raise ValueError("diagonal covariance must be positive")
+-            std, covinv = np.sqrt(cov), np.empty(0)
++            std, factor = np.sqrt(cov), None
+         else:
+-            std, covinv = None, np.linalg.inv(cov)
++            std, factor = None, np.linalg.inv(np.linalg.cholesky(cov))
+         if cov.shape == self._cov.shape:
+             self._cov[...] = cov
+@@ -2687,5 +2689,5 @@ class NormalConstraint(Cost):
+             self._cov = cov
+         self._std = std
+-        self._covinv = covinv
++        self._factor = factor
+
+     @property
+@@ -2709,4 +2711,7 @@ class NormalConstraint(Cost):
+             z = delta / std
+             return np.sum(z * z)
++        if (factor := getattr(self, "_factor", None)) is not None:
++            z = factor @ delta
++            return np.dot(z, z)
+         if self._covinv.ndim < 2:  # backwards compatibility for old pickles
+             return np.sum(delta**2 * self._covinv)
+@@ -2717,4 +2722,6 @@ class NormalConstraint(Cost):
+         if (std := getattr(self, "_std", None)) is not None:
+             return 2 * ((delta / std) / std)
++        if (factor := getattr(self, "_factor", None)) is not None:
++            return 2 * (factor.T @ (factor @ delta))
+         if self._covinv.ndim < 2:  # backwards compatibility for old pickles
+             return 2 * delta * self._covinv
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 79bd6277..d67398e5 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2294,4 +2294,28 @@ def test_NormalConstraint_2(use_grad):
+
+
++@pytest.mark.parametrize("scale", (1e-155, 1.0, 1e154))
++def test_NormalConstraint_dense_objective_independent_of_units(scale):
++    covariance = np.array([[1.0, 0.2], [0.2, 0.8]])
++    y = np.array([2.0, 3.0])
++    c = NormalConstraint(("a", "b"), [0, 0], scale**2 * covariance)
++    reference = np.linalg.solve(covariance, y)
++    assert_allclose(c(*(scale * y)), y @ reference, rtol=1e-12)
++    assert_allclose(c.grad(*(scale * y)) * scale, 2 * reference, rtol=1e-12)
++
++
++@pytest.mark.parametrize("dense", (False, True))
++def test_NormalConstraint_legacy_pickle(dense):
++    # Old pickles stored an inverse covariance and had no scale/factor fields.
++    c = NormalConstraint(("a", "b"), [0, 0], [1, 2])
++    del c._std
++    del c._factor
++    c._covinv = np.array([1, 0.25])
++    if dense:
++        c._covinv = np.diag(c._covinv)
++    c = pickle.loads(pickle.dumps(c))
++    assert c(2, 4) == 8
++    assert_allclose(c.grad(2, 4), [4, 2])
++
++
+ def test_NormalConstraint_3():
+     lsq1 = NormalConstraint(("a", "b"), (1, 2), (2, 2))

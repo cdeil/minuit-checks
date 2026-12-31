@@ -1,0 +1,71 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..02a806bc 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -267,8 +267,24 @@ def _soft_l1_cost(y: NDArray, ye: NDArray, ym: NDArray) -> float:
+
+ def _soft_l1_cost_grad(y: NDArray, ye: NDArray, ym: NDArray, gym: NDArray) -> NDArray:
+-    inv_ye = 1 / ye
+-    z = (y - ym) * inv_ye
++    z = (y - ym) / ye
+     f = z / np.hypot(1, z)
+-    return -2 * np.sum(f * inv_ye * gym, axis=tuple(range(1, gym.ndim)))
++    try:
++        with np.errstate(over="raise"):
++            weighted = f * (gym / ye)
++    except FloatingPointError:
++        # A small f can bring gym / ye back into range. Multiply it first
++        # only for the affected entries to avoid prematurely underflowing.
++        with np.errstate(over="ignore"):
++            scaled = gym / ye
++        overflow = np.isinf(scaled) & np.isfinite(gym) & (ye != 0)
++        weighted = np.multiply(
++            f,
++            scaled,
++            where=~overflow,
++            out=np.zeros_like(scaled, dtype=np.result_type(f, scaled)),
++        )
++        row, col = np.nonzero(overflow)
++        weighted[row, col] = (f[col] * gym[row, col]) / ye[col]
++    return -2 * np.sum(weighted, axis=1)
+
+
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..6ae1a80c 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -1694,4 +1694,34 @@ def test_LeastSquares_grad_rescaling(dtype, exponent):
+
+
++@pytest.mark.parametrize("observed, derivative", ((1e-300, -2e300), (0.0, 0.0)))
++def test_LeastSquares_soft_l1_small_residual_with_large_model_gradient(
++    observed, derivative
++):
++    c = LeastSquares(
++        [1e200],
++        [observed],
++        [1e-200],
++        lambda x, a: x * a,
++        grad=lambda x, a: x[None, :],
++        loss="soft_l1",
++    )
++    with np.errstate(over="raise", invalid="raise"):
++        assert_allclose(c.grad(0), [derivative])
++
++
++@pytest.mark.parametrize("scale", (1e-310, 1.0, 1e154))
++def test_LeastSquares_soft_l1_grad_independent_of_units(scale):
++    def model(x, a):
++        return a * x
++
++    def grad(x, a):
++        return x[None, :]
++
++    c = LeastSquares([scale], [scale], [scale], model, grad=grad, loss="soft_l1")
++    with np.errstate(over="raise", invalid="raise"):
++        assert_allclose(c(0), 2 * (np.sqrt(2) - 1))
++        assert_allclose(c.grad(0), [-np.sqrt(2)])
++
++
+ @pytest.mark.parametrize(
+     "residual, expected, derivative",

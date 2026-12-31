@@ -1,0 +1,120 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..38f98641 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -2602,5 +2602,7 @@ class NormalConstraint(Cost):
+     """
+
+-    __slots__ = "_cov", "_covinv", "_expected"
++    __slots__ = "_cov", "_covinv", "_expected", "_std"
++
++    _std: NDArray | None
+
+     def __init__(
+@@ -2635,12 +2637,18 @@ class NormalConstraint(Cost):
+         if len(self._cov) != len(self._expected):
+             raise ValueError("size of error does not match size of value")
+-        if self._cov.ndim < 2:
+-            self._cov **= 2
++        self._std = None
++        self._covinv = np.empty(0)
++        if self._cov.ndim == 1:
++            # Keep the original standard deviations even if their squares are
++            # outside the representable range of covariance values.
++            self._std = np.abs(self._cov)
++            with np.errstate(over="ignore", under="ignore"):
++                self._cov **= 2
+         elif self._cov.ndim == 2:
+             if not is_positive_definite(self._cov):
+                 raise ValueError("covariance matrix is not positive definite")
++            self._covinv = np.linalg.inv(self._cov)
+         else:
+             raise ValueError("covariance matrix cannot have more than two dimensions")
+-        self._covinv = _covinv(self._cov)
+         super().__init__({k: None for k in tp_args}, False)
+
+@@ -2668,9 +2676,15 @@ class NormalConstraint(Cost):
+             raise ValueError("covariance matrix cannot have more than two dimensions")
+         cov = np.array(value, dtype=self._cov.dtype, copy=True)
+-        covinv = _covinv(cov)
++        if cov.ndim == 1:
++            if not np.all(cov > 0):
++                raise ValueError("diagonal covariance must be positive")
++            std, covinv = np.sqrt(cov), np.empty(0)
++        else:
++            std, covinv = None, np.linalg.inv(cov)
+         if cov.shape == self._cov.shape:
+             self._cov[...] = cov
+         else:
+             self._cov = cov
++        self._std = std
+         self._covinv = covinv
+
+@@ -2692,5 +2706,8 @@ class NormalConstraint(Cost):
+     def _value(self, args: Sequence[float]) -> float:
+         delta = self._delta(args)
+-        if self._covinv.ndim < 2:
++        if (std := getattr(self, "_std", None)) is not None:
++            z = delta / std
++            return np.sum(z * z)
++        if self._covinv.ndim < 2:  # backwards compatibility for old pickles
+             return np.sum(delta**2 * self._covinv)
+         return np.einsum("i,ij,j", delta, self._covinv, delta)
+@@ -2698,5 +2715,7 @@ class NormalConstraint(Cost):
+     def _grad(self, args: Sequence[float]) -> NDArray:
+         delta = self._delta(args)
+-        if self._covinv.ndim < 2:
++        if (std := getattr(self, "_std", None)) is not None:
++            return 2 * ((delta / std) / std)
++        if self._covinv.ndim < 2:  # backwards compatibility for old pickles
+             return 2 * delta * self._covinv
+         return 2 * self._covinv @ delta
+@@ -2754,8 +2773,4 @@ def _norm(value: ArrayLike, copy: bool = False) -> NDArray:
+
+
+-def _covinv(array):
+-    return np.linalg.inv(array) if array.ndim == 2 else 1.0 / array
+-
+-
+ def _normalize_output(x, kind, *shape, msg=None):
+     if not isinstance(x, np.ndarray):
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..79bd6277 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2177,4 +2177,12 @@ def test_CostSum_visualize_single_component():
+
+
++@pytest.mark.parametrize("scale", (1e-200, 1e-155, 1.0, 1e154, 1e200))
++def test_NormalConstraint_diagonal_objective_independent_of_units(scale):
++    with np.errstate(over="raise", divide="raise", invalid="raise"):
++        c = NormalConstraint("a", scale, scale)
++        assert_allclose(c(3 * scale), 4, rtol=1e-12)
++        assert_allclose(c.grad(3 * scale) * scale, [4], rtol=1e-12)
++
++
+ def test_NormalConstraint_1():
+     c1 = NormalConstraint("a", 1, 1.5)
+@@ -2397,4 +2405,22 @@ def test_NormalConstraint_covariance_broadcast_and_failed_assignment():
+
+
++@pytest.mark.parametrize("variance", (-1, 0, np.nan, -np.inf))
++def test_NormalConstraint_rejects_invalid_diagonal_covariance(variance):
++    c = NormalConstraint("a", 0, 1)
++    with pytest.raises(ValueError, match="diagonal covariance must be positive"):
++        c.covariance = variance
++    assert c(1) == 1
++
++
++def test_NormalConstraint_infinite_diagonal_covariance():
++    c = NormalConstraint(("a", "b"), [0, 0], [1, 1])
++    c.covariance = [np.inf, 2]
++    ref = NormalConstraint(("a", "b"), [0, 0], [np.inf, np.sqrt(2)])
++
++    assert c(3, 1) == pytest.approx(ref(3, 1))
++    assert c(3, 1) == pytest.approx(0.5)
++    assert_allclose(c.grad(3, 1), [0, 1])
++
++
+ def test_NormalConstraint_does_not_modify_inputs():
+     value = np.array([1.0, 2.0])

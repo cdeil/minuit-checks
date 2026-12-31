@@ -1,0 +1,35 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..43b94f6a 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -182,5 +182,8 @@ def _unbinned_nll(x):
+     # adding tiny protects against x = 0; np.sum sums pairwise, which is accurate
+     # enough that pre-sorting is not worth its cost
+-    return -np.sum(np.log(x + _TINY_FLOAT))
++    with np.errstate(divide="ignore", invalid="ignore"):
++        # A trial density can be outside the domain during minimization.
++        # Let NaN or infinity propagate to the minimizer without a NumPy warning.
++        return -np.sum(np.log(x + _TINY_FLOAT))
+
+
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..1290756d 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -384,4 +384,16 @@ def test_UnbinnedNLL_2D(use_grad):
+
+
++@pytest.mark.parametrize("dtype", (np.float32, np.float64))
++def test_UnbinnedNLL_outside_pdf_domain(dtype):
++    cost = UnbinnedNLL(np.array([1.0], dtype=dtype), lambda x, a: a * x)
++    # NumPy 1 can cast the scalar offset to float32 before adding it.
++    floor = (np.zeros(1, dtype=dtype) + np.finfo(float).tiny)[0]
++    expected = -2 * np.log(floor) if floor else np.inf
++    with np.errstate(divide="raise", invalid="raise"):
++        assert np.isnan(cost(-1.0))
++        assert cost(0.0) == pytest.approx(expected)
++        assert cost(1.0) == 0
++
++
+ @pytest.mark.parametrize("use_grad", (False, True))
+ def test_UnbinnedNLL_mask(use_grad):
