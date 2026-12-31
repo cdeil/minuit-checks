@@ -16,6 +16,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.
 
+[When SIMPLEX says a quadratic fit is valid](simplex/README.md) starts with a two-parameter example where the solver reports success almost 18 error-definition units above the minimum. The replay compares 14 ways of setting scales and following up with MIGRAD through 100 dimensions. It charges preliminary probes to the same budget.
+
 ## Start small
 
 From this directory, the following commands run two fits with and without restarts, then compare local methods on the two published starts of one nonlinear regression. All numerical data needed for these runs are included.
