@@ -61,6 +61,24 @@ The result no longer depends on the constant. The exception are exact parabolas 
 
 macOS where not stated. On Linux 2,463 → 7,461, 4,087 → 9,189 and 4,112 → 9,609 of 11,969, with 0, 192 and 125 lost. A function that returns +∞ is not changed. Treating +∞ in the same way saves up to 60% of the calls, and gains 307 fits at strategy 1 and loses 183 at strategy 0. It was left out so that the patch cannot change a fit without NaN.
 
+### In Minuit2 or in the front end?
+
+A front end can also turn NaN into +∞ before Minuit2 sees it. The same program with the argument `inf` does that. 12,000 fits per strategy, macOS:
+
+| Strategy | Variant | Right minimum | Valid but wrong | Calls | Lost |
+|---|---|---:|---:|---:|---:|
+| 0 | reference | 2,465 | 659 | 1.09 M | |
+| 0 | NaN → +∞ in the front end | 8,281 | 1,269 | 5.04 M | 4 |
+| 0 | this patch | 7,482 | 1,204 | 2.72 M | 0 |
+| 1 | reference | 4,095 | 3 | 2.46 M | |
+| 1 | NaN → +∞ in the front end | 9,008 | 246 | 6.65 M | 260 |
+| 1 | this patch | 9,193 | 11 | 5.02 M | 192 |
+| 2 | reference | 4,112 | 4 | 3.80 M | |
+| 2 | NaN → +∞ in the front end | 9,410 | 29 | 8.28 M | 137 |
+| 2 | this patch | 9,594 | 11 | 6.90 M | 125 |
+
+At the default strategy the patch finds more minima with a quarter fewer calls, and reports 11 wrong points as valid where the mapping reports 246. The two do not add up: with the mapping Minuit2 never sees NaN, and the result is the same with and without the patch. So the line search is the place for this, and a front end should pass NaN on.
+
 Rejected variants: moving a later NaN point closer to the best one (loses more fits next to an edge), shortening the steps of the gradient (reports valid minima at the edge for a function without a minimum), shortening the steps of HESSE (few gains, could be a second patch).
 
 ## Accurate covariance
