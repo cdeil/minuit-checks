@@ -16,6 +16,9 @@ The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below a
 - [Full ROOT and RooFit validation of the held and revised patches](patches/root/validation-0101/README.md): no test changes its outcome on either system, for any branch or for all twelve merged. The division by zero on a linear MINOS profile changes 26 and 18 records in 252,000 fits, all of them errors or contours that were invalid before.
 - New lead from that run: with a constant of up to 10¹⁰ in the function and strategy 1, 1,740 of 11,941 fits have an error wrong by more than a factor of 2 after HESSE on the minimum. Without the constant it is 0 of 12,000. The cause is not known yet.
 
+- [Audit of function-call counts and call limits](patches/audit-2027-01-02/calls/README.md): every counter of Minuit2 and iminuit compared with the actual calls of an instrumented function. iminuit counts all calls that Minuit2 makes; only `Minuit.scipy` was incomplete. ROOT master is wrong in 10,494 of 71,975 tested cells, 744 remain with the pull requests that are open, none with one more local change. Call limits are often exceeded several times over without a flag. The audit also found a MIGRAD loop that never ends and an out-of-bounds access in the combined minimizer; both have local fixes.
+- [Root causes of eight observed misbehaviours of iminuit](patches/iminuit/jan02-leads/README.md), with C++ examples for the five that are in Minuit2.
+
 ### Leads from the new fits
 
 - Strong common correlation: a valid fit about 1.5 standard deviations from the minimum with errors over 100 times too small, in 47 of 50 random centres for 20 parameters on macOS.
