@@ -2,6 +2,8 @@
 
 ## December 31 refresh
 
+> **Correction, 31 December.** A review found two problems in this refresh. The "Numba" column of the MIGRAD-only table timed `test_minuit[True-False-n]`, the log-density cost without outer compilation; the compiled cost is `[False-True-n]` (0.127 ms at 10 events, not 0.288 ms). The same error is in `cost-macos.csv`, `cost-linux.csv`, `run.sh` and `check-page.py`. The refresh was also measured on a busy machine, and repeats on a less loaded one reproduce the December 20 and 21 timings below. Use those until this section is remeasured. The agreement of fitted values holds to a millionth of a standard error, not a billionth.
+
 The comparison uses iminuit [`27c13b6`](https://github.com/scikit-hep/iminuit/commit/27c13b6c2b423f9a4d95aea8b5807d4b6173a768)
 with bundled Minuit2 6.42.00. For the matched, unbinned fit, single-threaded
 RooFit was faster than `UnbinnedNLL` at each sample size on both machines.
