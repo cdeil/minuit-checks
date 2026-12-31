@@ -16,7 +16,7 @@ Keep the user's model, data, constraints, confidence level and evaluation budget
 
 ## Decide from the evidence
 
-For a scalar objective start with MIGRAD. Use a verified analytic gradient when available, especially with many parameters. For a genuine sum of squared residuals, a residual solver can cheaply supply a starting point for MIGRAD. Keep weights, bounds and fixed coordinates identical. A residual solver works on the vector of residuals. Passing the scalar sum squares the cost again.
+For a scalar objective start with MIGRAD. Use a verified analytic gradient when available, especially with many parameters. For a genuine sum of squared residuals, a residual solver can cheaply supply a starting point for MIGRAD. Keep weights, bounds and fixed coordinates identical. A residual solver works on the vector of residuals. Passing the scalar sum squares the cost again. A warm start can change basins. For an oscillatory model, a mixture or another objective with competing solutions, keep the original start and compare both fits when the budget allows.
 
 For one diagnostic pass in Python use `m.migrad(iterate=1, use_simplex=False)`. The ordinary Python call can retry internally. Inspect the returned point, actual objective, estimated distance to minimum (EDM), target, validity, call limit, parameter limits and covariance flags. A valid local result can miss the intended solution. An accurate covariance flag does not establish identifiability or coverage.
 

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fit recovery · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="cases.css" />
+    <script type="module" src="cases.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Algorithms</a><a href="../transforms/">Limits</a><a href="../code/">Code</a>
+          <a href="../architecture/">Architecture</a><a href="../history/">History</a>
+          <a href="../checks/" aria-current="location">Checks</a><a href="../issues/">Issues</a
+          ><a href="../reading/">Reading</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Which fits can we recover?</h1>
+        <span>Recorded · iminuit 2.34.0 · macOS arm64</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/experiments"
+          >Method and Linux results ↗</a
+        >
+      </div>
+      <p>
+        Compare one MIGRAD pass with a different way of driving the fit. Both start at the same point. A pass requires a
+        valid Minuit result <strong>and</strong> an independent target check.
+      </p>
+      <p id="loading" role="status">Loading 239 small fits…</p>
+      <noscript
+        ><p>
+          Read the
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/experiments/results.md">results tables</a>
+          without JavaScript.
+        </p></noscript
+      >
+      <div id="explorer" hidden>
+        <div class="filters">
+          <label>Policy<select id="policy"></select></label>
+          <label>Calls per fit<select id="budget"></select></label>
+          <label
+            >Sample<select id="suite">
+              <option value="">All cases</option>
+              <option value="main">Original · 150</option>
+              <option value="holdout">Holdout · 89</option>
+            </select></label
+          >
+          <label
+            >Parameters<select id="dimension">
+              <option value="">All sizes</option>
+            </select></label
+          >
+          <label
+            >Find a fit<input type="search" id="search" placeholder="NIST, oscillation, wells…" autocomplete="off"
+          /></label>
+          <button id="reset">Reset</button>
+        </div>
+        <p id="method" class="note"></p>
+        <section class="summary" aria-label="Results for this sample">
+          <div>
+            <div class="totals"><strong id="score"></strong><span id="relative"></span></div>
+            <div id="ribbon" aria-hidden="true"></div>
+            <div id="legend" aria-label="Filter by outcome"></div>
+          </div>
+          <div class="stat"><strong id="misses"></strong><span>valid fits missed the target</span></div>
+          <div class="stat"><strong id="ratio"></strong><span id="common"></span></div>
+        </section>
+        <div class="examples">
+          <strong>Try a case</strong>
+          <button data-example="oscillation">Wrong frequency</button>
+          <button data-example="nist">NIST starts</button>
+          <button data-example="gradient">100 parameters</button>
+          <button data-example="flat">Rounded plateaus</button>
+        </div>
+        <div class="split">
+          <section class="panel">
+            <div class="listhead">
+              <h2 id="amount" aria-live="polite"></h2>
+              <label
+                >Show
+                <select id="outcome">
+                  <option value="">All outcomes</option>
+                  <option value="gain">Gained passes</option>
+                  <option value="loss">Lost passes</option>
+                  <option value="neither">Neither passed</option>
+                  <option value="both">Both passed</option>
+                  <option value="validMiss">Valid misses</option>
+                  <option value="baselineMiss">MIGRAD valid misses</option>
+                  <option value="cap">Hit a call cap</option>
+                </select></label
+              >
+            </div>
+            <div class="scroll case-list">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th title="Number of parameters including fixed coordinates">N</th>
+                    <th>MIGRAD</th>
+                    <th>Policy</th>
+                    <th>Calls</th>
+                  </tr>
+                </thead>
+                <tbody id="cases"></tbody>
+              </table>
+              <p id="empty" hidden>No matches. Change the sample or clear a filter.</p>
+            </div>
+            <p class="note foot" id="totals"></p>
+          </section>
+          <section class="panel details" id="detail">
+            <h2 id="name"></h2>
+            <p class="note" id="context"></p>
+            <p id="finding"></p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Policy</th>
+                    <th>Outcome</th>
+                    <th>FCN</th>
+                    <th>Grad</th>
+                    <th>Tries</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison"></tbody>
+              </table>
+            </div>
+            <p class="note">* At least one attempt hit a cap. An earlier result can still pass.</p>
+            <details id="repeat">
+              <summary>Repeat this fit in Python</summary>
+              <p>
+                In <a href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases">fit-cases/</a> with uv
+                installed, run
+              </p>
+              <pre><code id="command"></code></pre>
+              <p><a id="source">Read the case generator ↗</a> · <a id="script">Read the policy ↗</a></p>
+            </details>
+          </section>
+        </div>
+      </div>
+      <section class="guide">
+        <h2>Reading the comparison</h2>
+        <p>
+          <strong>Validity and accuracy.</strong> A valid miss can be a different local minimum or a tighter benchmark
+          target than MIGRAD requests. Target only means that an invalid fit reached the numerical target. These checks
+          cover point estimates. They do not establish error coverage.
+        </p>
+        <p>
+          <strong>Work.</strong> FCN counts objective and full residual evaluations, including numerical
+          differentiation. Grad counts analytical gradient calls. Calls is their sum, including abandoned attempts.
+          Tries counts solver invocations by the policy. Each feasible result gets a separate validation call after
+          selection. The ratio compares costs only where both methods pass.
+        </p>
+        <p>
+          <strong>Cases.</strong> The original sample includes both published starts of all 27 NIST nonlinear
+          regressions. The independent holdout uses simulated observations and analytic solutions. Starts, units and
+          budgets can share the same underlying objective. The policies were frozen before the holdout was scored.
+        </p>
+        <p>
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/holdout">Holdout targets ↗</a> ·
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/skills">Skill evaluation ↗</a> ·
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/restarts.md"
+            >Native Julia and Python restarts ↗</a
+          >
+          · <a href="scores.json">Recorded counts</a>
+        </p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/">Verification and benchmarks</a>
+    </footer>
+  </body>
+</html>

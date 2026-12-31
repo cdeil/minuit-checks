@@ -15,6 +15,7 @@
 | [Numerical checks](https://christophdeil.com/minuit-checks/limits/) | Why does 1.5 become 953.67? Was the guard already in Fortran? |
 | [Bounded fits](https://christophdeil.com/minuit-checks/limits/#compare) | Where do MIGRAD, Basin and SciPy first evaluate the function? How far from the exact solution do they stop? |
 | [Checks](https://christophdeil.com/minuit-checks/checks/) | Does each browser build agree with its own native reference? |
+| [Fit recovery](https://christophdeil.com/minuit-checks/fit-cases/) | Which of 239 fits need a different start, a gradient or more calls? |
 | [Benchmarks](https://christophdeil.com/minuit-checks/checks/#benchmarks) | How much faster is an unbinned fit after removing the sort? |
 | [Issues](https://christophdeil.com/minuit-checks/issues/) | Which contour points miss the target? How can the 51 Peg b plot disagree with a good fit? |
 | [HESSE probes](https://christophdeil.com/minuit-checks/limits/#hesse) | Why can HESSE return to the correct minimum and still underestimate the error? |
@@ -42,7 +43,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 In another terminal, with Node 24 or newer, run
 
 ```sh
-node --test checks/minuit2-limits/math.test.mjs checks/profiles/illustrations.test.mjs
+node --test checks/minuit2-limits/math.test.mjs checks/profiles/illustrations.test.mjs checks/fit-cases.test.mjs
 node checks/wasm/goofit/check.mjs
 checks/minuit2-limits/replay.sh --check
 ```
@@ -59,6 +60,7 @@ node "$NODE_PATH/playwright-core/cli.js" install chromium
 node checks/wasm/browser.cjs chromium
 node checks/wasm/issues.cjs chromium
 node checks/wasm/audit.cjs chromium
+node checks/wasm/fit-cases.cjs chromium
 ```
 
 Substitute `webkit` or `firefox` in the install and test commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.

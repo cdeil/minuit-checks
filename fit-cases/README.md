@@ -2,7 +2,9 @@
 
 Use this collection to compare changes to Minuit2, wrappers and advice about recovering a fit. The unit of work is a model or gradient evaluation. A method has to return a valid result **and** reach an independent target. A locally valid fit in the wrong basin is a miss. The suite does not measure elapsed time or certify confidence intervals.
 
-[Measured results](results.md) · [Per-case counts](results.csv) · [Julia and Python on the same starts](restarts.md) · [Problem definitions](cases.py) · [Scoring rules](run.py)
+[Explore 239 fits](https://christophdeil.com/minuit-checks/fit-cases/) · [Measured results](results.md) · [Per-case counts](results.csv) · [Julia and Python on the same starts](restarts.md) · [Problem definitions](cases.py) · [Scoring rules](run.py)
+
+The [policy experiment](experiments/README.md) pairs 150 cases with [89 independent examples](holdout/README.md) at three budgets. On a sinusoid, a successful least-squares warm start puts MIGRAD in the wrong basin. The analysis reports the originally successful fits lost by each policy.
 
 ## Start small
 

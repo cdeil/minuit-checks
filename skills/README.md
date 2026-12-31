@@ -38,9 +38,11 @@ Each program then ran without an agent on 150 cases with budgets of 300, 1,500 a
 
 Each number counts passes out of 450 case and budget pairs. On the 228 macOS pairs all seven methods passed, the single pass used 76,220 calls. Plain policies used 67,091–75,880 and guided policies 68,560–87,820. [Full results by budget](evaluation/results.md) include validity, gains, losses and paired costs.
 
-Two findings are useful for the next trial.
+The [same six programs on 89 new cases](../fit-cases/experiments/README.md) gave 220, 217 and 210 passes without the skill and 217, 211 and 216 with it, out of 267 case and budget pairs. On both machines each pass set was identical. These outcomes still give no clear evidence of an advantage from the skill. The frozen policy files preserve what was evaluated. The warning about a residual warm start changing basins was added to the skill after the holdout.
 
-- At 300 calls all six policies lost the same six successes on both machines. These were the ten-dimensional tridiagonal problem and the second ENSO start plus both starts of Gauss1 and Gauss2. Test whether protecting the first fit from a premature per-attempt limit helps.
+Two findings suggested follow-up experiments.
+
+- At 300 calls all six policies lost the same six successes on both machines. These were the ten-dimensional tridiagonal problem and the second ENSO start plus both starts of Gauss1 and Gauss2. The [first-pass control](../fit-cases/experiments/first.py) kept all baseline successes on both sets but substantially raised the median cost on shared passes.
 - Even at 10,000 calls no policy solved `well` or `tilted_himmelblau`. Neither the objective's shape nor a hint about multiple basins was available. Test an independently justified alternate start against its cost on the single-basin controls.
 
 ## Repeat the checks

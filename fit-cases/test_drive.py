@@ -73,3 +73,75 @@ def test_reject():
                 p.fit("once", start)
 
     assert drive(bowl(), "bounds", solve, 1000)["success"]
+
+
+def test_holdout_cli(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+
+    from drive import main
+
+    method = Path(__file__).parent / "experiments" / "structured.py"
+    out = tmp_path / "r.jsonl"
+    params = ["drive.py", str(method), "--suite", "holdout", "--output", str(out)]
+    params.extend(["--budgets", "300", "--cases", "holdout/oscillation/32/zero"])
+    monkeypatch.setattr("sys.argv", params)
+    main()
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [r["policy"] for r in rows] == ["once", "structured"]
+    assert all(r["case"] == "holdout/oscillation/32/zero" for r in rows)
+    assert rows[1]["attempts"][0]["seed_only"]
+    assert all(r["nfcn"] + r["ngrad"] <= 300 for r in rows)
+    for invalid in (
+        ["--cases", "missing"],
+        ["--seeds", "1"],
+        ["--budgets", "300", "300"],
+        ["--budgets", "0"],
+    ):
+        monkeypatch.setattr("sys.argv", params + invalid)
+        with pytest.raises(SystemExit) as exc:
+            main()
+        assert exc.value.code == 2
+
+
+def test_pack_and_validate():
+    from copy import deepcopy
+
+    from publish import check, pack
+
+    case = bowl()
+    r = run(case, "once", 300)
+    check(r, case)
+    assert pack(r) == [3, r["nfcn"], 0, 0, 1]
+    capped = run(case, "once", 1)
+    check(capped, case)
+    assert pack(capped) == [4, 1, 0, 0, 1]
+    for key, value in (
+        ("nfcn", 0),
+        ("validation_calls", 0),
+        ("selected", None),
+        ("score", 10.0),
+    ):
+        with pytest.raises(ValueError):
+            check({**r, key: value}, case)
+    for key, value in (("start", [0.0, 1.0]), ("native_nfcn", 1), ("seed_only", True)):
+        changed = deepcopy(r)
+        changed["attempts"][0][key] = value
+        with pytest.raises(ValueError):
+            check(changed, case)
+
+
+def test_refuse_partial_records(tmp_path):
+    import json
+
+    from publish import load
+
+    case = bowl()
+    line = json.dumps(run(case, "once", 300)) + "\n"
+    p = tmp_path / "results.jsonl"
+    p.write_text(line)
+    with pytest.raises(ValueError, match="expected"):
+        load(p, {case.name: case})
+    p.write_text(line + line)
+    with pytest.raises(ValueError, match="unexpected"):
+        load(p, {case.name: case})

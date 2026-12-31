@@ -10,6 +10,7 @@ import runpy
 import warnings
 from copy import deepcopy
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from numbers import Integral
 from pathlib import Path
 
@@ -114,15 +115,34 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--budgets", type=int, nargs="+", default=BUDGETS)
-    parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
+    parser.add_argument(
+        "--cases", nargs="+", default=["*"], help="Case names or shell patterns"
+    )
+    parser.add_argument("--seeds", type=int, nargs="+")
+    parser.add_argument("--suite", choices=["main", "holdout"], default="main")
     args = parser.parse_args()
+    if min(args.budgets) <= 0 or len(set(args.budgets)) != len(args.budgets):
+        parser.error("Provide distinct positive budgets")
+    if args.seeds and (min(args.seeds) < 0 or len(set(args.seeds)) != len(args.seeds)):
+        parser.error("Provide distinct nonnegative seeds")
     solvers = {path.stem: runpy.run_path(str(path))["solve"] for path in args.policies}
     if len(solvers) != len(args.policies) or "once" in solvers:
         parser.error(
             "Choose distinct policy file names and reserve 'once' for the baseline"
         )
+    if args.suite == "holdout":
+        if args.seeds is not None:
+            parser.error("The holdout suite has fixed inputs")
+        from holdout.fixtures import suite as holdout
+
+        cases = holdout()
+    else:
+        cases = suite(tuple(args.seeds or SEEDS))
+    cases = [c for c in cases if any(fnmatchcase(c.name, p) for p in args.cases)]
+    if not cases:
+        parser.error("No matching cases")
     with args.output.open("w") as out:
-        for case in suite(tuple(args.seeds)):
+        for case in cases:
             for budget in args.budgets:
                 row = run(case, "once", budget)
                 print(json.dumps(row, allow_nan=False), file=out)
