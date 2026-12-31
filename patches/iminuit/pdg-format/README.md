@@ -1,4 +1,4 @@
-# PDG rounding in iminuit: specification, other implementations, validation
+# PDG rounding in iminuit
 
 Evidence for a rework of `iminuit.pdg_format`. "Before" is develop at `27c13b6c` plus
 [iminuit #1386](https://github.com/scikit-hep/iminuit/pull/1386) and one follow-up commit.
@@ -65,3 +65,5 @@ No PDG rounding was found in ROOT. LaTeX `siunitx` was not checked.
 
 1,578,600 calls against the reference: 0 differ after the rework, 68,178 before (most of them binary noise in digits beyond the 16th,
 ties, and overflow for subnormal errors).
+
+Moved in the clean-up of 31 December 2026. [The full page, patches and programs](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/pdg-format) are in the Git history. All changes: [contribution log](../../../contributions/README.md).

@@ -1,6 +1,6 @@
 # Speed of the open iminuit changes
 
-Is each change a free win? [bench.py](bench.py) times one call of the code that a change touches, with the merge base and with the branch, in the same environment and with the same compiled core. Minimum of two runs of seven repeats each, macOS arm64, Python 3.14, in µs.
+Is each change a free win? [bench.py](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/speed-1231/bench.py) times one call of the code that a change touches, with the merge base and with the branch, in the same environment and with the same compiled core. Minimum of two runs of seven repeats each, macOS arm64, Python 3.14, in µs.
 
 | Pull request | What is timed | Before | After | |
 |---|---|---:|---:|---|
@@ -26,3 +26,5 @@ Is each change a free win? [bench.py](bench.py) times one call of the code that 
 Without Numba the numbers of #1399 and #1400 are the same within a few percent.
 
 Not timed here: changes that only run once per fit or only in a failure path (contour level, contour warning, `Minuit.scipy` without free parameters) and documentation.
+
+Moved in the clean-up of 31 December 2026. [The full page, patches and programs](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/speed-1231) are in the Git history. All changes: [contribution log](../../../contributions/README.md).
