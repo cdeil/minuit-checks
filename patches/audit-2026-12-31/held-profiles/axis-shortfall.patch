@@ -1,0 +1,111 @@
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -19,2 +19,4 @@
+ #include "Minuit2/MnPrint.h"
++
++#include <cmath>
+
+@@ -148,2 +150,16 @@
+
++   // The refit may find a lower nuisance minimum than the one used in MINOS.
++   // A high value alone does not exclude the original minimum. At a limit the
++   // refit only supplies a seed for the intersections with the boundary.
++   const auto belowLevel = [&](const FunctionMinimum &minimum, unsigned int fixed) {
++      const double rise = minimum.Fval() - fMinimum.Fval();
++      const double eps = fMinimum.Seed().Precision().Eps();
++      const double roundoff = eps * std::abs(minimum.Fval()) + eps * std::abs(fMinimum.Fval());
++      if (rise < 0.97 * fFCN.Up() - roundoff) {
++         print.Warn("Refit at MINOS extremum of parameter", fixed, "gives FCN rise", rise, "below target", fFCN.Up());
++         return true;
++      }
++      return false;
++   };
++
+    // start from minimizing in p1 and fixing p0 to lower Minos value
+@@ -158,2 +174,4 @@
+    }
++   if (!mnex.AtLowerLimit() && belowLevel(exy_lo, px))
++      return ContoursError(px, py, result, mnex, mney, nfcn);
+    yvalues_xlo[0] = exy_lo.UserState().Value(py);
+@@ -179,2 +197,4 @@
+    }
++   if (!mnex.AtUpperLimit() && belowLevel(exy_up, px))
++      return ContoursError(px, py, result, mnex, mney, nfcn);
+    yvalues_xup[0] = exy_up.UserState().Value(py);
+@@ -202,2 +222,4 @@
+    }
++   if (!mney.AtLowerLimit() && belowLevel(eyx_lo, py))
++      return ContoursError(px, py, result, mnex, mney, nfcn);
+    xvalues_ylo[0] = eyx_lo.UserState().Value(px);
+@@ -222,2 +244,4 @@
+    }
++   if (!mney.AtUpperLimit() && belowLevel(eyx_up, py))
++      return ContoursError(px, py, result, mnex, mney, nfcn);
+    xvalues_yup[0] = eyx_up.UserState().Value(px);
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -4,2 +4,3 @@
+
++#include <Minuit2/ContoursError.h>
+ #include <Minuit2/FCNBase.h>
+@@ -7,2 +8,3 @@
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MnHesse.h>
+@@ -212,2 +214,56 @@
+
++TEST(Minuit2, ContourRefitBelowLevel)
++{
++   using namespace ROOT::Minuit2;
++   struct Wells final : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         const double u = p[1] + 0.8 * x;
++         const double u2 = u * u;
++         const double w = 0.5 + u / (1. + u2);
++         return x * x + 0.2 * (u2 - 1.) * (u2 - 1.) + (0.1 - 0.875 * x * x) * w;
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   state.Add("y", -1., 0.1);
++   const auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.IsValid());
++   // The exact x profile is min(x², 0.1 + x²/8). The native refit can find
++   // the lower of the two nuisance minima at the x = ±1 intercepts.
++   const auto contour = MnContours(fcn, minimum, 1).Contour(0, 1, 8);
++   EXPECT_TRUE(contour().empty() || contour().size() == 8);
++   for (const auto &[x, y] : contour())
++      EXPECT_GE(fcn({x, y}) - minimum.Fval(), 0.97 * fcn.Up());
++}
++
++TEST(Minuit2, ContourRefitAtLimit)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl final : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return p[0] * p[0] + p[1] * p[1]; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0.25, 0.1, -0.6, 0.6);
++   state.Add("y", 0.1, 0.1);
++   const auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.IsValid());
++   // The preliminary refits at x = ±0.6 are below the target. Each limit
++   // intersects the actual contour at two points.
++   const auto contour = MnContours(fcn, minimum, 1).Contour(0, 1, 8);
++   ASSERT_EQ(contour().size(), 8u);
++   for (double xlimit : {-0.6, 0.6}) {
++      for (double ylimit : {-0.8, 0.8}) {
++         EXPECT_TRUE(std::any_of(contour().begin(), contour().end(), [&](const auto &point) {
++            return std::abs(point.first - xlimit) < 1.e-6 && std::abs(point.second - ylimit) < 1.e-3;
++         }));
++      }
++   }
++}
++
+ class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {

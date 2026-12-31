@@ -1,5 +1,7 @@
 # iminuit pull requests and issues
 
+[Ready contributions and next steps](ready.md) lists the current filing order and replaces earlier recommendations.
+
 ## December 31 results
 
 Start with [the current state and review order](next.md). It supersedes the older recommendations below. The [precision study](patches/root/profile-precision/README.md) compares proposed recoveries with independently profiled likelihoods. A stable cost formulation recovers the single-precision test panel. A general change to MINOS is still open. [Endpoint coordinates and reported errors](patches/root/profile-precision/scaled-path/README.md) can disagree in their accuracy. [Rechecking contour vertices](patches/root/profile-precision/scaled-path/contours/README.md) catches one source of wrong results even on a convex function.
