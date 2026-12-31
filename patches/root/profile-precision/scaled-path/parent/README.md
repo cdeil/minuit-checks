@@ -6,6 +6,8 @@ The [previous experiment](../README.md) recovered accurate endpoint positions. T
 
 [Three new likelihood families](../shapes/README.md) include a failure with a **unique** minimum. Fifteen Bernoulli observations suffice. Independent scalar profiling and a higher-precision solve agree.
 
+[A native restart](../native/README.md) can return every eligible interval on the original models with fewer calls. Its Poisson covariance is substantially less accurate.
+
 ## Paired check
 
 ROOT `5a24534344`, 2,000 Gaussian, 2,000 exponential decay and 2,000 binned Poisson fits per row, unchanged float32 objectives and declared precision `1e-7`. The three models have two, three and four free parameters. Seeds 0–1,999 were used while developing the method. Seeds 2,000–3,999 were run afterwards without tuning it. The latter test new draws from the same models. Each cell compares unmodified ROOT with the complete trial in the standalone Python extension.

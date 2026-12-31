@@ -6,6 +6,8 @@
 
 For an immediate remedy where the model is under the caller’s control, [form small contributions before rounding the sum](../stable/README.md). For comparisons with changes to precision, EDM or curvature see the [main study](../README.md).
 
+[Another native MIGRAD pass](native/README.md) with a tighter derivative step also recovers the original intervals and contours. About 72% of its Poisson covariance matrices remain more than 3% off despite an accurate flag.
+
 ## One side at a time
 
 ROOT [`5a24534344`](https://github.com/root-project/root/tree/5a24534344/math/minuit2) first attempts the original crossing. [The retry](continuation.hxx) only considers failed sides with a finite step, 2–7 free parameters, covariance status 3, precision at least 10⁻⁸ and estimated rounding below 0.003 Up. A new minimum or an exhausted crossing budget ends the scan without a retry.
