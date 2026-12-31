@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Studies · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/">Implementations</a>
+          <a href="../issues/">Issues</a>
+          <a href="../studies/" aria-current="page">Studies</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Studies</h1>
+        <span>One question per page. Most of them have something to try.</span>
+      </div>
+      <div class="heading" id="limits"><h2>Parameters with limits</h2></div>
+<div class="scroll">
+<table class="hub">
+<tbody>
+<tr><th><a href="../transforms/">How limits work</a></th><td>How does a limit become a sine or a square root inside MIGRAD?</td></tr>
+<tr><th><a href="../limits/">A start value that moves</a></th><td>Why did 1.5 become 953.67 with limits (0, 1e9)? Compare MIGRAD with other solvers that know limits.</td></tr>
+<tr><th><a href="../transforms/precision.html">Small numbers next to a limit</a></th><td>Can a better formula in normal double precision replace extra digits?</td></tr>
+<tr><th><a href="../transforms/turn.html">A fit that stops at the wrong limit</a></th><td>Watch MIGRAD stop at 3 although 1.5 is better.</td></tr>
+<tr><th><a href="../transforms/maps.html">Alternatives to the sine</a></th><td>Would a parabola or a sigmoid work better?</td></tr>
+</tbody>
+</table>
+</div>
+      <div class="heading" id="units"><h2>Units and precision</h2></div>
+<div class="scroll">
+<table class="hub">
+<tbody>
+<tr><th><a href="../scaling/">Scaling a parameter</a></th><td>Does a fit get better if a tiny flux is given in other units?</td></tr>
+<tr><th><a href="../scaling/photons.html">Counting photons near zero</a></th><td>What is the interval if the best flux is zero?</td></tr>
+<tr><th><a href="../scaling/angle.html">Measure from the limit</a></th><td>What if the internal angle starts at the closer limit?</td></tr>
+<tr><th><a href="../fit-cases/rounding.html">Two functions, the same numbers</a></th><td>How can two functions with different minima give the same answer to every call?</td></tr>
+</tbody>
+</table>
+</div>
+      <div class="heading" id="fits"><h2>Hard fits</h2></div>
+<div class="scroll">
+<table class="hub">
+<tbody>
+<tr><th><a href="../fit-cases/">Which fits can we recover?</a></th><td>449 fits with a known answer. How many work, and how many more with other settings?</td></tr>
+<tr><th><a href="../limits/#hesse">HESSE steps</a></th><td>Why can HESSE be at the right minimum and still report half the error?</td></tr>
+</tbody>
+</table>
+</div>
+      <div class="heading" id="software"><h2>The software and its history</h2></div>
+<div class="scroll">
+<table class="hub">
+<tbody>
+<tr><th><a href="../architecture/">How ROOT C++ and iminuit are built</a></th><td>Which parts take part in a fit, and how does Python call them?</td></tr>
+<tr><th><a href="../history/">Who changed MINUIT?</a></th><td>Commits since 1996, and which problems come back.</td></tr>
+<tr><th><a href="../implementations/#sources">Size of the codes</a></th><td>How many lines, and where is each algorithm?</td></tr>
+</tbody>
+</table>
+</div>
+      <div class="heading" id="about"><h2>About this site</h2></div>
+<div class="scroll">
+<table class="hub">
+<tbody>
+<tr><th><a href="../checks/">Browser against native</a></th><td>Do the programs in your browser give the same numbers as native builds?</td></tr>
+<tr><th><a href="../checks/#benchmarks">Benchmarks</a></th><td>How fast are iminuit and RooFit on the same data?</td></tr>
+<tr><th><a href="../reading/">Reading list</a></th><td>Papers and manuals behind the pages.</td></tr>
+<tr><th><a href="https://github.com/cdeil/minuit-checks/tree/main/notes">Notes in the repository</a></th><td>Function-call counts, messages, precision, experiments that failed.</td></tr>
+</tbody>
+</table>
+</div>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
+    </footer>
+  </body>
+</html>

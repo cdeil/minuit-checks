@@ -1,0 +1,1371 @@
+{
+ "features": [
+  {
+   "id": "migrad",
+   "label": "MIGRAD",
+   "about": "The main minimizer: it walks downhill with gradients and learns the curvature on the way."
+  },
+  {
+   "id": "simplex",
+   "label": "SIMPLEX",
+   "about": "A slower minimizer that only compares function values and needs no gradient."
+  },
+  {
+   "id": "combined",
+   "label": "MIGRAD with SIMPLEX fallback",
+   "about": "One call that runs MIGRAD and switches to SIMPLEX when MIGRAD fails (MINIMIZE in the original)."
+  },
+  {
+   "id": "fumili",
+   "label": "FUMILI or least squares",
+   "about": "A faster way to fit sums of squares, which uses the derivative of every single term."
+  },
+  {
+   "id": "scan",
+   "label": "SCAN",
+   "about": "Evaluates the function on a grid of parameter values and keeps the best point."
+  },
+  {
+   "id": "hesse",
+   "label": "HESSE",
+   "about": "Computes symmetric parameter errors and correlations from the second derivatives at the minimum."
+  },
+  {
+   "id": "minos",
+   "label": "MINOS",
+   "about": "Finds asymmetric errors by following the function away from the minimum while refitting the other parameters."
+  },
+  {
+   "id": "contours",
+   "label": "Contours",
+   "about": "Draws the line in the plane of two parameters that encloses a confidence region."
+  },
+  {
+   "id": "limits",
+   "label": "Parameter limits",
+   "about": "Keeps a parameter inside a range by fitting a transformed variable that has no limits."
+  },
+  {
+   "id": "gradient",
+   "label": "User gradient",
+   "about": "You can supply the first derivatives instead of letting the program estimate them."
+  },
+  {
+   "id": "hessian",
+   "label": "User second derivatives",
+   "about": "You can supply the second derivatives, so HESSE does not have to estimate them."
+  },
+  {
+   "id": "calls",
+   "label": "Call counters",
+   "about": "Reports how often your function was evaluated."
+  },
+  {
+   "id": "history",
+   "label": "Iteration history",
+   "about": "Keeps every step of the minimizer as data that you can read after the fit."
+  },
+  {
+   "id": "correlations",
+   "label": "Global correlations",
+   "about": "One number per parameter: how strongly it is tied to all the others together."
+  },
+  {
+   "id": "messages",
+   "label": "Messages",
+   "about": "How the program tells you what it is doing, and how you control the amount."
+  },
+  {
+   "id": "threads",
+   "label": "Threads",
+   "about": "Whether it computes in parallel, or whether several fits can run at the same time."
+  },
+  {
+   "id": "strategy",
+   "label": "Strategy levels",
+   "about": "A setting that trades function calls for more careful derivatives."
+  }
+ ],
+ "codes": [
+  {
+   "id": "root",
+   "name": "ROOT Minuit2",
+   "language": "C++",
+   "kind": "rewrite",
+   "url": "https://github.com/root-project/root/tree/master/math/minuit2",
+   "repo_blob": "https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/",
+   "read_at": "5a24534344",
+   "licence": "LGPL-2.1-or-later",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/VariableMetricBuilder.cxx#L51"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/SimplexBuilder.cxx#L24"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MnMinimize",
+     "src": "math/minuit2/src/CombinedMinimumBuilder.cxx#L19"
+    },
+    "fumili": {
+     "v": "yes",
+     "note": "Needs a function that provides its own terms",
+     "src": "math/minuit2/src/FumiliBuilder.cxx#L30"
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "math/minuit2/src/ScanBuilder.cxx#L42"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/MnHesse.cxx#L47"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/MnMinos.cxx#L75"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/MnContours.cxx#L34"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Two-sided: sine. One-sided: square root",
+     "src": "math/minuit2/src/MnParameterTransformation.cxx#L42"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/inc/Minuit2/FCNBase.h#L86"
+    },
+    "hessian": {
+     "v": "yes",
+     "note": "Full matrix, or only its diagonal",
+     "src": "math/minuit2/inc/Minuit2/FCNBase.h#L141"
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function calls only, not derivative calls",
+     "src": "math/minuit2/inc/Minuit2/MnFcn.h#L43"
+    },
+    "history": {
+     "v": "yes",
+     "note": "A list of states, on by default",
+     "src": "math/minuit2/inc/Minuit2/FunctionMinimum.h#L81"
+    },
+    "correlations": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit2/src/MnGlobalCorrelationCoeff.cxx#L38"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "Five levels from error to trace, set per thread",
+     "src": "math/minuit2/inc/Minuit2/MnPrint.h#L72"
+    },
+    "threads": {
+     "v": "yes",
+     "note": "Optional OpenMP for the numerical gradient, off by default",
+     "src": "math/minuit2/src/Numerical2PGradientCalculator.cxx#L99"
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2, 3",
+     "src": "math/minuit2/src/MnStrategy.cxx#L80"
+    }
+   },
+   "what": "The object-oriented C++ rewrite of MINUIT, part of the ROOT framework and also available as a stand-alone library. Several other packages in this table wrap it or were ported from it.",
+   "complete": "It covers every row of this table. The Fortran commands SEEK, IMPROVE and SAVE have no counterpart here.",
+   "good": "Each step of a fit is an unchangeable object, so MINOS and contours cannot damage the minimum. HESSE, MINOS and contours all take a finished minimum as input, which keeps the parts separate.",
+   "checked": "It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems.",
+   "links": [
+    {
+     "text": "Review of the interface",
+     "path": "minuit2-review/report.md"
+    },
+    {
+     "text": "Shared fit traces",
+     "path": "ports/survey.md"
+    },
+    {
+     "text": "Least-squares comparison",
+     "path": "ports/residuals/README.md"
+    }
+   ]
+  },
+  {
+   "id": "iminuit",
+   "name": "iminuit",
+   "language": "Python, C++",
+   "kind": "wrapper",
+   "url": "https://github.com/scikit-hep/iminuit",
+   "repo_blob": "https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/",
+   "read_at": "19c95f37 (develop, after 2.34.0)",
+   "licence": "MIT, with Minuit2 under LGPL-2.1-or-later",
+   "cells": {
+    "migrad": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/iminuit/minuit.py#L2928"
+    },
+    "simplex": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/iminuit/minuit.py#L911"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "Own code: up to four retries, each with SIMPLEX first",
+     "src": "src/iminuit/minuit.py#L2915"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "Minuit2 has it, iminuit does not expose it",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "Own code: grid over all free parameters",
+     "src": "src/iminuit/minuit.py#L934"
+    },
+    "hesse": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/iminuit/minuit.py#L1501"
+    },
+    "minos": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/iminuit/minuit.py#L1628"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "Via Minuit2, plus own experimental search and grid",
+     "src": "src/iminuit/minuit.py#L2194"
+    },
+    "limits": {
+     "v": "via",
+     "note": "Minuit2: sine for two-sided, square root for one-sided",
+     "src": "src/iminuit/minuit.py#L385"
+    },
+    "gradient": {
+     "v": "via",
+     "note": "",
+     "src": "src/fcn.hpp#L31"
+    },
+    "hessian": {
+     "v": "via",
+     "note": "Full matrix, or only its diagonal",
+     "src": "src/fcn.hpp#L33"
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Own counters: function, gradient, diagonal and full second derivatives",
+     "src": "src/fcn.cpp#L118"
+    },
+    "history": {
+     "v": "no",
+     "note": "Minuit2 keeps it, iminuit does not expose it",
+     "src": ""
+    },
+    "correlations": {
+     "v": "partial",
+     "note": "Only in the internal binding, not on the Minuit object",
+     "src": "src/userparameterstate.cpp#L89"
+    },
+    "messages": {
+     "v": "via",
+     "note": "print_level per Minuit object, printed by Minuit2",
+     "src": "src/iminuit/minuit.py#L2841"
+    },
+    "threads": {
+     "v": "partial",
+     "note": "Separate fits can run in threads; no parallel gradient",
+     "src": "src/main.cpp#L23"
+    },
+    "strategy": {
+     "v": "via",
+     "note": "0, 1, 2",
+     "src": "src/strategy.cpp#L38"
+    }
+   },
+   "what": "The Python interface to Minuit2. It adds cost functions for common statistical fits, plots and notebook displays.",
+   "complete": "Almost everything a user of Minuit2 needs is there. FUMILI and the iteration history of Minuit2 are not exposed. The global correlations are only reachable through an internal object.",
+   "good": "A failed fit is retried automatically with a higher strategy and SIMPLEX. All settings and results are on one object. It counts function, gradient and second-derivative calls separately.",
+   "checked": "Used in most of our fit studies. Seven matched fits needed the same number of function calls in iminuit and NativeMinuit.jl. 400 fits in 4 threads of free-threaded Python gave the same results as one after the other, 3.8 times faster.",
+   "links": [
+    {
+     "text": "Matched fits with Julia",
+     "path": "ports/cost-fits/README.md"
+    },
+    {
+     "text": "Collection of fit cases",
+     "path": "fit-cases/README.md"
+    },
+    {
+     "text": "Benchmarks",
+     "path": "notes/benchmarks.md"
+    }
+   ]
+  },
+  {
+   "id": "fortran",
+   "name": "Fortran MINUIT",
+   "language": "Fortran 77",
+   "kind": "original",
+   "url": "https://github.com/apc-llc/cernlib",
+   "repo_blob": "https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/",
+   "read_at": "version 96.03 (ef83476)",
+   "licence": "GPL (CERNLIB)",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "2006/src/packlib/minuit/code/mnmigr.F#L25"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "2006/src/packlib/minuit/code/mnsimp.F#L25"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MINIMIZE: MIGRAD, then SIMPLEX and MIGRAD again if it fails",
+     "src": "2006/src/packlib/minuit/code/mnexcm.F#L184"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "No least-squares method in these sources",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "2006/src/packlib/minuit/code/mnscan.F#L25"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "2006/src/packlib/minuit/code/mnhess.F#L10"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "2006/src/packlib/minuit/code/mnmnos.F#L10"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "MNCONTOUR refits the others, CONTOUR is a plain grid",
+     "src": "2006/src/packlib/minuit/code/mncont.F#L10"
+    },
+    "limits": {
+     "v": "partial",
+     "note": "Two-sided: sine. One-sided limits do not exist",
+     "src": "2006/src/packlib/minuit/code/mnpint.F#L40"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "SET GRAD, with a check against numerical derivatives",
+     "src": "2006/src/packlib/minuit/code/mngrad.F#L10"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "User function can only return a value and first derivatives",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "One counter, NFCN",
+     "src": "2006/src/packlib/minuit/code/mnamin.F#L23"
+    },
+    "history": {
+     "v": "no",
+     "note": "Progress is printed, not stored",
+     "src": ""
+    },
+    "correlations": {
+     "v": "yes",
+     "note": "",
+     "src": "2006/src/packlib/minuit/code/mnwerr.F#L51"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "Print levels; hidden warnings are kept in a small buffer",
+     "src": "2006/src/packlib/minuit/code/mnwarn.F#L16"
+    },
+    "threads": {
+     "v": "no",
+     "note": "All state is in COMMON blocks: one fit at a time",
+     "src": ""
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2",
+     "src": "2006/src/packlib/minuit/code/mnset.F#L197"
+    }
+   },
+   "what": "The original program from CERN, driven by text commands or subroutine calls. All other codes in this table descend from it.",
+   "complete": "Complete by definition. It also has commands that Minuit2 dropped, such as IMPROVE (look for another minimum), SEEK (random search) and SAVE.",
+   "good": "One routine, MNRSET, resets the result whenever a parameter changes, so an old error is not reported as accurate after an edit. MINOS runs HESSE by itself when the errors are not good enough.",
+   "checked": "We compiled it with gfortran and compared how it and Minuit2 treat a result after a parameter is changed, fixed or released: Minuit2 lost several of the rules. The WebAssembly build on this site agrees with a native build within 1e-10 for two starting points.",
+   "links": [
+    {
+     "text": "Comparison of state handling",
+     "path": "minuit2-review/notes/ancestors-and-peers.md"
+    },
+    {
+     "text": "WebAssembly build and test",
+     "path": "checks/wasm/fortran/README.md"
+    }
+   ]
+  },
+  {
+   "id": "minuit2-rs",
+   "name": "minuit2-rs",
+   "language": "Rust",
+   "kind": "port",
+   "url": "https://github.com/machine-made/minuit2-rs",
+   "repo_blob": "https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/",
+   "read_at": "11d1690 (0.8.1, main)",
+   "licence": "LGPL-2.1-or-later",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "src/migrad/mod.rs#L164"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "src/simplex/mod.rs#L145"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MnMinimize",
+     "src": "src/minimize/mod.rs#L160"
+    },
+    "fumili": {
+     "v": "yes",
+     "note": "Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback",
+     "src": "src/least_squares.rs#L310",
+     "word": "other method"
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "src/scan/mod.rs#L166"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "src/hesse/mod.rs#L98"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "src/minos/mod.rs#L146"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "",
+     "src": "src/contours/mod.rs#L123"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Two-sided: sine. One-sided: square root",
+     "src": "src/transform/mod.rs#L17"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "Rust only, not in the Python module",
+     "src": "src/fcn.rs#L125"
+    },
+    "hessian": {
+     "v": "yes",
+     "note": "Full matrix, or only its diagonal; Rust only",
+     "src": "src/hesse/analytical.rs#L27"
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function calls only, not derivative calls",
+     "src": "src/mn_fcn.rs#L29"
+    },
+    "history": {
+     "v": "yes",
+     "note": "List of states; Rust only",
+     "src": "src/minimum/mod.rs#L188"
+    },
+    "correlations": {
+     "v": "yes",
+     "note": "",
+     "src": "src/global_cc.rs#L17"
+    },
+    "messages": {
+     "v": "partial",
+     "note": "Prints nothing; optional build writes iterations to a file",
+     "src": "src/migrad/builder.rs#L80"
+    },
+    "threads": {
+     "v": "partial",
+     "note": "Optional build option evaluates scan points in parallel",
+     "src": "src/scan/mod.rs#L303"
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2; other numbers mean 1",
+     "src": "src/strategy.rs#L47"
+    }
+   },
+   "what": "A port of ROOT Minuit2 to Rust without C++ code. It also has a Python module and runs in the browser as WebAssembly.",
+   "complete": "All main algorithms are there, plus a least-squares method that ROOT does not have. The Python module offers less than the Rust library: no user derivatives and no history.",
+   "good": "HESSE returns a new minimum instead of changing the old one, so copies never share data by accident. The least-squares method asks for every residual and still returns the usual result, so HESSE and MINOS work on it.",
+   "checked": "At 0.8.1 all 535 tests that ran passed. Its least-squares method reached the certified sum of squares from 53 of 54 NIST starting points. Version 0.7.1 agreed with C++ on its own 15 comparison problems, but tried values outside the limits in MINOS; that has been fixed since.",
+   "links": [
+    {
+     "text": "Design review",
+     "path": "minuit2-review/notes/rust-designs.md"
+    },
+    {
+     "text": "Comparison with C++",
+     "path": "checks/parity/README.md"
+    },
+    {
+     "text": "Python module",
+     "path": "checks/bindings/README.md"
+    },
+    {
+     "text": "Least-squares comparison",
+     "path": "ports/residuals/README.md"
+    }
+   ]
+  },
+  {
+   "id": "nativeminuit",
+   "name": "NativeMinuit.jl",
+   "language": "Julia",
+   "kind": "port",
+   "url": "https://github.com/fkguo/NativeMinuit.jl",
+   "repo_blob": "https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/",
+   "read_at": "af707a5 (0.8.1)",
+   "licence": "LGPL-2.1-or-later",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "src/migrad.jl#L574"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "src/simplex.jl#L146"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "Retries with SIMPLEX first, like iminuit",
+     "src": "src/minuit.jl#L619"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "It has least-squares costs, but fits them with MIGRAD",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "src/scan.jl#L40"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "src/hesse.jl#L84"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "src/minos.jl#L330"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "Refitted contour, ellipse and plain grid",
+     "src": "src/contours.jl#L259"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Two-sided: sine. One-sided: square root",
+     "src": "src/transform.jl#L44"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "Own function or automatic differentiation",
+     "src": "src/ad_gradient.jl#L65"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "HESSE always uses finite differences",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function, gradient, and calls that returned NaN or infinity",
+     "src": "src/ad_gradient.jl#L104"
+    },
+    "history": {
+     "v": "yes",
+     "note": "Optional, off by default (storage_level = 1)",
+     "src": "src/result.jl#L75"
+    },
+    "correlations": {
+     "v": "yes",
+     "note": "",
+     "src": "src/eigen_corr.jl#L87"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "print_level 0 to 3, through Julia's standard logging",
+     "src": "src/trace.jl#L45"
+    },
+    "threads": {
+     "v": "yes",
+     "note": "Optional threaded gradient, with a safety check",
+     "src": "src/gradient.jl#L283"
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2",
+     "src": "src/strategy.jl#L63"
+    }
+   },
+   "what": "A port of Minuit2 to Julia without C++ code. It has an interface like iminuit and replaces the older IMinuit.jl.",
+   "complete": "All main algorithms except FUMILI, plus own additions: search for deeper minima, resampling, sampling of posteriors and error bands for derived quantities. You cannot supply second derivatives.",
+   "good": "It counts how often your function returned NaN or infinity and tells you after a failed fit. The print level belongs to a fit, not to the whole program. Before it runs the gradient in threads, it can check that your function is safe for that.",
+   "checked": "7,080 package tests passed. Seven matched cost functions gave the same minima and call counts as iminuit. Very close to a one-sided limit its older formulas return zero where ROOT keeps the small distance.",
+   "links": [
+    {
+     "text": "Detailed review",
+     "path": "ports/native-minuit.md"
+    },
+    {
+     "text": "Matched fits",
+     "path": "ports/cost-fits/README.md"
+    },
+    {
+     "text": "Restarts",
+     "path": "fit-cases/restarts.md"
+    }
+   ]
+  },
+  {
+   "id": "pyminuit",
+   "name": "pyminuit (pure Python)",
+   "language": "Python",
+   "kind": "port",
+   "url": "https://github.com/rob-c/pyminuit",
+   "repo_blob": "https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/",
+   "read_at": "ebb0c07 (2.2.2)",
+   "licence": "GPL-3.0-or-later",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "Both generations: Minuit2 and the Fortran program",
+     "src": "src/pyminuit/minuit2/migrad.py#L1418"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "Both generations",
+     "src": "src/pyminuit/minuit2/simplex.py#L268"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "Classic MINIMIZE; the Minuit2 version ends after SIMPLEX",
+     "src": "src/pyminuit/program/commands.py#L174"
+    },
+    "fumili": {
+     "v": "yes",
+     "note": "Both ROOT versions of FUMILI",
+     "src": "src/pyminuit/minuit2/fumili.py#L283"
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "src/pyminuit/program/scan.py#L89"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "src/pyminuit/minuit2/migrad.py#L773"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "src/pyminuit/minuit2/__init__.py#L1135"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "",
+     "src": "src/pyminuit/minuit2/__init__.py#L1623"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Sine, square root for one-sided; classic program: two-sided only",
+     "src": "src/pyminuit/minuit2/migrad.py#L105"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "",
+     "src": "src/pyminuit/minuit2/migrad.py#L429"
+    },
+    "hessian": {
+     "v": "yes",
+     "note": "Used only together with a gradient",
+     "src": "src/pyminuit/minuit2/migrad.py#L398"
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function calls",
+     "src": "src/pyminuit/minuit2/migrad.py#L270"
+    },
+    "history": {
+     "v": "no",
+     "note": "Steps are dropped at the end, only their number remains",
+     "src": ""
+    },
+    "correlations": {
+     "v": "partial",
+     "note": "Only in the classic program, not in the Minuit class",
+     "src": "src/pyminuit/program/derivatives.py#L280"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "Classic print levels; one shared level for the rest",
+     "src": "src/pyminuit/minuit2/printing.py#L32"
+    },
+    "threads": {
+     "v": "no",
+     "note": "No parallel code",
+     "src": ""
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2 in the classic program",
+     "src": "src/pyminuit/program/settings.py#L91"
+    }
+   },
+   "what": "MINUIT written in Python with NumPy, without compiled code. It contains two engines: the classic program with its commands, and Minuit2 behind a class like the one in iminuit.",
+   "complete": "It covers nearly every row, including FUMILI. The iteration history is not returned.",
+   "good": "The classic program keeps its whole state in one readable Python object, so you can look at every number between two commands. Both generations can be run side by side in one language.",
+   "checked": "325 tests passed and 4 were skipped. On four shared test fits both engines agreed with ROOT about which fits are valid. The class named TMinuit uses the Minuit2 engine, so use Program to study the classic one.",
+   "links": [
+    {
+     "text": "Survey and shared fit traces",
+     "path": "ports/survey.md"
+    }
+   ]
+  },
+  {
+   "id": "jminuit",
+   "name": "JMinuit (FreeHEP)",
+   "language": "Java",
+   "kind": "port",
+   "url": "https://github.com/chekanov/jas4pp/tree/master/freehep/math/freehep-jminuit",
+   "repo_blob": "https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/",
+   "read_at": "e95178f (copy in jas4pp)",
+   "licence": "GPL-3.0 (this repository)",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/VariableMetricBuilder.java#L19"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/SimplexBuilder.java#L14"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MnMinimize",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/CombinedMinimumBuilder.java#L12"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnScan.java#L63"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnHesse.java#L35"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnMinos.java#L32"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnContours.java#L58"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Two-sided: sine. One-sided: square root",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/SinParameterTransformation.java#L9"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "Checked against numerical derivatives at the start",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FCNGradientBase.java#L19"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function calls",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FunctionMinimum.java#L137"
+    },
+    "history": {
+     "v": "partial",
+     "note": "States are kept, but only package code can read them",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FunctionMinimum.java#L74"
+    },
+    "correlations": {
+     "v": "partial",
+     "note": "Computed and printed, but the accessor is not public",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnUserParameterState.java#L235"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "Standard Java logging, always at level INFO",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/VariableMetricBuilder.java#L147"
+    },
+    "threads": {
+     "v": "no",
+     "note": "No parallel code",
+     "src": ""
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2",
+     "src": "freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnStrategy.java#L52"
+    }
+   },
+   "what": "A port of an early Minuit2 to Java, made for the FreeHEP library. Copies live on in several programs; we read the ones in jas4pp and hps-java.",
+   "complete": "All main algorithms of the early Minuit2 are there. FUMILI and user second derivatives are missing.",
+   "good": "Messages go through the standard Java logging, so a program can filter or redirect them per class. A user gradient is compared with numerical derivatives before the fit starts.",
+   "checked": "All 53 tests passed. The copies in jas4pp and hps-java made exactly the same function calls on four shared test fits, and agreed with ROOT about which fits are valid.",
+   "links": [
+    {
+     "text": "Survey and shared fit traces",
+     "path": "ports/survey.md"
+    }
+   ]
+  },
+  {
+   "id": "minuit2go",
+   "name": "minuit2go",
+   "language": "Go",
+   "kind": "port",
+   "url": "https://github.com/empack/minuit2go",
+   "repo_blob": "https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/",
+   "read_at": "217d99d",
+   "licence": "none found",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "A fit that stops too early counts as converged",
+     "src": "pkg/VariableMetricBuilder.go#L158"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "pkg/SimplexBuilder.go#L15"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MnMinimize",
+     "src": "pkg/CombinedMinimumBuilder.go#L17"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "pkg/MnScan.go#L250"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "pkg/MnHesse.go#L99"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "pkg/MnMinos.go#L73"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "",
+     "src": "pkg/MnContours.go#L69"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Two-sided: sine. One-sided: square root",
+     "src": "pkg/SinParameterTransformation.go#L11"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "Checked against numerical derivatives at the start",
+     "src": "pkg/FCNGradientBase.go#L20"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Function calls",
+     "src": "pkg/FunctionMinimum.go#L126"
+    },
+    "history": {
+     "v": "partial",
+     "note": "States are kept, but are private to the package",
+     "src": "pkg/FunctionMinimum.go#L69"
+    },
+    "correlations": {
+     "v": "partial",
+     "note": "Computed, but the accessor is private to the package",
+     "src": "pkg/MnUserParameterState.go#L484"
+    },
+    "messages": {
+     "v": "partial",
+     "note": "Always prints to screen and log, no level",
+     "src": "pkg/VariableMetricBuilder.go#L38"
+    },
+    "threads": {
+     "v": "no",
+     "note": "No parallel code",
+     "src": ""
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2",
+     "src": "pkg/MnStrategy.go#L35"
+    }
+   },
+   "what": "A translation of the Java port to Go.",
+   "complete": "The same algorithms as JMinuit. Several results, such as the reason why a fit stopped, are private to the package.",
+   "good": "Problems in the matrix code are returned as normal Go errors, so the calling program can handle them.",
+   "checked": "On four shared test fits it agreed with ROOT about which fits are valid. Its own test run failed: one example did not pass, and the package itself has no tests. It reports a fit as converged even when the distance to the minimum is still too large.",
+   "links": [
+    {
+     "text": "Survey and shared fit traces",
+     "path": "ports/survey.md"
+    }
+   ]
+  },
+  {
+   "id": "minuit2-jl",
+   "name": "Minuit2.jl",
+   "language": "Julia, C++",
+   "kind": "wrapper",
+   "url": "https://github.com/JuliaHEP/Minuit2.jl",
+   "repo_blob": "https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/",
+   "read_at": "ec438d5 (0.5.1)",
+   "licence": "LGPL-2.1",
+   "cells": {
+    "migrad": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/api.jl#L897"
+    },
+    "simplex": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/api.jl#L437"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "Own code: retries with SIMPLEX first, like iminuit",
+     "src": "src/api.jl#L894"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "Minuit2 has it, the wrapper does not include it",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "Own grid over all parameters, then Minuit2 scan",
+     "src": "src/api.jl#L462"
+    },
+    "hesse": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/api.jl#L533"
+    },
+    "minos": {
+     "v": "via",
+     "note": "Minuit2",
+     "src": "src/api.jl#L612"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "Refitted via Minuit2, plain grid in own code",
+     "src": "src/api.jl#L751"
+    },
+    "limits": {
+     "v": "via",
+     "note": "Minuit2: sine for two-sided, square root for one-sided",
+     "src": "src/wrap.jl#L138"
+    },
+    "gradient": {
+     "v": "via",
+     "note": "",
+     "src": "gen/cpp/Minuit2Wrap.h#L33"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "Minuit2 has it, Julia functions cannot provide it",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Own counters: function and gradient",
+     "src": "gen/cpp/Minuit2Wrap.h#L26"
+    },
+    "history": {
+     "v": "no",
+     "note": "Only the number of iterations is exposed",
+     "src": ""
+    },
+    "correlations": {
+     "v": "via",
+     "note": "On the low-level state object",
+     "src": "src/wrap.jl#L123"
+    },
+    "messages": {
+     "v": "partial",
+     "note": "Only the raw Minuit2 print functions, no fit option",
+     "src": "gen/jlMinuit2-report.txt#L288"
+    },
+    "threads": {
+     "v": "partial",
+     "note": "Separate fits in threads are tested; no parallel gradient",
+     "src": "test/test_threads.jl#L6"
+    },
+    "strategy": {
+     "v": "via",
+     "note": "0, 1, 2 documented",
+     "src": "src/api.jl#L411"
+    }
+   },
+   "what": "Julia bindings to the C++ library Minuit2, with an interface like iminuit and own cost functions.",
+   "complete": "The main algorithms are available. FUMILI, user second derivatives and the iteration history of Minuit2 are not passed on.",
+   "good": "The low-level Minuit2 classes stay reachable next to the simple interface. An adapter connects it to the Julia package Optimization.jl. Running many fits in threads is part of its test suite.",
+   "checked": "All 726 package tests passed, 202 of them about threads, with Minuit2 6.34.2. We did not compare its fits with other codes, because the numerical code is Minuit2.",
+   "links": [
+    {
+     "text": "Survey of wrappers",
+     "path": "ports/survey.md"
+    }
+   ]
+  },
+  {
+   "id": "iminuit-jl",
+   "name": "IMinuit.jl",
+   "language": "Julia, Python",
+   "kind": "wrapper",
+   "url": "https://github.com/fkguo/IMinuit.jl",
+   "repo_blob": "https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/",
+   "read_at": "9779c3c (0.2.1)",
+   "licence": "MIT",
+   "cells": {
+    "migrad": {
+     "v": "via",
+     "note": "iminuit",
+     "src": "src/IMinuit.jl#L229"
+    },
+    "simplex": {
+     "v": "via",
+     "note": "iminuit",
+     "src": "src/IMinuit.jl#L262"
+    },
+    "combined": {
+     "v": "via",
+     "note": "iminuit retries by default",
+     "src": "src/IMinuit.jl#L229"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "iminuit does not have it",
+     "src": ""
+    },
+    "scan": {
+     "v": "via",
+     "note": "iminuit",
+     "src": "src/IMinuit.jl#L262"
+    },
+    "hesse": {
+     "v": "via",
+     "note": "iminuit",
+     "src": "src/IMinuit.jl#L234"
+    },
+    "minos": {
+     "v": "via",
+     "note": "iminuit",
+     "src": "src/IMinuit.jl#L239"
+    },
+    "contours": {
+     "v": "via",
+     "note": "iminuit, plus own helpers that collect contour points",
+     "src": "src/IMinuit.jl#L259"
+    },
+    "limits": {
+     "v": "via",
+     "note": "iminuit and Minuit2: sine and square root",
+     "src": "src/IMinuit.jl#L133"
+    },
+    "gradient": {
+     "v": "via",
+     "note": "grad keyword is passed to iminuit",
+     "src": "src/preprocess.jl#L25"
+    },
+    "hessian": {
+     "v": "via",
+     "note": "hessian keyword is passed to iminuit, not documented here",
+     "src": "src/preprocess.jl#L25"
+    },
+    "calls": {
+     "v": "via",
+     "note": "Reads the counters of the iminuit object",
+     "src": "src/FitStructs.jl#L41"
+    },
+    "history": {
+     "v": "no",
+     "note": "iminuit does not have it",
+     "src": ""
+    },
+    "correlations": {
+     "v": "no",
+     "note": "Not on the Minuit object of iminuit; pairwise correlations only",
+     "src": ""
+    },
+    "messages": {
+     "v": "via",
+     "note": "print_level of iminuit",
+     "src": "src/IMinuit.jl#L125"
+    },
+    "threads": {
+     "v": "no",
+     "note": "No code for threads",
+     "src": ""
+    },
+    "strategy": {
+     "v": "via",
+     "note": "Set on the iminuit object",
+     "src": "src/FitStructs.jl#L33"
+    }
+   },
+   "what": "A thin Julia layer over the Python package iminuit. Its author has stopped maintaining it in favour of NativeMinuit.jl.",
+   "complete": "It reaches what iminuit offers, because unknown settings are passed on to the Python object.",
+   "good": "A new fit can start from the settings and values of an earlier fit in one call. NativeMinuit.jl kept this idea.",
+   "checked": "Its test suite did not run in our setup: the package test failed on a missing import, and a direct run with a current iminuit stopped at the first example. Nothing was compared numerically.",
+   "links": [
+    {
+     "text": "Survey of wrappers",
+     "path": "ports/survey.md"
+    }
+   ]
+  },
+  {
+   "id": "tminuit",
+   "name": "ROOT TMinuit",
+   "language": "C++",
+   "kind": "port",
+   "url": "https://github.com/root-project/root/tree/master/math/minuit",
+   "repo_blob": "https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/",
+   "read_at": "5a24534344",
+   "licence": "LGPL-2.1-or-later",
+   "cells": {
+    "migrad": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L5047"
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L7425"
+    },
+    "combined": {
+     "v": "yes",
+     "note": "MINIMIZE, as in Fortran",
+     "src": "math/minuit/src/TMinuit.cxx#L2669"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "ROOT has a separate class for it, TFumili",
+     "src": ""
+    },
+    "scan": {
+     "v": "yes",
+     "note": "One parameter at a time",
+     "src": "math/minuit/src/TMinuit.cxx#L6702"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L3992"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L5387"
+    },
+    "contours": {
+     "v": "yes",
+     "note": "Refitted contour and plain grid, as in Fortran",
+     "src": "math/minuit/src/TMinuit.cxx#L1394"
+    },
+    "limits": {
+     "v": "partial",
+     "note": "Two-sided: sine. One-sided limits do not exist",
+     "src": "math/minuit/src/TMinuit.cxx#L6041"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L3361"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "User function can only return a value and first derivatives",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "One counter",
+     "src": "math/minuit/src/TMinuit.cxx#L982"
+    },
+    "history": {
+     "v": "no",
+     "note": "Progress is printed, not stored",
+     "src": ""
+    },
+    "correlations": {
+     "v": "yes",
+     "note": "",
+     "src": "math/minuit/src/TMinuit.cxx#L2599"
+    },
+    "messages": {
+     "v": "yes",
+     "note": "Print levels, as in Fortran",
+     "src": "math/minuit/src/TMinuit.cxx#L951"
+    },
+    "threads": {
+     "v": "partial",
+     "note": "State is per object, but a global pointer is shared",
+     "src": "math/minuit/src/TMinuit.cxx#L337"
+    },
+    "strategy": {
+     "v": "yes",
+     "note": "0, 1, 2",
+     "src": "math/minuit/src/TMinuit.cxx#L7124"
+    }
+   },
+   "what": "A translation of the Fortran program into one C++ class, routine by routine and with the same names. It is the older of the two MINUIT versions in ROOT.",
+   "complete": "The commands of the Fortran program are there, including SEEK and IMPROVE. The later additions of Minuit2, such as one-sided limits, are not.",
+   "good": "Because the routine names and the order of steps match the Fortran source, the two are easy to read side by side.",
+   "checked": "Read but not run. Its rules for resetting a result agree with the Fortran source at the places we compared.",
+   "links": [
+    {
+     "text": "Comparison of state handling",
+     "path": "minuit2-review/notes/ancestors-and-peers.md"
+    }
+   ]
+  }
+ ],
+ "others": [
+  {
+   "name": "KMath MINUIT",
+   "language": "Kotlin",
+   "url": "https://github.com/SciProgCentre/kmath/tree/6b589b013284d144c100ea6c17fcd3f6c6f0a4c5/kmath-optimization/src/commonMain/tmp/minuit",
+   "what": "Port related to the Java version, parked in a folder that the current build does not use."
+  },
+  {
+   "name": "GooFit Minuit2",
+   "language": "C++",
+   "url": "https://github.com/GooFit/Minuit2",
+   "what": "Stand-alone copy of Minuit2 from ROOT; iminuit builds against it."
+  },
+  {
+   "name": "minuit2.net",
+   "language": "C#",
+   "url": "https://github.com/bruker-biosensors/minuit2.net",
+   "what": "Wrapper of Minuit2 for .NET with composite cost functions and cancelling of running fits."
+  },
+  {
+   "name": "rminuit2",
+   "language": "R",
+   "url": "https://github.com/alusiani/rminuit2",
+   "what": "Wrapper of Minuit2 for R with model formulas and Gaussian likelihoods."
+  },
+  {
+   "name": "Minuit for Mathematica",
+   "language": "Wolfram Language",
+   "url": "https://github.com/statius/Minuit",
+   "what": "Runs iminuit in a Python session; written for the old version 1 interface of iminuit."
+  },
+  {
+   "name": "Minuit-haskell",
+   "language": "Haskell",
+   "url": "https://github.com/jinluchang/Minuit-haskell",
+   "what": "Small wrapper of an older Minuit2: MIGRAD only."
+  },
+  {
+   "name": "RTMinuit",
+   "language": "Python 2",
+   "url": "https://github.com/piti118/RTMinuit",
+   "what": "Older wrapper of ROOT TMinuit with named parameters."
+  },
+  {
+   "name": "pyminuit (original)",
+   "language": "Python 2, C++",
+   "url": "https://github.com/jpivarski/pyminuit",
+   "what": "Early Python wrapper of the first stand-alone C++ Minuit; not related to the pure Python package of the same name."
+  },
+  {
+   "name": "Fminuit",
+   "language": "MATLAB, Fortran",
+   "url": "https://sourceforge.net/projects/aurorenr/files/Aurore%20VFP/fMINUIT%20for%20MACOS/fminuit/",
+   "what": "Wrapper of Fortran MINUIT for MATLAB, Octave and Scilab; only its documentation was read."
+  },
+  {
+   "name": "C-MINUIT",
+   "language": "C, Fortran",
+   "url": "https://c-minuit.sourceforge.net/contents_background.html",
+   "what": "C interface to Fortran MINUIT; only its documentation was read."
+  }
+ ]
+}

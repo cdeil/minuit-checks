@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Implementations · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="implementations.css" />
+    <script type="module" src="inventory.js"></script>
+    <script type="module" src="../sections.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/" aria-current="page">Implementations</a>
+          <a href="../issues/">Issues</a>
+          <a href="../studies/">Studies</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading" id="table">
+        <h1>Which code has what?</h1>
+        <span>MINUIT exists in many languages. This table was filled by reading the source of each one.</span>
+      </div>
+      <p class="intro">
+        CERN wrote the original in Fortran. <a href="#root">ROOT Minuit2</a> is the rewrite in C++ that most people
+        use today, often through <a href="#iminuit">iminuit</a> from Python. The other codes are ports of one of the
+        two, or wrappers around them. Click a cell to open the source. New to these words? Read
+        <a href="../learn/">how it works</a> first.
+      </p>
+      <!-- begin table -->
+<label class="switch"><input type="checkbox" id="notes" /> Show the notes in each cell</label>
+<div class="scroll matrix">
+<table>
+<thead><tr><th>Part</th>
+<th><a href="#root">ROOT Minuit2</a><small>C++</small></th>
+<th><a href="#iminuit">iminuit</a><small>Python, C++</small></th>
+<th><a href="#fortran">Fortran MINUIT</a><small>Fortran 77</small></th>
+<th><a href="#minuit2-rs">minuit2-rs</a><small>Rust</small></th>
+<th><a href="#nativeminuit">NativeMinuit.jl</a><small>Julia</small></th>
+<th><a href="#pyminuit">pyminuit (pure Python)</a><small>Python</small></th>
+<th><a href="#jminuit">JMinuit (FreeHEP)</a><small>Java</small></th>
+<th><a href="#minuit2go">minuit2go</a><small>Go</small></th>
+<th><a href="#minuit2-jl">Minuit2.jl</a><small>Julia, C++</small></th>
+<th><a href="#iminuit-jl">IMinuit.jl</a><small>Julia, Python</small></th>
+<th><a href="#tminuit">ROOT TMinuit</a><small>C++</small></th>
+</tr></thead>
+<tbody>
+<tr><th>MIGRAD</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/VariableMetricBuilder.cxx#L51">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2928">via</a><small>Minuit2</small></td>
+<td class="yes"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnmigr.F#L25">yes</a></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/migrad/mod.rs#L164">yes</a></td>
+<td class="yes"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/migrad.jl#L574">yes</a></td>
+<td class="yes" title="Both generations: Minuit2 and the Fortran program"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L1418">yes</a><small>Both generations: Minuit2 and the Fortran program</small></td>
+<td class="yes"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/VariableMetricBuilder.java#L19">yes</a></td>
+<td class="yes" title="A fit that stops too early counts as converged"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/VariableMetricBuilder.go#L158">yes</a><small>A fit that stops too early counts as converged</small></td>
+<td class="via" title="Minuit2"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L897">via</a><small>Minuit2</small></td>
+<td class="via" title="iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L229">via</a><small>iminuit</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L5047">yes</a></td>
+</tr>
+<tr><th>SIMPLEX</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/SimplexBuilder.cxx#L24">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L911">via</a><small>Minuit2</small></td>
+<td class="yes"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnsimp.F#L25">yes</a></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/simplex/mod.rs#L145">yes</a></td>
+<td class="yes"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/simplex.jl#L146">yes</a></td>
+<td class="yes" title="Both generations"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/simplex.py#L268">yes</a><small>Both generations</small></td>
+<td class="yes"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/SimplexBuilder.java#L14">yes</a></td>
+<td class="yes"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/SimplexBuilder.go#L15">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L437">via</a><small>Minuit2</small></td>
+<td class="via" title="iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L262">via</a><small>iminuit</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L7425">yes</a></td>
+</tr>
+<tr><th>MIGRAD with SIMPLEX fallback</th>
+<td class="yes" title="MnMinimize"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/CombinedMinimumBuilder.cxx#L19">yes</a><small>MnMinimize</small></td>
+<td class="yes" title="Own code: up to four retries, each with SIMPLEX first"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2915">yes</a><small>Own code: up to four retries, each with SIMPLEX first</small></td>
+<td class="yes" title="MINIMIZE: MIGRAD, then SIMPLEX and MIGRAD again if it fails"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnexcm.F#L184">yes</a><small>MINIMIZE: MIGRAD, then SIMPLEX and MIGRAD again if it fails</small></td>
+<td class="yes" title="MnMinimize"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/minimize/mod.rs#L160">yes</a><small>MnMinimize</small></td>
+<td class="yes" title="Retries with SIMPLEX first, like iminuit"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/minuit.jl#L619">yes</a><small>Retries with SIMPLEX first, like iminuit</small></td>
+<td class="yes" title="Classic MINIMIZE; the Minuit2 version ends after SIMPLEX"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/program/commands.py#L174">yes</a><small>Classic MINIMIZE; the Minuit2 version ends after SIMPLEX</small></td>
+<td class="yes" title="MnMinimize"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/CombinedMinimumBuilder.java#L12">yes</a><small>MnMinimize</small></td>
+<td class="yes" title="MnMinimize"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/CombinedMinimumBuilder.go#L17">yes</a><small>MnMinimize</small></td>
+<td class="yes" title="Own code: retries with SIMPLEX first, like iminuit"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L894">yes</a><small>Own code: retries with SIMPLEX first, like iminuit</small></td>
+<td class="via" title="iminuit retries by default"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L229">via</a><small>iminuit retries by default</small></td>
+<td class="yes" title="MINIMIZE, as in Fortran"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L2669">yes</a><small>MINIMIZE, as in Fortran</small></td>
+</tr>
+<tr><th>FUMILI or least squares</th>
+<td class="yes" title="Needs a function that provides its own terms"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx#L30">yes</a><small>Needs a function that provides its own terms</small></td>
+<td class="no" title="Minuit2 has it, iminuit does not expose it">–<small>Minuit2 has it, iminuit does not expose it</small></td>
+<td class="no" title="No least-squares method in these sources">–<small>No least-squares method in these sources</small></td>
+<td class="yes" title="Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/least_squares.rs#L310">other method</a><small>Not FUMILI: a Levenberg-Marquardt search, with MIGRAD as fallback</small></td>
+<td class="no" title="It has least-squares costs, but fits them with MIGRAD">–<small>It has least-squares costs, but fits them with MIGRAD</small></td>
+<td class="yes" title="Both ROOT versions of FUMILI"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/fumili.py#L283">yes</a><small>Both ROOT versions of FUMILI</small></td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no" title="Minuit2 has it, the wrapper does not include it">–<small>Minuit2 has it, the wrapper does not include it</small></td>
+<td class="no" title="iminuit does not have it">–<small>iminuit does not have it</small></td>
+<td class="no" title="ROOT has a separate class for it, TFumili">–<small>ROOT has a separate class for it, TFumili</small></td>
+</tr>
+<tr><th>SCAN</th>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/ScanBuilder.cxx#L42">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="Own code: grid over all free parameters"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L934">yes</a><small>Own code: grid over all free parameters</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnscan.F#L25">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/scan/mod.rs#L166">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/scan.jl#L40">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/program/scan.py#L89">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnScan.java#L63">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnScan.go#L250">yes</a><small>One parameter at a time</small></td>
+<td class="yes" title="Own grid over all parameters, then Minuit2 scan"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L462">yes</a><small>Own grid over all parameters, then Minuit2 scan</small></td>
+<td class="via" title="iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L262">via</a><small>iminuit</small></td>
+<td class="yes" title="One parameter at a time"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L6702">yes</a><small>One parameter at a time</small></td>
+</tr>
+<tr><th>HESSE</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnHesse.cxx#L47">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L1501">via</a><small>Minuit2</small></td>
+<td class="yes"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnhess.F#L10">yes</a></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/hesse/mod.rs#L98">yes</a></td>
+<td class="yes"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/hesse.jl#L84">yes</a></td>
+<td class="yes"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L773">yes</a></td>
+<td class="yes"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnHesse.java#L35">yes</a></td>
+<td class="yes"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnHesse.go#L99">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L533">via</a><small>Minuit2</small></td>
+<td class="via" title="iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L234">via</a><small>iminuit</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L3992">yes</a></td>
+</tr>
+<tr><th>MINOS</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnMinos.cxx#L75">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L1628">via</a><small>Minuit2</small></td>
+<td class="yes"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnmnos.F#L10">yes</a></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/minos/mod.rs#L146">yes</a></td>
+<td class="yes"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/minos.jl#L330">yes</a></td>
+<td class="yes"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/__init__.py#L1135">yes</a></td>
+<td class="yes"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnMinos.java#L32">yes</a></td>
+<td class="yes"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnMinos.go#L73">yes</a></td>
+<td class="via" title="Minuit2"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L612">via</a><small>Minuit2</small></td>
+<td class="via" title="iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L239">via</a><small>iminuit</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L5387">yes</a></td>
+</tr>
+<tr><th>Contours</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnContours.cxx#L34">yes</a></td>
+<td class="yes" title="Via Minuit2, plus own experimental search and grid"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2194">yes</a><small>Via Minuit2, plus own experimental search and grid</small></td>
+<td class="yes" title="MNCONTOUR refits the others, CONTOUR is a plain grid"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mncont.F#L10">yes</a><small>MNCONTOUR refits the others, CONTOUR is a plain grid</small></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/contours/mod.rs#L123">yes</a></td>
+<td class="yes" title="Refitted contour, ellipse and plain grid"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/contours.jl#L259">yes</a><small>Refitted contour, ellipse and plain grid</small></td>
+<td class="yes"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/__init__.py#L1623">yes</a></td>
+<td class="yes"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnContours.java#L58">yes</a></td>
+<td class="yes"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnContours.go#L69">yes</a></td>
+<td class="yes" title="Refitted via Minuit2, plain grid in own code"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L751">yes</a><small>Refitted via Minuit2, plain grid in own code</small></td>
+<td class="via" title="iminuit, plus own helpers that collect contour points"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L259">via</a><small>iminuit, plus own helpers that collect contour points</small></td>
+<td class="yes" title="Refitted contour and plain grid, as in Fortran"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L1394">yes</a><small>Refitted contour and plain grid, as in Fortran</small></td>
+</tr>
+<tr><th>Parameter limits</th>
+<td class="yes" title="Two-sided: sine. One-sided: square root"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnParameterTransformation.cxx#L42">yes</a><small>Two-sided: sine. One-sided: square root</small></td>
+<td class="via" title="Minuit2: sine for two-sided, square root for one-sided"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L385">via</a><small>Minuit2: sine for two-sided, square root for one-sided</small></td>
+<td class="partial" title="Two-sided: sine. One-sided limits do not exist"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L40">partly</a><small>Two-sided: sine. One-sided limits do not exist</small></td>
+<td class="yes" title="Two-sided: sine. One-sided: square root"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/transform/mod.rs#L17">yes</a><small>Two-sided: sine. One-sided: square root</small></td>
+<td class="yes" title="Two-sided: sine. One-sided: square root"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/transform.jl#L44">yes</a><small>Two-sided: sine. One-sided: square root</small></td>
+<td class="yes" title="Sine, square root for one-sided; classic program: two-sided only"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L105">yes</a><small>Sine, square root for one-sided; classic program: two-sided only</small></td>
+<td class="yes" title="Two-sided: sine. One-sided: square root"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/SinParameterTransformation.java#L9">yes</a><small>Two-sided: sine. One-sided: square root</small></td>
+<td class="yes" title="Two-sided: sine. One-sided: square root"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/SinParameterTransformation.go#L11">yes</a><small>Two-sided: sine. One-sided: square root</small></td>
+<td class="via" title="Minuit2: sine for two-sided, square root for one-sided"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/wrap.jl#L138">via</a><small>Minuit2: sine for two-sided, square root for one-sided</small></td>
+<td class="via" title="iminuit and Minuit2: sine and square root"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L133">via</a><small>iminuit and Minuit2: sine and square root</small></td>
+<td class="partial" title="Two-sided: sine. One-sided limits do not exist"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L6041">partly</a><small>Two-sided: sine. One-sided limits do not exist</small></td>
+</tr>
+<tr><th>User gradient</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FCNBase.h#L86">yes</a></td>
+<td class="via"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/fcn.hpp#L31">via</a></td>
+<td class="yes" title="SET GRAD, with a check against numerical derivatives"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mngrad.F#L10">yes</a><small>SET GRAD, with a check against numerical derivatives</small></td>
+<td class="yes" title="Rust only, not in the Python module"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/fcn.rs#L125">yes</a><small>Rust only, not in the Python module</small></td>
+<td class="yes" title="Own function or automatic differentiation"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/ad_gradient.jl#L65">yes</a><small>Own function or automatic differentiation</small></td>
+<td class="yes"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L429">yes</a></td>
+<td class="yes" title="Checked against numerical derivatives at the start"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FCNGradientBase.java#L19">yes</a><small>Checked against numerical derivatives at the start</small></td>
+<td class="yes" title="Checked against numerical derivatives at the start"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/FCNGradientBase.go#L20">yes</a><small>Checked against numerical derivatives at the start</small></td>
+<td class="via"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/gen/cpp/Minuit2Wrap.h#L33">via</a></td>
+<td class="via" title="grad keyword is passed to iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/preprocess.jl#L25">via</a><small>grad keyword is passed to iminuit</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L3361">yes</a></td>
+</tr>
+<tr><th>User second derivatives</th>
+<td class="yes" title="Full matrix, or only its diagonal"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FCNBase.h#L141">yes</a><small>Full matrix, or only its diagonal</small></td>
+<td class="via" title="Full matrix, or only its diagonal"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/fcn.hpp#L33">via</a><small>Full matrix, or only its diagonal</small></td>
+<td class="no" title="User function can only return a value and first derivatives">–<small>User function can only return a value and first derivatives</small></td>
+<td class="yes" title="Full matrix, or only its diagonal; Rust only"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/hesse/analytical.rs#L27">yes</a><small>Full matrix, or only its diagonal; Rust only</small></td>
+<td class="no" title="HESSE always uses finite differences">–<small>HESSE always uses finite differences</small></td>
+<td class="yes" title="Used only together with a gradient"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L398">yes</a><small>Used only together with a gradient</small></td>
+<td class="no">–</td>
+<td class="no">–</td>
+<td class="no" title="Minuit2 has it, Julia functions cannot provide it">–<small>Minuit2 has it, Julia functions cannot provide it</small></td>
+<td class="via" title="hessian keyword is passed to iminuit, not documented here"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/preprocess.jl#L25">via</a><small>hessian keyword is passed to iminuit, not documented here</small></td>
+<td class="no" title="User function can only return a value and first derivatives">–<small>User function can only return a value and first derivatives</small></td>
+</tr>
+<tr><th>Call counters</th>
+<td class="yes" title="Function calls only, not derivative calls"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnFcn.h#L43">yes</a><small>Function calls only, not derivative calls</small></td>
+<td class="yes" title="Own counters: function, gradient, diagonal and full second derivatives"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/fcn.cpp#L118">yes</a><small>Own counters: function, gradient, diagonal and full second derivatives</small></td>
+<td class="yes" title="One counter, NFCN"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnamin.F#L23">yes</a><small>One counter, NFCN</small></td>
+<td class="yes" title="Function calls only, not derivative calls"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/mn_fcn.rs#L29">yes</a><small>Function calls only, not derivative calls</small></td>
+<td class="yes" title="Function, gradient, and calls that returned NaN or infinity"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/ad_gradient.jl#L104">yes</a><small>Function, gradient, and calls that returned NaN or infinity</small></td>
+<td class="yes" title="Function calls"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/migrad.py#L270">yes</a><small>Function calls</small></td>
+<td class="yes" title="Function calls"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FunctionMinimum.java#L137">yes</a><small>Function calls</small></td>
+<td class="yes" title="Function calls"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/FunctionMinimum.go#L126">yes</a><small>Function calls</small></td>
+<td class="yes" title="Own counters: function and gradient"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/gen/cpp/Minuit2Wrap.h#L26">yes</a><small>Own counters: function and gradient</small></td>
+<td class="via" title="Reads the counters of the iminuit object"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/FitStructs.jl#L41">via</a><small>Reads the counters of the iminuit object</small></td>
+<td class="yes" title="One counter"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L982">yes</a><small>One counter</small></td>
+</tr>
+<tr><th>Iteration history</th>
+<td class="yes" title="A list of states, on by default"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/FunctionMinimum.h#L81">yes</a><small>A list of states, on by default</small></td>
+<td class="no" title="Minuit2 keeps it, iminuit does not expose it">–<small>Minuit2 keeps it, iminuit does not expose it</small></td>
+<td class="no" title="Progress is printed, not stored">–<small>Progress is printed, not stored</small></td>
+<td class="yes" title="List of states; Rust only"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/minimum/mod.rs#L188">yes</a><small>List of states; Rust only</small></td>
+<td class="yes" title="Optional, off by default (storage_level = 1)"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/result.jl#L75">yes</a><small>Optional, off by default (storage_level = 1)</small></td>
+<td class="no" title="Steps are dropped at the end, only their number remains">–<small>Steps are dropped at the end, only their number remains</small></td>
+<td class="partial" title="States are kept, but only package code can read them"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/FunctionMinimum.java#L74">partly</a><small>States are kept, but only package code can read them</small></td>
+<td class="partial" title="States are kept, but are private to the package"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/FunctionMinimum.go#L69">partly</a><small>States are kept, but are private to the package</small></td>
+<td class="no" title="Only the number of iterations is exposed">–<small>Only the number of iterations is exposed</small></td>
+<td class="no" title="iminuit does not have it">–<small>iminuit does not have it</small></td>
+<td class="no" title="Progress is printed, not stored">–<small>Progress is printed, not stored</small></td>
+</tr>
+<tr><th>Global correlations</th>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnGlobalCorrelationCoeff.cxx#L38">yes</a></td>
+<td class="partial" title="Only in the internal binding, not on the Minuit object"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/userparameterstate.cpp#L89">partly</a><small>Only in the internal binding, not on the Minuit object</small></td>
+<td class="yes"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnwerr.F#L51">yes</a></td>
+<td class="yes"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/global_cc.rs#L17">yes</a></td>
+<td class="yes"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/eigen_corr.jl#L87">yes</a></td>
+<td class="partial" title="Only in the classic program, not in the Minuit class"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/program/derivatives.py#L280">partly</a><small>Only in the classic program, not in the Minuit class</small></td>
+<td class="partial" title="Computed and printed, but the accessor is not public"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnUserParameterState.java#L235">partly</a><small>Computed and printed, but the accessor is not public</small></td>
+<td class="partial" title="Computed, but the accessor is private to the package"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnUserParameterState.go#L484">partly</a><small>Computed, but the accessor is private to the package</small></td>
+<td class="via" title="On the low-level state object"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/wrap.jl#L123">via</a><small>On the low-level state object</small></td>
+<td class="no" title="Not on the Minuit object of iminuit; pairwise correlations only">–<small>Not on the Minuit object of iminuit; pairwise correlations only</small></td>
+<td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L2599">yes</a></td>
+</tr>
+<tr><th>Messages</th>
+<td class="yes" title="Five levels from error to trace, set per thread"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnPrint.h#L72">yes</a><small>Five levels from error to trace, set per thread</small></td>
+<td class="via" title="print_level per Minuit object, printed by Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2841">via</a><small>print_level per Minuit object, printed by Minuit2</small></td>
+<td class="yes" title="Print levels; hidden warnings are kept in a small buffer"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnwarn.F#L16">yes</a><small>Print levels; hidden warnings are kept in a small buffer</small></td>
+<td class="partial" title="Prints nothing; optional build writes iterations to a file"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/migrad/builder.rs#L80">partly</a><small>Prints nothing; optional build writes iterations to a file</small></td>
+<td class="yes" title="print_level 0 to 3, through Julia&#x27;s standard logging"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/trace.jl#L45">yes</a><small>print_level 0 to 3, through Julia&#x27;s standard logging</small></td>
+<td class="yes" title="Classic print levels; one shared level for the rest"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/minuit2/printing.py#L32">yes</a><small>Classic print levels; one shared level for the rest</small></td>
+<td class="yes" title="Standard Java logging, always at level INFO"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/VariableMetricBuilder.java#L147">yes</a><small>Standard Java logging, always at level INFO</small></td>
+<td class="partial" title="Always prints to screen and log, no level"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/VariableMetricBuilder.go#L38">partly</a><small>Always prints to screen and log, no level</small></td>
+<td class="partial" title="Only the raw Minuit2 print functions, no fit option"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/gen/jlMinuit2-report.txt#L288">partly</a><small>Only the raw Minuit2 print functions, no fit option</small></td>
+<td class="via" title="print_level of iminuit"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/IMinuit.jl#L125">via</a><small>print_level of iminuit</small></td>
+<td class="yes" title="Print levels, as in Fortran"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L951">yes</a><small>Print levels, as in Fortran</small></td>
+</tr>
+<tr><th>Threads</th>
+<td class="yes" title="Optional OpenMP for the numerical gradient, off by default"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/Numerical2PGradientCalculator.cxx#L99">yes</a><small>Optional OpenMP for the numerical gradient, off by default</small></td>
+<td class="partial" title="Separate fits can run in threads; no parallel gradient"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/main.cpp#L23">partly</a><small>Separate fits can run in threads; no parallel gradient</small></td>
+<td class="no" title="All state is in COMMON blocks: one fit at a time">–<small>All state is in COMMON blocks: one fit at a time</small></td>
+<td class="partial" title="Optional build option evaluates scan points in parallel"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/scan/mod.rs#L303">partly</a><small>Optional build option evaluates scan points in parallel</small></td>
+<td class="yes" title="Optional threaded gradient, with a safety check"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/gradient.jl#L283">yes</a><small>Optional threaded gradient, with a safety check</small></td>
+<td class="no" title="No parallel code">–<small>No parallel code</small></td>
+<td class="no" title="No parallel code">–<small>No parallel code</small></td>
+<td class="no" title="No parallel code">–<small>No parallel code</small></td>
+<td class="partial" title="Separate fits in threads are tested; no parallel gradient"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/test/test_threads.jl#L6">partly</a><small>Separate fits in threads are tested; no parallel gradient</small></td>
+<td class="no" title="No code for threads">–<small>No code for threads</small></td>
+<td class="partial" title="State is per object, but a global pointer is shared"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L337">partly</a><small>State is per object, but a global pointer is shared</small></td>
+</tr>
+<tr><th>Strategy levels</th>
+<td class="yes" title="0, 1, 2, 3"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/MnStrategy.cxx#L80">yes</a><small>0, 1, 2, 3</small></td>
+<td class="via" title="0, 1, 2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/strategy.cpp#L38">via</a><small>0, 1, 2</small></td>
+<td class="yes" title="0, 1, 2"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnset.F#L197">yes</a><small>0, 1, 2</small></td>
+<td class="yes" title="0, 1, 2; other numbers mean 1"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/strategy.rs#L47">yes</a><small>0, 1, 2; other numbers mean 1</small></td>
+<td class="yes" title="0, 1, 2"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/strategy.jl#L63">yes</a><small>0, 1, 2</small></td>
+<td class="yes" title="0, 1, 2 in the classic program"><a href="https://github.com/rob-c/pyminuit/blob/ebb0c07dc17d88d406f3a3b91b52c76f7318a67b/src/pyminuit/program/settings.py#L91">yes</a><small>0, 1, 2 in the classic program</small></td>
+<td class="yes" title="0, 1, 2"><a href="https://github.com/chekanov/jas4pp/blob/e95178f0617c6cbbe742c01790223a3d0a7f594b/freehep/math/freehep-jminuit/src/main/java/org/freehep/math/minuit/MnStrategy.java#L52">yes</a><small>0, 1, 2</small></td>
+<td class="yes" title="0, 1, 2"><a href="https://github.com/empack/minuit2go/blob/217d99d6b3126d8a59af38dfa65f35855a30634b/pkg/MnStrategy.go#L35">yes</a><small>0, 1, 2</small></td>
+<td class="via" title="0, 1, 2 documented"><a href="https://github.com/JuliaHEP/Minuit2.jl/blob/ec438d5759038ad476a09c8556d91a7426c848aa/src/api.jl#L411">via</a><small>0, 1, 2 documented</small></td>
+<td class="via" title="Set on the iminuit object"><a href="https://github.com/fkguo/IMinuit.jl/blob/9779c3cbeca155f22242a21d2e1f70b356555a45/src/FitStructs.jl#L33">via</a><small>Set on the iminuit object</small></td>
+<td class="yes" title="0, 1, 2"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L7124">yes</a><small>0, 1, 2</small></td>
+</tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>What do the rows mean?</summary>
+<dl class="terms">
+<dt>MIGRAD</dt><dd>The main minimizer: it walks downhill with gradients and learns the curvature on the way.</dd>
+<dt>SIMPLEX</dt><dd>A slower minimizer that only compares function values and needs no gradient.</dd>
+<dt>MIGRAD with SIMPLEX fallback</dt><dd>One call that runs MIGRAD and switches to SIMPLEX when MIGRAD fails (MINIMIZE in the original).</dd>
+<dt>FUMILI or least squares</dt><dd>A faster way to fit sums of squares, which uses the derivative of every single term.</dd>
+<dt>SCAN</dt><dd>Evaluates the function on a grid of parameter values and keeps the best point.</dd>
+<dt>HESSE</dt><dd>Computes symmetric parameter errors and correlations from the second derivatives at the minimum.</dd>
+<dt>MINOS</dt><dd>Finds asymmetric errors by following the function away from the minimum while refitting the other parameters.</dd>
+<dt>Contours</dt><dd>Draws the line in the plane of two parameters that encloses a confidence region.</dd>
+<dt>Parameter limits</dt><dd>Keeps a parameter inside a range by fitting a transformed variable that has no limits.</dd>
+<dt>User gradient</dt><dd>You can supply the first derivatives instead of letting the program estimate them.</dd>
+<dt>User second derivatives</dt><dd>You can supply the second derivatives, so HESSE does not have to estimate them.</dd>
+<dt>Call counters</dt><dd>Reports how often your function was evaluated.</dd>
+<dt>Iteration history</dt><dd>Keeps every step of the minimizer as data that you can read after the fit.</dd>
+<dt>Global correlations</dt><dd>One number per parameter: how strongly it is tied to all the others together.</dd>
+<dt>Messages</dt><dd>How the program tells you what it is doing, and how you control the amount.</dd>
+<dt>Threads</dt><dd>Whether it computes in parallel, or whether several fits can run at the same time.</dd>
+<dt>Strategy levels</dt><dd>A setting that trades function calls for more careful derivatives.</dd>
+</dl>
+</details>
+<!-- end table -->
+      <p class="note">
+        <b>yes</b> own code · <b>via</b> passed on to the wrapped library · <b>partly</b> see the small text ·
+        <b>–</b> not there. Read on 31 December 2026 at the commits named below. Correct a cell in
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/docs/implementations/codes.json">codes.json</a>.
+      </p>
+      <div class="heading" id="codes">
+        <h2>The codes one by one</h2>
+        <span>What it is, what is good about it, and how it was checked here</span>
+      </div>
+      <!-- begin codes -->
+<section class="code" id="root">
+  <h3><a href="https://github.com/root-project/root/tree/master/math/minuit2">ROOT Minuit2</a></h3>
+  <p class="note">Rewrite · C++ · LGPL-2.1-or-later · read at 5a24534344</p>
+  <p>The object-oriented C++ rewrite of MINUIT, part of the ROOT framework and also available as a stand-alone library. Several other packages in this table wrap it or were ported from it. It covers every row of this table. The Fortran commands SEEK, IMPROVE and SAVE have no counterpart here.</p>
+  <p><b>Worth learning from.</b> Each step of a fit is an unchangeable object, so MINOS and contours cannot damage the minimum. HESSE, MINOS and contours all take a finished minimum as input, which keeps the parts separate.</p>
+  <p><b>Checked here.</b> It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/report.md">Review of the interface</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Shared fit traces</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a></p>
+</section>
+<section class="code" id="iminuit">
+  <h3><a href="https://github.com/scikit-hep/iminuit">iminuit</a></h3>
+  <p class="note">Wrapper · Python, C++ · MIT, with Minuit2 under LGPL-2.1-or-later · read at 19c95f37 (develop, after 2.34.0)</p>
+  <p>The Python interface to Minuit2. It adds cost functions for common statistical fits, plots and notebook displays. Almost everything a user of Minuit2 needs is there. FUMILI and the iteration history of Minuit2 are not exposed. The global correlations are only reachable through an internal object.</p>
+  <p><b>Worth learning from.</b> A failed fit is retried automatically with a higher strategy and SIMPLEX. All settings and results are on one object. It counts function, gradient and second-derivative calls separately.</p>
+  <p><b>Checked here.</b> Used in most of our fit studies. Seven matched fits needed the same number of function calls in iminuit and NativeMinuit.jl. 400 fits in 4 threads of free-threaded Python gave the same results as one after the other, 3.8 times faster. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/cost-fits/README.md">Matched fits with Julia</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/README.md">Collection of fit cases</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/benchmarks.md">Benchmarks</a></p>
+</section>
+<section class="code" id="fortran">
+  <h3><a href="https://github.com/apc-llc/cernlib">Fortran MINUIT</a></h3>
+  <p class="note">The original · Fortran 77 · GPL (CERNLIB) · read at version 96.03 (ef83476)</p>
+  <p>The original program from CERN, driven by text commands or subroutine calls. All other codes in this table descend from it. Complete by definition. It also has commands that Minuit2 dropped, such as IMPROVE (look for another minimum), SEEK (random search) and SAVE.</p>
+  <p><b>Worth learning from.</b> One routine, MNRSET, resets the result whenever a parameter changes, so an old error is not reported as accurate after an edit. MINOS runs HESSE by itself when the errors are not good enough.</p>
+  <p><b>Checked here.</b> We compiled it with gfortran and compared how it and Minuit2 treat a result after a parameter is changed, fixed or released: Minuit2 lost several of the rules. The WebAssembly build on this site agrees with a native build within 1e-10 for two starting points. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/notes/ancestors-and-peers.md">Comparison of state handling</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/wasm/fortran/README.md">WebAssembly build and test</a></p>
+</section>
+<section class="code" id="minuit2-rs">
+  <h3><a href="https://github.com/machine-made/minuit2-rs">minuit2-rs</a></h3>
+  <p class="note">Independent port · Rust · LGPL-2.1-or-later · read at 11d1690 (0.8.1, main)</p>
+  <p>A port of ROOT Minuit2 to Rust without C++ code. It also has a Python module and runs in the browser as WebAssembly. All main algorithms are there, plus a least-squares method that ROOT does not have. The Python module offers less than the Rust library: no user derivatives and no history.</p>
+  <p><b>Worth learning from.</b> HESSE returns a new minimum instead of changing the old one, so copies never share data by accident. The least-squares method asks for every residual and still returns the usual result, so HESSE and MINOS work on it.</p>
+  <p><b>Checked here.</b> At 0.8.1 all 535 tests that ran passed. Its least-squares method reached the certified sum of squares from 53 of 54 NIST starting points. Version 0.7.1 agreed with C++ on its own 15 comparison problems, but tried values outside the limits in MINOS; that has been fixed since. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/notes/rust-designs.md">Design review</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/parity/README.md">Comparison with C++</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/bindings/README.md">Python module</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a></p>
+</section>
+<section class="code" id="nativeminuit">
+  <h3><a href="https://github.com/fkguo/NativeMinuit.jl">NativeMinuit.jl</a></h3>
+  <p class="note">Independent port · Julia · LGPL-2.1-or-later · read at af707a5 (0.8.1)</p>
+  <p>A port of Minuit2 to Julia without C++ code. It has an interface like iminuit and replaces the older IMinuit.jl. All main algorithms except FUMILI, plus own additions: search for deeper minima, resampling, sampling of posteriors and error bands for derived quantities. You cannot supply second derivatives.</p>
+  <p><b>Worth learning from.</b> It counts how often your function returned NaN or infinity and tells you after a failed fit. The print level belongs to a fit, not to the whole program. Before it runs the gradient in threads, it can check that your function is safe for that.</p>
+  <p><b>Checked here.</b> 7,080 package tests passed. Seven matched cost functions gave the same minima and call counts as iminuit. Very close to a one-sided limit its older formulas return zero where ROOT keeps the small distance. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/native-minuit.md">Detailed review</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/cost-fits/README.md">Matched fits</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/restarts.md">Restarts</a></p>
+</section>
+<section class="code" id="pyminuit">
+  <h3><a href="https://github.com/rob-c/pyminuit">pyminuit (pure Python)</a></h3>
+  <p class="note">Independent port · Python · GPL-3.0-or-later · read at ebb0c07 (2.2.2)</p>
+  <p>MINUIT written in Python with NumPy, without compiled code. It contains two engines: the classic program with its commands, and Minuit2 behind a class like the one in iminuit. It covers nearly every row, including FUMILI. The iteration history is not returned.</p>
+  <p><b>Worth learning from.</b> The classic program keeps its whole state in one readable Python object, so you can look at every number between two commands. Both generations can be run side by side in one language.</p>
+  <p><b>Checked here.</b> 325 tests passed and 4 were skipped. On four shared test fits both engines agreed with ROOT about which fits are valid. The class named TMinuit uses the Minuit2 engine, so use Program to study the classic one. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey and shared fit traces</a></p>
+</section>
+<section class="code" id="jminuit">
+  <h3><a href="https://github.com/chekanov/jas4pp/tree/master/freehep/math/freehep-jminuit">JMinuit (FreeHEP)</a></h3>
+  <p class="note">Independent port · Java · GPL-3.0 (this repository) · read at e95178f (copy in jas4pp)</p>
+  <p>A port of an early Minuit2 to Java, made for the FreeHEP library. Copies live on in several programs; we read the ones in jas4pp and hps-java. All main algorithms of the early Minuit2 are there. FUMILI and user second derivatives are missing.</p>
+  <p><b>Worth learning from.</b> Messages go through the standard Java logging, so a program can filter or redirect them per class. A user gradient is compared with numerical derivatives before the fit starts.</p>
+  <p><b>Checked here.</b> All 53 tests passed. The copies in jas4pp and hps-java made exactly the same function calls on four shared test fits, and agreed with ROOT about which fits are valid. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey and shared fit traces</a></p>
+</section>
+<section class="code" id="minuit2go">
+  <h3><a href="https://github.com/empack/minuit2go">minuit2go</a></h3>
+  <p class="note">Independent port · Go · none found · read at 217d99d</p>
+  <p>A translation of the Java port to Go. The same algorithms as JMinuit. Several results, such as the reason why a fit stopped, are private to the package.</p>
+  <p><b>Worth learning from.</b> Problems in the matrix code are returned as normal Go errors, so the calling program can handle them.</p>
+  <p><b>Checked here.</b> On four shared test fits it agreed with ROOT about which fits are valid. Its own test run failed: one example did not pass, and the package itself has no tests. It reports a fit as converged even when the distance to the minimum is still too large. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey and shared fit traces</a></p>
+</section>
+<section class="code" id="minuit2-jl">
+  <h3><a href="https://github.com/JuliaHEP/Minuit2.jl">Minuit2.jl</a></h3>
+  <p class="note">Wrapper · Julia, C++ · LGPL-2.1 · read at ec438d5 (0.5.1)</p>
+  <p>Julia bindings to the C++ library Minuit2, with an interface like iminuit and own cost functions. The main algorithms are available. FUMILI, user second derivatives and the iteration history of Minuit2 are not passed on.</p>
+  <p><b>Worth learning from.</b> The low-level Minuit2 classes stay reachable next to the simple interface. An adapter connects it to the Julia package Optimization.jl. Running many fits in threads is part of its test suite.</p>
+  <p><b>Checked here.</b> All 726 package tests passed, 202 of them about threads, with Minuit2 6.34.2. We did not compare its fits with other codes, because the numerical code is Minuit2. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey of wrappers</a></p>
+</section>
+<section class="code" id="iminuit-jl">
+  <h3><a href="https://github.com/fkguo/IMinuit.jl">IMinuit.jl</a></h3>
+  <p class="note">Wrapper · Julia, Python · MIT · read at 9779c3c (0.2.1)</p>
+  <p>A thin Julia layer over the Python package iminuit. Its author has stopped maintaining it in favour of NativeMinuit.jl. It reaches what iminuit offers, because unknown settings are passed on to the Python object.</p>
+  <p><b>Worth learning from.</b> A new fit can start from the settings and values of an earlier fit in one call. NativeMinuit.jl kept this idea.</p>
+  <p><b>Checked here.</b> Its test suite did not run in our setup: the package test failed on a missing import, and a direct run with a current iminuit stopped at the first example. Nothing was compared numerically. <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey of wrappers</a></p>
+</section>
+<section class="code" id="tminuit">
+  <h3><a href="https://github.com/root-project/root/tree/master/math/minuit">ROOT TMinuit</a></h3>
+  <p class="note">Independent port · C++ · LGPL-2.1-or-later · read at 5a24534344</p>
+  <p>A translation of the Fortran program into one C++ class, routine by routine and with the same names. It is the older of the two MINUIT versions in ROOT. The commands of the Fortran program are there, including SEEK and IMPROVE. The later additions of Minuit2, such as one-sided limits, are not.</p>
+  <p><b>Worth learning from.</b> Because the routine names and the order of steps match the Fortran source, the two are easy to read side by side.</p>
+  <p><b>Checked here.</b> Read but not run. Its rules for resetting a result agree with the Fortran source at the places we compared. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/notes/ancestors-and-peers.md">Comparison of state handling</a></p>
+</section>
+<!-- end codes -->
+      <div class="heading" id="others">
+        <h2>More wrappers and parts</h2>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Survey with all details ↗</a>
+      </div>
+      <!-- begin others -->
+<div class="scroll">
+<table>
+<tbody>
+<tr><th><a href="https://github.com/SciProgCentre/kmath/tree/6b589b013284d144c100ea6c17fcd3f6c6f0a4c5/kmath-optimization/src/commonMain/tmp/minuit">KMath MINUIT</a></th><td>Kotlin</td><td>Port related to the Java version, parked in a folder that the current build does not use.</td></tr>
+<tr><th><a href="https://github.com/GooFit/Minuit2">GooFit Minuit2</a></th><td>C++</td><td>Stand-alone copy of Minuit2 from ROOT; iminuit builds against it.</td></tr>
+<tr><th><a href="https://github.com/bruker-biosensors/minuit2.net">minuit2.net</a></th><td>C#</td><td>Wrapper of Minuit2 for .NET with composite cost functions and cancelling of running fits.</td></tr>
+<tr><th><a href="https://github.com/alusiani/rminuit2">rminuit2</a></th><td>R</td><td>Wrapper of Minuit2 for R with model formulas and Gaussian likelihoods.</td></tr>
+<tr><th><a href="https://github.com/statius/Minuit">Minuit for Mathematica</a></th><td>Wolfram Language</td><td>Runs iminuit in a Python session; written for the old version 1 interface of iminuit.</td></tr>
+<tr><th><a href="https://github.com/jinluchang/Minuit-haskell">Minuit-haskell</a></th><td>Haskell</td><td>Small wrapper of an older Minuit2: MIGRAD only.</td></tr>
+<tr><th><a href="https://github.com/piti118/RTMinuit">RTMinuit</a></th><td>Python 2</td><td>Older wrapper of ROOT TMinuit with named parameters.</td></tr>
+<tr><th><a href="https://github.com/jpivarski/pyminuit">pyminuit (original)</a></th><td>Python 2, C++</td><td>Early Python wrapper of the first stand-alone C++ Minuit; not related to the pure Python package of the same name.</td></tr>
+<tr><th><a href="https://sourceforge.net/projects/aurorenr/files/Aurore%20VFP/fMINUIT%20for%20MACOS/fminuit/">Fminuit</a></th><td>MATLAB, Fortran</td><td>Wrapper of Fortran MINUIT for MATLAB, Octave and Scilab; only its documentation was read.</td></tr>
+<tr><th><a href="https://c-minuit.sourceforge.net/contents_background.html">C-MINUIT</a></th><td>C, Fortran</td><td>C interface to Fortran MINUIT; only its documentation was read.</td></tr>
+</tbody>
+</table>
+</div>
+<!-- end others -->
+
+      <div class="heading" id="sources">
+        <h2>How large are they?</h2>
+        <span>Physical lines, including comments and blanks. Click a project for its breakdown.</span
+        ><a class="last" href="../architecture/">Explore the layers →</a
+        ><a href="../inventory.json">Data ↓</a>
+      </div>
+      <div class="scroll">
+        <table class="numbers wide">
+          <thead>
+            <tr>
+              <th>Implementation</th>
+              <th>Source files</th>
+              <th>Source lines</th>
+              <th>Test files</th>
+              <th>Test lines</th>
+              <th>Snapshot</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        Fortran MINUIT 96.03 (CERNLIB) has one example program. ROOT C++ counts Minuit2. iminuit counts its
+        own code only. Rust files with inline tests appear in both file counts. Each line counts once.
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/inventory.py">Counting script ↗</a>
+      </p>
+      <div class="heading" id="algorithms">
+        <h2>Where is each algorithm?</h2>
+        <span>Open the entry points at the snapshots above.</span>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Fortran MINUIT</th>
+              <th>ROOT C++</th>
+              <th>iminuit</th>
+              <th>minuit2-rs</th>
+            </tr>
+          </thead>
+          <tbody id="algorithm-links"></tbody>
+        </table>
+      </div>
+      <div class="heading" id="tests">
+        <h2>What do the tests share?</h2>
+        <span>Separate suites with some common problems and reference outputs.</span>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <tbody id="shared"></tbody>
+        </table>
+      </div>
+      <div class="heading" id="history">
+        <h2>Timeline</h2>
+        <a href="../history/">Play the commit history →</a>
+        <a href="../limits/">Compare the sine guard →</a>
+      </div>
+      <div class="scroll">
+        <table class="wide">
+          <thead>
+            <tr>
+              <th>Checkpoint</th>
+              <th>Implementation</th>
+              <th>What changed?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>1967</th>
+              <td>
+                <a href="https://repository.cern/records/g64tm-4s433/files/CM-P00059682.pdf#page=6">CERN</a>
+              </td>
+              <td>Work begins according to James &amp; Roos. The first source remains unverified.</td>
+            </tr>
+            <tr>
+              <th>1975</th>
+              <td><a href="https://data.mendeley.com/datasets/9xhf4zk3vr/1">Fortran MINUIT · ACWH</a></td>
+              <td>
+                COMMON blocks, PINTF and INTOEX. Sine maps the interval. No guard for nearby interior values.
+              </td>
+            </tr>
+            <tr>
+              <th>1996</th>
+              <td>
+                <a
+                  href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnpint.F#L19-L42"
+                  >Fortran MINUIT 96.03</a
+                >
+              </td>
+              <td>
+                MNPINT displaces nearby values and warns. The exact revision that introduced this is unknown.
+              </td>
+            </tr>
+            <tr>
+              <th>C++ port</th>
+              <td>
+                <a
+                  href="https://github.com/root-project/root/blob/bef891eb70912f55e81891724581170b78f0bdad/math/minuit/src/TMinuit.cxx#L6011-L6045"
+                  >ROOT TMinuit</a
+                >
+              </td>
+              <td>The port retains the warning inside TMinuit.</td>
+            </tr>
+            <tr>
+              <th>2003–05</th>
+              <td>
+                <a
+                  href="https://github.com/root-project/root/blob/13fa4754e611b6dafe036acd253b5e841ea5b4d2/math/minuit2/src/MnUserParameterState.cxx"
+                  >Minuit2 rewrite</a
+                >
+              </td>
+              <td>
+                Separate state and transform classes. The current two-sided guard silently changes the angle.
+              </td>
+            </tr>
+            <tr>
+              <th>2012 onward</th>
+              <td>
+                <a
+                  href="https://github.com/scikit-hep/iminuit/tree/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/extern"
+                  >iminuit</a
+                >
+              </td>
+              <td>
+                Python wraps C++. The development snapshot uses
+                <a href="../checks/#root-source">ROOT C++ 6.42.00</a>. Released 2.33.0 uses an
+                <a href="https://github.com/scikit-hep/iminuit/tree/v2.33.0/extern">older ROOT snapshot</a>.
+              </td>
+            </tr>
+            <tr>
+              <th>2026</th>
+              <td><a href="https://github.com/machine-made/minuit2-rs/pull/50">minuit2-rs</a></td>
+              <td>
+                An independent Rust implementation. Its sine transform now uses ROOT’s squared threshold.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+        </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
+    </footer>
+  </body>
+</html>

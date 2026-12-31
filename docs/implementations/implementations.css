@@ -1,0 +1,103 @@
+.intro {
+  max-width: 78ch;
+  margin-bottom: 11px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.matrix {
+  max-height: min(80vh, 900px);
+}
+.switch {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.matrix thead th {
+  white-space: normal;
+}
+main:not(:has(#notes:checked)) .matrix td small {
+  display: none;
+}
+main:has(#notes:checked) .matrix table {
+  min-width: 1500px;
+}
+.matrix :is(th, td) {
+  vertical-align: top;
+  padding: 7px 9px;
+}
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.matrix tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: #edf3ee;
+  z-index: 1;
+  min-width: 118px;
+}
+.matrix thead tr > :first-child {
+  z-index: 3;
+}
+.matrix small {
+  display: block;
+  white-space: normal;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.matrix td {
+  font-weight: 600;
+}
+.matrix td small {
+  font-weight: 450;
+}
+.matrix .yes {
+  background: #e3f2e9;
+}
+.matrix .via {
+  background: #eef4fb;
+}
+.matrix .partial {
+  background: #fdf4dc;
+}
+.matrix :is(.no, .unchecked) {
+  color: var(--muted);
+}
+.terms {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0;
+}
+.terms dt {
+  font-weight: 600;
+}
+.terms dd {
+  margin: 0;
+}
+.code {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  max-width: 88ch;
+}
+.code p {
+  margin: 5px 0;
+}
+@media (max-width: 800px) {
+  .matrix table {
+    min-width: 860px;
+  }
+  .matrix tr > :first-child {
+    min-width: 88px;
+    max-width: 88px;
+  }
+  .terms {
+    grid-template-columns: 1fr;
+  }
+  .terms dd {
+    margin-bottom: 6px;
+  }
+}

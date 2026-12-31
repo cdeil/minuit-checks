@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How MINUIT works · MINUIT Checks</title>
+    <title>MINUIT Checks</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./site.css" />
     <script type="module" src="trace.js"></script>
@@ -13,22 +13,29 @@
       <div class="wrap">
         <a class="brand" href="./"><img width="31" height="31" src="./mark.svg" alt="" /> MINUIT Checks</a>
         <nav aria-label="Main">
-          <a href="./" aria-current="page">Algorithms</a>
-          <a href="./learn/">Learn</a>
-          <a href="./transforms/">Limits</a>
-          <a href="./code/">Code</a>
-          <a href="./architecture/">Architecture</a>
-          <a href="./history/">History</a>
-          <a href="./checks/">Checks</a>
+          <a href="./" aria-current="page">Try it</a>
+          <a href="./learn/">How it works</a>
+          <a href="./implementations/">Implementations</a>
           <a href="./issues/">Issues</a>
-          <a href="./reading/">Reading</a>
+          <a href="./studies/">Studies</a>
         </nav>
         <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
       </div>
     </header>
     <main class="wrap">
-      <div class="heading">
-        <h1>How MINUIT works</h1>
+      <p class="intro">
+        MINUIT finds the parameters that fit your data best, and their uncertainties. It is used in particle physics
+        and astronomy, today mostly as <b>ROOT Minuit2</b> in C++ and through <b>iminuit</b> in Python. This site
+        explains it, compares the codes, and tracks problems and their fixes.
+      </p>
+      <ul class="cards">
+        <li><a href="learn/">How it works</a> From the first step to the uncertainties, with one small fit.</li>
+        <li><a href="implementations/">Implementations</a> Eleven codes: what each has, and what is good about it.</li>
+        <li><a href="issues/">Issues</a> What can go wrong, what is fixed, and what is in review.</li>
+        <li><a href="studies/">Studies</a> Limits, units, hard fits, history: one question per page.</li>
+      </ul>
+      <div class="heading" id="try">
+        <h1>Watch MINUIT search</h1>
         <span>Two parameters · one curved valley · exact minimum at (0, 0)</span
         ><a class="last" href="transforms/">How do limits work? →</a>
       </div>
@@ -116,7 +123,7 @@
     </main>
     <footer class="wrap">
       <span>Independent MINUIT checks</span><a href="./checks/#build">Builds &amp; licenses</a
-      ><a href="https://github.com/cdeil/minuit-checks/blob/main/overview.md">iminuit review ↗</a>
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
     </footer>
   </body>
 </html>

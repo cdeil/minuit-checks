@@ -1,0 +1,43 @@
+.intro {
+  max-width: 78ch;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.log li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 32%);
+  gap: 3px 20px;
+  margin: 0;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line);
+}
+.log li:target {
+  background: var(--tint);
+}
+.log p {
+  max-width: 76ch;
+}
+.log em {
+  display: block;
+  font-style: normal;
+  color: var(--orange);
+}
+.log span {
+  font-size: 13px;
+}
+details .log li:first-child {
+  border-top: none;
+}
+#examples {
+  margin-top: 34px;
+}
+@media (max-width: 800px) {
+  .log li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

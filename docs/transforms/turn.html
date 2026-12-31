@@ -15,15 +15,11 @@
       <div class="wrap">
         <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
         <nav aria-label="Main">
-          <a href="../">Algorithms</a>
-          <a href="../learn/">Learn</a>
-          <a href="../transforms/" aria-current="page">Limits</a>
-          <a href="../code/">Code</a>
-          <a href="../architecture/">Architecture</a>
-          <a href="../history/">History</a>
-          <a href="../checks/">Checks</a>
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/">Implementations</a>
           <a href="../issues/">Issues</a>
-          <a href="../reading/">Reading</a>
+          <a href="../studies/" aria-current="true">Studies</a>
         </nav>
         <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
       </div>
@@ -90,7 +86,7 @@
       <p class="note">
         Orange marks one model call. Faint dots are earlier calls, including rejected trials. Curves show the
         exact equations.
-        <a href="https://github.com/cdeil/minuit-checks/tree/main/patches/root/boundary"
+        <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/boundary"
           >Recorded ROOT C++ fits on Apple silicon ↗</a
         >
       </p>
@@ -148,7 +144,7 @@ print(cost(2.994) - m.fval)</code></pre>
             >ROOT #24707 at 69784e8</a
           >
           before and after the
-          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/boundary/inward.patch"
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/checks/root/boundary/inward.patch"
             >inward check</a
           >. All three use numerical gradients and strategy 1. The check is experimental. No new option is
           needed for the example.
@@ -170,7 +166,7 @@ print(cost(2.994) - m.fval)</code></pre>
           On 600,000 coupled quadratics, the ROOT draft on Mac marked 4,580 wrong results valid.
           One step caught 93. The parabola caught 827. Neither catches every problem. Sometimes the
           other parameter needs to move too.
-          <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/boundary/strategy.md#after-the-search"
+          <a href="https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/boundary/strategy.md#after-the-search"
             >Compare the checks on two models ↗</a
           >
         </p>
