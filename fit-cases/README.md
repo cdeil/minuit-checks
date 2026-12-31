@@ -16,6 +16,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [HESSE at the exact minimum](../patches/audit-2026-12-31/hesse-pairs/README.md) needs just one parameter. Changing the input step or adding a constant moves the reported error from 1 to 0.707107 or 0.0099995. All three covariance estimates carry the accurate flag. The controls include a three-bin likelihood and rounded costs.
 
+[Fifteen binomial trials](../patches/root/profile-precision/scaled-path/shapes/README.md) produce a valid MINOS displacement off by 3.73%. Run [the three-parameter example](../patches/root/profile-precision/scaled-path/shapes/binomial.py) with NumPy and iminuit. A grid of 2,172 small fits and 144 further simulated fits compares three ways of recovering intervals.
+
 [Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.
 
 [When SIMPLEX says a quadratic fit is valid](simplex/README.md) starts with a two-parameter example where the solver reports success almost 18 error-definition units above the minimum. The replay compares 14 ways of setting scales and following up with MIGRAD through 100 dimensions. It charges preliminary probes to the same budget.

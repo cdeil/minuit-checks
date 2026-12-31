@@ -4,6 +4,8 @@ On the three original single-precision likelihoods, changing the initial fit **b
 
 The [previous experiment](../README.md) recovered accurate endpoint positions. The difference between an endpoint and the fitted value could still be wrong. For example, an endpoint at 1.00 and a center at 0.05 imply a reported error of 0.95. A correct center at zero would give 1.00. Moving the contour target alone leaves the displaced center in the MINOS result.
 
+[Three new likelihood families](../shapes/README.md) include a failure with a **unique** minimum. Fifteen Bernoulli observations suffice. Independent scalar profiling and a higher-precision solve agree.
+
 ## Paired check
 
 ROOT `5a24534344`, 2,000 Gaussian, 2,000 exponential decay and 2,000 binned Poisson fits per row, unchanged float32 objectives and declared precision `1e-7`. The three models have two, three and four free parameters. Seeds 0–1,999 were used while developing the method. Seeds 2,000–3,999 were run afterwards without tuning it. The latter test new draws from the same models. Each cell compares unmodified ROOT with the complete trial in the standalone Python extension.
