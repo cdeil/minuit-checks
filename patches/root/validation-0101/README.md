@@ -1,4 +1,4 @@
-# Full ROOT validation of nine branches and their combination
+# Full ROOT validation of eight branches and their combination
 
 [Test counts](tests.tsv) · [Fit comparisons](numerics.tsv) · [Exact patches](patches/) · [Procedure](../validation-1231/README.md)
 
@@ -62,7 +62,7 @@ The first is an improvement. The second is not. The fit was invalid before and i
 
 ## Repeating it
 
-[patches](patches/) has the diffs from the reference that were tested. `merged-all` is the combination, and `tests-only` its changes to the three test files. The changed lines are the same as in the [second review](../../audit-2027-01-01/held-review/) and the [audit](../../audit-2026-12-31/).
+[patches](patches/) has the diffs from the reference that were tested. `merged-all` is the combination, and `tests-only` its changes to the three test files. The changed lines are the same as in the [second review](../../audit-2027-01-01/held-review/), the [audit](../../audit-2026-12-31/) and the [EDM study](../edm/).
 
 Run [prepare.sh](../validation-1231/prepare.sh) for a directory `run`, copy the patches to `run/patches`, and put the scripts of this folder in its parent, with a copy of the `patches/` folder of this repository in `scripts/`. Then, in `run`
 
