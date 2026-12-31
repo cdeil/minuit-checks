@@ -26,6 +26,7 @@ A reproducer can establish a problem even when the candidate patch is unsuitable
 | Diagonal correction | [Analytical saddles and double wells](independent/README.md) | Keep the forced-positive-definite status visible and preserve the update metric. The first two versions have counterexamples. |
 | Matrix assignment | [Repair and regression tests](matrix-move-storage.patch) and [Linux control](../root/validation-1231/README.md#capturing-the-test-evidence) | Review as a separate patch. Compare the original and repaired Debug tests with leak checks enabled. |
 | Covariances, eigenvalues and text plots | [Scaled matrices and narrow axes](scale-check/README.md) | Keep the three changes separate. The first eigensolver experiment loses 460 correct spectra. The revision still has mixed-unit limitations. |
+| One-dimensional weighted input | [Four constructors, six controls and 1,200 fits](weighted-input/README.md) | Review the four redundant assertions in MathCore. Keep the existing column count of the ranged iterator and Append. |
 | False convergence on two bins | [Scalar Poisson and least-squares fits](binned/README.md) | Check the Poisson derivatives separately. All three corrections to weighted and integrated least squares are needed to retain every prior pass. |
 | Blind spots in unit tests | [67 deliberate numerical changes](mutations/README.md) | Six focused tests raise detection from 24 to 42. The additional probes cover more cases. |
 
