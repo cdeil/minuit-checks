@@ -84,3 +84,24 @@ Python-only branches, tested with the compiled module of the reference on macOS 
 | `contour-rounding` `82ae89f4` | 1 fails (`RuntimeError`) | 1,043 passed, 4 skipped |
 | `minos-float32-test` `34853982` | passes, as intended; fails with the build against ROOT master (the interval of the mean is invalid) | 1,043 passed, 4 skipped |
 | `poisson-deviance-fit` `8a5ccb24` | 5 fail | 1,048 passed, 4 skipped; `tests/test_cost.py` without Numba 332 passed |
+
+## Second group
+
+The five call-count changes (`all-fixed-calls`, `parameter-scan-calls`, `hesse-analytical-calls`, `nan-edm-calls`, `contour-border-calls`) add their tests at the same place, so as separate pull requests the second one conflicts. The branch `call-counts` stacks them as five commits. It passes 35 of 35 unit tests in Release and in Debug with AddressSanitizer and the 14 CTests on both machines.
+
+| Branch | What the reference does in the new test |
+|---|---|
+| `contour-border-calls` | 68 calls made for an 8-point contour at a limit, 48 reported |
+| `minos-covariance` | MINOS after SIMPLEX makes 40 calls with NaN parameters and reports 10 |
+
+iminuit, new tests on develop and full suite with the change (macOS arm64):
+
+| Branch | New tests on develop | Full suite |
+|---|---|---|
+| `contour-sigma` `0b175727` | 3 fail. At 9 sigma `mncontour` ends in an `AxisError`; at 8 sigma the level is 68.68 for an exact 68.64 | 1,045 passed, 4 skipped |
+| `copy-minuit` `3fd4e8c3` | 4 fail. Changing a value in the copy changes the original | 1,046 passed, 4 skipped |
+| `citation-doi` `d4efd136` | The current DOI is the Zenodo record of v2.21.0 (March 2023) | no code |
+
+All eleven branches of both groups merge without conflicts. Together: iminuit 1,057 passed and 4 skipped; standalone Minuit2 40 of 40 unit tests in Release and in Debug with AddressSanitizer, 14 CTests.
+
+`unbinned-log-warning` is not in this group. Without Numba, iminuit 2.31.1, 2.33.0 and develop all emit the NumPy warning, so its title ("restore") needs checking first.
