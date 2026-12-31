@@ -37,6 +37,9 @@ for name in "$@"; do
         base|wrapper|old-limits|one-sided) ;;
         early|guarded) patches=("$src/experiments/$name.patch") ;;
         axis-only|two-starts) patches=("$src/experiments/guarded.patch" "$src/experiments/$name.patch") ;;
+        stencil) patches=("$src/continuation/stencil.patch") ;;
+        centered) patches=("$src/local-scaling/centered-steps.patch") ;;
+        bracket) patches=("$src/local-scaling/centered-steps.patch" "$src/local-scaling/local-bracket.patch") ;;
         failed-point) patches=("$src/alternative/failed-point-retry.patch" "$src/alternative/bracket-crossing.patch") ;;
         *) echo "Unsupported variant $name" >&2; exit 2 ;;
     esac

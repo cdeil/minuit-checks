@@ -1,6 +1,6 @@
 # An iminuit and Minuit2 skill
 
-[Read the skill](iminuit/SKILL.md) · [Python](iminuit/references/python.md) · [C++](iminuit/references/cpp.md) · [Profiles and recovery](iminuit/references/diagnostics.md)
+[Read the skill](iminuit/SKILL.md) · [Python](iminuit/references/python.md) · [C++](iminuit/references/cpp.md) · [Profiles and recovery](iminuit/references/diagnostics.md) · [Stable costs and bounds](iminuit/references/precision.md)
 
 The portable unit is the [iminuit](iminuit) folder. It works as a short guide for a person and as instructions for an agent. For a local trial copy that folder into a project's designated skills directory or point an agent to its `SKILL.md`. The examples, short description and references travel with it. An iminuit distribution could ship that same folder after review. The evaluation scripts live outside it. Nothing here changes the behaviour of either minimizer.
 
@@ -44,6 +44,10 @@ Two findings suggested follow-up experiments.
 
 - At 300 calls all six policies lost the same six successes on both machines. These were the ten-dimensional tridiagonal problem and the second ENSO start plus both starts of Gauss1 and Gauss2. The [first-pass control](../fit-cases/experiments/first.py) kept all baseline successes on both sets but substantially raised the median cost on shared passes.
 - Even at 10,000 calls no policy solved `well` or `tilted_himmelblau`. Neither the objective's shape nor a hint about multiple basins was available. Test an independently justified alternate start against its cost on the single-basin controls.
+
+## After the pilots
+
+The same policies ran on [another 210 classic and bounded examples](../fit-cases/generalization/README.md). Their scores still overlap. A 100-parameter problem exhausted the budget during numerical checks despite having a gradient. A bounded example returned a valid coordinate just outside the requested interval. A [separate single-precision experiment](../patches/root/profile-precision/stable/README.md) recovered 8,000 Poisson intervals and 2,000 contours on each platform by changing the arithmetic inside the objective. The current guide adds these checks and a worked example with a known optimum. The pilot scores describe the earlier instructions.
 
 ## Repeat the checks
 

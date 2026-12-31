@@ -2,7 +2,9 @@
 
 **Hold the change to the default algorithm.** A retry recovers the single-precision likelihoods. A two-parameter example still receives a valid interval with an endpoint near 1 when the correct endpoint is 2.68328. The same example defeats double precision. A numerical check on the local solution cannot exclude a distant competing minimum.
 
-[Likelihoods](likelihoods.py) · [Independent endpoint check](check_levels.py) · [Two-well example](alternative/remote-well.cxx) · [Counterexamples to the first design](independent/results.md) · [Retry from the failed point](alternative/results.md) · [Centered derivative steps](local-scaling/README.md)
+**For a model author, improving the arithmetic is immediately useful.** On each machine, with unmodified Minuit2, a centered Gaussian cost, the original exponential residuals and the Poisson deviance calculated per bin give 18,000 of 18,000 intervals and 6,000 of 6,000 contours across 2,000 datasets per model. The largest independent level discrepancies are below 0.09% for endpoints and 0.22% for contour vertices. Subtracting a constant from the rounded Poisson sum loses 94 previously valid sides on macOS and 85 on Linux. The two-well counterexample survives even an exact change of offset. [Costs, evaluation counts and independent checks](stable/README.md)
+
+[Likelihoods](likelihoods.py) · [Independent endpoint check](check_levels.py) · [Two-well example](alternative/remote-well.cxx) · [Counterexamples to the first design](independent/results.md) · [Retry from the failed point](alternative/results.md) · [Centered derivative steps](local-scaling/README.md) · [Residual check](continuation/README.md) · [Conditional fits on both platforms](basins/README.md)
 
 ## Why the regression appears
 
@@ -28,7 +30,7 @@ The same 100 seeds per model, with float32 arithmetic and precision `1e-7`. A MI
 | [Two retry starts](experiments/two-starts.patch) | 200 / 300 / 386 | 100 / 100 / 99 | 200 / 300 / 380 | 100 / 100 / 100 | 163,102 | 188,203 |
 | [Failed-point retry and bracket](alternative/results.md) | 200 / 300 / 391 | 100 / 100 / 99 | 200 / 300 / 391 | 100 / 100 / 100 | 109,067 | 163,672 |
 
-The Python fallback reproduces the earlier behaviour on these samples, including a Poisson contour point 17.76% off its target level on macOS. The guarded variant reaches the release interval counts on macOS and misses seven Poisson intervals relative to the release on Linux. No version in this table meets all the accuracy, recovery and cost goals.
+The Python fallback reproduces the earlier behaviour on these samples, including a Poisson contour point 17.76% off its target level on macOS. The guarded variant reaches the release interval counts on macOS and misses seven Poisson intervals relative to the release on Linux. No version in this table meets all the accuracy, recovery and cost goals. The apparent net loss of seven Linux intervals hides gains and losses. At the level of individual sides the guarded version loses 17 valid release sides and adds 11, and two starts lose 18 and add 11. All the lost sides pass the independent accuracy check. [Trace and diagnosis](basins/README.md)
 
 ## Extending to 2,000 datasets per model
 
@@ -109,6 +111,17 @@ for precision in float double; do
     "$d/env/bin/python" "$q/traces.py" "$d" guarded two-starts --precision "$precision"
 done
 (cd "$q" && "$d/env/bin/python" -m unittest -q test_levels)
+# Optional independent comparisons in a fresh directory
+d2="$d-other"
+bash "$q/build.sh" "$HOME/code/oss/root" "$HOME/code/oss/iminuit" "$d2" base stencil centered bracket
+for variant in base stencil centered bracket; do
+    for first in 0 100; do
+        PYTHONPATH="$d2/$variant" "$d2/env/bin/python" -B "$q/likelihoods.py" --first "$first"
+    done
+done
+for precision in float double; do
+    "$d2/env/bin/python" -B "$q/traces.py" "$d2" stencil centered bracket --precision "$precision" --count 200
+done
 ```
 
 For the C++ tests use the [standalone instructions](../validation-1231/README.md), including the Linux leak control. Each variant is a complete diff against the same reference. The option `QUICK=1` on `wells.sh` selects the first 30,000 draws alone. The older-build comparison uses an additional standalone build of the pre-change code.

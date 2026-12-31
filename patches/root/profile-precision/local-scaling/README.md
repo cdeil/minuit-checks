@@ -24,6 +24,10 @@ The 6.42 release reference gave 199/200 Gaussian and 379/396 Poisson intervals w
 
 On held-out seeds 100–199 the baseline, centered steps, and bracket gave 100, 200, and 200 valid Gaussian intervals out of 200 and 97, 393, and 384 valid Poisson intervals out of 400. Each build gave 300/300 decay intervals. All baseline intervals stayed valid. Poisson fit and MINOS evaluations were 42,379, 56,653, and 69,881. Completed Poisson contours were 0, 100, and 100. Actual contour evaluations were 5,897, 92,940, and 114,575. The largest held-out Poisson endpoint discrepancy was 0.117% of the corresponding double MINOS error for either trial.
 
+## Independent binding replay
+
+Rebuilding both variants with the [shared build script](../build.sh) reproduced the macOS numbers. For 200 datasets per model, the centered and bracket variants kept the 2,163 previously valid sides and 206 complete contours exactly and added 1,414 and 1,391 sides. Both added 393 contours. On Linux x86-64, GCC 16.2, the corresponding benchmarks kept all 2,165 previously valid sides and 206 complete contours. Centering added 1,418 sides and the bracket added 1,395, with 394 new contours each. Poisson complete intervals at seeds 0–99 were 95, 393 and 382 of 400 for baseline, centered and bracket. Seeds 100–199 gave 94, 390 and 378. Both variants completed all 200 Linux Poisson contours. All 600 records per platform at default precision matched the baseline. This agreement on likelihoods does not remove the failures in analytic profiles below.
+
 ## Analytic profiles and evaluation budgets
 
 | Grid | Baseline / centered / bracket valid sides | Centered / bracket added valid sides >3% off analytic profile at the fitted minimum |
