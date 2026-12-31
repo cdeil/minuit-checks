@@ -88,10 +88,12 @@ function run_case(case, method, use_grad, restarts, perturb, seed)
                   fcalls[], gcalls[], result.nfcn, result.ngrad, collect(result.values)...), ','))
 end
 
-println("case,method,gradient,restarts_per_round,perturb,seed,rounds,restarts,capped,valid,fval,edm,total_fcn,total_grad,kept_fcn,kept_grad,x,y,z,w")
-for case in cases, use_grad in (false, true)
-    run_case(case, "local", use_grad, 0, 0.0, 0)
-    for (restarts, perturb) in ((24, 0.2), (24, 1.0), (96, 1.0)), seed in 1:8
-        run_case(case, "deeper", use_grad, restarts, perturb, seed)
+if abspath(PROGRAM_FILE) == @__FILE__
+    println("case,method,gradient,restarts_per_round,perturb,seed,rounds,restarts,capped,valid,fval,edm,total_fcn,total_grad,kept_fcn,kept_grad,x,y,z,w")
+    for case in cases, use_grad in (false, true)
+        run_case(case, "local", use_grad, 0, 0.0, 0)
+        for (restarts, perturb) in ((24, 0.2), (24, 1.0), (96, 1.0)), seed in 1:8
+            run_case(case, "deeper", use_grad, restarts, perturb, seed)
+        end
     end
 end
