@@ -110,7 +110,7 @@ The fourth row is the clearest gain: the port cannot have behaviour 2 in HESSE b
 ### Where the port is not better
 
 - **The same duplication bug risk.** The user state is built in two places: `FunctionMinimum::build_user_state` (`minimum/mod.rs`) and `build_user_state_with_covariance` (`hesse/mod.rs`), which then overwrites the first through `set_user_state`. `build_user_state` also starts from `MnUserParameters::new()` and drops the precision, so MINOS, which starts from the user state, still loses it.
-- **Behaviour 1 was ported too.** `MnHesse::calculate` ends in `FunctionMinimum::new(...)`, which clears `is_above_max_edm` without looking at the EDM.
+- **Behaviour 1 was ported too.** `MnHesse::calculate` ends in `FunctionMinimum::new(...)`, which clears `is_above_max_edm` without looking at the EDM. (Changed since: version 0.8.1 at 11d1690 returns `above_max_edm` in this case.)
 - **The covariance status got worse.** C++ has one `MinimumError::Status`. Rust has `ErrorMatrixStatus` *plus* four booleans and `valid`, with setters that must keep them consistent (`minimum/error.rs`). Two consequences:
   - `is_accurate()` tests the status and the call limit but not `Dcovar() < 0.1`, unlike the C++.
   - `MnUserParameterState::covariance_status()` returns only 0 or 1, instead of C++ -1 to 3.
