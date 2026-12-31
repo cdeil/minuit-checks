@@ -23,10 +23,7 @@ def consistent(row):
 
 def recoveries(directory, variant, number):
     """Compare one user action straight after the first failed request."""
-    old, new = (
-        load(directory / f"wells-{number}-{n}.txt")
-        for n in ("base", variant)
-    )
+    old, new = (load(directory / f"wells-{number}-{n}.txt") for n in ("base", variant))
     count = Counter()
     for key, before in old.items():
         after = new[key]
@@ -50,9 +47,7 @@ def recoveries(directory, variant, number):
 
 
 def main(directory, variant):
-    old, new = (
-        load(directory / f"wells-0-{n}.txt") for n in ("base", variant)
-    )
+    old, new = (load(directory / f"wells-0-{n}.txt") for n in ("base", variant))
     assert old.keys() == new.keys()
     total = Counter()
     by_dim = defaultdict(Counter)
@@ -73,9 +68,9 @@ def main(directory, variant):
                 assert a[5] == b[5] and a[10] == b[10] and a[14] == b[14]
                 assert a[16] == b[16]
             count["first change, refit invalid"] += int(b[5]) % 10 != 0
-            count["first change, new minimum lower"] += float.fromhex(
-                b[10]
-            ) < float.fromhex(a[10]) - 1e-3
+            count["first change, new minimum lower"] += (
+                float.fromhex(b[10]) < float.fromhex(a[10]) - 1e-3
+            )
             count["changed fits"] += 1
         for a, b in zip(before, after):
             kind = a[2]
