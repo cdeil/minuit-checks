@@ -36,6 +36,23 @@ python3 "$scripts/precise.py" topic
 
 All three comparisons reject a missing or shortened sample. For a smoke test set `--fits 4` on all five commands. The first four also accept `--quick` to omit the three large-offset conditions. To test the reporting code separately, run `(cd "$scripts" && python3 -m unittest -q test_validation)`.
 
+### Independent checks of profile levels
+
+With NumPy and SciPy installed, use the same standalone libraries for a stricter comparison when a change leaves the parent fit intact.
+
+```sh
+python3 "$scripts/profile_levels.py" --all topic
+(cd "$scripts" && python3 -m unittest -q test_validation test_profile_levels)
+```
+
+[profile_levels.py](profile_levels.py) runs the full 252,000-row follow-up grid with hexadecimal coefficients and results. It checks which previously valid sides or complete contours disappeared or moved. For a newly valid side it checks the direction, the exact level discrepancy and whether a ±3% bracket about the reported displacement straddles the target. For every newly complete contour it checks all eight distinct vertices against the analytic objective with the two plotted coordinates fixed. The target in this generator is one above the known minimum. A changed parent among paired valid results stops the comparison. A row without two valid parents is counted separately and cannot establish a profile improvement.
+
+The score uses the offset-free double-precision objective with the same stored coefficients and literal conversions as the generator. An independent BFGS solve gives a proposed nuisance vector. A lower bound limits its possible excess loss. For a step `v` in nuisance coordinates and gradient `g`, bound the change from below by `g·v + Σ dᵢ vᵢ²`. A bilinear link of strength `b ≥ 0` costs at most `b/2` in the two diagonal coefficients. A convex quartic can be bounded by its tangent. For a curved link `h e²` with `e = xᵢ₊₁ − xᵢ²`, the change in the residual is `vᵢ₊₁ − 2 xᵢ vᵢ − vᵢ²`. Drop the nonnegative square of that change and retain the linear term as well as `−2 h e vᵢ²`. The program requires positive `dᵢ` and `Σ gᵢ²/(4 dᵢ) < 1e-10`. This is a check on the mathematical objective evaluated in floating point. It gives no bound on arbitrary user functions or on rounding in the original noisy objective.
+
+Use `--fits 4` for a short test. Without `--all`, the program first selects differing rounded rows from the `measure.py --follow` files. That faster mode can miss changes below their printed precision.
+
+### HESSE budget grid
+
 A smaller [Rosenbrock chain](hesse-grid.cxx) isolates explicit HESSE. It compares default, very large and very small call budgets on 180 fits per budget. The instrumented increment counts only the HESSE calls.
 
 ```sh
