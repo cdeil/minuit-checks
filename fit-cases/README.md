@@ -14,6 +14,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Uncertainty after projection](uncertainty/README.md) follows two small decay fits through HESSE and MINOS. With just two observations, fixing the amplitude gives a retention error of 0.100. Profiling it gives 0.127. The examples compare the full and reduced fits with independent equations for the covariance and endpoints.
 
+[Checking an analytic gradient](gradients/README.md) uses at most eight objective calls and one gradient call, even for 100 parameters. A two-parameter example gives a valid fit with EDM zero when the gradient is identically zero. The controls include active bounds, a missing normalization, fixed parameters and cancellation.
+
 [HESSE at the exact minimum](../patches/audit-2026-12-31/hesse-pairs/README.md) needs just one parameter. Changing the input step or adding a constant moves the reported error from 1 to 0.707107 or 0.0099995. All three covariance estimates carry the accurate flag. The controls include a three-bin likelihood and rounded costs.
 
 [Fifteen binomial trials](../patches/root/profile-precision/scaled-path/shapes/README.md) produce a valid MINOS displacement off by 3.73%. Run [the three-parameter example](../patches/root/profile-precision/scaled-path/shapes/binomial.py) with NumPy and iminuit. A grid of 2,172 small fits and 144 further simulated fits compares three ways of recovering intervals.

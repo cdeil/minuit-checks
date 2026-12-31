@@ -4,6 +4,12 @@ The comparison starts at iminuit `27c13b6c`, with Minuit2 `035820a7` from ROOT 6
 
 The [independent review](patches/iminuit/independent/results.md) found a real covariance regression in the SciPy candidate. That patch is on hold. It also exposed problems with partial contours, extreme scales, subclass copying and annotation lookup in earlier drafts. The revised branches include focused tests. The [validation record](patches/iminuit/dec31/validation.md) lists the separate source builds. The [batch replay](patches/iminuit/dec31/README.md#rebuild-the-reviewed-batch) reconstructs the tested package changes from the patches alone.
 
+## Checking a supplied gradient
+
+[Strategy and gradient example](fit-cases/gradients/README.md) · [Documentation patch](fit-cases/gradients/strategy-gradient.patch)
+
+A zero gradient can yield a valid fit with EDM zero and a covariance marked accurate at strategy 1. The local branch `strategy-gradient` corrects the API explanation and adds a tested example to the FAQ. Two directions and eight FCN calls were enough to detect all 824 doubled gradients that differed from the truth at the selected starting points. Changed single components sometimes escaped. Use this as a quick diagnostic.
+
 ## Contours, post-SciPy HESSE and API fixes
 
 | Local branch | Result |

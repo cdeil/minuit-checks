@@ -1,10 +1,12 @@
 # An iminuit and Minuit2 skill
 
-[Read the skill](iminuit/SKILL.md) · [Python](iminuit/references/python.md) · [C++](iminuit/references/cpp.md) · [Profiles and recovery](iminuit/references/diagnostics.md) · [Stable costs and bounds](iminuit/references/precision.md)
+[Read the skill](iminuit/SKILL.md) · [Python](iminuit/references/python.md) · [C++](iminuit/references/cpp.md) · [Profiles and recovery](iminuit/references/diagnostics.md) · [Gradients](iminuit/references/gradients.md) · [Stable costs and bounds](iminuit/references/precision.md)
 
 The portable unit is the [iminuit](iminuit) folder. It works as a short guide for a person and as instructions for an agent. For a local trial copy that folder into a project's designated skills directory or point an agent to its `SKILL.md`. The examples, short description and references travel with it. An iminuit distribution could ship that same folder after review. The evaluation scripts live outside it. Nothing here changes the behaviour of either minimizer.
 
 The starting point was the [Julia package's agent instructions](https://github.com/fkguo/NativeMinuit.jl#using-nativeminuit-with-an-ai-coding-agent-agent-skill) and previous attempts to automate fit recovery. The transferable ideas were to record failure evidence, put a price on every retry and preserve the best defensible solution. The [small fitting problems](../fit-cases/README.md) let us test those choices with known answers, without an application framework, external observations or a simulator.
+
+The [gradient experiment](../fit-cases/gradients/README.md) tests the two-direction check with deliberately wrong derivatives. Eight objective calls flag 824 of 840 doubled gradients at the starting points. At known solutions, 540 of 696 checks of correct gradients have too little signal. The portable example shows the check on a smooth cost.
 
 ## Does the advice help?
 

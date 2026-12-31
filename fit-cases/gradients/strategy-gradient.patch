@@ -1,0 +1,91 @@
+diff --git a/doc/faq.rst b/doc/faq.rst
+index eb390234..4a5faaa2 100644
+--- a/doc/faq.rst
++++ b/doc/faq.rst
+@@ -79,11 +79,41 @@ What happens when I change the strategy?
+ ----------------------------------------
+
+-See page 5 of the MINUIT2 user guide for a rough explanation what this does. Here is our detailed explanation, extracted from looking into the source code and doing benchmarks.
+-
+-* ``strategy = 0`` is the fastest and the number of function calls required to minimize scales linearly with the number of fitted parameters. The Hesse matrix is not computed during the minimization (only an approximation that is continuously updated). When the number of fitted parameters > 10, you should prefer this strategy.
+-* ``strategy = 1`` (default) is medium in speed. The number of function calls required scales quadratically with the number of fitted parameters. The different scales come from the fact that the Hesse matrix is explicitly computed in a Newton step, if Minuit detects significant correlations between parameters.
+-* ``strategy = 2`` has the same quadratic scaling as strategy 1 but is even slower. The Hesse matrix is always explicitly computed in each Newton step.
+-
+-If you have a function that is everywhere analytical and the Hesse matrix varies not too much, strategy 0 should give you good results. Strategy 1 and 2 are better when these conditions are not given. The approximated Hesse matrix can become distorted in this case. The explicit computation of the Hesse matrix may help Minuit to recover after passing through such a region.
++See :attr:`Minuit.strategy` for the settings. Migrad uses variable-metric
++updates to estimate the covariance during its search. Recomputing a numerical
++Hessian can take a number of objective calls quadratic in the number of free
++parameters. The total cost depends on the objective, the derivative callbacks,
++and the number of search passes.
++
++.. _check-analytic-gradient:
++
++How do I check a supplied gradient?
++-----------------------------------
++
++Migrad can report a valid minimum even when the supplied gradient is wrong.
++Compare the gradient along a direction with finite differences of the objective
++at a feasible point with a measurable slope. Here we scale the components in
++each parameter's units and check two step sizes.
++
++>>> import numpy as np
++>>> from iminuit import Minuit
++>>> def f(x, y):
++...     return (x - 3) ** 2 + ((y - 0.02) / 0.01) ** 2
++>>> def grad(x, y):
++...     return 2 * (x - 3), 2 * (y - 0.02) / 0.01**2
++>>> m = Minuit(f, 1.0, 0.03, grad=grad)
++>>> x = np.asarray(list(m.values))
++>>> direction = np.array([1.0, -0.01])
++>>> expected = np.asarray(m.grad(x)) @ direction
++>>> for h in (1e-4, 5e-5):
++...     observed = (m.fcn(x + h * direction) - m.fcn(x - h * direction)) / (2 * h)
++...     np.testing.assert_allclose(observed, expected, rtol=1e-6)
++>>> m.nfcn, m.ngrad
++(4, 1)
++
++For larger models, try several directions or check suspect coordinates
++individually. Hold fixed parameters constant. At a limit, use a feasible inward
++difference. Adjust the step and comparison tolerance to the precision of the
++objective. If the slope is too small to resolve at the minimum, use a nearby
++feasible point or the starting point.
+
+ How do I get Hesse errors for sigma=2, 3, ...?
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 644c1b3d..2f294f06 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -239,20 +239,19 @@ class Minuit:
+     def strategy(self) -> MnStrategy:
+         """
+-        Access current minimization strategy.
++        Select the Migrad strategy.
+
+-        You can assign an integer:
++        Assign an integer to control how much work Migrad spends on numerical
++        derivatives and the covariance matrix.
++
++        - At level 0, Migrad keeps the covariance estimate from its search.
++          Call :meth:`hesse` to recompute the covariance at the minimum.
++        - At level 1 (default), Migrad recomputes the Hessian after a search
++          pass if the covariance estimate is still changing appreciably.
++        - At level 2, Migrad allows more steps to refine numerical derivatives.
++          It computes an initial Hessian if there is no covariance and recomputes
++          the Hessian after each completed search pass.
+
+-        - 0: Fast. Does not check a user-provided gradient. Does not improve Hesse
+-          matrix at minimum. Extra call to :meth:`hesse` after :meth:`migrad` is always
+-          needed for good error estimates. If you pass a user-provided gradient to
+-          MINUIT, convergence is **faster**.
+-        - 1: Default. Checks user-provided gradient against numerical gradient. Checks
+-          and usually improves Hesse matrix at minimum. Extra call to :meth:`hesse`
+-          after :meth:`migrad` is usually superfluous. If you pass a user-provided
+-          gradient to MINUIT, convergence is **slower**.
+-        - 2: Careful. Like 1, but does extra checks of intermediate Hessian matrix
+-          during minimization. The effect in benchmarks is a somewhat improved accuracy
+-          at the cost of more function evaluations. A similar effect can be achieved by
+-          reducing the tolerance :attr:`tol` for convergence at any strategy level.
++        Automatic retries in :meth:`migrad` use strategy 2. At every level,
++        check a supplied gradient separately (see :ref:`check-analytic-gradient`).
+         """
+         return self._strategy
