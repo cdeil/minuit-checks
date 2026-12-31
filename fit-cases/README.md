@@ -17,6 +17,8 @@ uv run --python 3.14 run.py --cases 'nist/MGH17/*' --policies once tight ls-seed
 
 Each JSON line records every start, solver status, endpoint and actual call count, the selected attempt, the reference, the independent score and any intercepted warnings. Prefer `--output` to shell redirection because native diagnostics can go to standard output. Change the budget with `--budget`. Change problem instances with `--seeds` and restart locations with `--seed`.
 
+For a different recovery rule, write a short policy using the [blind evaluation interface](../skills/evaluation/policy.md). The [driver](drive.py) supplies the same solvers and enforces the budget. The [first six policies](../skills/evaluation/results.md) were frozen before their authors saw the cases. Only a Minuit result can pass that trial.
+
 ## What to try first
 
 On macOS arm64 with iminuit 2.34.0 and 10,000 calls available per case, one MIGRAD pass returned 101 valid fits in 110 attempts. **62 reached the target**. Many of the remaining 39 are valid local or lower-accuracy solutions. The NIST criterion is deliberately strict.

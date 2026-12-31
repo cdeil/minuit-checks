@@ -1,0 +1,14 @@
+# Blind fitting policy
+
+Write one deterministic Python function `solve(p)` in `policy.py` (at most 80 nonblank lines, standard library and NumPy allowed). It will drive many independent fits. Fit quality comes first, then total function plus gradient calls on comparably successful fits. There is a strict shared budget per fit. Do not spend extra calls without a reason. Do not use any files, introspection or run-specific state in your function.
+
+You know only the following public interface. Do not ask for data or reference answers.
+
+- `p.start`, `p.step` and `p.bounds` are tuples in external parameter order. Each bound is a pair of numbers or `None` on unbounded sides. `p.fixed` is a tuple of fixed indices.
+- `p.gradient` and `p.residual` say whether a verified analytic gradient or an equivalent residual vector is available. `p.precision` is an optional declared cost precision. `p.up` is the error definition. `p.remaining` is the remaining total evaluations.
+- `p.fit(method, start=None, limit=None)` runs one solver from the supplied vector, defaulting to `p.start`. The optional positive integer limit is an additional cap on that attempt. All evaluations cost one, including gradients and whole residual vectors. Each attempt starts with the original steps, constraints and error definition. The first attempt must use the given start. Keep starts feasible with the fixed coordinates unchanged. Only use available methods.
+- The result is a dictionary. It always includes `valid` (boolean), `nfcn` and `ngrad` (attempt counts). If the attempt returned a point it also includes `x` (list) and `fval`. Nonfinite numbers become `None`. Minuit results also give `edm`, `goal`, `accurate`, `at_limit`, `forced`, `above_edm` and `call_limit`. Interrupted attempts have no point. The original result is retained by the driver.
+- Use `once` for one numerical MIGRAD pass, `default` for ordinary iminuit retries, `tight` for one pass with tol 1e-8, `simplex` for SIMPLEX then one MIGRAD pass. `gradient` and `tight-gradient` are like `once` and `tight` with the supplied gradient. `least-squares` uses SciPy on the residual vector. `lbfgsb` uses SciPy on the scalar function. SciPy results can seed a later Minuit fit. The driver selects the lowest-cost valid **Minuit** result among all attempts and independently re-evaluates it, so no return value is needed.
+- The problems include smooth and difficult fits with 1 to 100 parameters. Budgets range from a few hundred to ten thousand evaluations. A pass requires a valid result close to the known optimum, sometimes to high relative accuracy. You do not know the target. There is no request for error bars.
+
+Include a short explanation of your approach. Test syntax or use your own mock if helpful. Do not consult a benchmark implementation or test the policy on the actual cases.

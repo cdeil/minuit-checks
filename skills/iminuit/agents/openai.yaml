@@ -1,0 +1,4 @@
+interface:
+  display_name: "iminuit and Minuit2"
+  short_description: "Fit models and diagnose MINUIT results in Python and C++"
+  default_prompt: "Use $iminuit to check this fit, explain its diagnostics, and validate the parameter uncertainties."

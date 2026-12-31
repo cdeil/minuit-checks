@@ -105,6 +105,9 @@ and [issues](https://github.com/scikit-hep/iminuit/issues) for live status.
 |---|---|
 | [overview.md](overview.md) | Every open pull request and issue: date, assessment, next step |
 | [next.md](next.md) | Handover: all prepared work, its state and the suggested order |
+| [Fit cases](fit-cases/) | Small reproducible problems with independent targets, objective and gradient counts, and comparisons across restart policies |
+| [Agent skill](skills/) | Fit and diagnose models with iminuit and Minuit2. Includes examples and two blind trials of the guidance |
+| [iminuit audit](iminuit-audit.md) | Confirmed defects, proposed changes, experiments and validation scripts |
 | [ports.md](ports.md) | Other implementations of MINUIT: ports, rewrites and wrappers in other languages |
 | [ideas.md](ideas.md) | Problems found, workarounds that can go, missing tests, developer setup, type checking, CI. Starts with a plan of 30 small pull requests |
 | [maintainer-intro.md](maintainer-intro.md) | iminuit in five minutes: architecture, build, CI, release |

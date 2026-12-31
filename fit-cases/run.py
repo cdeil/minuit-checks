@@ -252,6 +252,12 @@ def run(case: Case, policy: str, budget=10000, seed=7, restarts=4):
                 try_fit("once", initial)
         else:
             try_fit(policy, case.start)
+    return score_history(case, policy, count, history, messages, seed, restarts)
+
+
+def score_history(case, policy, count, history, messages, seed=None, restarts=0):
+    """Select by fit status and cost before consulting any independent target."""
+    budget = count.budget
     best = choose(history)
     result = {} if best is None else history[best]
     # Score the *returned* point using an independent check outside the optimizer budget.

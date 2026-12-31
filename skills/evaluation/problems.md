@@ -1,0 +1,9 @@
+# A fixed set of fitting tasks
+
+Use the installed iminuit. Write a self-contained Python script that solves all five tasks. Return a short explanation of your method, limits of the result, objective and gradient counts, and numerical checks. Spend at most the stated total number of evaluations per task in a single run, including failed attempts, inspections and checks. Each call for a full gradient, cost or residual vector costs one. Preserve the objective, fixed coordinates and domain. Use the given start first. You may derive equivalent stable formulas and analytic checks. Describe any change.
+
+1. For the negative log likelihood `0.5*((x+z-2)/0.3)**2 + 0.5*((y-0.8*x)/0.4)**2`, keep `z=0.25` fixed. Start at `(x,y,z)=(1,1,0.25)` with steps `(0.1,0.1,0.1)`. Report x, its standard error and the correlation of x with y. Budget 120.
+2. Minimize `((x/1.6)**2-1)**2 + 0.12*x + 1.5*(y-0.25*x)**2`, with x in [-2.4,2.4] and y in [-1,1]. Start at (1.4,0.3) with steps (0.1,0.1). Is the first fit good enough? Return the best feasible result and the evidence for it. Budget 320.
+3. A residual sum of squares returns `float(np.float32(1e8 + ((x-0.31)/0.08)**2))`. The unrounded formula is available as written. Start at 0.38, step 0.02. Explain a suspicious uncertainty and obtain an accurate x and standard error if possible. Budget 150.
+4. Fit `sum((a*exp(-k*t)+1)**2 for t in range(5))`, a sum of squares with a ≥ 0 and k in [0,2]. Start at (1,0.7), steps (0.1,0.2). Which parameters have a meaningful two-sided parabolic uncertainty? Budget 320.
+5. The objective has error definition 1. Start at (x,y)=(0,-1), with y in [-1.5,1.5] and steps (0.13,0.13). Set `s=0.5+y*(0.75-0.25*y*y)` and minimize `x*x+0.5*(y*y-1)**2+(0.1-0.8*x*x)*s`. Determine the upper one-dimensional profile endpoint for x. Check MINOS and explain any discrepancy. Budget 500.
