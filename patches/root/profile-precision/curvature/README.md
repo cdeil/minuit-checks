@@ -22,6 +22,8 @@ Use strategy 2, starting point `(0.01, −1)` and errors `(0.125, 0.125)`. These
 
 The missing lower branch in double precision is why a comparison with another local fit needs an independent reference. The upper endpoint also fails the requested comparison with double. Both valid retry endpoints have the wrong global profile level.
 
+[A second experiment](../hidden/README.md) makes the ambiguity exact. Two objectives produce the same ordered calls, coordinates and returned values, with different exact upper endpoints of 1.141598 and 1.490511. Neither another local stopping rule nor more accurate arithmetic on just those samples can distinguish the objectives.
+
 ## What was tried
 
 The [earlier guarded retry](../experiments/guarded.patch) reduces the derivative sampling range when a conditional minimum fails the EDM test with a coarse declared precision. Here the original fit still runs first. An accurate parent covariance, adequate remaining budget and estimated resolution better than `0.001 Up` are required. The user precision stays in the state. The retry changes the inner tolerance to `max(tol, min(0.25, 200 ε (|Fmin|/Up + 1)))`. This relaxes the inner EDM goal when the offset is large. It also checks for nonfinite parameter errors and uses a supplied gradient consistently when numerical diagonal second derivatives are needed. The latter matters in a [two-bin example](../convex/README.md).

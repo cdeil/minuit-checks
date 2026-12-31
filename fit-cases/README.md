@@ -14,6 +14,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Uncertainty after projection](uncertainty/README.md) follows two small decay fits through HESSE and MINOS. With just two observations, fixing the amplitude gives a retention error of 0.100. Profiling it gives 0.127. The examples compare the full and reduced fits with independent equations for the covariance and endpoints.
 
+[Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.
+
 ## Start small
 
 From this directory, the following commands run two fits with and without restarts, then compare local methods on the two published starts of one nonlinear regression. All numerical data needed for these runs are included.
