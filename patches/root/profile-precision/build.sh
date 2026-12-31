@@ -34,7 +34,7 @@ for name in "$@"; do
             uv pip install --no-deps --python "$py" --target "$out/$name" iminuit==2.34.0
             continue ;;
         pre) ref=$pre ;;
-        base|wrapper) ;;
+        base|wrapper|old-limits|one-sided) ;;
         early|guarded) patches=("$src/experiments/$name.patch") ;;
         axis-only|two-starts) patches=("$src/experiments/guarded.patch" "$src/experiments/$name.patch") ;;
         failed-point) patches=("$src/alternative/failed-point-retry.patch" "$src/alternative/bracket-crossing.patch") ;;
@@ -44,6 +44,16 @@ for name in "$@"; do
     mkdir "$target"
     git -C "$root" archive "$ref" math/minuit2 math/mathcore/{inc,src} core/foundation/inc LICENSE LGPL2_1.txt |
         tar -xf - -C "$target"
+    # Matched controls for the bounded fit suite. Only replace this translation unit.
+    case $name in
+        old-limits) transforms=bd7641b6a810f0b8595165ce104ba3ae27d80e5d ;;
+        one-sided) transforms=79810f9b58a8896db60f2444bfd589007c14714d ;;
+        *) transforms="" ;;
+    esac
+    if [[ -n $transforms ]]; then
+        path=math/minuit2/src/MnParameterTransformation.cxx
+        git -C "$root" show "$transforms:$path" > "$target/$path"
+    fi
     if ((${#patches[@]})); then
         for path in "${patches[@]}"; do
             (cd "$target" && git apply --whitespace=error -) < "$path"

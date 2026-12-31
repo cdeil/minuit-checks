@@ -6,10 +6,14 @@ import math
 from pathlib import Path
 from statistics import median
 
+import numpy as np
+
+from bounded.fixtures import suite as bounded
 from cases import suite
+from classic.fixtures import suite as classic
 from drive import BUDGETS, SEEDS
 from holdout.fixtures import suite as holdout
-from run import choose
+from run import choose, finite
 
 POLICIES = (
     "once",
@@ -27,11 +31,23 @@ POLICIES = (
 )
 
 
+EXTRA = ("direct", "paired", "reflect")
+
+
 def cost(row):
     return row["nfcn"] + row["ngrad"]
 
 
 def check(row, case, *, remote=False):
+    if row["case"] != case.name:
+        raise ValueError("Wrong case")
+    same = math.isclose if remote else lambda a, b: a == b
+    if (
+        not same(row["target"], case.target)
+        or not same(row["atol"], case.atol)
+        or row["identifiable"] != case.identifiable
+    ):
+        raise ValueError("Target differs from fixture")
     attempts = row["attempts"]
     # Require exact replay locally. Some generated starts use transcendental functions.
     if not attempts or not all(
@@ -73,6 +89,13 @@ def check(row, case, *, remote=False):
         case.fixed
     ):
         raise ValueError("Different dimension")
+    if not remote:
+        score = None
+        if row["validation_calls"]:
+            with np.errstate(all="ignore"):
+                score = finite(case.f(np.asarray(best["x"])))
+        if row["score"] != score:
+            raise ValueError("Score differs from replay")
     # Use the saved target on another CPU. Last bits can differ after regeneration.
     if row["score"] is not None:
         gap = abs(row["score"] - row["target"])
@@ -88,7 +111,7 @@ def check(row, case, *, remote=False):
         raise ValueError("No validation score")
 
 
-def load(path, cases, *, remote=False):
+def load(path, cases, *, remote=False, policies=POLICIES):
     result = {}
     with path.open() as stream:
         for i, line in enumerate(stream, 1):
@@ -99,7 +122,7 @@ def load(path, cases, *, remote=False):
                 key in result
                 or name not in cases
                 or key[1] not in BUDGETS
-                or key[2] not in POLICIES
+                or key[2] not in policies
             ):
                 raise ValueError(f"{path}:{i} unexpected {key}")
             try:
@@ -107,7 +130,7 @@ def load(path, cases, *, remote=False):
             except ValueError as exc:
                 raise ValueError(f"{path}:{i} {key} {exc}") from exc
             result[key] = row
-    n = len(cases) * len(POLICIES) * len(BUDGETS)
+    n = len(cases) * len(policies) * len(BUDGETS)
     if len(result) != n:
         raise ValueError(f"{path} expected {n}, found {len(result)}")
     for (name, budget, _), row in result.items():
@@ -119,20 +142,26 @@ def load(path, cases, *, remote=False):
     return result
 
 
-def pack(row):
+def pack(row, *, extended=False):
     # Bits 0 and 1 retain the separate decisions, bit 2 an interrupted attempt.
     status = int(row["valid"]) + 2 * int(row["reached"]) + 4 * int(row["exhausted"])
-    return [status, row["nfcn"], row["ngrad"], row["nresidual"], len(row["attempts"])]
+    record = [status, row["nfcn"], row["ngrad"], row["nresidual"], len(row["attempts"])]
+    if extended:
+        # Distinguish an infeasible returned point from a transient callback.
+        if row["selected"] is not None and not row["validation_calls"]:
+            record[0] |= 8
+        record += [row["outside"], row["nonfinite"]]
+    return record
 
 
-def summarize(rows, other, cases):
+def summarize(rows, other, cases, policies=POLICIES):
     keys = [(name, b) for name in cases for b in BUDGETS]
     base = [rows[*k, "once"] for k in keys]
     print(
         "| Policy | Valid | Pass | Gain | Loss | FCN | Grad | Paired ratio | Other pass | Flips |"
     )
     print("|---" + "|---:" * 9 + "|")
-    for policy in POLICIES:
+    for policy in policies:
         data = [rows[*k, policy] for k in keys]
         paired = [
             (a, b)
@@ -168,26 +197,51 @@ def main():
         "--other", type=Path, help="Generate paired report comparing two hosts"
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--extended",
+        action="store_true",
+        help="Include the later blind samples and three new rules",
+    )
     args = parser.parse_args()
-    data = {"budgets": BUDGETS, "policies": POLICIES, "cases": []}
+    policies = POLICIES
+    groups = [("main", suite(SEEDS)), ("holdout", holdout())]
+    if args.extended:
+        policies += EXTRA
+        groups.extend([("classic", classic()), ("bounded", bounded())])
+    data = {"budgets": BUDGETS, "policies": policies, "cases": []}
     if args.other:
         print("# Frozen recovery policies\n")
         print(
             "Each row counts all three budgets for each case. Valid reports Minuit status. Pass also requires the independent target. Gains and losses compare the pass sets with one numerical MIGRAD pass. FCN includes residual vectors. Grad counts analytic gradients. Paired ratio is the median ratio of total calls on pairs passed by both methods. Other pass gives the Linux count. Flips counts differences in pass sets between machines. The remaining columns use macOS. [Protocol and interpretation](README.md)\n"
         )
-    for group, generator in [("main", suite(SEEDS)), ("holdout", holdout())]:
-        cases = {c.name: c for c in generator}
+    seen = set()
+    for group, generator in groups:
+        fixtures = list(generator)
+        cases = {c.name: c for c in fixtures}
+        if len(fixtures) != len(cases) or seen.intersection(cases):
+            raise ValueError("Duplicate case names")
+        seen.update(cases)
+        for name in cases:
+            prefix = name.partition("/")[0]
+            actual = prefix if prefix in {"holdout", "classic", "bounded"} else "main"
+            if actual != group:
+                raise ValueError(f"{name} outside expected sample {group}")
         file = f"{group}-all.jsonl"
-        rows = load(args.first / file, cases)
+        rows = load(args.first / file, cases, policies=policies)
         if args.other:
-            if group == "holdout":
+            if group != "main":
                 print()
             print(
                 f"## {group.title()} · {len(cases)} cases · {len(cases) * len(BUDGETS)} pairs\n"
             )
-            summarize(rows, load(args.other / file, cases, remote=True), cases)
+            other = load(args.other / file, cases, remote=True, policies=policies)
+            summarize(rows, other, cases, policies)
         for name, c in cases.items():
-            runs = [pack(rows[name, b, m]) for b in BUDGETS for m in POLICIES]
+            runs = [
+                pack(rows[name, b, m], extended=args.extended)
+                for b in BUDGETS
+                for m in policies
+            ]
             data["cases"].append(
                 [name, len(c.start), len(c.start) - len(c.fixed), runs]
             )

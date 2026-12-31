@@ -119,7 +119,9 @@ def main():
         "--cases", nargs="+", default=["*"], help="Case names or shell patterns"
     )
     parser.add_argument("--seeds", type=int, nargs="+")
-    parser.add_argument("--suite", choices=["main", "holdout"], default="main")
+    parser.add_argument(
+        "--suite", choices=["main", "holdout", "classic", "bounded"], default="main"
+    )
     args = parser.parse_args()
     if min(args.budgets) <= 0 or len(set(args.budgets)) != len(args.budgets):
         parser.error("Provide distinct positive budgets")
@@ -130,12 +132,17 @@ def main():
         parser.error(
             "Choose distinct policy file names and reserve 'once' for the baseline"
         )
-    if args.suite == "holdout":
+    if args.suite != "main":
         if args.seeds is not None:
-            parser.error("The holdout suite has fixed inputs")
-        from holdout.fixtures import suite as holdout
+            parser.error(f"The {args.suite} suite has fixed inputs")
+        if args.suite == "holdout":
+            from holdout.fixtures import suite as fixed_suite
+        elif args.suite == "bounded":
+            from bounded.fixtures import suite as fixed_suite
+        else:
+            from classic.fixtures import suite as fixed_suite
 
-        cases = holdout()
+        cases = fixed_suite()
     else:
         cases = suite(tuple(args.seeds or SEEDS))
     cases = [c for c in cases if any(fnmatchcase(c.name, p) for p in args.cases)]

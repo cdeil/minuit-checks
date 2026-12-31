@@ -121,6 +121,11 @@ def test_pack_and_validate():
         ("validation_calls", 0),
         ("selected", None),
         ("score", 10.0),
+        ("score", case.target + 0.1 * case.atol),
+        ("target", case.target + 0.1 * case.atol),
+        ("atol", 10.0),
+        ("identifiable", not case.identifiable),
+        ("case", "unknown"),
     ):
         with pytest.raises(ValueError):
             check({**r, key: value}, case)
@@ -145,3 +150,30 @@ def test_refuse_partial_records(tmp_path):
     p.write_text(line + line)
     with pytest.raises(ValueError, match="unexpected"):
         load(p, {case.name: case})
+
+
+def test_outside_result():
+    import math
+
+    from check_bounds import violations
+    from publish import pack
+
+    case = bowl()
+    case.bounds = [(-0.85, 0.2), (-0.07, None)]
+    x = [math.nextafter(0.2, math.inf), math.nextafter(-0.07, -math.inf)]
+    assert list(violations(case, x)) == [("two", 1.0), ("one", 1.0)]
+    assert list(violations(case, [0.2, -0.07])) == []
+    r = {
+        "valid": True,
+        "reached": False,
+        "selected": 0,
+        "exhausted": False,
+        "validation_calls": 0,
+        "attempts": [{}],
+        "nfcn": 7,
+        "ngrad": 3,
+        "nresidual": 1,
+        "outside": 2,
+        "nonfinite": 0,
+    }
+    assert pack(r, extended=True) == [9, 7, 3, 1, 1, 2, 0]

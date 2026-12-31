@@ -1,4 +1,4 @@
-import { aggregate, paired, replay, select, unpack, verdict } from './compare.mjs'
+import { aggregate, paired, policyPath, replay, select, unpack, verdict } from './compare.mjs'
 
 const byId = (id) => document.getElementById(id)
 const integer = (n) => n.toLocaleString('en-US')
@@ -11,12 +11,26 @@ const methods = {
     'Supply available gradients. Tighten the tolerance unless an explicit precision is set.',
   ],
   first: ['Keep first fit', 'Run one ordinary MIGRAD pass before trying greater precision with the remaining budget.'],
+  direct: [
+    'Prefer gradient',
+    'Use a gradient from the original point if available. Otherwise try a residual warm start when there is budget for a Minuit check.',
+  ],
+  paired: [
+    'Compare starts',
+    'Fit directly and, if enough calls remain, fit again from a least-squares solution. Keep the lowest valid result.',
+  ],
+  reflect: [
+    'Reflect start',
+    'Try a direct fit, then reflect the start across the middle of each finite interval. Keep the lowest valid result.',
+  ],
   structured: [
     'Residual warm start',
     'Try least squares first when a residual vector and enough calls are available. Reserve calls for a Minuit fit. Otherwise use gradients and selective tightening.',
   ],
 }
 const samples = {
+  edge: { policy: 'structured', suite: 'bounded', search: 'polarimetry/3/field-stop-far', budget: '300' },
+  trig: { policy: 'structured', suite: 'classic', search: 'trigonometric/3/10x', budget: '1500' },
   oscillation: { policy: 'structured', suite: 'holdout', search: 'oscillation/32/zero', budget: '300' },
   nist: { policy: 'structured', suite: 'main', search: 'nist/' },
   gradient: { policy: 'derivative', dimension: '100' },
@@ -87,7 +101,7 @@ function details(selected, policy, budget) {
   const { name, suite, npar, nfree, trial, base } = selected
   byId('name').textContent = name
   byId('context').textContent =
-    (suite === 'main' ? 'Original' : 'Holdout') +
+    { main: 'Original', holdout: 'Holdout', classic: 'Classic', bounded: 'Bounded' }[suite] +
     ' · ' +
     nfree +
     ' free of ' +
@@ -96,6 +110,12 @@ function details(selected, policy, budget) {
     integer(budget) +
     ' calls available'
   const comments = {
+    'bounded/polarimetry/3/field-stop-far':
+      'A returned phase of 0.20000000000000007 exceeds the upper limit 0.2 by two floating-point steps. A strict model can reject that input.',
+    'classic/trigonometric/3/10x':
+      'A residual warm start stops at 0.00257, above the 0.0001 target tolerance. MIGRAD from the original start succeeds.',
+    'classic/trigonometric/100/standard':
+      'At 10,000 calls the direct gradient fit runs out of budget. Numerical MIGRAD reaches the reference in 7,076 calls.',
     'holdout/oscillation/32/zero':
       'From zero amplitude, a least-squares warm start moves to frequency 0.231. Direct MIGRAD reaches the correct basin near 0.307.',
     well: 'The third coordinate is fixed. The supplied start is near a local minimum. Different feasible starts are informative.',
@@ -116,6 +136,11 @@ function details(selected, policy, budget) {
   byId('finding').textContent = [
     finding,
     selectedCost,
+    trial.infeasible
+      ? 'The selected result is outside the domain. Its Minuit status was ' + (trial.valid ? 'valid.' : 'invalid.')
+      : '',
+    trial.outside ? integer(trial.outside) + ' calls used coordinates outside the domain.' : '',
+    trial.nonfinite ? integer(trial.nonfinite) + ' calls returned nonfinite values.' : '',
     trial.residual ? integer(trial.residual) + ' of its FCN calls evaluated residual vectors.' : '',
   ]
     .filter(Boolean)
@@ -145,14 +170,8 @@ function details(selected, policy, budget) {
   byId('source').href =
     root +
     'fit-cases/' +
-    (suite === 'holdout' ? 'holdout/fixtures.py' : name.startsWith('nist/') ? 'nist.py' : 'cases.py')
-  byId('script').href =
-    root +
-    (/^(guided|plain)/.test(policy)
-      ? 'skills/evaluation/policies/' + policy + '.py'
-      : policy === 'once'
-        ? 'fit-cases/run.py'
-        : 'fit-cases/experiments/' + policy + '.py')
+    (suite !== 'main' ? suite + '/fixtures.py' : name.startsWith('nist/') ? 'nist.py' : 'cases.py')
+  byId('script').href = new URL(policyPath(policy), root + 'fit-cases/').href
 }
 
 let data
@@ -178,7 +197,7 @@ function render({ name, focusGroup, focusPolicy, focusCase } = {}) {
     row.className = entry.group + (active ? ' current' : '')
     const button = choice(
       cell(row, '', '', 'th'),
-      entry.name.replace(/^holdout\//, ''),
+      entry.name.replace(/^(holdout|classic|bounded)\//, ''),
       () => {
         render({ name: entry.name, focusCase: true })
         if (window.innerWidth <= 930) byId('detail').scrollIntoView({ block: 'start' })

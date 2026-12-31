@@ -26,7 +26,7 @@
       <div class="heading">
         <h1>Which fits can we recover?</h1>
         <span>Recorded · iminuit 2.34.0 · macOS arm64</span>
-        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/experiments"
+        <a class="last" href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/generalization"
           >Method and Linux results ↗</a
         >
       </div>
@@ -34,11 +34,13 @@
         Compare one MIGRAD pass with a different way of driving the fit. Both start at the same point. A pass requires a
         valid Minuit result <strong>and</strong> an independent target check.
       </p>
-      <p id="loading" role="status">Loading 239 small fits…</p>
+      <p id="loading" role="status">Loading the recorded fits…</p>
       <noscript
         ><p>
           Read the
-          <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/experiments/results.md">results tables</a>
+          <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/generalization/results.md"
+            >results tables</a
+          >
           without JavaScript.
         </p></noscript
       >
@@ -51,6 +53,8 @@
               <option value="">All cases</option>
               <option value="main">Original · 150</option>
               <option value="holdout">Holdout · 89</option>
+              <option value="classic">Classic · 141</option>
+              <option value="bounded">Bounded · 69</option>
             </select></label
           >
           <label
@@ -76,6 +80,8 @@
         <div class="examples">
           <strong>Try a case</strong>
           <button data-example="oscillation">Wrong frequency</button>
+          <button data-example="edge">Just beyond a limit</button>
+          <button data-example="trig">Periodic minima</button>
           <button data-example="nist">NIST starts</button>
           <button data-example="gradient">100 parameters</button>
           <button data-example="flat">Rounded plateaus</button>
@@ -93,6 +99,9 @@
                   <option value="neither">Neither passed</option>
                   <option value="both">Both passed</option>
                   <option value="validMiss">Valid misses</option>
+                  <option value="outside">Result outside domain</option>
+                  <option value="probe">Calls outside domain</option>
+                  <option value="nonfinite">Nonfinite evaluations</option>
                   <option value="baselineMiss">MIGRAD valid misses</option>
                   <option value="cap">Hit a call cap</option>
                 </select></label
@@ -150,8 +159,9 @@
         <h2>Reading the comparison</h2>
         <p>
           <strong>Validity and accuracy.</strong> A valid miss can be a different local minimum or a tighter benchmark
-          target than MIGRAD requests. Target only means that an invalid fit reached the numerical target. These checks
-          cover point estimates. They do not establish error coverage.
+          target than MIGRAD requests. Outside means the returned point violates a bound or changes a fixed value. The
+          benchmark checks feasibility before evaluating the target. Target only means that an invalid fit reached the
+          numerical target. These checks cover point estimates. They do not establish error coverage.
         </p>
         <p>
           <strong>Work.</strong> FCN counts objective and full residual evaluations, including numerical
@@ -161,11 +171,15 @@
         </p>
         <p>
           <strong>Cases.</strong> The original sample includes both published starts of all 27 NIST nonlinear
-          regressions. The independent holdout uses simulated observations and analytic solutions. Starts, units and
-          budgets can share the same underlying objective. The policies were frozen before the holdout was scored.
+          regressions. The holdout adds simulated observations and analytic solutions. Classic covers eleven standard
+          objectives. Bounded covers seven families with parameter limits. Starts, units and budgets can share the same
+          underlying objective. All policies were frozen before scoring the classic and bounded samples. Three rules
+          were developed after the first holdout.
         </p>
         <p>
           <a href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/holdout">Holdout targets ↗</a> ·
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/classic">Classic targets ↗</a> ·
+          <a href="https://github.com/cdeil/minuit-checks/tree/main/fit-cases/bounded">Bounded targets ↗</a> ·
           <a href="https://github.com/cdeil/minuit-checks/tree/main/skills">Skill evaluation ↗</a> ·
           <a href="https://github.com/cdeil/minuit-checks/blob/main/fit-cases/restarts.md"
             >Native Julia and Python restarts ↗</a

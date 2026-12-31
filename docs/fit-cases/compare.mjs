@@ -1,9 +1,22 @@
 // The format and policy order come from fit-cases/publish.py.
-export function unpack([status, fcn, grad, residual, attempts]) {
+export function unpack([status, fcn, grad, residual, attempts, outside = 0, nonfinite = 0]) {
   const valid = Boolean(status & 1)
   const reached = Boolean(status & 2)
   const capped = Boolean(status & 4)
-  return { valid, reached, capped, pass: valid && reached, fcn, grad, residual, attempts, calls: fcn + grad }
+  return {
+    valid,
+    reached,
+    capped,
+    infeasible: Boolean(status & 8),
+    outside,
+    nonfinite,
+    pass: valid && reached,
+    fcn,
+    grad,
+    residual,
+    attempts,
+    calls: fcn + grad,
+  }
 }
 
 export function paired(data, budget, policy) {
@@ -13,7 +26,8 @@ export function paired(data, budget, policy) {
   return data.cases.map(([name, npar, nfree, runs]) => {
     const base = unpack(runs[offset])
     const trial = unpack(runs[offset + method])
-    const suite = name.startsWith('holdout/') ? 'holdout' : 'main'
+    const first = name.split('/', 1)[0]
+    const suite = ['holdout', 'classic', 'bounded'].includes(first) ? first : 'main'
     const delta = Number(trial.pass) - Number(base.pass)
     return {
       name,
@@ -37,11 +51,17 @@ export function select(rows, filters) {
       (!filters.outcome ||
         (filters.outcome === 'validMiss'
           ? r.trial.valid && !r.trial.reached
-          : filters.outcome === 'cap'
-            ? r.trial.capped
-            : filters.outcome === 'baselineMiss'
-              ? r.base.valid && !r.base.reached
-              : r.group === filters.outcome)),
+          : filters.outcome === 'outside'
+            ? r.trial.infeasible
+            : filters.outcome === 'probe'
+              ? r.trial.outside > 0
+              : filters.outcome === 'nonfinite'
+                ? r.trial.nonfinite > 0
+                : filters.outcome === 'cap'
+                  ? r.trial.capped
+                  : filters.outcome === 'baselineMiss'
+                    ? r.base.valid && !r.base.reached
+                    : r.group === filters.outcome)),
   )
 }
 
@@ -68,14 +88,21 @@ export function aggregate(rows) {
 
 export function verdict(run) {
   if (run.pass) return 'Pass'
+  if (run.infeasible) return 'Outside'
   if (run.valid) return 'Valid miss'
   if (run.reached) return 'Target only'
   return run.capped ? 'Stopped' : 'Invalid'
 }
 
+export function policyPath(policy) {
+  if (policy === 'once') return 'run.py'
+  if (/^(plain|guided)/.test(policy)) return '../skills/evaluation/policies/' + policy + '.py'
+  const dir = ['direct', 'paired', 'reflect'].includes(policy) ? 'generalization/' : 'experiments/'
+  return dir + policy + '.py'
+}
+
 export function replay(name, suite, policy, budget) {
-  const prefix = /^(plain|guided)/.test(policy) ? '../skills/evaluation/policies/' : 'experiments/'
-  const program = policy === 'once' ? '' : prefix + policy + '.py '
+  const program = policy === 'once' ? '' : policyPath(policy) + ' '
   const quoted = "'" + name.replaceAll("'", "'\\''") + "'"
   return (
     'uv run --python 3.14 drive.py ' +
