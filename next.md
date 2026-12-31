@@ -10,6 +10,17 @@ The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below a
 - [Second review of the first contributions](patches/review-1231/README.md), with user-level examples. [Review of the held ROOT patches](patches/audit-2027-01-01/held-review/README.md) and [of the iminuit cost patches](patches/iminuit/jan01-review/README.md).
 - [The second MINOS discovery](patches/audit-2026-12-31/repeat-minimum/README.md) is validated in full ROOT and RooFit on both systems. The preferred fix refits from the new minimum.
 
+- [122 new fits with 1 to 100 parameters](fit-cases/dimensions/README.md), each with an independent reference for the minimum, the covariance and MINOS, run with 24 ways of using iminuit 2.34.0 on both systems. The default fit is correct in 87 of 117 on macOS, wrong but valid in 13, and 11 of those are also flagged accurate. [Results by method and dimension](fit-cases/dimensions/results.md).
+- A [second blinded trial](fit-cases/diagnosis-2/TRIAL.md) for the skill is prepared and has not been run: 15 problems behind a closed cost function with a call budget, scoring fixed in advance. Nothing so far shows that the skill improves fitting.
+
+### Leads from the new fits
+
+- Strong common correlation: a valid fit about 1.5 standard deviations from the minimum with errors over 100 times too small, in 47 of 50 random centres for 20 parameters on macOS.
+- Fits with 100 parameters: right minimum, flagged accurate, MIGRAD errors off by 9 to 41 %. `hesse()` fixes them.
+- A cost that returns NaN: MIGRAD moves to NaN coordinates and keeps calling there. Returning infinity or setting limits avoids it.
+- A second `migrad()` can set the accurate flag without changing errors that are 4,500 times too small.
+- Logistic fits of separated classes, which have no minimum, come back valid and accurate.
+
 ### Leads from checking the learn page against the source
 
 Reproduced with iminuit 2.34.0:

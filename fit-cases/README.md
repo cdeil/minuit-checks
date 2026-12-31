@@ -1,5 +1,6 @@
 # Small fits that are easy to get wrong
 
+**Added 31 December:** [122 fits with 1 to 100 parameters](dimensions/README.md) with reference covariances and MINOS intervals, and the protocol for a [second blinded trial](diagnosis-2/TRIAL.md).
 Use this collection to compare changes to Minuit2, wrappers and advice about recovering a fit. The unit of work is a model or gradient evaluation. A method has to return a valid result **and** reach an independent target. A locally valid fit in the wrong basin is a miss. The suite does not measure elapsed time or certify confidence intervals.
 
 [Explore 449 fits](https://christophdeil.com/minuit-checks/fit-cases/) · [Measured results](results.md) · [Per-case counts](results.csv) · [Julia and Python on the same starts](restarts.md) · [Problem definitions](cases.py) · [Scoring rules](run.py)
