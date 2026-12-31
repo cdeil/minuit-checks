@@ -1,0 +1,101 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..ab7b186e5f 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -388,23 +388,29 @@ L500:
+       // curvature is negative
+       if (determ < prec.Eps())
+          return MnCross(fState, nfcn);
+-      double rt = std::sqrt(determ);
+-      double x1 = (-coeff2 + rt) / (2. * coeff3);
+-      double x2 = (-coeff2 - rt) / (2. * coeff3);
+-      double s1 = coeff2 + 2. * x1 * coeff3;
+-      double s2 = coeff2 + 2. * x2 * coeff3;
+-
+-      print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
+-
+-      if (s1 * s2 > 0.)
+-         print.Warn("Problem 1");
+-
+-      // find with root is the right one
+-      aopt = x1;
+-      double slope = s1;
+-      if (s2 > 0.) {
+-         aopt = x2;
+-         slope = s2;
++      double slope = coeff2;
++      if (coeff3 == 0. && coeff2 > 0.) {
++         // The three points are on a rising line, which has a single crossing.
++         aopt = (aim - coeff1) / coeff2;
++      } else {
++         double rt = std::sqrt(determ);
++         double x1 = (-coeff2 + rt) / (2. * coeff3);
++         double x2 = (-coeff2 - rt) / (2. * coeff3);
++         double s1 = coeff2 + 2. * x1 * coeff3;
++         double s2 = coeff2 + 2. * x2 * coeff3;
++
++         print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
++
++         if (s1 * s2 > 0.)
++            print.Warn("Problem 1");
++
++         // find with root is the right one
++         aopt = x1;
++         slope = s1;
++         if (s2 > 0.) {
++            aopt = x2;
++            slope = s2;
++         }
+       }
+ 
+       print.Debug("Parabola fit: aopt", aopt, "slope", slope);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..7525628d3f 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -13,6 +13,8 @@
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
++#include <Minuit2/MnCross.h>
++#include <Minuit2/MnFunctionCross.h>
+ #include <Minuit2/MnMinos.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+@@ -720,6 +722,36 @@ private:
+ 
+ } // namespace
+ 
++// MINOS on the linear tails of the Huber loss: the parabola through the last three points has no curvature.
++TEST(Minuit2, MinosCrossingOnLinearProfile)
++{
++   using namespace ROOT::Minuit2;
++   // All values below are exact in binary floating point, so the three points are exactly on a line.
++   struct Huber final : FCNBase {
++      mutable bool sawNaN = false;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         sawNaN |= std::isnan(p[0]);
++         const double x = std::abs(p[0]);
++         return x <= 0.125 ? x * x : 0.125 * (2. * x - 0.125);
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 1.);
++   state.Fix(0u);
++   const unsigned int par[] = {0};
++   for (double direction : {-1., 1.}) {
++      const double start[] = {direction};
++      const auto cross = MnFunctionCross(fcn, state, 0., MnStrategy{1})(par, start, start, 0.1, 0);
++      ASSERT_TRUE(cross.IsValid());
++      // The loss is 1 at |x| = (1 / 0.125 + 0.125) / 2 = 4.0625.
++      EXPECT_DOUBLE_EQ(1. + cross.Value(), 4.0625);
++   }
++   EXPECT_FALSE(fcn.sawNaN);
++}
++
+ TEST(Minuit2, MinosInSmallUnits)
+ {
+    using namespace ROOT::Minuit2;

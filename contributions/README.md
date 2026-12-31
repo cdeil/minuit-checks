@@ -1,0 +1,262 @@
+# Contribution log
+
+<!-- Written by build.py from log.json. Do not edit. -->
+
+Every change to ROOT Minuit2, iminuit and related projects that came out of this work, with one row each. The [Issues page](https://christophdeil.com/minuit-checks/issues/) shows the same list.
+
+The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy. Once a pull request is filed, it holds the patch, and the row here links to it.
+
+| State | ROOT | iminuit | minuit2-rs | Gammapy |
+|---|---:|---:|---:|---:|
+| [Waiting for a decision](#waiting-for-a-decision) | 16 | 9 |  | 3 |
+| [Open pull requests](#open-pull-requests) | 10 | 13 | 2 |  |
+| [Prepared](#prepared) | 5 | 1 |  |  |
+| [Fixed and merged](#fixed-and-merged) | 18 | 88 | 11 |  |
+| [Not pursued](#not-pursued) | 6 | 9 |  |  |
+
+Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
+
+## Waiting for a decision
+
+A person has to decide before this can go on.
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. **Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.** | `derivative-steps-large-fcn` · [note](root-queue.md#derivative-steps-large-fcn) · [patch](patches/root-derivative-steps-large-fcn.patch) |
+| R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
+| I108 | iminuit | After a failed HESSE all errors are 0, also those of parameters that are well measured. **NaN in iminuit, an estimate in Minuit2, or both?** | `nan-error-without-covariance` · [note](iminuit-prepared.md#nan-error-without-covariance) |
+| R34 | ROOT | HESSE fails if MIGRAD has used most of the call limit, because both share it. **A minimization can then use up to twice the call limit. Accept?** | `hesse-own-budget` · [note](root-queue.md#hesse-own-budget) · [patch](patches/root-hesse-own-budget.patch) |
+| R36 | ROOT | The RooFit status is −1 or 0 for failed fits and does not say why they failed. **The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?** | `roofit-fit-status` · [note](root-queue.md#roofit-fit-status) · [patch](patches/root-roofit-fit-status.patch) |
+| R38 | ROOT | Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data. **It adds to the interface of Minuit2. File it at all?** | `search-status` · [note](root-queue.md#search-status) · [patch](patches/root-search-status.patch) |
+| R40 | ROOT | FUMILI starts with a step far outside its trust region if parameters have different scales, and can diverge on 200 x². **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers) |
+| R41 | ROOT | FUMILI ignores event weights in unbinned fits: the start point is returned as valid, 22 error definitions above the minimum. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/weighted) |
+| R42 | ROOT | Binned FUMILI fits with weights, bin volumes or integrals use wrong derivatives, and a fit of two bins can stop at its start. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/binned) |
+| R43 | ROOT | The gradient of weighted unbinned likelihoods ignores the weights, and extended weighted fits never succeed. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/likelihood) |
+| R49 | ROOT | Restore a complete parameter state, build a minimum from external values, and compare results with ==. This would replace code in iminuit. **Waits for feedback in iminuit #1351. The second one still fails in four corner cases.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/interface) |
+| I104 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be 0, for example with method="TNC". **Compare with the counts of SciPy itself first.** | `scipy-call-counts` · [note](iminuit-prepared.md#scipy-call-counts) · [patch](patches/iminuit-scipy-call-counts.patch) |
+| I107 | iminuit | With two templates and a start at 0, events in bins without prediction are ignored. **A yield fixed at 0 makes some fits invalid (184 of 300). Accept?** | `template-impossible-bins` · [note](iminuit-prepared.md#template-impossible-bins) · [patch](patches/iminuit-template-impossible-bins.patch) |
+| I109 | iminuit | Ctrl-C during a fit with print_level=2 can end Python (33 of 300 trials). **Choose: pass the interrupt on, never raise while printing, or send messages to Python logging.** | `print-errors-raise` · [note](iminuit-prepared.md#print-errors-raise) · [patch](patches/iminuit-print-errors-raise.patch) |
+| I110 | iminuit | migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit. **Make it a total (21 of 792 valid fits become invalid), or document "per attempt"?** | `migrad-call-limit` · [note](iminuit-prepared.md#migrad-call-limit) · [patch](patches/iminuit-migrad-call-limit.patch) |
+| I112 | iminuit | minos() does not warn if one side fails. **Should it warn by default?** | `minos-warnings` · [note](iminuit-prepared.md#minos-warnings) · [patch](patches/iminuit-minos-warnings.patch) |
+| G1 | Gammapy | With a log or square-root scale, profile errors and contours are returned in transformed units. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
+| G2 | Gammapy | A negative scale swaps the limits, and a log scale can start with a step that is far too large. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md) |
+| R37 | ROOT | A fit in one thread can hide the messages of another one, and lines of threads mix. **Messages of the user function become visible at level 0. Accept?** | `message-output` · [note](root-queue.md#message-output) · [patch](patches/root-message-output.patch) |
+| R44 | ROOT | Three rare seed and gradient errors with analytical derivatives and very wide limits. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/derivatives) |
+| R45 | ROOT | The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers) |
+| R46 | ROOT | The optional MPI build aborts for few parameters and can hang at the call limit. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mpi) |
+| R47 | ROOT | Eigenvalues are wrong for covariances with very small or large units, and errors overflow for a huge error definition. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/scale-check) |
+| R48 | ROOT | The Minuit2 tests notice 24 of 67 errors put in on purpose. Six more tests raise this to 42. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mutations) |
+| I106 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. **Worth the extra lookup? With Python 3.14 and normal annotations it already works.** | `string-annotations-namespace` · [note](iminuit-prepared.md#string-annotations-namespace) · [patch](patches/iminuit-string-annotations-namespace.patch) |
+| I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name?** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](patches/iminuit-count-nan-evaluations.patch) |
+| G3 | Gammapy | A constant function gives a covariance of NaN that is called successful. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| I113 | iminuit | Run the hooks with prek instead of pre-commit. **Change the tool or keep it?** | `prek` |
+
+## Open pull requests
+
+Filed upstream, waiting for review.
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
+| R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
+| I100 | iminuit | Minuit.scipy with all parameters fixed returns a function value of 0, raises, or ends Python on macOS. | [#1404](https://github.com/scikit-hep/iminuit/pull/1404) · [evidence](../patches/iminuit/scipy-all-fixed) |
+| I99 | iminuit | has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse(). | [#1403](https://github.com/scikit-hep/iminuit/pull/1403) · [evidence](../patches/iminuit/jan02-leads) |
+| I98 | iminuit | mncontour returns 5 of 17 requested points without a message. | [#1402](https://github.com/scikit-hep/iminuit/pull/1402) · [evidence](../patches/iminuit/jan02-finish) |
+| I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
+| I95 | iminuit | A template fit started with all yields at 0 stays there and is valid. | [#1399](https://github.com/scikit-hep/iminuit/pull/1399) · [evidence](../patches/iminuit/jan02-finish) |
+| I87 | iminuit | One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails. | [#1391](https://github.com/scikit-hep/iminuit/pull/1391) · [evidence](../patches/iminuit/jan01-review) |
+| I85 | iminuit | A bin with 1e12 events: the fit stays at its start value and is valid. | [#1389](https://github.com/scikit-hep/iminuit/pull/1389) · [evidence](../patches/review-1231) · [speed](../patches/iminuit/speed-1231) |
+| R27 | ROOT | RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones. | [#24886](https://github.com/root-project/root/pull/24886) |
+| R23 | ROOT | If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together. | [#24882](https://github.com/root-project/root/pull/24882) |
+| R22 | ROOT | MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet. | [#24881](https://github.com/root-project/root/pull/24881) |
+| R21 | ROOT | Five places in Minuit2 leave function calls out of the reported number. | [#24880](https://github.com/root-project/root/pull/24880) · [call matrix](../notes/function-calls/README.md) |
+| R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
+| R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
+| I101 | iminuit | The documentation does not say what the call counters and the call limit of minos() include. | [#1405](https://github.com/scikit-hep/iminuit/pull/1405) · [numbers](../notes/function-calls/README.md) |
+| I97 | iminuit | The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value. | [#1401](https://github.com/scikit-hep/iminuit/pull/1401) · [evidence](../patches/iminuit/jan02-leads) |
+| I94 | iminuit | pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side. | [#1398](https://github.com/scikit-hep/iminuit/pull/1398) · [specification](../patches/iminuit/pdg-format) |
+| I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
+| R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
+| R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
+| S13 | minuit2-rs | The exact check of the released version reports 0 of 15 equal. | [#67](https://github.com/machine-made/minuit2-rs/issues/67) · [patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline) |
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| I78 | iminuit | Stop uploading the coverage to Coveralls. | [#1380](https://github.com/scikit-hep/iminuit/pull/1380) |
+| I63 | iminuit | Compare iminuit and RooFit on the same data and refresh benchmarks. **Draft. One timing has to be measured again on an idle machine.** | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) · [numbers](../notes/benchmarks.md) |
+| S11 | minuit2-rs | Allow the comparison reports with ROOT in another folder. | [#69](https://github.com/machine-made/minuit2-rs/pull/69) |
+
+## Prepared
+
+Tested here and not filed yet.
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
+| R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
+| I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
+| R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
+| R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | `pch-leftovers` |
+
+## Fixed and merged
+
+Newest first in each project.
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R17 | ROOT | HESSE turned a minimum that had not converged into a valid one. | [#24791](https://github.com/root-project/root/pull/24791) |
+| R16 | ROOT | MINOS failed in RooFit if the gradient was computed in parallel. | [#24789](https://github.com/root-project/root/pull/24789) |
+| R7 | ROOT | Setting the same limits again moved the start value from 1.5 to 0.01. | [#24773](https://github.com/root-project/root/pull/24773) |
+| R5 | ROOT | After a change of units, MINOS returned the full allowed range [0, 4] as a valid interval for [1.4, 1.6]. | [#24753](https://github.com/root-project/root/pull/24753) · [try it](../docs/scaling/photons.html) |
+| R4 | ROOT | With limits (0, 1e9) a start value of 1.5 became 953.67. Reported for iminuit in #1106. | [#24707](https://github.com/root-project/root/pull/24707) · [try it](../docs/limits/index.html) |
+| R2 | ROOT | A small amplitude next to a one-sided limit was rounded away, and some fits ended valid at a wrong value. | [#24613](https://github.com/root-project/root/pull/24613) · [try it](../docs/transforms/precision.html) |
+| I83 | iminuit | copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers. | [#1387](https://github.com/scikit-hep/iminuit/pull/1387) |
+| I82 | iminuit | An interpolated contour that touches a limit raised an error because of rounding. | [#1385](https://github.com/scikit-hep/iminuit/pull/1385) |
+| I75 | iminuit | minos() right after simplex() called the function with NaN. It now runs hesse() first. | [#1350](https://github.com/scikit-hep/iminuit/pull/1350) |
+| I73 | iminuit | After a change of errordef, MINOS errors of the old definition were still shown. | [#1348](https://github.com/scikit-hep/iminuit/pull/1348) |
+| I49 | iminuit | An interpolated contour could leave the limits of a parameter. | [#1312](https://github.com/scikit-hep/iminuit/pull/1312) · [try it](../docs/issues/index.html#smoothing) |
+| I45 | iminuit | Fits with Template use analytical gradients for the yields and need fewer calls. | [#1307](https://github.com/scikit-hep/iminuit/pull/1307) |
+| I29 | iminuit | hesse() used the old tolerance and error definition to decide whether a fit is valid. | [#1289](https://github.com/scikit-hep/iminuit/pull/1289) |
+| I20 | iminuit | hesse() could turn a valid minimum into an invalid one without a message. It now warns. | [#1280](https://github.com/scikit-hep/iminuit/pull/1280) |
+| I14 | iminuit | hesse() ignored Minuit.precision if migrad() had not run, and marked wrong errors as valid. | [#1271](https://github.com/scikit-hep/iminuit/pull/1271) |
+| S12 | minuit2-rs | A change of units could erase the covariance of a parameter with two limits. | [#70](https://github.com/machine-made/minuit2-rs/pull/70) |
+| S7 | minuit2-rs | MINOS called the function outside the limits. | [#59](https://github.com/machine-made/minuit2-rs/pull/59) |
+| S4 | minuit2-rs | Second derivatives of parameters with limits left out one term. | [#53](https://github.com/machine-made/minuit2-rs/pull/53) |
+| S1 | minuit2-rs | A start value near a two-sided limit was moved. | [#50](https://github.com/machine-made/minuit2-rs/pull/50) |
+| R26 | ROOT | Weighted one-dimensional unbinned data aborted in programs compiled with assertions. | [#24885](https://github.com/root-project/root/pull/24885) |
+| R15 | ROOT | HESSE ignored a changed error definition in the ROOT interface, for example after a contour. | [#24784](https://github.com/root-project/root/pull/24784) |
+| R14 | ROOT | HESSE returned no errors for a function with a gradient but no second derivatives. | [#24781](https://github.com/root-project/root/pull/24781) |
+| R13 | ROOT | MIGRAD left out the calls of its last line search: 13 reported, 24 made. | [#24780](https://github.com/root-project/root/pull/24780) |
+| R12 | ROOT | An initial covariance was transformed with the wrong values if a fixed parameter came first. | [#24779](https://github.com/root-project/root/pull/24779) |
+| R10 | ROOT | Creating a parameter state from values and a covariance crashed. | [#24776](https://github.com/root-project/root/pull/24776) |
+| R9 | ROOT | HESSE read out of bounds if all parameters were fixed. | [#24775](https://github.com/root-project/root/pull/24775) |
+| R8 | ROOT | A precision set by the user was lost after the fit, so MINOS and HESSE did not use it. | [#24774](https://github.com/root-project/root/pull/24774) · [side effect on MINOS](../notes/precision.md) |
+| R6 | ROOT | The HESSE error of a free parameter depended on a fixed parameter before it in the list. | [#24754](https://github.com/root-project/root/pull/24754) |
+| R1 | ROOT | MnScan made 83 function calls and reported one. | [#24612](https://github.com/root-project/root/pull/24612) |
+| I93 | iminuit | Templates with a wrong last axis were accepted or gave an IndexError. | [#1397](https://github.com/scikit-hep/iminuit/pull/1397) |
+| I92 | iminuit | The gradient of a masked BinnedNLL was wrong or NaN far from the data. | [#1396](https://github.com/scikit-hep/iminuit/pull/1396) |
+| I90 | iminuit | A mask that was changed later broke the cost function. | [#1394](https://github.com/scikit-hep/iminuit/pull/1394) |
+| I86 | iminuit | On Python 3.14, a type annotation that exists only for type checkers made Minuit fail. | [#1390](https://github.com/scikit-hep/iminuit/pull/1390) |
+| I84 | iminuit | A test that keeps MINOS working for functions in single precision. | [#1388](https://github.com/scikit-hep/iminuit/pull/1388) · [background](../notes/precision.md) |
+| I80 | iminuit | mncontour(cl=9) failed, and the level for 8 sigma was slightly wrong. | [#1383](https://github.com/scikit-hep/iminuit/pull/1383) |
+| I74 | iminuit | An invalid new limit removed the old limits. | [#1349](https://github.com/scikit-hep/iminuit/pull/1349) |
+| I70 | iminuit | Three wrong inputs gave errors that did not explain the problem. | [#1345](https://github.com/scikit-hep/iminuit/pull/1345) |
+| I58 | iminuit | Importing the notebook widget hid all warnings. | [#1323](https://github.com/scikit-hep/iminuit/pull/1323) |
+| I57 | iminuit | Four mistakes of the user ended in a bare AssertionError. They now have clear messages. | [#1322](https://github.com/scikit-hep/iminuit/pull/1322) |
+| I50 | iminuit | After a SciPy fit, iminuit called the function outside the limits and did not count the calls. | [#1313](https://github.com/scikit-hep/iminuit/pull/1313) |
+| I42 | iminuit | The first slider move after a fit was lost, and range boxes were rounded. | [#1304](https://github.com/scikit-hep/iminuit/pull/1304) |
+| I41 | iminuit | Every Qt widget left an open figure behind. | [#1303](https://github.com/scikit-hep/iminuit/pull/1303) |
+| I40 | iminuit | minos() with all parameters fixed stopped with an AssertionError. | [#1302](https://github.com/scikit-hep/iminuit/pull/1302) |
+| I39 | iminuit | An empty weighted histogram gave NaN, and visualize() ignored the mask. | [#1301](https://github.com/scikit-hep/iminuit/pull/1301) |
+| I38 | iminuit | Unknown parameter names and masks of the wrong length gave unclear errors or were ignored. | [#1300](https://github.com/scikit-hep/iminuit/pull/1300) |
+| I37 | iminuit | minimize() returned a matrix of ones as inverse Hessian if there was no covariance. | [#1299](https://github.com/scikit-hep/iminuit/pull/1299) |
+| I34 | iminuit | nox did not start without a network. | [#1294](https://github.com/scikit-hep/iminuit/pull/1294) |
+| I33 | iminuit | pdg_format rounded twice, so the last digit could be wrong. | [#1293](https://github.com/scikit-hep/iminuit/pull/1293) |
+| I31 | iminuit | Second derivatives were lost when a minimum was pickled. | [#1291](https://github.com/scikit-hep/iminuit/pull/1291) |
+| I30 | iminuit | The sliders of the widgets had a range of ±1 whatever the size of the value. | [#1290](https://github.com/scikit-hep/iminuit/pull/1290) |
+| I28 | iminuit | A mistyped attribute on four cost functions was accepted silently. | [#1288](https://github.com/scikit-hep/iminuit/pull/1288) |
+| I27 | iminuit | A parameter name such as a<b broke the table in a notebook. | [#1287](https://github.com/scikit-hep/iminuit/pull/1287) |
+| I26 | iminuit | **kwargs in a docstring was reported as a parameter. | [#1286](https://github.com/scikit-hep/iminuit/pull/1286) |
+| I25 | iminuit | A rejected error of 0 was replaced by a value that ignored the size of the parameter. | [#1285](https://github.com/scikit-hep/iminuit/pull/1285) |
+| I24 | iminuit | m.limits = None raised a TypeError. | [#1284](https://github.com/scikit-hep/iminuit/pull/1284) |
+| I17 | iminuit | The gradient of ExtendedUnbinnedNLL was zero if the mask selected no events. | [#1277](https://github.com/scikit-hep/iminuit/pull/1277) |
+| I16 | iminuit | A mask changed the memory layout of multidimensional data, so models compiled with Numba failed. | [#1276](https://github.com/scikit-hep/iminuit/pull/1276) |
+| I15 | iminuit | The Qt widget fitted with the old limits after a limit was changed. | [#1275](https://github.com/scikit-hep/iminuit/pull/1275) |
+| I7 | iminuit | Type checkers now see the type hints of iminuit. | [#1264](https://github.com/scikit-hep/iminuit/pull/1264) |
+| I5 | iminuit | minimize(..., disp=True) left the print level on for all later fits. | [#1262](https://github.com/scikit-hep/iminuit/pull/1262) |
+| I1 | iminuit | A fit with both G2 and a Hessian from the user gave a warning without a reason. | [#1252](https://github.com/scikit-hep/iminuit/pull/1252) |
+| S9 | minuit2-rs | Contours changed if a constant was added to the function. | [#61](https://github.com/machine-made/minuit2-rs/pull/61) |
+| S8 | minuit2-rs | MINOS failed if the function rises steeply in the first step. | [#60](https://github.com/machine-made/minuit2-rs/pull/60) |
+| S6 | minuit2-rs | A small start value at a one-sided limit was lost. | [#58](https://github.com/machine-made/minuit2-rs/pull/58) |
+| S5 | minuit2-rs | Gradients in internal coordinates were accepted and used wrongly. | [#54](https://github.com/machine-made/minuit2-rs/pull/54) |
+| S2 | minuit2-rs | The numerical gradient used steps below its own minimum. | [#51](https://github.com/machine-made/minuit2-rs/pull/51) |
+| I103 | iminuit | pdg_format ignored the chosen uncertainty after a lower error of zero. A pull request by a contributor, reviewed here with a follow-up commit. | [#1386](https://github.com/scikit-hep/iminuit/pull/1386) |
+
+<details><summary>Maintenance: tests, documentation, types and tools (50)</summary>
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R11 | ROOT | The covariance test passed even with a covariance that was wrong by a factor of 10. | [#24778](https://github.com/root-project/root/pull/24778) |
+| R3 | ROOT | The standalone example failed to link if it used another C++ standard than the library. | [#24614](https://github.com/root-project/root/pull/24614) |
+| I102 | iminuit | Tell coding agents not to support pickles of older versions. | [#1406](https://github.com/scikit-hep/iminuit/pull/1406) |
+| I91 | iminuit | Correct what the strategy does with a user-provided gradient. | [#1395](https://github.com/scikit-hep/iminuit/pull/1395) |
+| I88 | iminuit | Add a short AGENTS.md with instructions for coding agents. | [#1392](https://github.com/scikit-hep/iminuit/pull/1392) |
+| I81 | iminuit | Cite the version-independent DOI in CITATION.cff. | [#1384](https://github.com/scikit-hep/iminuit/pull/1384) |
+| I79 | iminuit | Remove the license headers of pdg_format. | [#1381](https://github.com/scikit-hep/iminuit/pull/1381) |
+| I77 | iminuit | Explain the submodule and simplify the setup in the contributor guide. | [#1357](https://github.com/scikit-hep/iminuit/pull/1357) |
+| I72 | iminuit | Add return types to the public Python API. | [#1347](https://github.com/scikit-hep/iminuit/pull/1347) |
+| I71 | iminuit | Use dict instead of OrderedDict for MErrors. | [#1346](https://github.com/scikit-hep/iminuit/pull/1346) |
+| I69 | iminuit | Simplify scan and hesse_failed. | [#1341](https://github.com/scikit-hep/iminuit/pull/1341) |
+| I68 | iminuit | Unpickle with public constructors of Minuit2. | [#1340](https://github.com/scikit-hep/iminuit/pull/1340) |
+| I67 | iminuit | Remove deprecated names from iminuit.cost. | [#1333](https://github.com/scikit-hep/iminuit/pull/1333) |
+| I66 | iminuit | Add type information for the C++ module. | [#1331](https://github.com/scikit-hep/iminuit/pull/1331) |
+| I65 | iminuit | Remove outdated information. | [#1330](https://github.com/scikit-hep/iminuit/pull/1330) |
+| I64 | iminuit | Fix links, a DOI and typos. | [#1329](https://github.com/scikit-hep/iminuit/pull/1329) |
+| I62 | iminuit | Enable the remaining ruff rules except import sorting. | [#1327](https://github.com/scikit-hep/iminuit/pull/1327) |
+| I61 | iminuit | Pass ty and Pyrefly, and run both in pre-commit. | [#1326](https://github.com/scikit-hep/iminuit/pull/1326) |
+| I60 | iminuit | Use the scoped QFrame enum and pass the figure size as two numbers. | [#1325](https://github.com/scikit-hep/iminuit/pull/1325) |
+| I59 | iminuit | Enable the ruff SIM rules. | [#1324](https://github.com/scikit-hep/iminuit/pull/1324) |
+| I56 | iminuit | Fix the two errors reported by mypy 2.5. | [#1321](https://github.com/scikit-hep/iminuit/pull/1321) |
+| I55 | iminuit | Sort __all__ and __slots__, explain two ruff rules left out. | [#1320](https://github.com/scikit-hep/iminuit/pull/1320) |
+| I54 | iminuit | Correct two annotations that ty reports. | [#1319](https://github.com/scikit-hep/iminuit/pull/1319) |
+| I53 | iminuit | Remove 39 type: ignore comments that mypy no longer needs. | [#1318](https://github.com/scikit-hep/iminuit/pull/1318) |
+| I52 | iminuit | Remove code for matplotlib < 3.5 and a commented-out MnScan call. | [#1317](https://github.com/scikit-hep/iminuit/pull/1317) |
+| I51 | iminuit | Fail on Sphinx warnings and use a smaller build environment. | [#1316](https://github.com/scikit-hep/iminuit/pull/1316) |
+| I48 | iminuit | Expand the list of projects using iminuit. | [#1310](https://github.com/scikit-hep/iminuit/pull/1310) |
+| I47 | iminuit | Fit a JAX pytree with a flat parameter vector. | [#1309](https://github.com/scikit-hep/iminuit/pull/1309) |
+| I46 | iminuit | Draft the changelog for the next iminuit release. | [#1308](https://github.com/scikit-hep/iminuit/pull/1308) |
+| I44 | iminuit | Reach and enforce 100% Python statement coverage. | [#1306](https://github.com/scikit-hep/iminuit/pull/1306) |
+| I43 | iminuit | Remove deprecated util.propagate, util.make_func_code and nbins. | [#1305](https://github.com/scikit-hep/iminuit/pull/1305) |
+| I36 | iminuit | Build without isolation so that editors find the C++ headers. | [#1298](https://github.com/scikit-hep/iminuit/pull/1298) |
+| I35 | iminuit | Move the coverage settings into pyproject.toml. | [#1295](https://github.com/scikit-hep/iminuit/pull/1295) |
+| I32 | iminuit | Move module hiding from the package into the tests. | [#1292](https://github.com/scikit-hep/iminuit/pull/1292) |
+| I23 | iminuit | Show how to use an own integration rule in a binned fit. | [#1283](https://github.com/scikit-hep/iminuit/pull/1283) |
+| I22 | iminuit | Count only the gradient calls made by MINOS. | [#1282](https://github.com/scikit-hep/iminuit/pull/1282) |
+| I21 | iminuit | Repair four tests that could not fail. | [#1281](https://github.com/scikit-hep/iminuit/pull/1281) |
+| I19 | iminuit | Say that migrad searches locally and how it retries. | [#1279](https://github.com/scikit-hep/iminuit/pull/1279) |
+| I18 | iminuit | Avoid a directory race and restore patched modules. | [#1278](https://github.com/scikit-hep/iminuit/pull/1278) |
+| I13 | iminuit | Hessian without G2 at negative curvature. | [#1270](https://github.com/scikit-hep/iminuit/pull/1270) |
+| I12 | iminuit | Delete leftovers of the ROOT submodule. | [#1269](https://github.com/scikit-hep/iminuit/pull/1269) |
+| I11 | iminuit | Remove mold and let uv install Python. | [#1268](https://github.com/scikit-hep/iminuit/pull/1268) |
+| I9 | iminuit | Remove unused code and redundant asserts. | [#1266](https://github.com/scikit-hep/iminuit/pull/1266) |
+| I8 | iminuit | Remove outdated TODO in FCN::Hessian. | [#1265](https://github.com/scikit-hep/iminuit/pull/1265) |
+| I6 | iminuit | Enable more ruff rules. | [#1263](https://github.com/scikit-hep/iminuit/pull/1263) |
+| I4 | iminuit | Drop Python 3.10, require 3.11+. | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) |
+| I3 | iminuit | Use the same likelihood for the JAX fit and derivatives. | [#1254](https://github.com/scikit-hep/iminuit/pull/1254) |
+| I2 | iminuit | Include the Minuit2 license files in wheels. | [#1253](https://github.com/scikit-hep/iminuit/pull/1253) |
+| S10 | minuit2-rs | Update PyO3 and rust-numpy to 0.30. | [#68](https://github.com/machine-made/minuit2-rs/pull/68) |
+| S3 | minuit2-rs | Say what the tolerance of MnMinos covers. | [#52](https://github.com/machine-made/minuit2-rs/pull/52) |
+
+</details>
+
+## Not pursued
+
+Tried or considered, and dropped for the reason given.
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| I114 | iminuit | Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls. | [why](../notes/experiments.md#nan) |
+| I116 | iminuit | Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186. | [why](../notes/experiments.md#scipy) |
+| R50 | ROOT | Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum. | [why](../notes/experiments.md#machine-limit) |
+| R51 | ROOT | Check inwards or retry when a fit stops at a limit. It rescues some fits and loses others. | [why](../notes/experiments.md#limits) |
+| R52 | ROOT | Other step sizes for HESSE and another angle for limits. Good fits are lost. | [why](../notes/experiments.md#hesse-steps) |
+| R53 | ROOT | Restart or correct two-parameter contours. New contours can follow the wrong minimum. | [why](../notes/experiments.md#contours) |
+| R54 | ROOT | Keep any small positive curvature in one-parameter fits. Two other smooth functions then fail. | [why](../notes/experiments.md#units) |
+| R55 | ROOT | Let HESSE decide again whether the minimum is valid. Half of the promotions were wrong. | [why](../notes/experiments.md#hesse-status) |
+| I115 | iminuit | Keep NormalConstraint finite for errors below 1e-19 or above 1e19 in single precision. Too rare. | [why](../notes/experiments.md#cost-functions) |
+| I117 | iminuit | Return partial contours as open lines. This would stop 94 drawings that are mostly right. | [why](../notes/experiments.md#contours) |
+| I118 | iminuit | Global correlation coefficients. One line of NumPy gives them from the covariance. | [why](../notes/experiments.md#cost-functions) |
+| I119 | iminuit | Hide the NumPy warning for a negative density. The warning is useful. | [why](../notes/experiments.md#cost-functions) |
+| I120 | iminuit | Six more changes of cost functions for extreme scales and empty input. | [why](../notes/experiments.md#cost-functions) |
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| I10 | iminuit | Let editors find the pybind11 headers. | [#1267](https://github.com/scikit-hep/iminuit/pull/1267) |
+| I76 | iminuit | Use absolute imports, so that ty accepts the lazy import lists. | [#1356](https://github.com/scikit-hep/iminuit/pull/1356) |

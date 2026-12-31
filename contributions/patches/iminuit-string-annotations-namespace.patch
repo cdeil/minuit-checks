@@ -1,0 +1,102 @@
+diff --git a/src/iminuit/util.py b/src/iminuit/util.py
+index a139822f..49e3444d 100644
+--- a/src/iminuit/util.py
++++ b/src/iminuit/util.py
+@@ -1277,6 +1277,7 @@ def _describe_impl_inspect(callable):
+ 
+     _check_partial_keywords(callable, signature)
+ 
++    namespace = _global_namespace(callable)
+     r = {}
+     for name, par in signature.parameters.items():
+         # stop when variable number of arguments is encountered
+@@ -1288,7 +1289,7 @@ def _describe_impl_inspect(callable):
+         # stop at keyword-only arguments, the FCN calls the function positionally
+         if par.kind is inspect.Parameter.KEYWORD_ONLY:
+             break
+-        r[name] = _get_limit(par.annotation)
++        r[name] = _get_limit(par.annotation, namespace)
+     return r
+ 
+ 
+@@ -1412,25 +1413,32 @@ def _describe_impl_docstring(callable):
+     return {extract(x): None for x in items if x != "*"}
+ 
+ 
++def _global_namespace(callable):
++    # Return the globals of the module in which the callable was defined.
++    while isinstance(callable, partial):
++        callable = callable.func
++    func = inspect.unwrap(callable)
++    if not inspect.isroutine(func):
++        func = inspect.unwrap(func.__call__)
++    return getattr(func, "__globals__", {})
++
++
+ def _get_limit(
+     annotation: type | Annotated[float, Any] | str,
++    namespace: dict[str, Any] | None = None,
+ ) -> tuple[float, float] | None:
+     from iminuit import typing
+ 
+     if isinstance(annotation, str):
+-        # This provides limited support for string annotations, which
+-        # have a lot of problems, see https://peps.python.org/pep-0649.
++        # Evaluate each annotation on its own instead of using
++        # inspect.signature(..., eval_str=True), which raises if any of them cannot
++        # be evaluated. We ignore those to fix issue #846.
+         try:
+-            annotation = eval(annotation, None, typing.__dict__)
+-        except Exception:  # noqa: BLE001, S110
+-            # We ignore annotations that cannot be evaluated to fix issue #846.
+-            # I cannot replicate here what inspect.signature(..., eval_str=True) does.
+-            # I need a dict with the global objects at the call site of describe, but
+-            # it is not globals(). Anyway, when using strings, only the annotations
+-            # from the package annotated-types are supported.
+-            pass
++            annotation = eval(annotation, {**vars(typing), **(namespace or {})})
++        except Exception:  # noqa: BLE001
++            return None
+ 
+-    if annotation == inspect.Parameter.empty:
++    if annotation is inspect.Parameter.empty:
+         return None
+ 
+     if get_origin(annotation) is not Annotated:
+diff --git a/tests/test_describe.py b/tests/test_describe.py
+index a47b75e1..4fc09e1c 100644
+--- a/tests/test_describe.py
++++ b/tests/test_describe.py
+@@ -356,6 +356,32 @@ def test_string_annotation_4():
+     assert describe(f, annotations=True) == {"x": None, "mu": None}
+ 
+ 
++Positive = Annotated[float, Gt(0)]
++
++
++class PositiveCost:
++    def __call__(self, x: "Unknown", a: "Positive"):  # noqa: F821
++        pass
++
++    def method(self, x: "Unknown", a: "Positive"):  # noqa: F821
++        pass
++
++
++@pytest.mark.parametrize(
++    "func",
++    (
++        PositiveCost(),
++        PositiveCost().method,
++        partial(PositiveCost.method, None),
++        wraps(PositiveCost().method)(lambda *args: None),
++    ),
++    ids=("functor", "method", "partial", "wrapped"),
++)
++def test_string_annotation_with_name_from_module_of_callable(func):
++    # Unknown cannot be evaluated, but that must not affect the limit for a
++    assert describe(func, annotations=True) == {"x": None, "a": (0, np.inf)}
++
++
+ def test_annotation_with_string_metadata():
+     # a str is a Sequence, but it is not a limit
+     def f(x: Annotated[float, "units: meters"], y: Annotated[float, "ab"]):  # noqa: F821

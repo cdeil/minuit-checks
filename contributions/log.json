@@ -1,0 +1,2203 @@
+{
+ "before": "8275e11",
+ "entries": [
+  {
+   "id": "R1",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "MnScan made 83 function calls and reported one.",
+   "pr": 24612
+  },
+  {
+   "id": "R2",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "A small amplitude next to a one-sided limit was rounded away, and some fits ended valid at a wrong value.",
+   "pr": 24613,
+   "evidence": [
+    {
+     "text": "try it",
+     "to": "docs/transforms/precision.html"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "The standalone example failed to link if it used another C++ standard than the library.",
+   "pr": 24614
+  },
+  {
+   "id": "R4",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "With limits (0, 1e9) a start value of 1.5 became 953.67. Reported for iminuit in #1106.",
+   "pr": 24707,
+   "evidence": [
+    {
+     "text": "try it",
+     "to": "docs/limits/index.html"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "After a change of units, MINOS returned the full allowed range [0, 4] as a valid interval for [1.4, 1.6].",
+   "pr": 24753,
+   "evidence": [
+    {
+     "text": "try it",
+     "to": "docs/scaling/photons.html"
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The HESSE error of a free parameter depended on a fixed parameter before it in the list.",
+   "pr": 24754
+  },
+  {
+   "id": "R7",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Setting the same limits again moved the start value from 1.5 to 0.01.",
+   "pr": 24773
+  },
+  {
+   "id": "R8",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A precision set by the user was lost after the fit, so MINOS and HESSE did not use it.",
+   "pr": 24774,
+   "evidence": [
+    {
+     "text": "side effect on MINOS",
+     "to": "notes/precision.md"
+    }
+   ]
+  },
+  {
+   "id": "R9",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "HESSE read out of bounds if all parameters were fixed.",
+   "pr": 24775
+  },
+  {
+   "id": "R10",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Creating a parameter state from values and a covariance crashed.",
+   "pr": 24776
+  },
+  {
+   "id": "R11",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "The covariance test passed even with a covariance that was wrong by a factor of 10.",
+   "pr": 24778
+  },
+  {
+   "id": "R12",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "An initial covariance was transformed with the wrong values if a fixed parameter came first.",
+   "pr": 24779
+  },
+  {
+   "id": "R13",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "MIGRAD left out the calls of its last line search: 13 reported, 24 made.",
+   "pr": 24780
+  },
+  {
+   "id": "R14",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "HESSE returned no errors for a function with a gradient but no second derivatives.",
+   "pr": 24781
+  },
+  {
+   "id": "R15",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "HESSE ignored a changed error definition in the ROOT interface, for example after a contour.",
+   "pr": 24784
+  },
+  {
+   "id": "R16",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "MINOS failed in RooFit if the gradient was computed in parallel.",
+   "pr": 24789
+  },
+  {
+   "id": "R17",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "HESSE turned a minimum that had not converged into a valid one.",
+   "pr": 24791
+  },
+  {
+   "id": "R18",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0.",
+   "pr": 24877,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/root/edm"
+    }
+   ]
+  },
+  {
+   "id": "R19",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside.",
+   "pr": 24878
+  },
+  {
+   "id": "R20",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.",
+   "pr": 24879
+  },
+  {
+   "id": "R21",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Five places in Minuit2 leave function calls out of the reported number.",
+   "pr": 24880,
+   "evidence": [
+    {
+     "text": "call matrix",
+     "to": "notes/function-calls/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R22",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet.",
+   "pr": 24881
+  },
+  {
+   "id": "R23",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together.",
+   "pr": 24882
+  },
+  {
+   "id": "R24",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 3,
+   "what": "A failed HESSE has status 300 where the documentation says 100.",
+   "pr": 24883
+  },
+  {
+   "id": "R25",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The MINOS status of an earlier call is returned if a later call stops early.",
+   "pr": 24884
+  },
+  {
+   "id": "R26",
+   "repo": "root-project/root",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Weighted one-dimensional unbinned data aborted in programs compiled with assertions.",
+   "pr": 24885
+  },
+  {
+   "id": "R27",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones.",
+   "pr": 24886
+  },
+  {
+   "id": "R28",
+   "repo": "root-project/root",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives.",
+   "pr": 24888,
+   "evidence": [
+    {
+     "text": "reproducer",
+     "to": "notes/function-calls/endless-loop.py"
+    }
+   ]
+  },
+  {
+   "id": "R29",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "what": "If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid.",
+   "branch": "derivative-steps-large-fcn",
+   "need": "Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#derivative-steps-large-fcn"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-derivative-steps-large-fcn.patch"
+    }
+   ]
+  },
+  {
+   "id": "R30",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29).",
+   "branch": "covariance-accuracy",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#covariance-accuracy"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-covariance-accuracy.patch"
+    }
+   ]
+  },
+  {
+   "id": "R31",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "what": "For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged.",
+   "branch": "negative-seed-edm",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#negative-seed-edm"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-negative-seed-edm.patch"
+    }
+   ]
+  },
+  {
+   "id": "R32",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "what": "MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095.",
+   "branch": "migrad-nan-guard",
+   "need": "192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#migrad-nan-guard"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-migrad-nan-guard.patch"
+    }
+   ]
+  },
+  {
+   "id": "R33",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "what": "MINOS fails if the function rises exactly linearly to the target.",
+   "branch": "minos-linear-profile",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minos-linear-profile"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minos-linear-profile.patch"
+    }
+   ]
+  },
+  {
+   "id": "R34",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "HESSE fails if MIGRAD has used most of the call limit, because both share it.",
+   "branch": "hesse-own-budget",
+   "need": "A minimization can then use up to twice the call limit. Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#hesse-own-budget"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-hesse-own-budget.patch"
+    }
+   ]
+  },
+  {
+   "id": "R35",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation.",
+   "branch": "call-counts-limits",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#call-counts-limits"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-call-counts-limits.patch"
+    }
+   ]
+  },
+  {
+   "id": "R36",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The RooFit status is −1 or 0 for failed fits and does not say why they failed.",
+   "branch": "roofit-fit-status",
+   "need": "The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#roofit-fit-status"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-roofit-fit-status.patch"
+    }
+   ]
+  },
+  {
+   "id": "R37",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "A fit in one thread can hide the messages of another one, and lines of threads mix.",
+   "branch": "message-output",
+   "need": "Messages of the user function become visible at level 0. Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#message-output"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-message-output.patch"
+    }
+   ]
+  },
+  {
+   "id": "R38",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data.",
+   "branch": "search-status",
+   "need": "It adds to the interface of Minuit2. File it at all?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#search-status"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-search-status.patch"
+    }
+   ]
+  },
+  {
+   "id": "R39",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind.",
+   "branch": "pch-leftovers"
+  },
+  {
+   "id": "R40",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "FUMILI starts with a step far outside its trust region if parameters have different scales, and can diverge on 200 x².",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers"
+    }
+   ]
+  },
+  {
+   "id": "R41",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "FUMILI ignores event weights in unbinned fits: the start point is returned as valid, 22 error definitions above the minimum.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/weighted"
+    }
+   ]
+  },
+  {
+   "id": "R42",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Binned FUMILI fits with weights, bin volumes or integrals use wrong derivatives, and a fit of two bins can stop at its start.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/binned"
+    }
+   ]
+  },
+  {
+   "id": "R43",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The gradient of weighted unbinned likelihoods ignores the weights, and extended weighted fits never succeed.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/likelihood"
+    }
+   ]
+  },
+  {
+   "id": "R44",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Three rare seed and gradient errors with analytical derivatives and very wide limits.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/derivatives"
+    }
+   ]
+  },
+  {
+   "id": "R45",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers"
+    }
+   ]
+  },
+  {
+   "id": "R46",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The optional MPI build aborts for few parameters and can hang at the call limit.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mpi"
+    }
+   ]
+  },
+  {
+   "id": "R47",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Eigenvalues are wrong for covariances with very small or large units, and errors overflow for a huge error definition.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/scale-check"
+    }
+   ]
+  },
+  {
+   "id": "R48",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The Minuit2 tests notice 24 of 67 errors put in on purpose. Six more tests raise this to 42.",
+   "need": "File it? Not in the queue yet.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mutations"
+    }
+   ]
+  },
+  {
+   "id": "R49",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Restore a complete parameter state, build a minimum from external values, and compare results with ==. This would replace code in iminuit.",
+   "need": "Waits for feedback in iminuit #1351. The second one still fails in four corner cases.",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/interface"
+    }
+   ]
+  },
+  {
+   "id": "R50",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#machine-limit"
+    }
+   ]
+  },
+  {
+   "id": "R51",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Check inwards or retry when a fit stops at a limit. It rescues some fits and loses others.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#limits"
+    }
+   ]
+  },
+  {
+   "id": "R52",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Other step sizes for HESSE and another angle for limits. Good fits are lost.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#hesse-steps"
+    }
+   ]
+  },
+  {
+   "id": "R53",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Restart or correct two-parameter contours. New contours can follow the wrong minimum.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#contours"
+    }
+   ]
+  },
+  {
+   "id": "R54",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Keep any small positive curvature in one-parameter fits. Two other smooth functions then fail.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#units"
+    }
+   ]
+  },
+  {
+   "id": "R55",
+   "repo": "root-project/root",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Let HESSE decide again whether the minimum is valid. Half of the promotions were wrong.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#hesse-status"
+    }
+   ]
+  },
+  {
+   "id": "I1",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A fit with both G2 and a Hessian from the user gave a warning without a reason.",
+   "pr": 1252
+  },
+  {
+   "id": "I2",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Include the Minuit2 license files in wheels.",
+   "pr": 1253
+  },
+  {
+   "id": "I3",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Use the same likelihood for the JAX fit and derivatives.",
+   "pr": 1254
+  },
+  {
+   "id": "I4",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Drop Python 3.10, require 3.11+.",
+   "pr": 1261
+  },
+  {
+   "id": "I5",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "minimize(..., disp=True) left the print level on for all later fits.",
+   "pr": 1262
+  },
+  {
+   "id": "I6",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Enable more ruff rules.",
+   "pr": 1263
+  },
+  {
+   "id": "I7",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Type checkers now see the type hints of iminuit.",
+   "pr": 1264
+  },
+  {
+   "id": "I8",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove outdated TODO in FCN::Hessian.",
+   "pr": 1265
+  },
+  {
+   "id": "I9",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove unused code and redundant asserts.",
+   "pr": 1266
+  },
+  {
+   "id": "I10",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Let editors find the pybind11 headers.",
+   "pr": 1267
+  },
+  {
+   "id": "I11",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove mold and let uv install Python.",
+   "pr": 1268
+  },
+  {
+   "id": "I12",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Delete leftovers of the ROOT submodule.",
+   "pr": 1269
+  },
+  {
+   "id": "I13",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Hessian without G2 at negative curvature.",
+   "pr": 1270
+  },
+  {
+   "id": "I14",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "hesse() ignored Minuit.precision if migrad() had not run, and marked wrong errors as valid.",
+   "pr": 1271
+  },
+  {
+   "id": "I15",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The Qt widget fitted with the old limits after a limit was changed.",
+   "pr": 1275
+  },
+  {
+   "id": "I16",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A mask changed the memory layout of multidimensional data, so models compiled with Numba failed.",
+   "pr": 1276
+  },
+  {
+   "id": "I17",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The gradient of ExtendedUnbinnedNLL was zero if the mask selected no events.",
+   "pr": 1277
+  },
+  {
+   "id": "I18",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Avoid a directory race and restore patched modules.",
+   "pr": 1278
+  },
+  {
+   "id": "I19",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Say that migrad searches locally and how it retries.",
+   "pr": 1279
+  },
+  {
+   "id": "I20",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "hesse() could turn a valid minimum into an invalid one without a message. It now warns.",
+   "pr": 1280
+  },
+  {
+   "id": "I21",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Repair four tests that could not fail.",
+   "pr": 1281
+  },
+  {
+   "id": "I22",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Count only the gradient calls made by MINOS.",
+   "pr": 1282
+  },
+  {
+   "id": "I23",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Show how to use an own integration rule in a binned fit.",
+   "pr": 1283
+  },
+  {
+   "id": "I24",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "m.limits = None raised a TypeError.",
+   "pr": 1284
+  },
+  {
+   "id": "I25",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A rejected error of 0 was replaced by a value that ignored the size of the parameter.",
+   "pr": 1285
+  },
+  {
+   "id": "I26",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "**kwargs in a docstring was reported as a parameter.",
+   "pr": 1286
+  },
+  {
+   "id": "I27",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A parameter name such as a<b broke the table in a notebook.",
+   "pr": 1287
+  },
+  {
+   "id": "I28",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A mistyped attribute on four cost functions was accepted silently.",
+   "pr": 1288
+  },
+  {
+   "id": "I29",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "hesse() used the old tolerance and error definition to decide whether a fit is valid.",
+   "pr": 1289
+  },
+  {
+   "id": "I30",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The sliders of the widgets had a range of ±1 whatever the size of the value.",
+   "pr": 1290
+  },
+  {
+   "id": "I31",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Second derivatives were lost when a minimum was pickled.",
+   "pr": 1291
+  },
+  {
+   "id": "I32",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Move module hiding from the package into the tests.",
+   "pr": 1292
+  },
+  {
+   "id": "I33",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "pdg_format rounded twice, so the last digit could be wrong.",
+   "pr": 1293
+  },
+  {
+   "id": "I34",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "nox did not start without a network.",
+   "pr": 1294
+  },
+  {
+   "id": "I35",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Move the coverage settings into pyproject.toml.",
+   "pr": 1295
+  },
+  {
+   "id": "I36",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Build without isolation so that editors find the C++ headers.",
+   "pr": 1298
+  },
+  {
+   "id": "I37",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "minimize() returned a matrix of ones as inverse Hessian if there was no covariance.",
+   "pr": 1299
+  },
+  {
+   "id": "I38",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Unknown parameter names and masks of the wrong length gave unclear errors or were ignored.",
+   "pr": 1300
+  },
+  {
+   "id": "I39",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "An empty weighted histogram gave NaN, and visualize() ignored the mask.",
+   "pr": 1301
+  },
+  {
+   "id": "I40",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "minos() with all parameters fixed stopped with an AssertionError.",
+   "pr": 1302
+  },
+  {
+   "id": "I41",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Every Qt widget left an open figure behind.",
+   "pr": 1303
+  },
+  {
+   "id": "I42",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The first slider move after a fit was lost, and range boxes were rounded.",
+   "pr": 1304
+  },
+  {
+   "id": "I43",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove deprecated util.propagate, util.make_func_code and nbins.",
+   "pr": 1305
+  },
+  {
+   "id": "I44",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Reach and enforce 100% Python statement coverage.",
+   "pr": 1306
+  },
+  {
+   "id": "I45",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Fits with Template use analytical gradients for the yields and need fewer calls.",
+   "pr": 1307
+  },
+  {
+   "id": "I46",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Draft the changelog for the next iminuit release.",
+   "pr": 1308
+  },
+  {
+   "id": "I47",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Fit a JAX pytree with a flat parameter vector.",
+   "pr": 1309
+  },
+  {
+   "id": "I48",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Expand the list of projects using iminuit.",
+   "pr": 1310
+  },
+  {
+   "id": "I49",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "An interpolated contour could leave the limits of a parameter.",
+   "pr": 1312,
+   "evidence": [
+    {
+     "text": "try it",
+     "to": "docs/issues/index.html#smoothing"
+    }
+   ]
+  },
+  {
+   "id": "I50",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "After a SciPy fit, iminuit called the function outside the limits and did not count the calls.",
+   "pr": 1313
+  },
+  {
+   "id": "I51",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Fail on Sphinx warnings and use a smaller build environment.",
+   "pr": 1316
+  },
+  {
+   "id": "I52",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove code for matplotlib < 3.5 and a commented-out MnScan call.",
+   "pr": 1317
+  },
+  {
+   "id": "I53",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove 39 type: ignore comments that mypy no longer needs.",
+   "pr": 1318
+  },
+  {
+   "id": "I54",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Correct two annotations that ty reports.",
+   "pr": 1319
+  },
+  {
+   "id": "I55",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Sort __all__ and __slots__, explain two ruff rules left out.",
+   "pr": 1320
+  },
+  {
+   "id": "I56",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Fix the two errors reported by mypy 2.5.",
+   "pr": 1321
+  },
+  {
+   "id": "I57",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Four mistakes of the user ended in a bare AssertionError. They now have clear messages.",
+   "pr": 1322
+  },
+  {
+   "id": "I58",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Importing the notebook widget hid all warnings.",
+   "pr": 1323
+  },
+  {
+   "id": "I59",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Enable the ruff SIM rules.",
+   "pr": 1324
+  },
+  {
+   "id": "I60",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Use the scoped QFrame enum and pass the figure size as two numbers.",
+   "pr": 1325
+  },
+  {
+   "id": "I61",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Pass ty and Pyrefly, and run both in pre-commit.",
+   "pr": 1326
+  },
+  {
+   "id": "I62",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Enable the remaining ruff rules except import sorting.",
+   "pr": 1327
+  },
+  {
+   "id": "I63",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Compare iminuit and RooFit on the same data and refresh benchmarks.",
+   "pr": 1328,
+   "need": "Draft. One timing has to be measured again on an idle machine.",
+   "evidence": [
+    {
+     "text": "numbers",
+     "to": "notes/benchmarks.md"
+    }
+   ]
+  },
+  {
+   "id": "I64",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Fix links, a DOI and typos.",
+   "pr": 1329
+  },
+  {
+   "id": "I65",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove outdated information.",
+   "pr": 1330
+  },
+  {
+   "id": "I66",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Add type information for the C++ module.",
+   "pr": 1331
+  },
+  {
+   "id": "I67",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove deprecated names from iminuit.cost.",
+   "pr": 1333
+  },
+  {
+   "id": "I68",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Unpickle with public constructors of Minuit2.",
+   "pr": 1340
+  },
+  {
+   "id": "I69",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Simplify scan and hesse_failed.",
+   "pr": 1341
+  },
+  {
+   "id": "I70",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Three wrong inputs gave errors that did not explain the problem.",
+   "pr": 1345
+  },
+  {
+   "id": "I71",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Use dict instead of OrderedDict for MErrors.",
+   "pr": 1346
+  },
+  {
+   "id": "I72",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Add return types to the public Python API.",
+   "pr": 1347
+  },
+  {
+   "id": "I73",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "After a change of errordef, MINOS errors of the old definition were still shown.",
+   "pr": 1348
+  },
+  {
+   "id": "I74",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "An invalid new limit removed the old limits.",
+   "pr": 1349
+  },
+  {
+   "id": "I75",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "minos() right after simplex() called the function with NaN. It now runs hesse() first.",
+   "pr": 1350
+  },
+  {
+   "id": "I76",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Use absolute imports, so that ty accepts the lazy import lists.",
+   "pr": 1356
+  },
+  {
+   "id": "I77",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Explain the submodule and simplify the setup in the contributor guide.",
+   "pr": 1357
+  },
+  {
+   "id": "I78",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Stop uploading the coverage to Coveralls.",
+   "pr": 1380
+  },
+  {
+   "id": "I79",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Remove the license headers of pdg_format.",
+   "pr": 1381
+  },
+  {
+   "id": "I80",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "mncontour(cl=9) failed, and the level for 8 sigma was slightly wrong.",
+   "pr": 1383
+  },
+  {
+   "id": "I81",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Cite the version-independent DOI in CITATION.cff.",
+   "pr": 1384
+  },
+  {
+   "id": "I82",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "An interpolated contour that touches a limit raised an error because of rounding.",
+   "pr": 1385
+  },
+  {
+   "id": "I83",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers.",
+   "pr": 1387
+  },
+  {
+   "id": "I84",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A test that keeps MINOS working for functions in single precision.",
+   "pr": 1388,
+   "evidence": [
+    {
+     "text": "background",
+     "to": "notes/precision.md"
+    }
+   ]
+  },
+  {
+   "id": "I85",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "A bin with 1e12 events: the fit stays at its start value and is valid.",
+   "pr": 1389,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/review-1231"
+    },
+    {
+     "text": "speed",
+     "to": "patches/iminuit/speed-1231"
+    }
+   ]
+  },
+  {
+   "id": "I86",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "On Python 3.14, a type annotation that exists only for type checkers made Minuit fail.",
+   "pr": 1390
+  },
+  {
+   "id": "I87",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails.",
+   "pr": 1391,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan01-review"
+    }
+   ]
+  },
+  {
+   "id": "I88",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Add a short AGENTS.md with instructions for coding agents.",
+   "pr": 1392
+  },
+  {
+   "id": "I89",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Histograms read from FITS files fail if Numba is installed.",
+   "pr": 1393
+  },
+  {
+   "id": "I90",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A mask that was changed later broke the cost function.",
+   "pr": 1394
+  },
+  {
+   "id": "I91",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Correct what the strategy does with a user-provided gradient.",
+   "pr": 1395
+  },
+  {
+   "id": "I92",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The gradient of a masked BinnedNLL was wrong or NaN far from the data.",
+   "pr": 1396
+  },
+  {
+   "id": "I93",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Templates with a wrong last axis were accepted or gave an IndexError.",
+   "pr": 1397
+  },
+  {
+   "id": "I94",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side.",
+   "pr": 1398,
+   "evidence": [
+    {
+     "text": "specification",
+     "to": "patches/iminuit/pdg-format"
+    }
+   ]
+  },
+  {
+   "id": "I95",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "A template fit started with all yields at 0 stays there and is valid.",
+   "pr": 1399,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan02-finish"
+    }
+   ]
+  },
+  {
+   "id": "I96",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Template fits with method=\"asy\" and very many entries are invalid or have wrong errors.",
+   "pr": 1400,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan02-finish"
+    },
+    {
+     "text": "speed",
+     "to": "patches/iminuit/speed-1231"
+    }
+   ]
+  },
+  {
+   "id": "I97",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value.",
+   "pr": 1401,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan02-leads"
+    }
+   ]
+  },
+  {
+   "id": "I98",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "mncontour returns 5 of 17 requested points without a message.",
+   "pr": 1402,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan02-finish"
+    }
+   ]
+  },
+  {
+   "id": "I99",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse().",
+   "pr": 1403,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/jan02-leads"
+    }
+   ]
+  },
+  {
+   "id": "I100",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Minuit.scipy with all parameters fixed returns a function value of 0, raises, or ends Python on macOS.",
+   "pr": 1404,
+   "evidence": [
+    {
+     "text": "evidence",
+     "to": "patches/iminuit/scipy-all-fixed"
+    }
+   ]
+  },
+  {
+   "id": "I101",
+   "repo": "scikit-hep/iminuit",
+   "state": "open",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The documentation does not say what the call counters and the call limit of minos() include.",
+   "pr": 1405,
+   "evidence": [
+    {
+     "text": "numbers",
+     "to": "notes/function-calls/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I102",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Tell coding agents not to support pickles of older versions.",
+   "pr": 1406
+  },
+  {
+   "id": "I103",
+   "repo": "scikit-hep/iminuit",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 3,
+   "what": "pdg_format ignored the chosen uncertainty after a lower error of zero. A pull request by a contributor, reviewed here with a follow-up commit.",
+   "pr": 1386
+  },
+  {
+   "id": "I104",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "After Minuit.scipy the counters for gradient and Hessian calls can be 0, for example with method=\"TNC\".",
+   "branch": "scipy-call-counts",
+   "need": "Compare with the counts of SciPy itself first.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#scipy-call-counts"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-scipy-call-counts.patch"
+    }
+   ]
+  },
+  {
+   "id": "I105",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "what": "BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged.",
+   "branch": "multinomial-deviance-small",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#multinomial-deviance-small"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-multinomial-deviance-small.patch"
+    }
+   ]
+  },
+  {
+   "id": "I106",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "A limit in a string annotation is ignored if it uses a name from the module of the user.",
+   "branch": "string-annotations-namespace",
+   "need": "Worth the extra lookup? With Python 3.14 and normal annotations it already works.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#string-annotations-namespace"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-string-annotations-namespace.patch"
+    }
+   ]
+  },
+  {
+   "id": "I107",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "With two templates and a start at 0, events in bins without prediction are ignored.",
+   "branch": "template-impossible-bins",
+   "need": "A yield fixed at 0 makes some fits invalid (184 of 300). Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#template-impossible-bins"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-template-impossible-bins.patch"
+    }
+   ]
+  },
+  {
+   "id": "I108",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "what": "After a failed HESSE all errors are 0, also those of parameters that are well measured.",
+   "branch": "nan-error-without-covariance",
+   "need": "NaN in iminuit, an estimate in Minuit2, or both?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#nan-error-without-covariance"
+    }
+   ]
+  },
+  {
+   "id": "I109",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Ctrl-C during a fit with print_level=2 can end Python (33 of 300 trials).",
+   "branch": "print-errors-raise",
+   "need": "Choose: pass the interrupt on, never raise while printing, or send messages to Python logging.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#print-errors-raise"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-print-errors-raise.patch"
+    }
+   ]
+  },
+  {
+   "id": "I110",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit.",
+   "branch": "migrad-call-limit",
+   "need": "Make it a total (21 of 792 valid fits become invalid), or document \"per attempt\"?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#migrad-call-limit"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-migrad-call-limit.patch"
+    }
+   ]
+  },
+  {
+   "id": "I111",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "You cannot see how often the function returned NaN.",
+   "branch": "count-nan-evaluations",
+   "need": "Add a counter, and under which name?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#count-nan-evaluations"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-count-nan-evaluations.patch"
+    }
+   ]
+  },
+  {
+   "id": "I112",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "minos() does not warn if one side fails.",
+   "branch": "minos-warnings",
+   "need": "Should it warn by default?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#minos-warnings"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-minos-warnings.patch"
+    }
+   ]
+  },
+  {
+   "id": "I113",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Run the hooks with prek instead of pre-commit.",
+   "branch": "prek",
+   "need": "Change the tool or keep it?"
+  },
+  {
+   "id": "I114",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#nan"
+    }
+   ]
+  },
+  {
+   "id": "I115",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Keep NormalConstraint finite for errors below 1e-19 or above 1e19 in single precision. Too rare.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#cost-functions"
+    }
+   ]
+  },
+  {
+   "id": "I116",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#scipy"
+    }
+   ]
+  },
+  {
+   "id": "I117",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Return partial contours as open lines. This would stop 94 drawings that are mostly right.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#contours"
+    }
+   ]
+  },
+  {
+   "id": "I118",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Global correlation coefficients. One line of NumPy gives them from the covariance.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#cost-functions"
+    }
+   ]
+  },
+  {
+   "id": "I119",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Hide the NumPy warning for a negative density. The warning is useful.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#cost-functions"
+    }
+   ]
+  },
+  {
+   "id": "I120",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "what": "Six more changes of cost functions for extreme scales and empty input.",
+   "evidence": [
+    {
+     "text": "why",
+     "to": "notes/experiments.md#cost-functions"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "A start value near a two-sided limit was moved.",
+   "pr": 50
+  },
+  {
+   "id": "S2",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The numerical gradient used steps below its own minimum.",
+   "pr": 51
+  },
+  {
+   "id": "S3",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Say what the tolerance of MnMinos covers.",
+   "pr": 52
+  },
+  {
+   "id": "S4",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Second derivatives of parameters with limits left out one term.",
+   "pr": 53
+  },
+  {
+   "id": "S5",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Gradients in internal coordinates were accepted and used wrongly.",
+   "pr": 54
+  },
+  {
+   "id": "S6",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A small start value at a one-sided limit was lost.",
+   "pr": 58
+  },
+  {
+   "id": "S7",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "MINOS called the function outside the limits.",
+   "pr": 59
+  },
+  {
+   "id": "S8",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "MINOS failed if the function rises steeply in the first step.",
+   "pr": 60
+  },
+  {
+   "id": "S9",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Contours changed if a constant was added to the function.",
+   "pr": 61
+  },
+  {
+   "id": "S10",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Update PyO3 and rust-numpy to 0.30.",
+   "pr": 68
+  },
+  {
+   "id": "S11",
+   "repo": "machine-made/minuit2-rs",
+   "state": "open",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "Allow the comparison reports with ROOT in another folder.",
+   "pr": 69
+  },
+  {
+   "id": "S12",
+   "repo": "machine-made/minuit2-rs",
+   "state": "merged",
+   "kind": "fix",
+   "rank": 1,
+   "what": "A change of units could erase the covariance of a parameter with two limits.",
+   "pr": 70
+  },
+  {
+   "id": "S13",
+   "repo": "machine-made/minuit2-rs",
+   "state": "open",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The exact check of the released version reports 0 of 15 equal.",
+   "issue": 67,
+   "evidence": [
+    {
+     "text": "patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline"
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "repo": "gammapy/gammapy",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "With a log or square-root scale, profile errors and contours are returned in transformed units.",
+   "need": "File it?",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "repo": "gammapy/gammapy",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "A negative scale swaps the limits, and a log scale can start with a step that is far too large.",
+   "need": "File it?",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "repo": "gammapy/gammapy",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "A constant function gives a covariance of NaN that is called successful.",
+   "need": "File it?",
+   "evidence": [
+    {
+     "text": "evidence and patch",
+     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+# ROOT changes that wait for a slot
+
+ROOT allows ten open pull requests per contributor, and ten are open. These changes follow in this order. Each is one [patch](patches/) against [ROOT 5a24534344](https://github.com/root-project/root/tree/5a24534344ecfc010308504c07caa97495aa58d6). They merge without conflicts with each other and with the ten that are open.
+
+| Order | Change | Commits | After |
+|---|---|---:|---|
+| 1 | [derivative-steps-large-fcn](#derivative-steps-large-fcn) | 1 | |
+| 2 | [covariance-accuracy](#covariance-accuracy) | 2 | 1 |
+| 3 | [negative-seed-edm](#negative-seed-edm) | 1 | [#24877](https://github.com/root-project/root/pull/24877) |
+| 4 | [migrad-nan-guard](#migrad-nan-guard) | 1 | |
+| 5 | [minos-linear-profile](#minos-linear-profile) | 1 | |
+| 6 | [hesse-own-budget](#hesse-own-budget) | 1 | better after 1 |
+| 7 | [call-counts-limits](#call-counts-limits) | 5 | better after 6 |
+| 8 | [roofit-fit-status](#roofit-fit-status) | 3 | |
+| 9 | [message-output](#message-output) | 3 | |
+| 10 | [search-status](#search-status) | 4 | |
+
+With few free slots, file 1 and 4 first.
+
+## Tests of all of them together
+
+macOS arm64 and Linux x86-64, with the ten open pull requests. No test of ROOT with RooFit changes its outcome: 720 of 721 pass on macOS and 724 of 725 on Linux, with and without the changes (`testHistFactory` fails on the reference too). The new tests bring the standalone unit tests from 30 to 65. They pass in Release and with assertions and AddressSanitizer.
+
+[252,000 generated fits](../validation/README.md), macOS / Linux:
+
+| | Reference | All together |
+|---|---:|---:|
+| Valid minima | 249,614 / 249,639 | 251,932 / 251,908 |
+| HESSE errors called accurate but off by more than 10 % | 19,842 / 20,003 | 1,771 / 1,772 |
+| The same, off by a factor of 2 | 9,860 / 9,920 | 3 / 1 |
+| Valid MINOS sides, of 504,000 | 487,537 / 487,623 | 503,371 / 503,320 |
+| Complete contours | 238,117 / 238,253 | 249,404 / 249,402 |
+
+Price: 35 / 62 minima are no longer valid. An [independent check](../validation/profile_levels.py) of fits that are valid in both builds finds 67 / 81 lost MINOS sides and 170 / 208 lost contours. None of the new sides is wrong, 26 / 24 of the new contours are.
+
+## derivative-steps-large-fcn
+
+**A large constant in the function gives wrong errors that look valid.** A likelihood of two counts plus 10¹⁰ has a HESSE error of 9 · 10⁻⁹. The exact one is 0.2. [Example](examples-errors.cxx).
+
+HESSE chooses its step so that the function changes by a fixed fraction of its value. For a value of 10¹⁰ this is 2.4 million error definitions, far outside the parabola. The patch limits the change to 0.5 error definitions.
+
+| 108,000 fits with a constant of up to 10¹², macOS | Reference | With the patch |
+|---|---:|---:|
+| Valid minima | 105,754 | 107,988 |
+| Error off by a factor of 2 after HESSE | 7,931 | 0 |
+| Valid MINOS sides | 203,123 | 215,782 |
+
+Without a large constant almost nothing changes in the result. Exact parabolas with noise above 10⁻² error definitions get worse, because the huge steps averaged the noise away.
+
+**Decision:** is 0.5 a good fixed limit? 0.3 to 1 lose nothing for noise up to 10⁻⁴.
+
+## covariance-accuracy
+
+**A second fit calls the errors of the first one accurate.** For x² + y² + 1.8xy at strategy 0, the error is 0.874 and flagged accurate after a second `migrad()`. The exact one is 2.294. The seed trusts any covariance it gets. With the patch it trusts only one from HESSE or from the user. A covariance that was made positive definite by a shift is no longer called accurate either.
+
+Of 516 second fits at strategy 0, 28 had wrong errors flagged accurate before and 1 of 2 flagged ones after. After a first fit at strategy 0, a second fit at strategy 1 needs up to 1.7 times the calls.
+
+## negative-seed-edm
+
+**A fit that never started is a valid minimum.** 5 − x² from 1 is valid at x = 3.57 with an EDM of −7.7. x² + y² with a start covariance that is not positive definite returns its start point. With the patch the first is invalid and the second ends at (0, 0). [Example](examples-queue.cxx). The patch applies on top of #24877.
+
+## migrad-nan-guard
+
+**MIGRAD cannot step back from NaN.** x − 5 log(x) from 100 always fails, because the first step goes to a negative x. With the patch the line search shortens the step until the function is defined.
+
+11,967 fits of functions with an edge, a hole or undefined points, macOS:
+
+| Strategy | Right minimum before | After | Lost | New but wrong |
+|---:|---:|---:|---:|---:|
+| 0 | 2,465 | 7,482 | 0 | 547 |
+| 1 | 4,095 | 9,193 | 192 | 8 |
+| 2 | 4,112 | 9,594 | 125 | 7 |
+
+Functions without NaN do not change. **In Minuit2 or in the wrapper?** A wrapper could pass infinity instead of NaN. At strategy 1 this finds 9,008 minima with 6.65 million calls and calls 246 wrong points valid. The patch finds 9,193 with 5.02 million calls and 11 wrong ones. So Minuit2 is the right place.
+
+**Decision:** accept the 192 lost fits, and the 547 wrong ones at strategy 0?
+
+## minos-linear-profile
+
+**MINOS fails if the function rises in a straight line and the last point is exactly on the target.** The parabola through the points then has no curvature, and the code divides by it. Of 252,000 fits 26 / 18 records change, all of them errors or contours that were invalid before.
+
+## hesse-own-budget
+
+**MIGRAD uses up the call limit of HESSE.** With a limit of 125 calls, a Rosenbrock function of four parameters converges and is then invalid. With the patch HESSE counts its own calls. Of 3,000 fits with a limit just above the need of MIGRAD, 2,300 are valid before and all after.
+
+**Decision:** the total was at most 1.32 times the limit in these fits. In principle it can reach twice the limit.
+
+## call-counts-limits
+
+Five commits: the remaining wrong counts of MIGRAD, FUMILI, SIMPLEX and the combined minimizer, the call limit of the combined minimizer (it dropped the better point of MIGRAD), a safe counter with OpenMP, and documentation. [Function-call study](../notes/function-calls/README.md).
+
+## roofit-fit-status
+
+**RooFit does not say why a fit failed.** The status is −1 for every failure, and 0 if no function value was valid. With the patch it keeps the code of the minimizer (2 HESSE failed, 3 EDM too large, 4 call limit), and is −1 if there was no valid value. Also adds `getPrintLevel()`.
+
+### Callers
+
+Code in ROOT that would see −1 instead of 0: `ProfileLikelihoodTestStat`, `ProfileLikelihoodCalculator` and `AsymptoticCalculator` repeat the fit up to four times. `RooMCStudy` and `RooGenFitStudy` drop the toy. `BernsteinCorrection` stops with an error. `fitTo`, `RooProfileLL` and `RooBarlowBeestonLL` ignore the value. No tutorial uses it.
+
+**Decision:** two changes of a returned value, both with a release note.
+
+## message-output
+
+A fit no longer changes the ROOT message level of other threads, each message is written in one piece, and HESSE does not print gradients as warnings. [Message study](../notes/messages/README.md).
+
+**Decision:** `Info` messages from the function of the user become visible at print level 0.
+
+## search-status
+
+**The reason of a failure as data.** `FunctionMinimum::GetStopReason()` and `EdmGoal()`, `MnCross::GetStatus()`, `ContoursError::GetStatus()`. iminuit could then say why a fit, a MINOS side or a contour stopped.
+
+**Decision:** it is new interface. File it, and with or without the last commit (EDM goal)?

@@ -1,0 +1,446 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..3f44e94a2d 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -97,6 +97,8 @@ public:
+    const FunctionGradient &Grad() const { return States().back().Gradient(); }
+    double Fval() const { return States().back().Fval(); }
+    double Edm() const { return States().back().Edm(); }
++   /// number of function calls up to the last state, without gradient, G2 and Hessian calls. It includes the calls of a
++   /// HESSE that was applied to this minimum, but not those of MINOS or a contour.
+    int NFcn() const { return States().back().NFcn(); }
+ 
+    double Up() const { return fPtr->fErrorDef; }
+diff --git a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+index c188f6038d..e5c5e11672 100644
+--- a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
++++ b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+@@ -158,7 +158,8 @@ public:
+    /// return pointer to gradient values at the minimum
+    const double *MinGradient() const override { return nullptr; } // not available in Minuit2
+ 
+-   /// number of function calls to reach the minimum
++   /// number of function calls of the last minimization and of the HESSE calculations since then. The calls of
++   /// GetMinosError(), Contour() and Scan(), and all gradient and Hessian calls, are not included.
+    unsigned int NCalls() const override { return fState.NFcn(); }
+ 
+    /// this is <= Function().NDim() which is the total
+diff --git a/math/minuit2/inc/Minuit2/MnApplication.h b/math/minuit2/inc/Minuit2/MnApplication.h
+index 7ff9cfa060..2fdb4ffc1e 100644
+--- a/math/minuit2/inc/Minuit2/MnApplication.h
++++ b/math/minuit2/inc/Minuit2/MnApplication.h
+@@ -45,6 +45,9 @@ public:
+       Minimize the function
+       @param maxfcn : max number of function calls (if = 0) default is used which is set to
+                      200 + 100 * npar + 5 * npar**2
++             The limit is only checked between iterations, so it can be exceeded. MIGRAD can use up to 30% more calls
++             after a first pass that did not converge. SCAN ignores the limit. Calls of the user-provided gradient, G2
++             or Hessian do not count.
+       @param tolerance : value used for terminating iteration procedure.
+              For example, MIGRAD will stop iterating when edm (expected distance from minimum) will be:
+              edm < tolerance * 10**-3
+@@ -62,6 +65,7 @@ public:
+    const MnUserCovariance &Covariance() const { return fState.Covariance(); }
+    virtual const FCNBase &Fcnbase() const { return fFCN; }
+    const MnStrategy &Strategy() const { return fStrategy; }
++   /// total number of function calls of all minimizations with this object, without gradient, G2 and Hessian calls
+    unsigned int NumOfCalls() const { return fNumCall; }
+ 
+ protected:
+diff --git a/math/minuit2/inc/Minuit2/MnContours.h b/math/minuit2/inc/Minuit2/MnContours.h
+index e665bcdf36..ac184fe786 100644
+--- a/math/minuit2/inc/Minuit2/MnContours.h
++++ b/math/minuit2/inc/Minuit2/MnContours.h
+@@ -30,6 +30,9 @@ class ContoursError;
+    minimization has to be done before and Minimum must be valid;
+    possibility to ask only for the points or the points and associated Minos
+    errors;
++
++   The user cannot set a limit on the number of function calls. The search stops if it has used more than
++   100 * (npoints + 5) * (nvar + 1) calls before a new point, where nvar is the number of variable parameters.
+  */
+ 
+ class MnContours {
+diff --git a/math/minuit2/inc/Minuit2/MnMinos.h b/math/minuit2/inc/Minuit2/MnMinos.h
+index 3bc67d9331..284a708bee 100644
+--- a/math/minuit2/inc/Minuit2/MnMinos.h
++++ b/math/minuit2/inc/Minuit2/MnMinos.h
+@@ -28,6 +28,9 @@ class MnCross;
+     API class for Minos Error analysis (asymmetric errors);
+     minimization has to be done before and Minimum must be valid;
+     possibility to ask only for one side of the Minos Error;
++
++    The argument maxcalls limits each of the MIGRAD fits that search for one side, not their sum. One side can
++    need several of them. MinosError::NFcn() and MnCross::NFcn() return the calls of all these fits.
+  */
+ 
+ class MnMinos {
+diff --git a/math/minuit2/src/CMakeLists.txt b/math/minuit2/src/CMakeLists.txt
+index 142fc99034..85988275b2 100644
+--- a/math/minuit2/src/CMakeLists.txt
++++ b/math/minuit2/src/CMakeLists.txt
+@@ -104,6 +104,7 @@ set(MINUIT2_SOURCES
+     FumiliMinimizer.cxx
+     FumiliStandardChi2FCN.cxx
+     FumiliStandardMaximumLikelihoodFCN.cxx
++    GradientCalculator.cxx
+     HessianGradientCalculator.cxx
+     InitialGradientCalculator.cxx
+     MPIProcess.cxx
+diff --git a/math/minuit2/src/CombinedMinimumBuilder.cxx b/math/minuit2/src/CombinedMinimumBuilder.cxx
+index dfefa459eb..88a56c8200 100644
+--- a/math/minuit2/src/CombinedMinimumBuilder.cxx
++++ b/math/minuit2/src/CombinedMinimumBuilder.cxx
+@@ -10,6 +10,7 @@
+ #include "Minuit2/CombinedMinimumBuilder.h"
+ #include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/MnStrategy.h"
++#include "Minuit2/MnFcn.h"
+ #include "Minuit2/MnPrint.h"
+ 
+ namespace ROOT {
+@@ -26,7 +27,9 @@ FunctionMinimum CombinedMinimumBuilder::Minimum(const MnFcn &fcn, const Gradient
+ 
+    FunctionMinimum min = fVMMinimizer.Builder().Minimum(fcn, gc, seed, strategy, maxfcn, edmval);
+ 
+-   if (!min.IsValid()) {
++   // SIMPLEX starts again from the seed. After the call limit it would stop close to the seed and lose the point that
++   // MIGRAD found.
++   if (!min.IsValid() && !min.HasReachedCallLimit()) {
+       print.Warn("Migrad method fails, will try with simplex method first");
+ 
+       MnStrategy str(2);
+@@ -42,6 +45,10 @@ FunctionMinimum CombinedMinimumBuilder::Minimum(const MnFcn &fcn, const Gradient
+       if (!min2.IsValid()) {
+ 
+          print.Warn("Both migrad and method failed also at 2nd attempt; return simplex Minimum");
++         // keep the point and the status of SIMPLEX, but count the calls of the second MIGRAD
++         const MinimumState &simplex = min1.State();
++         min1.AddKeepingStatus(
++            MinimumState(simplex.Parameters(), simplex.Error(), simplex.Gradient(), simplex.Edm(), fcn.NumOfCalls()));
+          return min1;
+       }
+ 
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+index 196e8f6c11..18778f28f4 100644
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -468,7 +468,8 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+          s0 = psdf(s0, prec);
+          edm = Estimator().Estimate(g, s0.Error());
+          if (edm < 0.) {
+-            result.push_back(s0);
++            // keep the last accepted point, but count the calls since it was found
++            result.push_back(MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+             if (TraceIter())
+                TraceIteration(result.size() - 1, result.back());
+             return FunctionMinimum(seed, result, fcn.Up());
+@@ -504,6 +505,13 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+ 
+    } while (edm > edmval && fcn.NumOfCalls() < maxfcn);
+ 
++   // The last trial points can be rejected. Keep the last accepted point, but count the calls since it was found.
++   if (fcn.NumOfCalls() > static_cast<unsigned int>(result.back().NFcn())) {
++      const MinimumState &latest = result.back();
++      result.back() =
++         MinimumState(latest.Parameters(), latest.Error(), latest.Gradient(), latest.Edm(), fcn.NumOfCalls());
++   }
++
+    if (fcn.NumOfCalls() >= maxfcn) {
+       print.Warn("Call limit exceeded",fcn.NumOfCalls(), maxfcn);
+ 
+diff --git a/math/minuit2/src/MnFcn.cxx b/math/minuit2/src/MnFcn.cxx
+index 6defaf55a2..477bd43451 100644
+--- a/math/minuit2/src/MnFcn.cxx
++++ b/math/minuit2/src/MnFcn.cxx
+@@ -17,6 +17,10 @@ namespace Minuit2 {
+ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ {
+    // evaluate FCN converting from from MnAlgebraicVector to std::vector
++   // The numerical gradient can call this from several threads.
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+    return fFCN(std::vector<double>{v.Data(), v.Data() + v.size()});
+ }
+@@ -26,6 +30,10 @@ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ double MnFcn::CallWithTransformedParams(std::vector<double> const &vpar) const
+ {
+    // call Fcn function transforming from a MnAlgebraicVector of internal values to a std::vector of external ones
++   // The numerical gradient can call this from several threads.
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+ 
+    return Fcn()(vpar);
+diff --git a/math/minuit2/src/SimplexBuilder.cxx b/math/minuit2/src/SimplexBuilder.cxx
+index 1e5163adc7..2245334cfd 100644
+--- a/math/minuit2/src/SimplexBuilder.cxx
++++ b/math/minuit2/src/SimplexBuilder.cxx
+@@ -43,8 +43,9 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+ 
+    // If there are no parameters, we just return a minimum state
+    if (n == 0) {
+-      MinimumState st(MinimumParameters(MnAlgebraicVector{0}, MnAlgebraicVector{0}, mfcnCaller(x)), 0.0,
+-                      mfcn.NumOfCalls());
++      // call the function before asking for the number of calls, the order of arguments is not defined
++      const double fval = mfcnCaller(x);
++      MinimumState st(MinimumParameters(MnAlgebraicVector{0}, MnAlgebraicVector{0}, fval), 0.0, mfcn.NumOfCalls());
+       return FunctionMinimum(seed, {&st, 1}, mfcn.Up());
+    }
+ 
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..66489074e6 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -310,7 +310,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm < 0.) {
+             print.Warn("Matrix still not pos.def.; stop iterations");
+ 
+-            AddResult(result, s0);
++            // keep the last accepted point, but count the calls since it was found
++            AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+ 
+             return FunctionMinimum(seed, result, fcn.Up());
+          }
+@@ -340,8 +341,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    // when the result is filled above (reduced storage) the resulting state will not be valid
+    // since they will not have parameter values and error
+    // the line above will fill as last element a valid state
++   // an accepted point can also have an invalid error matrix, so count the calls since it was found
+    if (!result.back().IsValid())
+-      result.back() = s0;
++      result.back() = MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls());
+ 
+    if (fcn.NumOfCalls() >= maxfcn) {
+       print.Warn("Call limit exceeded");
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..2143c96fa0 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -7,6 +7,7 @@
+ #include <Minuit2/FumiliMinimizer.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
++#include <Minuit2/MnMinimize.h>
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
+ #include <Minuit2/MnSimplex.h>
+@@ -20,6 +21,7 @@
+ #include <Minuit2/AnalyticalGradientCalculator.h>
+ #include <Minuit2/MinimumParameters.h>
+ #include <Minuit2/FunctionGradient.h>
++#include <Minuit2/GradientCalculator.h>
+ #include <Minuit2/MnMatrix.h>
+ #include <Minuit2/FunctionMinimum.h>
+ #include <Minuit2/MnPrint.h>
+@@ -31,7 +33,12 @@
+ 
+ #include <gtest/gtest.h>
+ 
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++
+ #include <algorithm>
++#include <atomic>
+ #include <cmath>
+ #include <limits>
+ #include <random>
+@@ -327,6 +334,40 @@ TEST(Minuit2, NoG2CallsWhenFCHasNoG2)
+       << "The G2() method was called, even though we claim to not implement it!";
+ }
+ 
++// If MIGRAD has used all calls, the combined minimizer must not start SIMPLEX. It would make further calls and return
++// a point close to the start instead of the better one of MIGRAD.
++TEST(Minuit2, CombinedStopsAtCallLimit)
++{
++   using namespace ROOT::Minuit2;
++   struct Banana : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double u = p[0] * p[0] - p[1];
++         const double v = p[0] - 1.;
++         return 100. * u * u + v * v;
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", -1.2, 0.1);
++   state.Add("y", -1.2, 0.1);
++
++   const auto migrad = MnMigrad(fcn, state)(60);
++   ASSERT_TRUE(migrad.HasReachedCallLimit());
++   EXPECT_EQ(migrad.NFcn(), fcn.calls);
++
++   fcn.calls = 0;
++   const auto combined = MnMinimize(fcn, state)(60);
++   EXPECT_TRUE(combined.HasReachedCallLimit());
++   EXPECT_EQ(combined.Fval(), migrad.Fval());
++   EXPECT_EQ(combined.UserState().Value("x"), migrad.UserState().Value("x"));
++   EXPECT_EQ(combined.UserState().Value("y"), migrad.UserState().Value("y"));
++   EXPECT_EQ(combined.NFcn(), migrad.NFcn());
++   EXPECT_EQ(fcn.calls, migrad.NFcn());
++}
++
+ // HESSE computes the errors at the current point. It must not turn a minimum that did not converge into a valid
+ // one. If HESSE itself fails, a later HESSE can still succeed.
+ TEST(Minuit2, HesseKeepsStatusOfMinimum)
+@@ -912,6 +953,40 @@ TEST(Minuit2, MigradNearOneSidedLimit)
+    }
+ }
+ 
++#ifdef _OPENMP
++// The calls have to be counted correctly if several threads compute the numerical gradient.
++TEST(Minuit2, OpenMPGradientCountsCalls)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable std::atomic<int> calls{0};
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++calls;
++         double value = 0.;
++         for (double p : x)
++            value += p * p;
++         return value;
++      }
++   };
++   MnUserParameters parameters;
++   for (int i = 0; i < 32; ++i)
++      parameters.Add("p" + std::to_string(i), 1. + 0.1 * i, 0.5);
++
++   const int threads = omp_get_max_threads();
++   omp_set_num_threads(4);
++   ASSERT_TRUE(GradientCalculator::SetParallelOMP());
++   for (int i = 0; i < 20; ++i) {
++      Bowl fcn;
++      const auto min = MnMigrad(fcn, parameters, MnStrategy(0))();
++      EXPECT_EQ(min.NFcn(), fcn.calls);
++   }
++   GradientCalculator::SetParallelOMP(false);
++   omp_set_num_threads(threads);
++}
++#endif
++
+ TEST(Minuit2, TwoSidedTransformationNearLimit)
+ {
+    using namespace ROOT::Minuit2;
+@@ -1287,6 +1362,91 @@ TEST(Minuit2, HessianWithoutFreeParameters)
+    }
+ }
+ 
++// A minimizer can end with trial points that it does not accept. It keeps the last accepted point, but these calls
++// have to be counted.
++TEST(Minuit2, MigradCountsCallsWithInvalidCovariance)
++{
++   using namespace ROOT::Minuit2;
++   struct BowlWithoutDerivatives : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0];
++      }
++      bool HasGradient() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &) const override
++      {
++         return {std::numeric_limits<double>::quiet_NaN()};
++      }
++      std::vector<double> Hessian(const std::vector<double> &) const override { return {2.}; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1, -5., 5.);
++   MnMigrad migrad(fcn, state, MnStrategy{2});
++   const auto min = migrad();
++   EXPECT_FALSE(min.IsValid());
++   EXPECT_GT(fcn.calls, 1);
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++   EXPECT_EQ(migrad.NumOfCalls(), static_cast<unsigned int>(fcn.calls));
++}
++
++TEST(Minuit2, FumiliCountsRejectedTrialPoints)
++{
++   using namespace ROOT::Minuit2;
++   struct Square : FumiliFCNBase {
++      Square() : FumiliFCNBase(1) {}
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0];
++      }
++      void EvaluateAll(const std::vector<double> &p) override
++      {
++         SetFCNValue(p[0] * p[0]);
++         Gradient()[0] = 2. * p[0];
++         Hessian()[0] = 2.;
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   FumiliMinimizer minimizer;
++   minimizer.SetMethod("ls");
++   const auto min = minimizer.Minimize(fcn, state, MnStrategy{0}, 200, 0.1);
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_EQ(min.Fval(), 0.);
++   EXPECT_GT(fcn.calls, 1);
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++}
++
++// If MIGRAD fails before and after SIMPLEX, the result is the one of SIMPLEX.
++TEST(Minuit2, CombinedCountsSecondMigrad)
++{
++   using namespace ROOT::Minuit2;
++   struct Cusp : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return std::abs(p[0] - 1.) + std::abs(p[1] - 2.);
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", -2., 0.1);
++   state.Add("y", -2., 0.1);
++   MnMinimize minimize(fcn, state, MnStrategy{0});
++   const auto min = minimize(400, 0.01);
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_FALSE(min.HasCovariance());
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++   EXPECT_EQ(minimize.NumOfCalls(), static_cast<unsigned int>(fcn.calls));
++}
++
+ // With parameter "a" fixed, Minuit's internal parameter indices no longer
+ // coincide with the external ones that the FCN advertises the vanishing
+ // second derivative in. If MnHesse did not translate the indices via
+@@ -1434,6 +1594,20 @@ TEST(Minuit2, InternalGradientWithFixedParameter)
+    }
+ }
+ 
++// The result depended on the order in which the compiler evaluates arguments: 1 call with GCC, 2 with Clang.
++TEST(Minuit2, SimplexCountsCallsWithoutFreeParameters)
++{
++   unsigned int calls = 0;
++   ROOT::Math::Functor fcn([&](const double *x) { return ++calls, x[0] * x[0]; }, 1);
++   ROOT::Minuit2::Minuit2Minimizer minimizer(ROOT::Minuit2::kSimplex);
++   minimizer.SetFunction(fcn);
++   minimizer.SetFixedVariable(0, "x", 1.);
++   calls = 0;
++   EXPECT_TRUE(minimizer.Minimize());
++   EXPECT_EQ(minimizer.MinValue(), 1.);
++   EXPECT_EQ(minimizer.NCalls(), calls);
++}
++
+ // MINOS fixes the parameter that it scans, so it needs the same.
+ TEST(Minuit2, InternalGradientInMinos)
+ {

@@ -1,0 +1,84 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..a1c13f853b 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -192,7 +192,11 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    const MnMachinePrecision &prec = trafo.Precision();
+    // make sure starting at the right place
+    double amin = mfcnCaller(st.Vec());
+-   double aimsag = std::sqrt(prec.Eps2()) * (std::fabs(amin) + mfcn.Up());
++   // The steps are chosen to change the function by aimsag. For a large function value that would be many errors away
++   // from the minimum, where the curvature can be very different. A change of 0.5 Up() is enough to measure the
++   // curvature, as long as it is well above the rounding errors of the function.
++   const double aimsag = std::min(std::sqrt(prec.Eps2()) * (std::fabs(amin) + mfcn.Up()),
++                                  std::max(0.5 * mfcn.Up(), 1000. * prec.Eps() * std::fabs(amin)));
+ 
+    // diagonal Elements first
+ 
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index 48f1a1ec3d..19411519b2 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -23,6 +23,7 @@
+ #include <omp.h>
+ #endif
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cassert>
+ #include <iomanip>
+@@ -63,7 +64,9 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+ 
+    //print.Trace("Assumed precision eps", eps, "eps2", eps2);
+ 
+-   double dfmin = 8. * eps2 * (std::fabs(fcnmin) + fFcn.Up());
++   // The steps are chosen to change the function by dfmin. Limit it for large function values, as in MnHesse.
++   double dfmin =
++      std::min(8. * eps2 * (std::fabs(fcnmin) + fFcn.Up()), std::max(0.5 * fFcn.Up(), 1000. * eps * std::fabs(fcnmin)));
+    double vrysml = 8. * eps * eps;
+    //   double vrysml = std::max(1.e-4, eps2);
+    //    std::cout<<"dfmin= "<<dfmin<<std::endl;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..f313a624ea 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -959,6 +959,39 @@ TEST(Minuit2, TwoSidedTransformationNearLimit)
+    }
+ }
+ 
++// A constant in the function must not change the fit, as long as the function resolves the minimum. The derivatives
++// were computed with steps that grow with the function value, here far beyond the range where it is a parabola.
++TEST(Minuit2, LargeConstantInFunction)
++{
++   using namespace ROOT::Minuit2;
++
++   // Two times the negative log-likelihood of 25 and 100 counts
++   struct Counts : FCNBase {
++      double constant = 0.;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         return constant + 2. * (std::exp(p[0]) - 25. * p[0]) + 2. * (std::exp(p[1]) - 100. * p[1]);
++      }
++   } fcn;
++   for (double constant : {0., 1.e8, -1.e10}) {
++      fcn.constant = constant;
++      for (unsigned int strategy : {0u, 1u, 2u}) {
++         SCOPED_TRACE(testing::Message() << "constant " << constant << " strategy " << strategy);
++         MnUserParameterState state;
++         state.Add("x", 3., 0.1);
++         state.Add("y", 5., 0.1);
++         FunctionMinimum min = MnMigrad(fcn, state, MnStrategy{strategy})();
++         EXPECT_TRUE(min.IsValid());
++         EXPECT_NEAR(min.UserState().Value(0), std::log(25.), 0.01);
++         EXPECT_NEAR(min.UserState().Value(1), std::log(100.), 0.005);
++         MnHesse{}(fcn, min);
++         EXPECT_NEAR(min.UserState().Error(0), 0.2, 0.01);
++         EXPECT_NEAR(min.UserState().Error(1), 0.1, 0.005);
++      }
++   }
++}
++
+ namespace {
+ 
+ // Parabola that records where it is evaluated first. Only Fumili uses the derivatives from EvaluateAll.
