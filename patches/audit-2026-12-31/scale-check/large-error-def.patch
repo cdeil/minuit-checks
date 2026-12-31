@@ -1,0 +1,90 @@
+diff --git a/math/minuit2/src/MnUserParameterState.cxx b/math/minuit2/src/MnUserParameterState.cxx
+index 5e4619c0c0..7cd3d9b157 100644
+--- a/math/minuit2/src/MnUserParameterState.cxx
++++ b/math/minuit2/src/MnUserParameterState.cxx
+@@ -12,6 +12,8 @@
+ #include "Minuit2/MinimumState.h"
+ #include "Minuit2/MnPrint.h"
+
++#include <limits>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -108,6 +110,15 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+    //
+    // std::cout << "build a MnUserParameterState after minimization.." << std::endl;
+
++   // Twice the error definition can overflow even if every covariance element is finite.
++   const bool splitScale = up > 0.5 * std::numeric_limits<double>::max();
++   const auto internalError = [&](unsigned int i) {
++      if (!st.Error().IsValid())
++         return st.Parameters().Dirin()(i);
++      const double v = st.Error().InvHessian()(i, i);
++      return std::sqrt(splitScale ? (up * v) * 2. : 2. * up * v);
++   };
++
+    for (auto const &ipar : trafo.Parameters()) {
+       if (ipar.IsConst()) {
+          Add(ipar.GetName(), ipar.Value());
+@@ -124,8 +135,7 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+          Fix(ipar.GetName());
+       } else if (ipar.HasLimits()) {
+          unsigned int i = trafo.IntOfExt(ipar.Number());
+-         double err =
+-            st.Error().IsValid() ? std::sqrt(2. * up * st.Error().InvHessian()(i, i)) : st.Parameters().Dirin()(i);
++         const double err = internalError(i);
+          Add(ipar.GetName(), trafo.Int2ext(i, st.Vec()(i)), trafo.Int2extError(i, st.Vec()(i), err));
+          if (ipar.HasLowerLimit() && ipar.HasUpperLimit())
+             SetLimits(ipar.GetName(), ipar.LowerLimit(), ipar.UpperLimit());
+@@ -135,8 +145,7 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+             SetUpperLimit(ipar.GetName(), ipar.UpperLimit());
+       } else {
+          unsigned int i = trafo.IntOfExt(ipar.Number());
+-         double err =
+-            st.Error().IsValid() ? std::sqrt(2. * up * st.Error().InvHessian()(i, i)) : st.Parameters().Dirin()(i);
++         const double err = internalError(i);
+          Add(ipar.GetName(), st.Vec()(i), err);
+       }
+    }
+@@ -158,7 +167,9 @@ MnUserParameterState::MnUserParameterState(const MinimumState &st, double up, co
+       fCovariance = trafo.Int2extCovariance(st.Vec(), st.Error().InvHessian());
+       fIntCovariance =
+          MnUserCovariance({st.Error().InvHessian().Data(), st.Error().InvHessian().size()}, st.Error().InvHessian().Nrow());
+-      fCovariance.Scale(2. * up);
++      fCovariance.Scale(splitScale ? up : 2. * up);
++      if (splitScale)
++         fCovariance.Scale(2.);
+
+       assert(fCovariance.Nrow() == VariableParameters());
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..efc4fc9ec8 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -147,6 +147,25 @@ TEST(Minuit2, HessianExternalIndexing_Analytic)
+    RunHessianExternalIndexingTest(fcn, /*tolerance=*/1e-12);
+ }
+
++TEST(Minuit2, LargeFiniteErrorDefinition)
++{
++   using namespace ROOT::Minuit2;
++   QuadraticFCNWithHessian fcn;
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"})
++      state.Add(name, 0., 0.1);
++   auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.HasAccurateCovar());
++   const auto cov = minimum.UserCovariance();
++   const double up = 1.e308;
++   minimum.SetErrorDef(up);
++   for (unsigned int i = 0; i < 3; ++i) {
++      EXPECT_DOUBLE_EQ(minimum.UserState().Error(i), std::sqrt(up * cov(i, i)));
++      for (unsigned int j = 0; j <= i; ++j)
++         EXPECT_DOUBLE_EQ(minimum.UserCovariance()(i, j), up * cov(i, j));
++   }
++}
++
+ // If the FCN has a gradient but no Hessian, HESSE has to compute the Hessian
+ // numerically, also when it starts from a user state instead of a minimum.
+ TEST(Minuit2, HesseFromStateWithGradientOnly)

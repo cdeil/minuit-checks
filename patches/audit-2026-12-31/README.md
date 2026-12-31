@@ -22,6 +22,7 @@ A reproducer can establish a problem even when the candidate patch is unsuitable
 | Scalar curvature | [Strictly convex examples](../root/scaling/units/README.md) | Hold. Changing units can flip which algorithm succeeds. |
 | Diagonal correction | [Analytical saddles and double wells](independent/README.md) | Keep the forced-positive-definite status visible and preserve the update metric. The first two versions have counterexamples. |
 | Matrix assignment | [Repair and regression tests](matrix-move-storage.patch) and [Linux control](../root/validation-1231/README.md#capturing-the-test-evidence) | Review as a separate patch. Compare the original and repaired Debug tests with leak checks enabled. |
+| Covariances, eigenvalues and text plots | [Scaled matrices and narrow axes](scale-check/README.md) | Keep the three changes separate. The first eigensolver experiment loses 460 correct spectra. The revision still has mixed-unit limitations. |
 | Blind spots in unit tests | [67 deliberate numerical changes](mutations/README.md) | Six focused tests raise detection from 24 to 42. The additional probes cover more cases. |
 
 ## Comparing a change

@@ -1,0 +1,85 @@
+diff --git a/math/minuit2/src/MnEigen.cxx b/math/minuit2/src/MnEigen.cxx
+index 0a9ce97f41..a0e6889758 100644
+--- a/math/minuit2/src/MnEigen.cxx
++++ b/math/minuit2/src/MnEigen.cxx
+@@ -12,4 +12,8 @@
+ #include "Minuit2/MnMatrix.h"
+
++#include <algorithm>
++#include <cmath>
++#include <limits>
++
+ namespace ROOT {
+
+@@ -20,12 +24,32 @@ std::vector<double> MnEigen::operator()(const MnUserCovariance &covar) const
+    // wrapper to calculate eigenvalues of the covariance matrix using mneigen function
+
++   // The reduction squares matrix elements and uses an absolute threshold.
++   // Change the common scale without rounding normal entries. Avoid losing
++   // tiny components of matrices with very different parameter units.
++   double largest = 0.;
++   double smallest = std::numeric_limits<double>::max();
++   for (double value : covar.Data()) {
++      if (value != 0.) {
++         largest = std::max(largest, std::abs(value));
++         smallest = std::min(smallest, std::abs(value));
++      }
++   }
++   int exponent = 0;
++   if (largest > 0. && std::isfinite(largest)) {
++      exponent = std::ilogb(largest);
++      if (exponent > 0 && std::ilogb(smallest) - exponent < std::numeric_limits<double>::min_exponent - 1)
++         exponent = 0;
++   }
++
+    MnAlgebraicSymMatrix cov(covar.Nrow());
+    for (unsigned int i = 0; i < covar.Nrow(); i++)
+       for (unsigned int j = i; j < covar.Nrow(); j++)
+-         cov(i, j) = covar(i, j);
++         cov(i, j) = std::ldexp(covar(i, j), -exponent);
+
+    MnAlgebraicVector eigen = eigenvalues(cov);
+
+    std::vector<double> result(eigen.Data(), eigen.Data() + covar.Nrow());
++   for (auto &value : result)
++      value = std::ldexp(value, exponent);
+    return result;
+ }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..7702b36461 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -22,4 +22,6 @@
+ #include <Minuit2/FunctionGradient.h>
+ #include <Minuit2/MnMatrix.h>
++#include <Minuit2/MnEigen.h>
++#include <Minuit2/MnUserCovariance.h>
+ #include <Minuit2/FunctionMinimum.h>
+ #include <Minuit2/MnPrint.h>
+@@ -148,4 +150,26 @@ TEST(Minuit2, HessianExternalIndexing_Analytic)
+ }
+
++TEST(Minuit2, CovarianceEigenvaluesInDifferentUnits)
++{
++   using namespace ROOT::Minuit2;
++   for (double unit : {1.e-200, 1., 1.e200}) {
++      MnUserCovariance cov(3);
++      cov(0, 0) = cov(1, 1) = cov(2, 2) = unit;
++      cov(0, 2) = 0.5 * unit;
++      const auto values = MnEigen{}(cov);
++      ASSERT_EQ(values.size(), 3u);
++      EXPECT_NEAR(values[0] / unit, 0.5, 1.e-12);
++      EXPECT_NEAR(values[1] / unit, 1., 1.e-12);
++      EXPECT_NEAR(values[2] / unit, 1.5, 1.e-12);
++   }
++
++   MnUserCovariance cov(2);
++   cov(0, 0) = 1.e-200;
++   cov(1, 1) = 1.e200;
++   const auto values = MnEigen{}(cov);
++   EXPECT_DOUBLE_EQ(values[0], cov(0, 0));
++   EXPECT_DOUBLE_EQ(values[1], cov(1, 1));
++}
++
+ // If the FCN has a gradient but no Hessian, HESSE has to compute the Hessian
+ // numerically, also when it starts from a user state instead of a minimum.
