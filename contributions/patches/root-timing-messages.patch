@@ -1,0 +1,285 @@
+diff --git a/math/mathcore/inc/Math/Util.h b/math/mathcore/inc/Math/Util.h
+index 92b570d45e..2e638baf1d 100644
+--- a/math/mathcore/inc/Math/Util.h
++++ b/math/mathcore/inc/Math/Util.h
+@@ -44,6 +44,18 @@ namespace Math {
+ */
+ namespace Util {
+ 
++/// Time since the construction of the object. operator<< writes it for humans, for example "1.2 ms".
++class ElapsedTime {
++
++public:
++   friend std::ostream &operator<<(std::ostream &os, ElapsedTime const &elapsed);
++
++private:
++   std::chrono::steady_clock::time_point fBegin = std::chrono::steady_clock::now();
++};
++
++/// Pass a message with the elapsed time to the printer at the end of the scope. The printer must not throw, because
++/// it is called from the destructor. Use ElapsedTime if it can.
+ class TimingScope {
+ 
+ public:
+diff --git a/math/mathcore/src/Util.cxx b/math/mathcore/src/Util.cxx
+index 7e06866a89..7194b44a06 100644
+--- a/math/mathcore/src/Util.cxx
++++ b/math/mathcore/src/Util.cxx
+@@ -52,6 +52,11 @@ std::string printTime(T duration)
+ 
+ } // namespace
+ 
++std::ostream &ROOT::Math::Util::operator<<(std::ostream &os, ElapsedTime const &elapsed)
++{
++   return os << printTime(std::chrono::steady_clock::now() - elapsed.fBegin);
++}
++
+ ROOT::Math::Util::TimingScope::~TimingScope()
+ {
+    using std::chrono::steady_clock;
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..50e0459d73 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -94,15 +94,17 @@ MinimumState MnHesse::operator()(const MnFcn &mfcn, const MinimumState &st, cons
+    // without free parameters there is no Hessian to compute: the covariance is empty, and exact
+    if (st.size() == 0)
+       return MinimumState(st.Parameters(), MinimumError(MnAlgebraicSymMatrix(0), 0.), st.Gradient(), 0., st.NFcn());
+-   // check first if we have an analytical gradient
+-   if (st.Gradient().IsAnalytical()) {
+-      // check if we can compute analytical Hessian
+-      if (mfcn.Fcn().HasGradient() && mfcn.Fcn().HasHessian()) {
+-         return ComputeAnalytical(mfcn.Fcn(), st, trafo);
+-      }
+-   }
+-   // case of numerical computation or only analytical first derivatives
+-   return ComputeNumerical(mfcn, st, trafo, maxcalls, fStrategy);
++
++   MnPrint print("MnHesse");
++   ROOT::Math::Util::ElapsedTime elapsed;
++
++   // we can only compute an analytical Hessian if we also have an analytical gradient
++   const bool analytical = st.Gradient().IsAnalytical() && mfcn.Fcn().HasGradient() && mfcn.Fcn().HasHessian();
++   MinimumState result =
++      analytical ? ComputeAnalytical(mfcn.Fcn(), st, trafo) : ComputeNumerical(mfcn, st, trafo, maxcalls, fStrategy);
++
++   print.Info("Done after", elapsed);
++   return result;
+ }
+ 
+ namespace {
+@@ -113,7 +115,6 @@ MinimumState ComputeAnalytical(const FCNBase &fcn, const MinimumState &st, const
+    MnAlgebraicSymMatrix vhmat(n);
+ 
+    MnPrint print("MnHesse");
+-   ROOT::Math::Util::TimingScope timingScope([&print](std::string const& s){ print.Info(s); }, "Done after");
+ 
+    const MnMachinePrecision &prec = trafo.Precision();
+ 
+@@ -185,8 +186,6 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    // Function who does the real Hessian calculations
+    MnPrint print("MnHesse");
+ 
+-   ROOT::Math::Util::TimingScope timingScope([&print](std::string const& s){ print.Info(s); }, "Done after");
+-
+    MnFcnCaller mfcnCaller{mfcn};
+ 
+    const MnMachinePrecision &prec = trafo.Precision();
+diff --git a/math/minuit2/src/MnSeedGenerator.cxx b/math/minuit2/src/MnSeedGenerator.cxx
+index a40506fb04..32fcf151e8 100644
+--- a/math/minuit2/src/MnSeedGenerator.cxx
++++ b/math/minuit2/src/MnSeedGenerator.cxx
+@@ -66,11 +66,10 @@ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameter
+    // by default, and we're timing it here. If the G2 is negative, we also have
+    // to run a NegativeG2LineSearch later, but this is timed separately inside
+    // the line search.
+-   auto timingScope = std::make_unique<ROOT::Math::Util::TimingScope>([&print](std::string const &s) { print.Info(s); },
+-                                                                      "Evaluated function and gradient in");
++   ROOT::Math::Util::ElapsedTime elapsed;
+    MinimumParameters pa(x, MnFcnCaller{fcn}(x));
+    FunctionGradient dgrad = gc(pa);
+-   timingScope.reset();
++   print.Info("Evaluated function and gradient in", elapsed);
+ 
+    MnAlgebraicSymMatrix mat(n);
+    double dcovar = 1.;
+diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
+index 4235951c84..4ed94e5a3c 100644
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -35,8 +35,7 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+    //
+    MnPrint print("NegativeG2LineSearch");
+ 
+-   // Print the runtime on returning from the function
+-   ROOT::Math::Util::TimingScope timingScope([&print](std::string const& s){ print.Info(s); }, "Done after");
++   ROOT::Math::Util::ElapsedTime elapsed;
+ 
+    bool negG2 = HasNegativeG2(st.Gradient(), prec);
+    if (!negG2)
+@@ -136,6 +135,7 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+       err = MinimumError(mat, MinimumError::MnNotPosDef);
+    }
+ 
++   print.Info("Done after", elapsed);
+    return MinimumState(pa, err, dgrad, edm, fcn.NumOfCalls());
+ }
+ 
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..7e5f628fe1 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -94,8 +94,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    // do actual iterations
+    print.Info("Start iterating until Edm is <", edmval, "with call limit =", maxfcn);
+ 
+-   // print time after returning
+-   ROOT::Math::Util::TimingScope timingScope([&print](std::string const &s) { print.Info(s); }, "Stop iterating after");
++   // call this before returning, not from a destructor: printing may throw
++   ROOT::Math::Util::ElapsedTime elapsed;
++   const auto printTime = [&] { print.Info("Stop iterating after", elapsed); };
+ 
+    AddResult(result, seed.State());
+ 
+@@ -115,6 +116,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       // if max function call reached exits
+       if (min.HasReachedCallLimit()) {
+          print.Warn("FunctionMinimum is invalid, reached function call limit");
++         printTime();
+          return min;
+       }
+ 
+@@ -122,6 +124,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       if (ipass > 0) {
+          if (!min.IsValid()) {
+             print.Warn("FunctionMinimum is invalid after second try");
++            printTime();
+             return min;
+          }
+       }
+@@ -197,6 +200,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    }
+ 
+    print.Debug("Minimum found", min);
++   printTime();
+ 
+    return min;
+ }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..7474525cb5 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -29,12 +29,20 @@
+ #include <Minuit2/SimplexMinimizer.h>
+ #include <Minuit2/VariableMetricMinimizer.h>
+ 
++#ifndef MATHCORE_STANDALONE
++#include <TError.h>
++#endif
++
+ #include <gtest/gtest.h>
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <iostream>
+ #include <limits>
+ #include <random>
++#include <stdexcept>
++#include <streambuf>
++#include <string>
+ #include <vector>
+ 
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+@@ -1474,6 +1482,92 @@ bool SameMatrix(const ROOT::Minuit2::MnAlgebraicSymMatrix &a, const ROOT::Minuit
+ 
+ } // namespace
+ 
++namespace {
++
++// Throw std::runtime_error if Minuit2 prints a message that contains the text.
++class ThrowOnMessage {
++public:
++   explicit ThrowOnMessage(const char *text)
++   {
++      Text() = text;
++#ifdef MATHCORE_STANDALONE
++      fExceptions = std::cerr.exceptions();
++      fPrevious = std::cerr.rdbuf(&fBuffer);
++      std::cerr.exceptions(std::ios::badbit);
++#else
++      fPrevious = SetErrorHandler([](int, Bool_t, const char *, const char *message) { Check(message); });
++#endif
++      fPrintLevel = ROOT::Minuit2::MnPrint::SetGlobalLevel(2);
++   }
++   ~ThrowOnMessage()
++   {
++      ROOT::Minuit2::MnPrint::SetGlobalLevel(fPrintLevel);
++#ifdef MATHCORE_STANDALONE
++      std::cerr.clear();
++      std::cerr.exceptions(fExceptions);
++      std::cerr.rdbuf(fPrevious);
++#else
++      SetErrorHandler(fPrevious);
++#endif
++   }
++
++private:
++   static std::string &Text()
++   {
++      static std::string text;
++      return text;
++   }
++   static void Check(const std::string &message)
++   {
++      if (message.find(Text()) != std::string::npos)
++         throw std::runtime_error(message);
++   }
++
++#ifdef MATHCORE_STANDALONE
++   struct Buffer : std::streambuf {
++      std::streamsize xsputn(const char *s, std::streamsize n) override
++      {
++         Check(std::string(s, n));
++         return n;
++      }
++      int overflow(int c) override { return traits_type::not_eof(c); }
++   };
++   Buffer fBuffer;
++   std::streambuf *fPrevious;
++   std::ios::iostate fExceptions;
++#else
++   ErrorHandlerFunc_t fPrevious;
++#endif
++   int fPrintLevel;
++};
++
++} // namespace
++
++// An exception from the code that prints a message reaches the caller, like one from the FCN. The run times were
++// printed from destructors, where an exception terminates the program.
++TEST(Minuit2, ExceptionWhilePrinting)
++{
++   using namespace ROOT::Minuit2;
++   // the second derivative is negative at the start
++   auto fcn = [](const double *x) { return (x[0] * x[0] - 1) * (x[0] * x[0] - 1) + x[1] * x[1]; };
++   ROOT::Math::Functor functor(fcn, 2);
++   Minuit2Minimizer minimizer;
++   minimizer.SetFunction(functor);
++   minimizer.SetPrintLevel(2);
++   minimizer.SetStrategy(2);
++
++   for (auto text : {"MnSeedGenerator Evaluated function and gradient in", "NegativeG2LineSearch Done after",
++                     "MnHesse Done after", "VariableMetricBuilder Stop iterating after"}) {
++      minimizer.SetVariable(0, "x", 0.1, 0.1);
++      minimizer.SetVariable(1, "y", 1., 0.1);
++      ThrowOnMessage guard(text);
++      EXPECT_THROW(minimizer.Minimize(), std::runtime_error) << text;
++   }
++
++   ThrowOnMessage guard("no such message");
++   EXPECT_TRUE(minimizer.Minimize());
++}
++
+ // MnPosDef must leave a positive-definite matrix untouched, both when the cheap Cholesky test accepts it and when
+ // the matrix is so close to singular that only the eigenvalue computation can accept it, and it must still correct
+ // a matrix whose smallest eigenvalue is below the threshold or negative.

@@ -249,8 +249,8 @@
 <td class="yes"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit/src/TMinuit.cxx#L2599">yes</a></td>
 </tr>
 <tr><th>Messages</th>
-<td class="yes" title="Five levels from error to trace, set per thread"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnPrint.h#L72">yes</a><small>Five levels from error to trace, set per thread</small></td>
-<td class="via" title="print_level per Minuit object, printed by Minuit2"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2841">via</a><small>print_level per Minuit object, printed by Minuit2</small></td>
+<td class="yes" title="Five levels per thread; to stderr, or to the message system of ROOT"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnPrint.h#L72">yes</a><small>Five levels per thread; to stderr, or to the message system of ROOT</small></td>
+<td class="via" title="Minuit2 messages through Python&#x27;s print, by print_level; no logging yet"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2841">via</a><small>Minuit2 messages through Python&#x27;s print, by print_level; no logging yet</small></td>
 <td class="yes" title="Print levels; hidden warnings are kept in a small buffer"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnwarn.F#L16">yes</a><small>Print levels; hidden warnings are kept in a small buffer</small></td>
 <td class="partial" title="Prints nothing; optional build writes iterations to a file"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/migrad/builder.rs#L80">partly</a><small>Prints nothing; optional build writes iterations to a file</small></td>
 <td class="yes" title="print_level 0 to 3, through Julia&#x27;s standard logging"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/trace.jl#L45">yes</a><small>print_level 0 to 3, through Julia&#x27;s standard logging</small></td>
@@ -350,6 +350,7 @@
 <tr><th>Trace callback</th><td>no</td><td>yes, cannot stop the fit</td><td>by print level</td></tr>
 <tr><th>Analytical G2 and Hessian</th><td>yes</td><td>yes</td><td>Hessian</td></tr>
 <tr><th>SciPy minimizers, cost functions</th><td>yes</td><td>no</td><td>other minimizers, RooFit</td></tr>
+<tr><th>Messages</th><td>Python&#x27;s print, by print_level</td><td>stderr; another target only when the library is built</td><td>message system of ROOT, by print level</td></tr>
 </tbody>
 </table>
 </div>

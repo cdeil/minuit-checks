@@ -111,11 +111,63 @@ What goes wrong:
 | ROOT: `gErrorIgnoreLevel` after a fit whose function throws | stays at 1001, all later `Info` messages are hidden | unchanged |
 | Standalone Minuit2: broken lines, 4 threads with 20,000 messages each | 62 % | 0 |
 | iminuit, free-threaded Python 3.14: glued lines, 33,600 messages in 8 threads | 1.8 to 2.5 % | 0 |
-| iminuit: Ctrl-C in a loop of fits at `print_level = 2` terminates Python | 3 of 60 | 0 of 60 |
+| iminuit: Ctrl-C in a loop of fits at `print_level = 2` terminates Python, macOS / Linux | 43 / 40 of 300 | 0 of 300 |
 
 - **ROOT.** `Minuit2Minimizer` raises `gErrorIgnoreLevel` while it runs. It is one plain variable for the whole process. This is not needed any more, because `MnPrint` has had its own levels since 2020. [rootlevel.cxx](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages/rootlevel.cxx)
-- **iminuit.** Minuit2 logs the run time from destructors. If Python's `print` raises there, for example after Ctrl-C or with a closed pipe, C++ calls `std::terminate`. [destructor.py](destructor.py), [interrupt.py](interrupt.py)
+- **iminuit.** An exception while printing can end Python, see [below](#from-minuit2-to-python).
 - With the ordinary Python and its global lock, iminuit writes whole lines.
+
+## From Minuit2 to Python
+
+**Today.** A part of Minuit2 creates a message with a level. `MnPrint` compares it with the print level of the thread and builds the text only if it is needed. Then it calls one function, `MnPrint::Impl`. A front end replaces this function when it builds Minuit2. Without a front end it writes to stderr, in ROOT to the message system of ROOT. In iminuit it calls Python's `print`. iminuit does not use `logging`.
+
+**The problem.** Minuit2 prints its run times from a destructor, in five places. If `print` raises there, for example after Ctrl-C, C++ ends the process. [interrupt.py](interrupt.py) interrupts 300 runs per row, [destructor.py](destructor.py) shows a single case:
+
+| Python ended without `KeyboardInterrupt` | macOS | Linux |
+|---|---:|---:|
+| iminuit `develop`, `print_level=2` | 43 | 40 |
+| with [print-never-raises](../../contributions/iminuit-prepared.md#print-never-raises), 3 setups | 0 | 0 |
+| with [minuit2-logging](../../contributions/iminuit-prepared.md#minuit2-logging) too, 10 setups with PyPy and free-threaded Python | 0 | 0 |
+| with [timing-messages](../../contributions/root-queue.md#timing-messages) in Minuit2 and no protection in iminuit, 4 setups | 0 | 0 |
+
+The first is the quick fix. The last removes the cause.
+
+### Proposal for iminuit
+
+Every message goes to one logger, `"iminuit"`, and `print_level` prints as before:
+
+```python
+import logging
+logging.basicConfig(filename="fit.log", format="%(levelname)s %(threadName)s %(message)s")
+logging.getLogger("iminuit").setLevel("INFO")
+```
+
+| Question | Choice | Reason |
+|---|---|---|
+| How many loggers? | one | one level to set, and to check before a fit |
+| Select a part of Minuit2 | `funcName` of the record, for example `MnHesse` | a standard field for filters |
+| Default level | `ERROR` | good fits send warnings, see the next table |
+| Error in a filter or handler | reported by Python, the fit goes on | it must not reach the destructor |
+
+At least one message at level warning, of 300 good fits each ([noise.py](noise.py)):
+
+| | `migrad` | `hesse` | `minos` |
+|---|---:|---:|---:|
+| Straight line, least squares | 0 | 0 | 300 |
+| The same with a gradient | 300 | 0 | 300 |
+| Gaussian, unbinned | 33 | 0 | 26 |
+| Rosenbrock function | 0 | 0 | 0 |
+
+Time on Linux, for a trivial function of two parameters:
+
+| | MIGRAD, per function call | `hesse()` |
+|---|---:|---:|
+| `develop` | 484 ns | 11.7 µs |
+| with logging, default level | 486 ns | 11.9 µs |
+| level `INFO`, to a file | 1.7 µs | 20 µs |
+| level `DEBUG`, to a file | 7.7 µs | 82 µs |
+
+Eight threads wrote 42,240 records without a broken line or a deadlock, with and without the global lock. A second variant, in which `print_level` goes through logging too, is being built. **One rule for the package:** what a program has to act on is data on the result, a Python warning means that something requested is missing, and what the algorithm does is a log record.
 
 ## Other packages
 
@@ -153,7 +205,7 @@ None of them reports through messages only. What does not fit Minuit2: one resul
 
 The levels keep their meaning: error at 0, warning at 1. Nothing is renamed or removed, and all new data is additional.
 
-These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [messages through Python logging](../../contributions/iminuit-prepared.md#messages-through-python-logging) (in progress) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
+These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [minuit2-logging](../../contributions/iminuit-prepared.md#minuit2-logging) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
 
 ## What needs a redesign
 
@@ -164,7 +216,7 @@ These changes are prepared as [covariance-accuracy](../../contributions/root-que
 
 ## Run it
 
-[conditions.py](conditions.py), [interrupt.py](interrupt.py), [threads.py](threads.py) and [destructor.py](destructor.py) need only iminuit. Build the C++ programs against the standalone library of [validation](../../validation/README.md):
+[conditions.py](conditions.py), [interrupt.py](interrupt.py), [threads.py](threads.py) and [destructor.py](destructor.py) need only iminuit (`noise.py` and the `log` modes of `interrupt.py` need the logging branch). Build the C++ programs against the standalone library of [validation](../../validation/README.md):
 
 ```sh
 bash "$scripts/probe.sh" base conditions.cxx conditions && ./conditions

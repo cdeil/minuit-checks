@@ -8,9 +8,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 18 | 14 |  | 3 |
+| [Waiting for a decision](#waiting-for-a-decision) | 19 | 15 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 10 | 12 | 2 |  |
-| [Prepared](#prepared) | 7 | 2 |  |  |
+| [Prepared](#prepared) | 8 | 3 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 18 | 89 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 11 |  |  |
 
@@ -41,6 +41,7 @@ A person has to decide before this can go on.
 | I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. **The errors are then off by 2 to 6 %, and by up to 16 % for 1 fit in 20, unless hesse() follows. Offer it, or always call hesse()?** | `start-covariance` · [note](iminuit-prepared.md#start-covariance) · [patch](patches/iminuit-start-covariance.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I125 | iminuit | After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. **Change the meaning in iminuit 3? Prototype only.** | `nfcn-per-minimum` · [note](iminuit-prepared.md#nfcn-per-minimum) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. **Use this in place of I104? The function then gets Python floats, as in migrad().** | `scipy-counts-simple` · [note](iminuit-prepared.md#scipy-counts-simple) · [patch](patches/iminuit-scipy-counts-simple.patch) · [SciPy counts](../notes/scipy-calls/README.md) |
+| I130 | iminuit | The messages of Minuit2 can only be printed. With the change they also go to the Python logger "iminuit", where a program can filter and store them. **Is ERROR the right default level? And should print_level go through logging too? That variant is being built.** | `minuit2-logging` · [note](iminuit-prepared.md#minuit2-logging) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | G1 | Gammapy | With a log or square-root scale, profile errors and contours are returned in transformed units. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
 | G2 | Gammapy | A negative scale swaps the limits, and a log scale can start with a step that is far too large. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md) |
 | R37 | ROOT | A fit in one thread can hide the messages of another one, and lines of threads mix. **Messages of the user function become visible at level 0. Accept?** | `message-output` · [note](root-queue.md#message-output) · [patch](patches/root-message-output.patch) |
@@ -52,6 +53,7 @@ A person has to decide before this can go on.
 | R48 | ROOT | The Minuit2 tests notice 24 of 67 errors put in on purpose. Six more tests raise this to 42. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mutations) |
 | R58 | ROOT | The storage level of the strategy has no effect. With the fix, a fit with 1,000 parameters needs 31 instead of 250 MB. **Make it work, or remove the setting?** | `strategy-storage-level` · [note](root-queue.md#strategy-storage-level) · [patch](patches/root-strategy-storage-level.patch) |
 | R59 | ROOT | MINOS in the ROOT interface always uses strategy 1, whatever the user has set. **Numbers change slightly at strategy 2, for 6 % more calls. Accept?** | `minos-user-strategy` · [note](root-queue.md#minos-user-strategy) · [patch](patches/root-minos-user-strategy.patch) |
+| R61 | ROOT | A program that uses a finished build of Minuit2 cannot receive its messages. MnPrint::SetHandler would allow it. **iminuit does not need it. File it at all?** | `message-handler` · [note](root-queue.md#message-handler) · [patch](patches/root-message-handler.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. **File it after I127, or drop it?** | `fcn-count-threads` · [numbers](../notes/scipy-calls/README.md) |
@@ -102,8 +104,10 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
+| I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | `print-never-raises` · [note](iminuit-prepared.md#print-never-raises) · [patch](patches/iminuit-print-never-raises.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
+| R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
 | I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | `matrix-diagonal-slice` · [note](iminuit-prepared.md#matrix-diagonal-slice) · [patch](patches/iminuit-matrix-diagonal-slice.patch) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
@@ -252,7 +256,6 @@ Dropped or waiting, for the reason given.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| I109 | iminuit | Pass on Ctrl-C and errors that happen while Minuit2 prints (branches print-errors-raise and print-never-raises). On hold: a design that sends the messages to Python logging is in progress. | `print-errors-raise` · [state](iminuit-prepared.md#messages-through-python-logging) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch) |
 | I114 | iminuit | Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls. | [why](../notes/experiments.md#nan) |
 | I116 | iminuit | Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186. | [why](../notes/experiments.md#scipy) |
 | R50 | ROOT | Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum. | [why](../notes/experiments.md#machine-limit) |
@@ -263,6 +266,7 @@ Dropped or waiting, for the reason given.
 | R55 | ROOT | Let HESSE decide again whether the minimum is valid. Half of the promotions were wrong. | [why](../notes/experiments.md#hesse-status) |
 | I104 | iminuit | Count the calls of Minuit.scipy in wrappers with a lock. Replaced by the simpler I127, if that is accepted. | `scipy-call-counts` · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-scipy-call-counts.patch) |
 | I106 | iminuit | Look up names of string annotations in the module of the user. On hold: I124 does nearly the same with the standard library. | `string-annotations-namespace` · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-string-annotations-namespace.patch) |
+| I109 | iminuit | Pass on Ctrl-C and errors that happen while Minuit2 prints. Replaced by the simpler I129. | `print-errors-raise` · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch) |
 | I115 | iminuit | Keep NormalConstraint finite for errors below 1e-19 or above 1e19 in single precision. Too rare. | [why](../notes/experiments.md#cost-functions) |
 | I117 | iminuit | Return partial contours as open lines. This would stop 94 drawings that are mostly right. | [why](../notes/experiments.md#contours) |
 | I119 | iminuit | Hide the NumPy warning for a negative density. The warning is useful. | [why](../notes/experiments.md#cost-functions) |

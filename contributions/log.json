@@ -1843,14 +1843,10 @@
    "repo": "scikit-hep/iminuit",
    "state": "declined",
    "kind": "fix",
-   "rank": 2,
-   "what": "Pass on Ctrl-C and errors that happen while Minuit2 prints (branches print-errors-raise and print-never-raises). On hold: a design that sends the messages to Python logging is in progress.",
+   "rank": 3,
+   "what": "Pass on Ctrl-C and errors that happen while Minuit2 prints. Replaced by the simpler I129.",
    "branch": "print-errors-raise",
    "evidence": [
-    {
-     "text": "state",
-     "to": "contributions/iminuit-prepared.md#messages-through-python-logging"
-    },
     {
      "text": "patch",
      "to": "https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch"
@@ -2449,6 +2445,96 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-minos-user-strategy.patch"
+    }
+   ]
+  },
+  {
+   "id": "I129",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "print-never-raises",
+   "what": "Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#print-never-raises"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-print-never-raises.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#from-minuit2-to-python"
+    }
+   ]
+  },
+  {
+   "id": "I130",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "minuit2-logging",
+   "what": "The messages of Minuit2 can only be printed. With the change they also go to the Python logger \"iminuit\", where a program can filter and store them.",
+   "need": "Is ERROR the right default level? And should print_level go through logging too? That variant is being built.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#minuit2-logging"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#from-minuit2-to-python"
+    }
+   ]
+  },
+  {
+   "id": "R60",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "timing-messages",
+   "what": "Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#timing-messages"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-timing-messages.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#from-minuit2-to-python"
+    }
+   ]
+  },
+  {
+   "id": "R61",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "message-handler",
+   "what": "A program that uses a finished build of Minuit2 cannot receive its messages. MnPrint::SetHandler would allow it.",
+   "need": "iminuit does not need it. File it at all?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#message-handler"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-message-handler.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#from-minuit2-to-python"
     }
    ]
   }

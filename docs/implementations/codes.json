@@ -179,7 +179,7 @@
     },
     "messages": {
      "v": "yes",
-     "note": "Five levels from error to trace, set per thread",
+     "note": "Five levels per thread; to stderr, or to the message system of ROOT",
      "src": "math/minuit2/inc/Minuit2/MnPrint.h#L72"
     },
     "threads": {
@@ -303,7 +303,7 @@
     },
     "messages": {
      "v": "via",
-     "note": "print_level per Minuit object, printed by Minuit2",
+     "note": "Minuit2 messages through Python's print, by print_level; no logging yet",
      "src": "src/iminuit/minuit.py#L2841"
     },
     "threads": {
@@ -1576,6 +1576,12 @@
      "yes",
      "no",
      "other minimizers, RooFit"
+    ],
+    [
+     "Messages",
+     "Python's print, by print_level",
+     "stderr; another target only when the library is built",
+     "message system of ROOT, by print level"
     ]
    ]
   }

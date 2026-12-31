@@ -1,0 +1,150 @@
+diff --git a/math/minuit2/inc/Minuit2/MnPrint.h b/math/minuit2/inc/Minuit2/MnPrint.h
+index 4044fc2364..f90bc4ded0 100644
+--- a/math/minuit2/inc/Minuit2/MnPrint.h
++++ b/math/minuit2/inc/Minuit2/MnPrint.h
+@@ -60,9 +60,9 @@ std::ostream &operator<<(std::ostream &os, const std::pair<double, double> &poin
+ /* Design notes: 1) We want to delay the costly conversion from object references to
+    strings to a point after we have decided whether or not to
+    show that string to the user at all. 2) We want to offer a customization point for
+-   external libraries that want to replace the MnPrint logging. The actual
+-   implementation is in a separate file, MnPrintImpl.cxx file that external libraries
+-   can replace with their own implementation.
++   external libraries that want to replace the MnPrint logging. Either set a handler
++   with MnPrint::SetHandler, or replace the default output in MnPrintImpl.cxx when
++   building the library.
+ */
+ 
+ // logging class for messages of varying severity
+@@ -92,6 +92,15 @@ public:
+       friend std::ostream &operator<<(std::ostream &os, const Oneline &x);
+    };
+ 
++   // Receives each message that passes the print level and the filters, instead of the default
++   // output. The prefix is the name of the scope that sent the message, for example "MnHesse".
++   // It may throw: the exception reaches the caller of Minuit2, like one from the FCN.
++   using Handler = std::function<void(Verbosity level, const std::string &prefix, const std::string &message)>;
++
++   // Set the handler of this thread and return the previous one. An empty handler restores the
++   // default output. Like the global level, it is not passed on to other threads.
++   static Handler SetHandler(Handler handler);
++
+    MnPrint(const char *prefix, int level = MnPrint::GlobalLevel());
+    ~MnPrint();
+ 
+@@ -154,11 +163,13 @@ private:
+          return;
+ 
+       std::ostringstream os;
+-      StreamPrefix(os);
+       StreamArgs(os, args...);
+-      Impl(level, os.str());
++      Send(level, os.str());
+    }
+ 
++   // pass the message to the handler, or to Impl if there is none; every argument starts with a space
++   static void Send(Verbosity level, const std::string &args);
++
+    static void StreamPrefix(std::ostringstream &os);
+ 
+    // returns true if filters are installed and message is not selected by any filter
+diff --git a/math/minuit2/src/MnPrint.cxx b/math/minuit2/src/MnPrint.cxx
+index b6b34e645c..60e1de874f 100644
+--- a/math/minuit2/src/MnPrint.cxx
++++ b/math/minuit2/src/MnPrint.cxx
+@@ -83,6 +83,28 @@ thread_local int gPrintLevel = 0;
+ // gPrefixStack must be thread-local
+ thread_local PrefixStack<const char *> gPrefixStack;
+ 
++// gHandler must be thread-local like gPrintLevel, so that fits in several threads can have
++// their own handlers
++thread_local MnPrint::Handler gHandler;
++
++MnPrint::Handler MnPrint::SetHandler(Handler handler)
++{
++   std::swap(gHandler, handler);
++   return handler;
++}
++
++void MnPrint::Send(Verbosity level, const std::string &args)
++{
++   std::ostringstream prefix;
++   StreamPrefix(prefix);
++   if (gHandler) {
++      // a copy, because the handler may set another one
++      const Handler handler = gHandler;
++      handler(level, prefix.str(), args.substr(args.empty() ? 0 : 1));
++   } else
++      Impl(level, prefix.str() + args);
++}
++
+ MnPrint::MnPrint(const char *prefix, int level) : fLevel{level}
+ {
+    gPrefixStack.Push(prefix);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 7474525cb5..66969e1355 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -43,6 +43,7 @@
+ #include <stdexcept>
+ #include <streambuf>
+ #include <string>
++#include <thread>
+ #include <vector>
+ 
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+@@ -1543,6 +1544,55 @@ private:
+ 
+ } // namespace
+ 
++TEST(Minuit2, MessageHandler)
++{
++   using namespace ROOT::Minuit2;
++   struct Message {
++      MnPrint::Verbosity level;
++      std::string prefix;
++      std::string text;
++   };
++   std::vector<Message> messages;
++   const auto store = [&](MnPrint::Verbosity level, const std::string &prefix, const std::string &text) {
++      messages.push_back({level, prefix, text});
++   };
++   const int printLevel = MnPrint::SetGlobalLevel(2);
++   EXPECT_FALSE(MnPrint::SetHandler(store));
++
++   MnPrint("Scope").Warn("value", 1);
++   MnPrint("Scope").Debug("hidden");
++   ASSERT_EQ(messages.size(), 1u);
++   EXPECT_EQ(messages[0].level, MnPrint::eWarn);
++   EXPECT_EQ(messages[0].prefix, "Scope");
++   EXPECT_EQ(messages[0].text, "value 1");
++
++   QuadraticFCNBase fcn;
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"})
++      state.Add(name, 1., 0.1);
++   EXPECT_TRUE(MnMigrad(fcn, state)().IsValid());
++   const auto count = [&](const std::string &prefix, const std::string &start) {
++      return std::count_if(messages.begin(), messages.end(),
++                           [&](const Message &m) { return m.prefix == prefix && m.text.rfind(start, 0) == 0; });
++   };
++   EXPECT_EQ(count("VariableMetricBuilder", "Start iterating"), 1);
++   EXPECT_EQ(count("VariableMetricBuilder", "Stop iterating after"), 1);
++
++   // another thread has its own handler
++   std::thread([] { EXPECT_FALSE(MnPrint::SetHandler({})); }).join();
++
++   // an exception reaches the caller
++   MnPrint::SetHandler([](MnPrint::Verbosity, const std::string &, const std::string &text) {
++      if (text.rfind("Stop iterating", 0) == 0)
++         throw std::runtime_error(text);
++   });
++   EXPECT_THROW(MnMigrad(fcn, state)(), std::runtime_error);
++
++   EXPECT_TRUE(MnPrint::SetHandler({}));
++   EXPECT_FALSE(MnPrint::SetHandler({}));
++   MnPrint::SetGlobalLevel(printLevel);
++}
++
+ // An exception from the code that prints a message reaches the caller, like one from the FCN. The run times were
+ // printed from destructors, where an exception terminates the program.
+ TEST(Minuit2, ExceptionWhilePrinting)

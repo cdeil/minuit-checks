@@ -17,7 +17,7 @@ ROOT allows ten open pull requests per contributor, and ten are open. These chan
 
 With few free slots, file 1 and 4 first.
 
-These came later. They passed the standalone tests on both systems, but **not yet the ROOT and RooFit tests**, and they are not in the numbers below. Each new test fails on the reference.
+These came later and are not in the numbers below. They passed the standalone tests on both systems. **The ROOT and RooFit tests were run only for the last two,** together and on Linux: all 725 have the same result as the reference. Each new test fails on the reference, or does not compile there.
 
 | Change | How often it matters |
 |---|---|
@@ -26,6 +26,8 @@ These came later. They passed the standalone tests on both systems, but **not ye
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
 | [minos-user-strategy](#minos-user-strategy) | rare, strategy 2 |
+| [timing-messages](#timing-messages) | rare in C++. In Python, Ctrl-C at print level 2. Before `message-output` |
+| [message-handler](#message-handler) | on top of `timing-messages`, optional |
 
 
 ## Tests of all of them together
@@ -155,3 +157,13 @@ A fit no longer changes the ROOT message level of other threads, each message is
 **MINOS in the ROOT interface always uses strategy 1**, because the strategy of the user is not passed on. In 3,000 fits at strategy 2 the change takes 6 % more calls. All errors are valid before and after. Nothing changes at strategy 0 and 1.
 
 **Decision:** accept slightly different numbers at strategy 2?
+
+## timing-messages
+
+**An error while printing a run time ends the program.** Minuit2 prints run times from a destructor in five places, and an exception must not leave a destructor. The patch prints them with ordinary calls. iminuit built with it, and without its own protection, survived all 300 interrupted runs in four setups on both systems. It adds a small class `ElapsedTime` to MathCore, and touches the same two lines as `search-status`.
+
+## message-handler
+
+**Receive the messages without building Minuit2 yourself.** `MnPrint::SetHandler` sets a function per thread that gets level, source and text. Today a front end has to replace a source file at build time. iminuit does that and does not need the handler.
+
+**Decision:** file it at all?
