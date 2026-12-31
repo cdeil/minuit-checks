@@ -57,6 +57,10 @@ One thing on that page is ours: the logo, the two demo pictures and the benchmar
 | [#24877](https://github.com/root-project/root/pull/24877) | Keep the EDM of a minimum returned from its seed | [seed EDM](patches/root/edm/README.md) |
 | [#24878](https://github.com/root-project/root/pull/24878) | Use the clamped value for fixed parameters | [independent checks](patches/audit-2026-12-31/independent/README.md) |
 | [#24879](https://github.com/root-project/root/pull/24879) | Release the previous storage on matrix move assignment: SIMPLEX with 200 parameters leaked about 350 MB per 200,000 calls | [second review](patches/review-1231/README.md) |
+| [#24880](https://github.com/root-project/root/pull/24880) | Count the function calls in five places that left them out | [second review](patches/review-1231/README.md) |
+| [#24881](https://github.com/root-project/root/pull/24881) | Do not move the other parameters in MINOS without a covariance | [independent checks](patches/audit-2026-12-31/independent/README.md) |
+
+iminuit, submitted on the same day: [#1383](https://github.com/scikit-hep/iminuit/pull/1383) (contour level for many sigmas) and [#1384](https://github.com/scikit-hep/iminuit/pull/1384) (DOI in `CITATION.cff`).
 
 State of 2026-12-24, 13:30 CET. **All 17 are merged, none is open.** The last five were approved as they were pushed.
 
