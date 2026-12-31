@@ -1,5 +1,39 @@
 # iminuit benchmarks
 
+## December 31 refresh
+
+The comparison uses iminuit [`27c13b6`](https://github.com/scikit-hep/iminuit/commit/27c13b6c2b423f9a4d95aea8b5807d4b6173a768)
+with bundled Minuit2 6.42.00. For the matched, unbinned fit, single-threaded
+RooFit was faster than `UnbinnedNLL` at each sample size on both machines.
+The six-thread Numba cost led at one million events and came last at
+1,000 events. The 100,000-event ranking changed between macOS runs.
+
+Median milliseconds for the matched fit, including MIGRAD and HESSE.
+
+| Machine | Events | RooFit CPU | iminuit UnbinnedNLL | iminuit Numba × 6 |
+|---|---:|---:|---:|---:|
+| macOS | 1,000 | 1.30 | 1.88 | 17.5 |
+| macOS | 100,000 | 117 | 197 | 87.9 |
+| macOS | 1,000,000 | 1,390 | 2,390 | 712 |
+| Linux | 1,000 | 1.29 | 1.70 | 8.68 |
+| Linux | 100,000 | 105 | 163 | 44.8 |
+| Linux | 1,000,000 | 1,590 | 3,140 | 747 |
+
+Across the 126 timed fits in the table the largest differences from RooFit were
+`6.60e-10` of a standard error for fitted values and `2.35e-6` relative
+for errors (0.000235%). These are comparisons of specific cost
+implementations and interfaces to Minuit2. Parallel RooFit was outside
+the benchmark.
+
+In the separate MIGRAD-only benchmarks, all 20 cases passed on each
+machine. An untimed recheck found identical function call counts across
+the four implementations and accurate covariance in all 32 fits. The
+largest fitted-parameter difference was `8.98e-7` of a standard error,
+including the background slope.
+
+See the [reproduction commands, patch and CSVs](patches/iminuit/fit-benchmarks/)
+for both timing studies, their scope and the solver comparison.
+
 ## RooFit and iminuit
 
 **Which is faster on the same data?** For this model, RooFit’s CPU backend
