@@ -8,7 +8,11 @@ The starting point was the [Julia package's agent instructions](https://github.c
 
 ## Does the advice help?
 
-**The two pilots do not establish an improvement.** The most useful outcome so far is a set of small, repeatable failures. Both pilots used independent fresh sessions of the same model (`gpt-6.2-sol`, high reasoning). Neither group saw the other answers. The guided sessions were directed to the skill. The plain sessions received just the same task. These are exploratory tests with a small number of agent runs. They do not measure automatic skill selection.
+**The three pilots do not establish an improvement.** The most useful outcome so far is a set of small, repeatable failures. The pilots used independent fresh sessions of the same model (`gpt-6.2-sol`, high reasoning). Neither group saw the other answers. The guided sessions were directed to the skill. The plain sessions received just the same task. These are exploratory tests with a small number of agent runs. They do not measure automatic skill selection.
+
+### Diagnosing success with a faulty workflow
+
+A [paired comparison on twelve workflows](../fit-cases/diagnosis/TRIAL.md) used 24 fresh sessions. Both groups identified all seven faults, retained all five controls and returned the requested uncertainties. The guided scripts saved 16 model or Jacobian calls on refits and used 44 more on checks. The net increase was 28 on both macOS and Linux. The common task already gave both groups substantial guidance.
 
 ### Diagnosing a fit
 
