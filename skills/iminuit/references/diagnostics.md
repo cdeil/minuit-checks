@@ -14,6 +14,10 @@ Record a counter at the user callback. Charge every attempted start and retry. I
 
 For a strict cap, have all wrappers consult the same counter before evaluating and raise a dedicated exception on exhaustion. Catch that exception outside the optimizer and retain completed attempts separately. Reserve calls for checks. Do not present an interrupted attempt as a converged fit. Avoid repeat scans or a blind multistart policy on high-dimensional fits.
 
+## Linear parameters in a nonlinear least-squares fit
+
+If some coefficients enter linearly, compare the direct fit with **variable projection**. For each nonlinear trial, form the design matrix and solve the linear least-squares problem. Give the residual sum of squares to MIGRAD. Use the same weights and constraints. Coupled bounds need a constrained linear solver. Track the rank, charge the extra solves and check the reconstructed solution against the original residuals. Changing the path can lead to another basin. Keep the direct result for comparison. Projected covariance covers only the nonlinear coordinates. Use the full fit or recover the linear block and cross terms before quoting errors on all coefficients.
+
 ## A short diagnostic sequence
 
 1. Compare a repeat evaluation and a small feasible perturbation. If a large offset swamps the change, centre the formula before rounding or use a numerically stable expression. Subtracting a constant after rounding cannot recover the lost precision.

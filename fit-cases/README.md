@@ -10,6 +10,8 @@ The [policy experiment](experiments/README.md) pairs 150 cases with [89 independ
 
 For least squares, the [comparison across six solver settings](../ports/residuals/README.md) reuses both NIST starts and separately checks fitted parameters, covariance errors and a subset of MINOS intervals. The [Julia and Python comparison](../ports/cost-fits/README.md) checks model normalization and counts native model, FCN and gradient calls.
 
+[Fitting fewer parameters with variable projection](projection/README.md) compares a direct fit, a better linear starting point and a fresh linear solve at each step. With a 300-unit budget it improves six NIST problems from three to seven passing starts out of twelve. Try MGH17 and Gauss3 together. The former shows how to rescue a fit. The latter shows how projection can strand a valid fit in the wrong basin.
+
 ## Start small
 
 From this directory, the following commands run two fits with and without restarts, then compare local methods on the two published starts of one nonlinear regression. All numerical data needed for these runs are included.

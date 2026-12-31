@@ -49,6 +49,8 @@ Two findings suggested follow-up experiments.
 
 The same policies ran on [another 210 classic and bounded examples](../fit-cases/generalization/README.md). Their scores still overlap. A 100-parameter problem exhausted the budget during numerical checks despite having a gradient. A bounded example returned a valid coordinate just outside the requested interval. A [separate single-precision experiment](../patches/root/profile-precision/stable/README.md) recovered 8,000 Poisson intervals and 2,000 contours on each platform by changing the arithmetic inside the objective. The current guide adds these checks and a worked example with a known optimum. The pilot scores describe the earlier instructions.
 
+The [variable projection experiment](../fit-cases/projection/README.md) motivated a short note on linear nuisance parameters. On two sets of 48 starts with a 1,500-unit budget, eliminating them saved work on common passes and lost five direct-fit passes per set. Advice to compare the original residuals and retain a direct fit comes from these cases. The new note has yet to be tested in another agent trial.
+
 ## Repeat the checks
 
 Use the [benchmark Python environment](../fit-cases/README.md) and a shell with `root-config` on the path. For a standalone Minuit2 build, pass `--standalone` and the scratch directory prepared by the [standalone script](../patches/root/validation-1231/check.sh) to `check_examples.py`.
