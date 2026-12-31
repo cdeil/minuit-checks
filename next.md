@@ -13,6 +13,9 @@ The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below a
 - [122 new fits with 1 to 100 parameters](fit-cases/dimensions/README.md), each with an independent reference for the minimum, the covariance and MINOS, run with 24 ways of using iminuit 2.34.0 on both systems. The default fit is correct in 87 of 117 on macOS, wrong but valid in 13, and 11 of those are also flagged accurate. [Results by method and dimension](fit-cases/dimensions/results.md).
 - A [second blinded trial](fit-cases/diagnosis-2/TRIAL.md) for the skill is prepared and has not been run: 15 problems behind a closed cost function with a call budget, scoring fixed in advance. Nothing so far shows that the skill improves fitting.
 
+- [Full ROOT and RooFit validation of the held and revised patches](patches/root/validation-0101/README.md): no test changes its outcome on either system, for any branch or for all twelve merged. The division by zero on a linear MINOS profile changes 26 and 18 records in 252,000 fits, all of them errors or contours that were invalid before.
+- New lead from that run: with a constant of up to 10¹⁰ in the function and strategy 1, 1,740 of 11,941 fits have an error wrong by more than a factor of 2 after HESSE on the minimum. Without the constant it is 0 of 12,000. The cause is not known yet.
+
 ### Leads from the new fits
 
 - Strong common correlation: a valid fit about 1.5 standard deviations from the minimum with errors over 100 times too small, in 47 of 50 random centres for 20 parameters on macOS.
