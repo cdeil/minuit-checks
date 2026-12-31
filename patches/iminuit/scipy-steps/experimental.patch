@@ -1,0 +1,193 @@
+diff --git a/src/hesse.cpp b/src/hesse.cpp
+index 52df35cc..4e78e514 100644
+--- a/src/hesse.cpp
++++ b/src/hesse.cpp
+@@ -4,19 +4,89 @@
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnUserFcn.h>
+ #include <Minuit2/MnUserParameterState.h>
++#include <algorithm>
++#include <cmath>
+
+ namespace py = pybind11;
+ using namespace ROOT::Minuit2;
+
+ namespace {
+
++MinimumState refine_scipy_hesse(const MnHesse& hesse, const MnFcn& mfcn,
++                                const MinimumState& seed, const MinimumState& original,
++                                const MnUserTransformation& trafo, double maxedm) {
++  const auto& p = trafo.Parameter(trafo.ExtOfInt(0));
++  const double half_pi = 0.5 * std::acos(-1.0);
++  // Two-sided symmetric probes at this step span a whole sine period.
++  if (!p.HasLowerLimit() || !p.HasUpperLimit() ||
++      !(seed.Gradient().Gstep()(0) > 2 * half_pi))
++    return original;
++
++  auto point = seed.Vec();
++  const double x = point(0);
++  const auto& precision = trafo.Precision();
++  const double coarse_step = 0.01 * (half_pi - std::abs(x));
++  const double min_step = 8 * precision.Eps2() * (std::abs(x) + precision.Eps2());
++  if (coarse_step < 2 * min_step) return original;
++
++  MnFcnCaller call{mfcn};
++  const double center = call(point);
++  const auto estimate = [&](double d) -> double {
++    point(0) = x + d;
++    const double plus = call(point);
++    point(0) = x - d;
++    const double minus = call(point);
++    const double sag = (plus - center) + (minus - center);
++    const double noise =
++        precision.Eps() * (std::abs(plus) + std::abs(minus) + std::abs(center));
++    return sag > 1e4 * noise ? sag / (d * d) : 0.;
++  };
++  const double coarse = estimate(coarse_step);
++  if (!(coarse > 0.) || !std::isfinite(coarse)) return original;
++
++  // Check stability down to steps that still give a clearly resolved cost change.
++  const double target = 1e5 * precision.Eps() * (std::abs(center) + mfcn.Up());
++  const double step = std::max(min_step, std::sqrt(target / coarse));
++  if (2 * step > coarse_step) return original;
++  const double middle = estimate(2 * step);
++  const double fine = estimate(step);
++  if (!(fine > 0.) || !std::isfinite(fine) || std::abs(coarse / fine - 1.) >= 0.005 ||
++      std::abs(middle / fine - 1.) >= 0.005)
++    return original;
++
++  const auto discrepancy = [fine](const MinimumState& st) {
++    return std::abs(st.Error().InvHessian()(0, 0) * fine - 1.);
++  };
++  if (original.Error().IsAccurate() && discrepancy(original) < 0.1) return original;
++
++  MnAlgebraicVector curvature{1}, steps{1};
++  curvature(0) = fine;
++  steps(0) = step;
++  const FunctionGradient gradient{seed.Gradient().Grad(), curvature, steps};
++  const MinimumState refined{seed.Parameters(), seed.Error(), gradient, seed.Edm(),
++                             seed.NFcn()};
++  const auto result = hesse(mfcn, refined, trafo, 0);
++  if (result.IsValid() && result.Edm() <= 10 * maxedm && result.Error().IsAccurate() &&
++      discrepancy(result) < 0.01)
++    return result;
++  return original;
++}
++
+ void update_fmin(MnHesse& self, const FCNBase& fcn, FunctionMinimum& min,
+-                 unsigned maxcalls, double maxedm) {
++                 unsigned maxcalls, double maxedm, bool scipy) {
+   // We reset call counter here in contrast to MnHesse.cxx:83
+   MnUserFcn mfcn(fcn, min.UserState().Trafo(), 0);
+
+   // Run Hesse
+-  MinimumState st = self(mfcn, min.State(), min.UserState().Trafo(), maxcalls);
++  const auto& trafo = min.UserState().Trafo();
++  MinimumState st = self(mfcn, min.State(), trafo, maxcalls);
++  // Diagonal curvature probes cannot verify a correlated Hessian.
++  if (scipy && !maxcalls && self.TolerG2() > 0 && min.States().size() == 1 &&
++      trafo.VariableParameters() == 1 && !min.HasAccurateCovar()) {
++    st = refine_scipy_hesse(self, mfcn, min.State(), st, trafo, maxedm);
++    st = MinimumState(st.Parameters(), st.Error(), st.Gradient(), st.Edm(),
++                      mfcn.NumOfCalls());
++  }
+
+   // Need to re-evalute status of minimum, EDM could now be over max EDM or
+   // maxcalls could be exhausted, see MnMigrad.cxx:187
+@@ -37,7 +107,8 @@ void bind_hesse(py::module_& m) {
+   py::class_<MnHesse>(m, "MnHesse")
+
+       .def(py::init<const MnStrategy&>())
+-      .def("__call__", update_fmin)
++      .def("__call__", update_fmin, py::arg("fcn"), py::arg("minimum"),
++           py::arg("maxcalls"), py::arg("maxedm"), py::arg("scipy") = false)
+
+       ;
+ }
+diff --git a/src/iminuit/_core.pyi b/src/iminuit/_core.pyi
+index dd368e2d..2e1acfe2 100644
+--- a/src/iminuit/_core.pyi
++++ b/src/iminuit/_core.pyi
+@@ -462,10 +462,11 @@ class MnApplication:
+ class MnHesse:
+     def __call__(
+         self,
+-        arg0: FCNBase,
+-        arg1: FunctionMinimum,
+-        arg2: typing.SupportsInt | typing.SupportsIndex,
+-        arg3: typing.SupportsFloat | typing.SupportsIndex,
++        fcn: FCNBase,
++        minimum: FunctionMinimum,
++        maxcalls: typing.SupportsInt | typing.SupportsIndex,
++        maxedm: typing.SupportsFloat | typing.SupportsIndex,
++        scipy: bool = False,
+     ) -> None: ...
+     def __init__(self, arg0: _MnStrategyBase) -> None: ...
+
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 644c1b3d..7f2ed85b 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -1509,7 +1509,13 @@ class Minuit:
+         t = mutil._Timer(self._fmin)
+         with t:
+             # ncall = 0 tells C++ Minuit to use its internal heuristic
+-            hesse(self._fcn, fm, replace_none(ncall, 0), edm_goal)
++            hesse(
++                self._fcn,
++                fm,
++                replace_none(ncall, 0),
++                edm_goal,
++                self._fmin.algorithm.startswith("SciPy["),
++            )
+
+         self._last_state = fm.state
+         self._fmin = mutil.FMin(
+diff --git a/tests/test_scipy.py b/tests/test_scipy.py
+index 38a69029..20dc7e55 100644
+--- a/tests/test_scipy.py
++++ b/tests/test_scipy.py
+@@ -142,6 +142,43 @@ def test_scipy_bounded(stra, grad, lower, upper):
+         assert m.fmin.ngrad == 0
+
+
++@pytest.mark.parametrize(
++    ("bounds", "start", "sigma"),
++    (
++        ((0.0, 0.01), 0.004, 0.0002),
++        ((1e-12, 5e-12), 2.5e-12, 1e-13),
++        ((1.0, 1.01), 1.00001, 1e-6),
++    ),
++)
++@pytest.mark.parametrize("explicit_hesse", [False, True])
++def test_scipy_hesse_bounded_steps(bounds, start, sigma, explicit_hesse):
++    # L-BFGS-B starts at the minimum with no information about the curvature.
++    # An inverse Hessian of one in external units makes the Hesse probe span
++    # many periods of the internal sine transformation.
++    calls = []
++
++    def cost(y, x):
++        calls.append(x)
++        return y**2 + ((x - start) / sigma) ** 2
++
++    def gradient(y, x):
++        return [2 * y, 2 * (x - start) / sigma**2]
++
++    m = Minuit(cost, 0.0, start, grad=gradient)
++    m.fixed["y"] = True
++    m.limits["x"] = bounds
++    m.errors["x"] = sigma
++    if explicit_hesse:
++        m.strategy = 0
++    m.scipy(method="L-BFGS-B")
++    if explicit_hesse:
++        m.strategy = 1
++        m.hesse()
++    assert m.valid and m.accurate
++    assert_allclose(m.covariance["x", "x"], sigma**2, rtol=0.01, atol=0)
++    assert m.nfcn == m.fmin.nfcn == len(calls)
++
++
+ def test_scipy_bounded_edm():
+     m = Minuit(lambda x: 0.5 * x**2, x=0.08, grad=lambda x: [x])
+     m.limits["x"] = (-10, 10)
