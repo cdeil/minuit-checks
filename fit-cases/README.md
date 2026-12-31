@@ -42,6 +42,10 @@ The points below are useful for testing selection rules.
 - In `zero-amplitude`, the rate disappears on the boundary. In `redundant`, only a sum is determined. A good objective does not demonstrate identifiability.
 - No tested policy reached the strict target for `nist/Bennett5/1`, `nist/MGH17/1`, `minpack/freudenstein-roth` or `coupled_rastrigin` in the main run. These are useful challenges, with no promise that an arbitrary solver should pass them all.
 
+## Small C++ regressions
+
+[HESSE after SIMPLEX](../patches/root/hesse-missing-gradient/) starts at the known solution of a one-parameter quadratic. A constant offset makes the covariance calculation fail. A second family combines two smooth scales to check for a plausible but inaccurate recovery. The tests score errors and actual evaluations separately from the location of the minimum.
+
 ## Cases and targets
 
 | Family | Main cases | Reference |
