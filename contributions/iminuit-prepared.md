@@ -19,7 +19,7 @@ The patch uses the function that #1389 fixes, so it comes after it.
 
 ## template-impossible-bins
 
-A bin with events is skipped if no template predicts anything there. With a background yield of 0, the bins outside the peak then drop out and the point looks good. The patch returns an infinite cost.
+A bin with events is skipped if no template predicts anything there. With a background yield of 0, the bins outside the peak then drop out and the point looks good. The patch returns an infinite cost. It applies on top of [#1399](https://github.com/scikit-hep/iminuit/pull/1399).
 
 | Fits of 100 that reach the right minimum from yields of 0 | Now | With #1399 | With this patch too |
 |---|---:|---:|---:|
@@ -54,7 +54,7 @@ After `m.scipy(method="TNC")` with a gradient, `m.ngrad` is 0. With a Hessian, `
 
 ## count-nan-evaluations
 
-A counter for calls that returned NaN or infinity, as in NativeMinuit.jl. In 300 fits of a peak with a free width, 297 have a count above 0 and 271 of these are valid. So it helps to explain a failed fit and says little about a good one.
+A counter for calls that returned NaN, similar to NativeMinuit.jl. The patch applies on top of [scipy-call-counts](#scipy-call-counts). In 300 fits of a peak with a free width, 297 have a count above 0 and 271 of these are valid. So it helps to explain a failed fit and says little about a good one.
 
 **Decision:** add it, and under which name (`nnan`)?
 
