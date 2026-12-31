@@ -1,0 +1,162 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..83faea17 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -2601,7 +2601,11 @@ class NormalConstraint(Cost):
+     result.
+     """
+ 
+-    __slots__ = "_cov", "_covinv", "_expected"
++    __slots__ = "_cov", "_covinv", "_expected", "_std"
++
++    # errors, or None if there is a full covariance matrix, then _covinv is used
++    _std: NDArray | None
++    _covinv: NDArray
+ 
+     def __init__(
+         self,
+@@ -2634,14 +2638,18 @@ class NormalConstraint(Cost):
+         self._cov = _norm(error, copy=True)
+         if len(self._cov) != len(self._expected):
+             raise ValueError("size of error does not match size of value")
++        self._std = None
+         if self._cov.ndim < 2:
+-            self._cov **= 2
++            # The cost uses the errors, because their squares can overflow or underflow.
++            self._std = np.abs(self._cov)
++            with np.errstate(over="ignore"):
++                self._cov **= 2
+         elif self._cov.ndim == 2:
+             if not is_positive_definite(self._cov):
+                 raise ValueError("covariance matrix is not positive definite")
++            self._covinv = np.linalg.inv(self._cov)
+         else:
+             raise ValueError("covariance matrix cannot have more than two dimensions")
+-        self._covinv = _covinv(self._cov)
+         super().__init__({k: None for k in tp_args}, False)
+ 
+     @property
+@@ -2667,12 +2675,15 @@ class NormalConstraint(Cost):
+         else:
+             raise ValueError("covariance matrix cannot have more than two dimensions")
+         cov = np.array(value, dtype=self._cov.dtype, copy=True)
+-        covinv = _covinv(cov)
++        if cov.ndim == 2:
++            self._covinv = np.linalg.inv(cov)
++            self._std = None
++        else:
++            self._std = np.sqrt(cov)
+         if cov.shape == self._cov.shape:
+             self._cov[...] = cov
+         else:
+             self._cov = cov
+-        self._covinv = covinv
+ 
+     @property
+     def value(self) -> NDArray:
+@@ -2683,6 +2694,14 @@ class NormalConstraint(Cost):
+     def value(self, value: ArrayLike):
+         self._expected[:] = value
+ 
++    def __setstate__(self, state: tuple[dict[str, Any] | None, dict[str, Any]]):
++        """Restore a pickled or copied instance."""
++        # the first item is the instance dict, which only a subclass can have
++        for key, value in {**(state[0] or {}), **state[1]}.items():
++            setattr(self, key, value)
++        if not hasattr(self, "_std"):  # missing in pickles from iminuit <= 2.34
++            self._std = np.sqrt(self._cov) if self._cov.ndim < 2 else None
++
+     def _delta(self, args: Sequence[float]) -> NDArray:
+         delta = args - self._expected
+         if delta.shape == (1, self._expected.size):
+@@ -2691,14 +2710,14 @@ class NormalConstraint(Cost):
+ 
+     def _value(self, args: Sequence[float]) -> float:
+         delta = self._delta(args)
+-        if self._covinv.ndim < 2:
+-            return np.sum(delta**2 * self._covinv)
++        if self._std is not None:
++            return np.sum((delta / self._std) ** 2)
+         return np.einsum("i,ij,j", delta, self._covinv, delta)
+ 
+     def _grad(self, args: Sequence[float]) -> NDArray:
+         delta = self._delta(args)
+-        if self._covinv.ndim < 2:
+-            return 2 * delta * self._covinv
++        if self._std is not None:
++            return 2 * (delta / self._std) / self._std
+         return 2 * self._covinv @ delta
+ 
+     def _has_grad(self) -> bool:
+@@ -2724,10 +2743,7 @@ class NormalConstraint(Cost):
+ 
+         par = self._parameters
+         val = self.value
+-        cov = self.covariance
+-        if cov.ndim == 2:
+-            cov = np.diag(cov)
+-        err = np.sqrt(cov)
++        err = np.sqrt(np.diag(self._cov)) if self._std is None else self._std
+ 
+         n = len(par)
+ 
+@@ -2753,10 +2769,6 @@ def _norm(value: ArrayLike, copy: bool = False) -> NDArray:
+     return np.asarray(value, dtype=dtype)
+ 
+ 
+-def _covinv(array):
+-    return np.linalg.inv(array) if array.ndim == 2 else 1.0 / array
+-
+-
+ def _normalize_output(x, kind, *shape, msg=None):
+     if not isinstance(x, np.ndarray):
+         if msg is None:
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..165f0ac4 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2176,6 +2176,24 @@ def test_CostSum_visualize_single_component():
+     plt.close("all")
+ 
+ 
++@pytest.mark.parametrize(
++    ("dtype", "error"),
++    (
++        (np.float32, 1e-25),
++        (np.float32, 1),
++        (np.float32, 1e25),
++        (np.float64, 1e-200),
++        (np.float64, 1e200),
++    ),
++)
++def test_NormalConstraint_small_and_large_errors(dtype, error):
++    # the square of the error is not representable except for 1
++    c = NormalConstraint("a", dtype(0), dtype(error))
++    a = 3 * float(dtype(error))
++    assert c(a) == pytest.approx(9)
++    assert c.grad(a)[0] * float(dtype(error)) == pytest.approx(6)
++
++
+ def test_NormalConstraint_1():
+     c1 = NormalConstraint("a", 1, 1.5)
+     c2 = NormalConstraint(("a", "b"), (1, 2), (3, 4))
+@@ -2344,6 +2362,19 @@ def test_NormalConstraint_pickle():
+     assert_equal(c.covariance, c2.covariance)
+ 
+ 
++@pytest.mark.parametrize("error", ([1, 2], [[1, 0.5], [0.5, 4]]))
++def test_NormalConstraint_unpickle_without_std(error):
++    # iminuit <= 2.34 did not store the errors
++    c = NormalConstraint(("a", "b"), [0, 0], error)
++    state = {k: getattr(c, k) for k in ("_cov", "_expected", "_parameters", "_verbose")}
++    if c.covariance.ndim == 2:
++        state["_covinv"] = c._covinv
++    old = NormalConstraint.__new__(NormalConstraint)
++    old.__setstate__((None, state))
++    assert old(2, 4) == pytest.approx(c(2, 4))
++    assert_allclose(old.grad(2, 4), c.grad(2, 4))
++
++
+ @pytest.mark.parametrize("initial_full", (False, True))
+ @pytest.mark.parametrize("target_full", (False, True))
+ @pytest.mark.parametrize("dtype", (np.float32, np.float64))

@@ -1,0 +1,77 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 54e241e8..c225b1ac 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -365,7 +365,9 @@ def multinomial_chi2(n: ArrayLike, mu: ArrayLike) -> float:
+     which helps to maximise the numerical accuracy for Minuit.
+     """
+     n, mu = np.atleast_1d(n, mu)
+-    return 2 * np.sum(n * (log_or_zero(n) - log_or_zero(mu)))
++    # The Poisson deviance has an extra term mu - n and is accurate close to the minimum.
++    extra = np.subtract(mu, n, dtype=np.result_type(n, mu, np.float64))
++    return poisson_chi2(n, mu) - 2 * np.sum(extra)
+ 
+ 
+ def _multinomial_chi2_grad(n: NDArray, mu: NDArray, gmu: NDArray) -> NDArray:
+@@ -557,18 +559,6 @@ try:
+     # _unbinned_nll is not jitted: numba's naive sum is both slower and less accurate
+     # than the pairwise sum of np.sum.
+ 
+-    _multinomial_chi2_np = multinomial_chi2
+-    _multinomial_chi2_nb = jit(_multinomial_chi2_np)
+-
+-    def multinomial_chi2(n: ArrayLike, mu: ArrayLike) -> float:  # noqa
+-        n, mu = np.atleast_1d(n, mu)
+-        if mu.dtype in (np.float32, np.float64):
+-            return _multinomial_chi2_nb(n, mu)
+-        # fallback to numpy for float128
+-        return _multinomial_chi2_np(n, mu)
+-
+-    multinomial_chi2.__doc__ = _multinomial_chi2_np.__doc__
+-
+     _poisson_chi2_np = poisson_chi2
+     _poisson_deviance_series_nb = jit(_poisson_deviance_series)
+ 
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 0ad81637..a34e88c6 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2598,6 +2598,38 @@ def test_chi2_two_dimensional_input():
+         chi2([[1, 2]], [[1, 1]], [[0, 0]])
+ 
+ 
++@pytest.mark.parametrize("shape", ((2,), (1, 2)))
++def test_multinomial_chi2_nearly_equal(shape):
++    n = np.full(shape, 1e12)
++    mu = n + np.reshape([1e4, -1e4], shape)
++    with localcontext() as ctx:
++        ctx.prec = 70
++        nd = Decimal(10) ** 12
++        expected = float(2 * sum(nd * (nd / (nd + d)).ln() for d in (10**4, -(10**4))))
++    assert multinomial_chi2(n, mu) == pytest.approx(expected, rel=1e-12, abs=0)
++
++
++def test_multinomial_chi2_float32_counts():
++    # The two-dimensional input selects the NumPy implementation.
++    n = np.array([[1.2e7, 1.2e7]], dtype=np.float32)
++    mu = n * np.array([[1 + 0.9e-3, 1 + 1.1e-3]])
++    expected = multinomial_chi2(n.astype(float), mu)
++    assert multinomial_chi2(n, mu) == pytest.approx(expected, rel=1e-12)
++
++
++@pytest.mark.parametrize("grad", (False, True))
++def test_BinnedNLL_large_counts(grad):
++    xe = np.linspace(0, 60, 31)
++    n = np.round(1e11 * np.diff(expon_cdf(xe, 2)))
++    c = BinnedNLL(n, xe, expon_cdf, grad=expon_cdf_grad)
++    m = Minuit(c, 2.1, grad=grad)
++    m.limits = (0.1, 10)
++    m.migrad().hesse()
++    assert m.valid
++    assert m.values[0] == pytest.approx(2, abs=1e-5)
++    assert m.errors[0] == pytest.approx(6.6e-6, rel=0.02)
++
++
+ def test_multinomial_chi2():
+     zero = np.array(0)
+     one = np.array(1)

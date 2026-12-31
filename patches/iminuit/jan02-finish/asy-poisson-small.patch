@@ -1,0 +1,116 @@
+diff --git a/src/iminuit/cost.py b/src/iminuit/cost.py
+index 84a04aa6..4f8e27ef 100644
+--- a/src/iminuit/cost.py
++++ b/src/iminuit/cost.py
+@@ -487,16 +487,35 @@ def template_nll_asy(n: ArrayLike, mu: ArrayLike, mu_var: ArrayLike) -> float:
+ 
+     alpha = mu**2 / mu_var + 1
+     beta = mu / mu_var
+-    return poisson - np.sum(
+-        alpha * np.log(beta)
+-        + lg(n + alpha)
+-        - (lg(n + 1) + (n + alpha) * np.log(1 + beta) + lg(alpha))
++    # The log gamma functions of alpha are huge for templates with many entries, but
++    # their difference is not. Cancel the leading terms of the Stirling series.
++    return poisson + np.sum(
++        lg(n + 1)
++        + _loggamma_rest(alpha)
++        - _loggamma_rest(n + alpha)
++        + alpha * np.log1p(1 / beta)
++        - (alpha - 0.5) * np.log1p(n / alpha)
++        + n * (1 + np.log((1 + beta) / (n + alpha)))
+     )
+ 
+ 
+-def _template_nll_asy_grad(n, mu, mu_var):
++def _loggamma_rest(x):
++    # loggamma(x) - (x - 0.5) * log(x) + x, from the Stirling series for large x
++    from scipy.special import loggamma
++
++    large = 0.5 * np.log(2 * np.pi) + (1 - (1 / x) ** 2 / 30) / (12 * x)
++    return np.where(x > 1e3, large, loggamma(x) - (x - 0.5) * np.log(x) + x)
++
++
++def _digamma_rest(x):
++    # digamma(x) - log(x), from the asymptotic series for large x
+     from scipy.special import digamma
+ 
++    large = -(1 + 1 / (6 * x)) / (2 * x)
++    return np.where(x > 1e3, large, digamma(x) - np.log(x))
++
++
++def _template_nll_asy_grad(n, mu, mu_var):
+     # Zero-variance bins are Poisson. Their variance has zero yield derivative.
+     dmu = 1 - n / mu
+     dvar = np.zeros_like(mu)
+@@ -504,7 +523,12 @@ def _template_nll_asy_grad(n, mu, mu_var):
+     n, mu, mu_var = n[ma], mu[ma], mu_var[ma]
+     alpha = mu**2 / mu_var + 1
+     beta = mu / mu_var
+-    dalpha = digamma(alpha) - digamma(n + alpha) + np.log1p(1 / beta)
++    dalpha = (
++        _digamma_rest(alpha)
++        - _digamma_rest(n + alpha)
++        - np.log1p(n / alpha)
++        + np.log1p(1 / beta)
++    )
+     dbeta = (n - alpha / beta) / (1 + beta)
+     dmu[ma] = 2 * beta * dalpha + dbeta / mu_var
+     dvar[ma] = -beta * (beta * dalpha + dbeta / mu_var)
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 59d275da..0d063d42 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -24,6 +24,7 @@ from iminuit.cost import (
+     multinomial_chi2,
+     poisson_chi2,
+     template_chi2_da,
++    template_nll_asy,
+ )
+ from iminuit.typing import Annotated, Gt, Lt
+ from iminuit.util import describe
+@@ -2731,6 +2732,44 @@ def test_Template_grad_2D(method):
+         assert_allclose(c.grad(4, 9), ref(4, 9), rtol=1e-6, atol=1e-8)
+ 
+ 
++# Expected values were computed with mpmath and 60 digits.
++@pytest.mark.parametrize(
++    ("n", "entries", "expected"),
++    (
++        (0, 1e2, 30.310563837484146),
++        (0, 1e20, 35.0),
++        (50, 1e2, 5.003936342847773),
++        (50, 1e4, 5.700158856588353),
++        (50, 1e8, 5.7103628523028),
++        (50, 1e12, 5.710363877199848),
++        (50, 1e20, 5.7103638772022665),
++        (2000.5, 1e2, 2331.9799666851627),
++        (2000.5, 1e8, 6132.831866732423),
++        (2000.5, 1e20, 6132.851192202747),
++    ),
++)
++def test_template_nll_asy_large_template(n, entries, expected):
++    pytest.importorskip("scipy.special")
++    mu = 35.0
++    assert template_nll_asy(n, mu, mu**2 / entries) == pytest.approx(expected, abs=1e-9)
++
++
++@pytest.mark.parametrize("grad", (False, True))
++@pytest.mark.parametrize("entries", (1e8, 1e11, 1e16))
++def test_Template_asy_large_template(entries, grad):
++    pytest.importorskip("scipy.special")
++    n = np.array([20, 45, 80, 41, 19])
++    t = np.array([1, 2, 4, 2, 1])
++    c = Template(n, np.arange(6), [entries * t], method="asy")
++    # without uncertainty from the template this is a Poisson likelihood
++    mu = 150 * t / t.sum()
++    assert_allclose(c.grad(150), [np.sum((1 - n / mu) * t) / t.sum()], rtol=1e-5)
++    m = Minuit(c, 150, grad=grad).migrad().hesse()
++    assert m.valid
++    assert m.values[0] == pytest.approx(205, abs=0.05)
++    assert m.errors[0] == pytest.approx(205**0.5, rel=1e-3)
++
++
+ def test_Template_grad_asy_zero_variance():
+     pytest.importorskip("scipy.special")
+     c = Template([5, 3], [0, 1, 2], [[[2, 0], [4, 3]]], method="asy")
