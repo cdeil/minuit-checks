@@ -1,0 +1,51 @@
+quantity	n=1	n=2	n=3	n=5	n=10	all
+fits	2000	2000	2000	2000	2000	10000
+valid	2000	2000	2000	2000	2000	10000
+fit inconsistent old	0	0	0	0	0	0
+fit inconsistent new	0	0	0	0	0	0
+fit gained	0	0	0	0	0	0
+fit lost	0	0	0	0	0	0
+first inconsistent old	712	1242	973	676	29	3632
+first inconsistent new	0	0	0	0	0	0
+first gained	0	16	9	2	0	27
+first lost	0	1	0	0	0	1
+second inconsistent old	712	1070	809	596	20	3207
+second inconsistent new	0	0	0	0	0	0
+second gained	640	498	263	116	2	1519
+second lost	0	2	1	0	0	3
+refit inconsistent old	712	533	290	124	2	1661
+refit inconsistent new	0	0	0	0	0	0
+refit gained	0	0	1	0	0	1
+refit lost	0	0	0	0	0	0
+refit lower	685	517	277	125	2	1606
+refit higher	0	3	2	1	0	6
+refit old left a parameter fixed	712	533	290	124	2	1661
+calls old	77778	357463	591018	1480441	5725880	8232580
+calls new	105867	414498	632334	1500793	5725422	8378914
+first change, refit invalid	0	0	0	0	0	0
+first change, new minimum lower	712	704	420	175	4	2015
+changed fits	712	704	420	175	4	2015
+Minimize
+cases	2015
+old success, all free	0
+new success, all free	2015
+old no higher than the discovered point	2015
+new no higher than the discovered point	2015
+new lower	1891
+new higher	0
+ReleaseVariable, Minimize
+cases	2015
+old success, all free	2015
+new success, all free	2015
+old no higher than the discovered point	2015
+new no higher than the discovered point	2015
+new lower	0
+new higher	0
+GetMinosError
+cases	2015
+old success, all free	0
+new success, all free	1838
+old no higher than the discovered point	0
+new no higher than the discovered point	2015
+new lower	2015
+new higher	0
