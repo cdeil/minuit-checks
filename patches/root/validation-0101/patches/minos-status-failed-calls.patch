@@ -1,0 +1,86 @@
+diff --git a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+index c188f6038d..2efe9febec 100644
+--- a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
++++ b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+@@ -237,7 +237,7 @@ public:
+    bool GetMinosError(unsigned int i, double &errLow, double &errUp, int = 0) override;
+ 
+    /**
+-      MINOS status code of last Minos run
++      MINOS status code of the last call to GetMinosError, 0 if that call did not run Minos
+        `status & 1 > 0`  : invalid lower error
+        `status & 2 > 0`  : invalid upper error
+        `status & 4 > 0`  : invalid because maximum number of function calls exceeded
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..bea9352d99 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -895,6 +895,8 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+    // if runopt = 0 both, = 1 only lower, + 2 only upper errors
+    errLow = 0;
+    errUp = 0;
++   // callers check for a new minimum also if the call fails
++   fMinosStatus = 0;
+ 
+    assert(fMinuitFCN);
+ 
+@@ -927,6 +929,7 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+       fMinimum->SetErrorDef(ErrorDef());
+ 
+    int mstatus = RunMinosError(i, errLow, errUp, runopt);
++   fMinosStatus = mstatus;
+ 
+    // run again the Minimization in case of a new minimum
+    // bit 8 is set
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..70a044123d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -755,6 +755,47 @@ TEST(Minuit2, MinosInSmallUnits)
+    }
+ }
+ 
++// ROOT::Fit::Fitter and RooMinimizer look at the bit for a new minimum after each call, also after a failed one.
++TEST(Minuit2, MinimizerMinosStatusOfFailedCalls)
++{
++   // Two wells. MINOS from the one at x = -1 finds the lower one at x = 1.
++   bool failAfterNewMinimum = false;
++   bool fail = false;
++   auto wells = [&](const double *x) {
++      if (fail)
++         return std::numeric_limits<double>::quiet_NaN();
++      const double u = x[0] * x[0] - 1.;
++      const double value = 2. * u * u - 0.5 * x[0];
++      fail = failAfterNewMinimum && value < 0.;
++      return value;
++   };
++   ROOT::Math::Functor fcn(wells, 1);
++   double low, up;
++
++   for (bool failing : {false, true}) {
++      SCOPED_TRACE(failing);
++      ROOT::Minuit2::Minuit2Minimizer minimizer;
++      minimizer.SetPrintLevel(-1);
++      minimizer.SetErrorDef(4.);
++      minimizer.SetFunction(fcn);
++      minimizer.SetVariable(0, "x", -1., 0.1);
++      // No minimization yet.
++      EXPECT_FALSE(minimizer.GetMinosError(0, low, up));
++      EXPECT_EQ(minimizer.MinosStatus(), 0);
++
++      ASSERT_TRUE(minimizer.Minimize());
++      ASSERT_LT(minimizer.X()[0], 0.);
++      failAfterNewMinimum = failing;
++      EXPECT_EQ(minimizer.GetMinosError(0, low, up), !failing);
++      EXPECT_NE(minimizer.MinosStatus() & 8, 0);
++
++      // MINOS does not run for a fixed parameter.
++      minimizer.FixVariable(0);
++      EXPECT_FALSE(minimizer.GetMinosError(0, low, up));
++      EXPECT_EQ(minimizer.MinosStatus(), 0);
++   }
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
+    using namespace ROOT::Minuit2;

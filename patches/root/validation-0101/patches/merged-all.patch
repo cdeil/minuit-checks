@@ -1,0 +1,1183 @@
+diff --git a/math/mathcore/inc/Fit/UnBinData.h b/math/mathcore/inc/Fit/UnBinData.h
+index 89a2728b1b..d3a2358e42 100644
+--- a/math/mathcore/inc/Fit/UnBinData.h
++++ b/math/mathcore/inc/Fit/UnBinData.h
+@@ -57,7 +57,6 @@ public :
+     fWeighted(isWeighted)
+   {
+     assert( dim >= 1 );
+-    assert( !fWeighted || dim >= 2 );
+   }
+ 
+ 
+@@ -70,7 +69,6 @@ public :
+     fWeighted(isWeighted)
+   {
+     assert( dim >= 1 );
+-    assert( !fWeighted || dim >= 2 );
+   }
+ 
+   /**
+@@ -82,7 +80,6 @@ public :
+     fWeighted(isWeighted)
+   {
+     assert( dim >= 1 );
+-    assert( !fWeighted || dim >= 2 );
+   }
+ 
+   /**
+@@ -130,7 +127,6 @@ public :
+     fWeighted( isWeighted )
+   {
+     assert( dim >= 1 );
+-    assert( !fWeighted || dim >= 2 );
+   }
+ 
+   /**
+diff --git a/math/mathcore/test/testFitter.cxx b/math/mathcore/test/testFitter.cxx
+index 58971b501c..8647e627c5 100644
+--- a/math/mathcore/test/testFitter.cxx
++++ b/math/mathcore/test/testFitter.cxx
+@@ -1,6 +1,7 @@
+ // Tests for the ROOT::Fit::Fitter
+ 
+ #include <Fit/Fitter.h>
++#include <Fit/UnBinData.h>
+ #include <Math/Functor.h>
+ #include <Math/MinimizerOptions.h>
+ 
+@@ -87,6 +88,34 @@ void checkEffectiveChi2ExecPolicy(Graph &g)
+ 
+ } // namespace
+ 
++TEST(UnBinData, WeightedOneDimensional)
++{
++   // The dimension counts coordinates. UnBinData adds a separate weight column.
++   const double x[] = {0.25, 0.75};
++   const double w[] = {2., 3.};
++   auto check = [&](const ROOT::Fit::UnBinData &data) {
++      ASSERT_TRUE(data.IsWeighted());
++      ASSERT_EQ(data.NDim(), 1u);
++      ASSERT_EQ(data.Size(), 2u);
++      for (unsigned int i = 0; i < data.Size(); ++i) {
++         EXPECT_DOUBLE_EQ(data.Coords(i)[0], x[i]);
++         EXPECT_DOUBLE_EQ(data.Weight(i), w[i]);
++      }
++   };
++
++   ROOT::Fit::DataRange range(0., 1.);
++   ROOT::Fit::UnBinData plain(2, 1, true);
++   ROOT::Fit::UnBinData ranged(range, 2, 1, true);
++   ROOT::Fit::UnBinData configured(ROOT::Fit::DataOptions{}, range, 2, 1, true);
++   for (auto *data : {&plain, &ranged, &configured}) {
++      data->Add(x[0], w[0]);
++      data->Add(x[1], w[1]);
++      check(*data);
++   }
++   const double *columns[] = {x, w};
++   check(ROOT::Fit::UnBinData(2, 1, columns, true));
++}
++
+ /// Check if we can fix and release parameters, and that this will be correctly
+ /// reflected in the FitResult.
+ /// Covers https://github.com/root-project/root/issues/20703
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..4dbfd19057 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -45,13 +45,7 @@ public:
+ 
+ public:
+    /// Constructor from only MinimumSeed. Minimum is only from seed result not the full minimization
+-   FunctionMinimum(const MinimumSeed &seed, double up)
+-      : FunctionMinimum(seed,
+-                        std::vector<MinimumState>(1, MinimumState(seed.Parameters(), seed.Error(), seed.Gradient(),
+-                                                                  seed.Parameters().Fval(), seed.NFcn())),
+-                        up)
+-   {
+-   }
++   FunctionMinimum(const MinimumSeed &seed, double up) : FunctionMinimum(seed, {&seed.State(), 1}, up) {}
+ 
+    /// Constructor at the end of a minimization from seed and vector of states
+    FunctionMinimum(const MinimumSeed &seed, std::span<const MinimumState> states, double up, Status status = MnValid)
+@@ -100,7 +94,10 @@ public:
+    int NFcn() const { return States().back().NFcn(); }
+ 
+    double Up() const { return fPtr->fErrorDef; }
+-   bool IsValid() const { return State().IsValid() && !IsAboveMaxEdm() && !HasReachedCallLimit(); }
++   bool IsValid() const
++   {
++      return State().IsValid() && std::isfinite(Fval()) && !IsAboveMaxEdm() && !HasReachedCallLimit();
++   }
+    bool HasValidParameters() const { return State().Parameters().IsValid(); }
+    bool HasValidCovariance() const { return State().Error().IsValid(); }
+    bool HasAccurateCovar() const { return State().Error().IsAccurate(); }
+diff --git a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+index c188f6038d..2efe9febec 100644
+--- a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
++++ b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+@@ -237,7 +237,7 @@ public:
+    bool GetMinosError(unsigned int i, double &errLow, double &errUp, int = 0) override;
+ 
+    /**
+-      MINOS status code of last Minos run
++      MINOS status code of the last call to GetMinosError, 0 if that call did not run Minos
+        `status & 1 > 0`  : invalid lower error
+        `status & 2 > 0`  : invalid upper error
+        `status & 4 > 0`  : invalid because maximum number of function calls exceeded
+diff --git a/math/minuit2/inc/Minuit2/MnHesse.h b/math/minuit2/inc/Minuit2/MnHesse.h
+index 72546a22bd..0cd5ab379f 100644
+--- a/math/minuit2/inc/Minuit2/MnHesse.h
++++ b/math/minuit2/inc/Minuit2/MnHesse.h
+@@ -50,6 +50,8 @@ public:
+    /// conctructor with specific strategy
+    MnHesse(const MnStrategy &stra) : fStrategy(stra) {}
+ 
++   /// For both public overloads maxcalls applies to this Hesse alone.
++   /// The returned number of calls includes those already in the input.
+    /// FCN + MnUserParameterState
+    MnUserParameterState operator()(const FCNBase &, const MnUserParameterState &, unsigned int maxcalls = 0) const;
+    ///
+diff --git a/math/minuit2/inc/Minuit2/MnMatrix.h b/math/minuit2/inc/Minuit2/MnMatrix.h
+index 3c97af27e1..80749459fb 100644
+--- a/math/minuit2/inc/Minuit2/MnMatrix.h
++++ b/math/minuit2/inc/Minuit2/MnMatrix.h
+@@ -19,6 +19,7 @@
+ #include <cstring>
+ #include <new>
+ #include <ostream>
++#include <utility>
+ 
+ // comment out this line and recompile if you want to gain additional
+ // performance (the gain is mainly for "simple" functions which are easy
+@@ -459,17 +460,15 @@ public:
+    LASymMatrix(const LASymMatrix &v)
+       : fSize(v.size()),
+         fNRow(v.Nrow()),
+-        fData((double *)StackAllocatorHolder::Get().Allocate(sizeof(double) * v.size()))
++        fData((fSize > 0) ? (double *)StackAllocatorHolder::Get().Allocate(sizeof(double) * fSize) : nullptr)
+    {
+-      std::memcpy(fData, v.Data(), fSize * sizeof(double));
++      if (fSize > 0)
++         std::memcpy(fData, v.Data(), fSize * sizeof(double));
+    }
+ 
+    LASymMatrix(LASymMatrix &&v)
+-      : fSize(v.size()),
+-        fNRow(v.Nrow()),
+-        fData(v.fData)
++      : fSize(std::exchange(v.fSize, 0)), fNRow(std::exchange(v.fNRow, 0)), fData(std::exchange(v.fData, nullptr))
+    {
+-      v.fData = nullptr;
+    }
+ 
+ 
+@@ -484,16 +483,20 @@ public:
+       } else if (fSize > v.size()) {
+          throw std::runtime_error("Can't assign smaller LASymMatrix to larger LASymMatrix");
+       }
+-      std::memcpy(fData, v.Data(), fSize * sizeof(double));
++      if (fSize > 0 && this != &v)
++         std::memcpy(fData, v.Data(), fSize * sizeof(double));
+       return *this;
+    }
+ 
+    LASymMatrix &operator=(LASymMatrix &&v)
+    {
+-      fSize = v.size();
+-      fNRow = v.Nrow();
+-      fData = v.Data();
+-      v.fData = nullptr;
++      if (this == &v)
++         return *this;
++      if (fData)
++         StackAllocatorHolder::Get().Deallocate(fData);
++      fSize = std::exchange(v.fSize, 0);
++      fNRow = std::exchange(v.fNRow, 0);
++      fData = std::exchange(v.fData, nullptr);
+       return *this;
+    }
+ 
+@@ -842,18 +845,18 @@ public:
+          StackAllocatorHolder::Get().Deallocate(fData);
+    }
+ 
+-   LAVector(LAVector &&v)
+-      : fSize(v.size()), fData(v.Data())
++   LAVector(LAVector &&v) : fSize(std::exchange(v.fSize, 0)), fData(std::exchange(v.fData, nullptr))
+    {
+-      v.fData = nullptr;
+    }
+ 
+    LAVector(const LAVector &v) : LAVector{std::span<const double>{v.Data(), v.size()}} {}
+ 
+    explicit LAVector(std::span<const double> v)
+-      : fSize(v.size()), fData((double *)StackAllocatorHolder::Get().Allocate(sizeof(double) * v.size()))
++      : fSize(v.size()),
++        fData((fSize > 0) ? (double *)StackAllocatorHolder::Get().Allocate(sizeof(double) * fSize) : nullptr)
+    {
+-      std::memcpy(fData, v.data(), fSize * sizeof(double));
++      if (fSize > 0)
++         std::memcpy(fData, v.data(), fSize * sizeof(double));
+    }
+ 
+    LAVector &operator=(const LAVector &v)
+@@ -867,15 +870,19 @@ public:
+       } else if (fSize > v.size()) {
+          throw std::runtime_error("Can't assign smaller LAVector to larger LAVector");
+       }
+-      std::memcpy(fData, v.Data(), fSize * sizeof(double));
++      if (fSize > 0 && this != &v)
++         std::memcpy(fData, v.Data(), fSize * sizeof(double));
+       return *this;
+    }
+ 
+    LAVector &operator=(LAVector &&v)
+    {
+-      fSize = v.fSize;
+-      fData = v.fData;
+-      v.fData = nullptr;
++      if (this == &v)
++         return *this;
++      if (fData)
++         StackAllocatorHolder::Get().Deallocate(fData);
++      fSize = std::exchange(v.fSize, 0);
++      fData = std::exchange(v.fData, nullptr);
+       return *this;
+    }
+ 
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..b511d0d4bb 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -895,6 +895,8 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+    // if runopt = 0 both, = 1 only lower, + 2 only upper errors
+    errLow = 0;
+    errUp = 0;
++   // callers check for a new minimum also if the call fails
++   fMinosStatus = 0;
+ 
+    assert(fMinuitFCN);
+ 
+@@ -927,6 +929,7 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+       fMinimum->SetErrorDef(ErrorDef());
+ 
+    int mstatus = RunMinosError(i, errLow, errUp, runopt);
++   fMinosStatus = mstatus;
+ 
+    // run again the Minimization in case of a new minimum
+    // bit 8 is set
+@@ -1320,7 +1323,7 @@ bool Minuit2Minimizer::Hesse()
+       if (fMinimum) {
+          if (fMinimum->Error().HesseFailed())
+             hstatus = 1;
+-         if (fMinimum->Error().InvertFailed())
++         else if (fMinimum->Error().InvertFailed())
+             hstatus = 2;
+          else if (!(fMinimum->Error().IsPosDef()))
+             hstatus = 3;
+diff --git a/math/minuit2/src/MnApplication.cxx b/math/minuit2/src/MnApplication.cxx
+index 2956e3339e..db3b2e6724 100644
+--- a/math/minuit2/src/MnApplication.cxx
++++ b/math/minuit2/src/MnApplication.cxx
+@@ -40,6 +40,7 @@ FunctionMinimum MnApplication::operator()(unsigned int maxfcn, double toler)
+ 
+    if (npar == 0) {
+       double fval = fcn(fState.Params());
++      ++fNumCall;
+       print.Info("Function has zero parameters - returning current function value - ",fval);
+       // create a valid Minuit-Parameter object with just the function value
+       MinimumParameters mparams(fval, MinimumParameters::MnValid);
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..e0ff2122ae 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -98,6 +98,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       std::vector<double> vdir(1, direction);
+       ustate.Fix(ipar);
+       MnCross crossResult = cross1(vpar, vmid, vdir, toler, maxcalls);
++      nfcn += crossResult.NFcn();
+       status = crossResult.IsValid();
+       print.Debug("result of findCrossValue for par",ipar,"status: ",status," searching from ",vmid[0],"dir",vdir[0],
+                   " -> ",crossResult.Value()," fcn = ",crossResult.State().Fval());
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..ab7b186e5f 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -388,23 +388,29 @@ L500:
+       // curvature is negative
+       if (determ < prec.Eps())
+          return MnCross(fState, nfcn);
+-      double rt = std::sqrt(determ);
+-      double x1 = (-coeff2 + rt) / (2. * coeff3);
+-      double x2 = (-coeff2 - rt) / (2. * coeff3);
+-      double s1 = coeff2 + 2. * x1 * coeff3;
+-      double s2 = coeff2 + 2. * x2 * coeff3;
+-
+-      print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
+-
+-      if (s1 * s2 > 0.)
+-         print.Warn("Problem 1");
+-
+-      // find with root is the right one
+-      aopt = x1;
+-      double slope = s1;
+-      if (s2 > 0.) {
+-         aopt = x2;
+-         slope = s2;
++      double slope = coeff2;
++      if (coeff3 == 0. && coeff2 > 0.) {
++         // The three points are on a rising line, which has a single crossing.
++         aopt = (aim - coeff1) / coeff2;
++      } else {
++         double rt = std::sqrt(determ);
++         double x1 = (-coeff2 + rt) / (2. * coeff3);
++         double x2 = (-coeff2 - rt) / (2. * coeff3);
++         double s1 = coeff2 + 2. * x1 * coeff3;
++         double s2 = coeff2 + 2. * x2 * coeff3;
++
++         print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
++
++         if (s1 * s2 > 0.)
++            print.Warn("Problem 1");
++
++         // find with root is the right one
++         aopt = x1;
++         slope = s1;
++         if (s2 > 0.) {
++            aopt = x2;
++            slope = s2;
++         }
+       }
+ 
+       print.Debug("Parabola fit: aopt", aopt, "slope", slope);
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..f2fd2f9e25 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -8,6 +8,7 @@
+  **********************************************************************/
+ 
+ #include "Minuit2/MnHesse.h"
++#include <limits>
+ #include "Minuit2/MnUserParameterState.h"
+ #include "Minuit2/FCNBase.h"
+ #include "Minuit2/MnPosDef.h"
+@@ -41,6 +42,15 @@ MinimumState ComputeNumerical(const MnFcn &, const MinimumState &, const MnUserT
+ /// externally provided in the FCNBase class.
+ MinimumState ComputeAnalytical(const FCNBase &, const MinimumState &, const MnUserTransformation &);
+ 
++// Public HESSE calls have their own budget, while MnFcn counts from the previous fit.
++// The internal call from MIGRAD shares the budget of the minimization.
++unsigned int HesseCallLimit(unsigned int maxcalls, unsigned int n, unsigned int previous)
++{
++   if (maxcalls == 0)
++      maxcalls = 200 + 100 * n + 5 * n * n;
++   return previous + std::min(maxcalls, std::numeric_limits<unsigned int>::max() - previous);
++}
++
+ } // namespace
+ 
+ MnUserParameterState
+@@ -62,7 +72,7 @@ MnHesse::operator()(const FCNBase &fcn, const MnUserParameterState &state, unsig
+    if (fcn.HasGradient() && fcn.HasHessian()) {
+       // no need to compute gradient here
+       MinimumState tmp = ComputeAnalytical(fcn, {par, {MnAlgebraicSymMatrix(n), 1.}, FunctionGradient(n),
+-        state.Edm(), static_cast<int>(state.NFcn())}, state.Trafo());
++        state.Edm(), static_cast<int>(mfcn.NumOfCalls())}, state.Trafo());
+       return MnUserParameterState(tmp, fcn.Up(), state.Trafo());
+    }
+    // case of numerical gradient
+@@ -72,7 +82,7 @@ MnHesse::operator()(const FCNBase &fcn, const MnUserParameterState &state, unsig
+                                         Numerical2PGradientCalculator{mfcn, state.Trafo(), fStrategy}(par),
+                                         state.Edm(),
+                                         static_cast<int>(state.NFcn())},
+-                                       state.Trafo(), maxcalls, fStrategy);
++                                       state.Trafo(), HesseCallLimit(maxcalls, n, state.NFcn()), fStrategy);
+    return MnUserParameterState(tmp, fcn.Up(), state.Trafo());
+ }
+ 
+@@ -82,7 +92,8 @@ void MnHesse::operator()(const FCNBase &fcn, FunctionMinimum &min, unsigned int
+    // use last state from the minimization without the need to re-create a new state
+    // do not reset function calls and keep updating them
+    MnFcn mfcn{fcn, min.UserState().Trafo(), min.NFcn()};
+-   MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(), maxcalls);
++   const auto limit = HesseCallLimit(maxcalls, min.State().size(), min.NFcn());
++   MinimumState st = (*this)(mfcn, min.State(), min.UserState().Trafo(), limit);
+    // HESSE computes the errors at the current point, it does not improve the minimum. So a minimum that did not
+    // converge keeps its status. The goal for the EDM is not known here, so the new EDM cannot be judged.
+    min.AddKeepingStatus(st);
+diff --git a/math/minuit2/src/MnMinos.cxx b/math/minuit2/src/MnMinos.cxx
+index 94bd0d101c..3405d5d4a3 100644
+--- a/math/minuit2/src/MnMinos.cxx
++++ b/math/minuit2/src/MnMinos.cxx
+@@ -126,6 +126,14 @@ MnCross MnMinos::FindCrossValue(int direction, unsigned int par, unsigned int ma
+       return MnCross(upar, 0, MnCross::CrossParLimit());
+    }
+ 
++   // Only the displacement of the other free parameters needs a covariance.
++   // Scaling a missing matrix would pass NaNs to the FCN.
++   const bool hasNuisance = upar.VariableParameters() > 1;
++   if (hasNuisance && !fMinimum.HasCovariance()) {
++      print.Warn("Cannot compute Minos errors without a covariance matrix");
++      return MnCross(upar, 0);
++   }
++
+    double err = direction * upar.Error(par);
+    double val = upar.Value(par) + err;
+    // check if we do not cross limits
+@@ -147,7 +155,7 @@ MnCross MnMinos::FindCrossValue(int direction, unsigned int par, unsigned int ma
+    // get internal parameters
+    const MnAlgebraicVector &xt = fMinimum.Parameters().Vec();
+    // LM:  change to use err**2 (m(i,i) instead of err as in F77 version
+-   double xunit = std::sqrt(up / m(ind, ind));
++   double xunit = hasNuisance ? std::sqrt(up / m(ind, ind)) : 0.;
+    // LM (29/04/08) bug: change should be done in internal variables
+    // set the initial value for the other parameters that we are going to fit in MnCross
+    for (unsigned int i = 0; i < m.Nrow(); i++) {
+diff --git a/math/minuit2/src/MnScan.cxx b/math/minuit2/src/MnScan.cxx
+index 95bc730f0b..e4645c1c40 100644
+--- a/math/minuit2/src/MnScan.cxx
++++ b/math/minuit2/src/MnScan.cxx
+@@ -21,6 +21,8 @@ std::vector<std::pair<double, double>> MnScan::Scan(unsigned int par, unsigned i
+    double amin = scan.Fval();
+ 
+    std::vector<std::pair<double, double>> result = scan(par, maxsteps, low, high);
++   // The first point was evaluated by the constructor, one call per point thereafter.
++   fNumCall += result.size();
+    if (scan.Fval() < amin) {
+       fState.SetValue(par, scan.Parameters().Value(par));
+       amin = scan.Fval();
+diff --git a/math/minuit2/src/MnUserTransformation.cxx b/math/minuit2/src/MnUserTransformation.cxx
+index 0d3820a40b..a116b17656 100644
+--- a/math/minuit2/src/MnUserTransformation.cxx
++++ b/math/minuit2/src/MnUserTransformation.cxx
+@@ -395,7 +395,7 @@ void MnUserTransformation::SetValue(unsigned int n, double val)
+    // set value for parameter n (external index)
+    assert(n < fParameters.size());
+    fParameters[n].SetValue(val);
+-   fCache[n] = val;
++   fCache[n] = fParameters[n].Value();
+ }
+ 
+ void MnUserTransformation::SetError(unsigned int n, double err)
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..cb0cb68615 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -297,7 +297,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+       if (std::isnan(edm)) {
+          print.Warn("Edm is NaN; stop iterations");
+-         AddResult(result, s0);
++         // Keep the last accepted point and count the calls since it was found.
++         AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+          return FunctionMinimum(seed, result, fcn.Up());
+       }
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..1941a916fd 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -5,6 +5,8 @@
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/MnContours.h>
++#include <Minuit2/ContoursError.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -13,6 +15,8 @@
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
++#include <Minuit2/MnCross.h>
++#include <Minuit2/MnFunctionCross.h>
+ #include <Minuit2/MnMinos.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+@@ -169,6 +173,29 @@ TEST(Minuit2, HesseFromStateWithGradientOnly)
+       EXPECT_NEAR(result.Error(i), min.UserState().Error(i), 1.e-6);
+ }
+ 
++TEST(Minuit2, HesseFromStateWithAnalyticalHessianCountsCalls)
++{
++   using namespace ROOT::Minuit2;
++   struct CountingBowl : QuadraticFCNWithHessian {
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++fCalls;
++         return QuadraticFCNWithHessian::operator()(p);
++      }
++      mutable unsigned int fCalls = 0;
++   } fcn;
++
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"})
++      state.Add(name, 0., 0.1);
++   for (unsigned int pass = 1; pass <= 2; ++pass) {
++      state = MnHesse{}(fcn, state);
++      EXPECT_EQ(state.CovarianceStatus(), 3);
++      EXPECT_EQ(fcn.fCalls, pass);
++      EXPECT_EQ(state.NFcn(), fcn.fCalls);
++   }
++}
++
+ // Minuit2Minimizer::Hesse has to use the current error definition, as GetMinosError and Contour do. It can change
+ // after the minimization: the user sets a new one, or computes a contour at another level and sets it back.
+ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+@@ -210,6 +237,23 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+    EXPECT_NEAR(fresh.Errors()[1], 4., 1.e-3);
+ }
+ 
++TEST(Minuit2, MinimizerHesseReportsEvaluationFailure)
++{
++   // MIGRAD, at strategy 0, can converge even with a completely flat direction.
++   // An explicit HESSE then cannot compute its second derivative.
++   ROOT::Math::Functor fcn([](const double *x) { return x[0] * x[0]; }, 2);
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetStrategy(0);
++   minimizer.SetFunction(fcn);
++   minimizer.SetVariable(0, "x", 0.1, 0.1);
++   minimizer.SetVariable(1, "flat", 0.2, 0.1);
++   ASSERT_TRUE(minimizer.Minimize());
++   ASSERT_EQ(minimizer.Status(), 0);
++
++   EXPECT_FALSE(minimizer.Hesse());
++   EXPECT_EQ(minimizer.Status(), 100);
++}
++
+ class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {
+ 
+ public:
+@@ -380,10 +424,10 @@ TEST(Minuit2, HesseKeepsStatusOfMinimum)
+    EXPECT_TRUE(aboveMaxEdm.IsAboveMaxEdm());
+    EXPECT_FALSE(aboveMaxEdm.IsValid());
+ 
+-   // HESSE runs out of calls on a converged minimum: the limit counts the calls of MIGRAD too. The minimum is invalid
++   // HESSE runs out of calls on a converged minimum with a new budget of three calls. The minimum is invalid
+    // through its last state, and valid again after a HESSE with enough calls.
+    FunctionMinimum retried = MnMigrad(fcn, state)();
+-   MnHesse{}(fcn, retried, retried.NFcn() + 3);
++   MnHesse{}(fcn, retried, 3);
+    EXPECT_TRUE(retried.Error().HasReachedCallLimit());
+    EXPECT_FALSE(retried.HasReachedCallLimit());
+    EXPECT_FALSE(retried.IsValid());
+@@ -406,6 +450,41 @@ TEST(Minuit2, HesseKeepsStatusOfMinimum)
+    }
+ }
+ 
++TEST(Minuit2, HesseHasOwnCallBudget)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable unsigned int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0] + p[1] * p[1];
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   state.Add("y", 2., 0.1);
++   auto min = MnMigrad(fcn, state)();
++   ASSERT_TRUE(min.IsValid());
++   // Build up a history longer than the default budget for two parameters.
++   for (int i = 0; i < 50; ++i) {
++      MnHesse{}(fcn, min, 1000);
++      ASSERT_TRUE(min.IsValid());
++   }
++   ASSERT_GT(min.NFcn(), 420);
++   for (unsigned int budget : {0u, 40u, std::numeric_limits<unsigned int>::max()}) {
++      const auto fromState = MnHesse{}(fcn, min.UserState(), budget);
++      EXPECT_EQ(fromState.CovarianceStatus(), 3);
++      const auto before = fcn.calls;
++      const auto previous = min.NFcn();
++      MnHesse{}(fcn, min, budget);
++      EXPECT_TRUE(min.IsValid());
++      EXPECT_TRUE(min.HasAccurateCovar());
++      EXPECT_EQ(static_cast<unsigned int>(min.NFcn() - previous), fcn.calls - before);
++   }
++}
++
+ // Least-squares fit of a simplified, piecewise binding-kinetics model with an
+ // optional analytical Hessian. The model gradient and Hessian are exact. The
+ // two rate parameters (ka, kd) have a physical lower limit of zero and are
+@@ -720,6 +799,59 @@ private:
+ 
+ } // namespace
+ 
++// MINOS on the linear tails of the Huber loss: the parabola through the last three points has no curvature.
++TEST(Minuit2, MinosCrossingOnLinearProfile)
++{
++   using namespace ROOT::Minuit2;
++   // All values below are exact in binary floating point, so the three points are exactly on a line.
++   struct Huber final : FCNBase {
++      mutable bool sawNaN = false;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         sawNaN |= std::isnan(p[0]);
++         const double x = std::abs(p[0]);
++         return x <= 0.125 ? x * x : 0.125 * (2. * x - 0.125);
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 1.);
++   state.Fix(0u);
++   const unsigned int par[] = {0};
++   for (double direction : {-1., 1.}) {
++      const double start[] = {direction};
++      const auto cross = MnFunctionCross(fcn, state, 0., MnStrategy{1})(par, start, start, 0.1, 0);
++      ASSERT_TRUE(cross.IsValid());
++      // The loss is 1 at |x| = (1 / 0.125 + 0.125) / 2 = 4.0625.
++      EXPECT_DOUBLE_EQ(1. + cross.Value(), 4.0625);
++   }
++   EXPECT_FALSE(fcn.sawNaN);
++}
++
++TEST(Minuit2, ContourCountsBorderSearches)
++{
++   using namespace ROOT::Minuit2;
++   struct Circle : FCNBase {
++      mutable unsigned int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0] + p[1] * p[1];
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1, -0.8, 0.8);
++   state.Add("y", 0., 0.1);
++   const auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.IsValid());
++   fcn.calls = 0;
++   const auto contour = MnContours(fcn, minimum).Contour(0, 1, 8);
++   ASSERT_EQ(contour().size(), 8u);
++   EXPECT_EQ(contour.NFcn(), fcn.calls);
++}
++
+ TEST(Minuit2, MinosInSmallUnits)
+ {
+    using namespace ROOT::Minuit2;
+@@ -755,6 +887,88 @@ TEST(Minuit2, MinosInSmallUnits)
+    }
+ }
+ 
++// ROOT::Fit::Fitter and RooMinimizer look at the bit for a new minimum after each call, also after a failed one.
++TEST(Minuit2, MinimizerMinosStatusOfFailedCalls)
++{
++   // Two wells. MINOS from the one at x = -1 finds the lower one at x = 1.
++   bool failAfterNewMinimum = false;
++   bool fail = false;
++   auto wells = [&](const double *x) {
++      if (fail)
++         return std::numeric_limits<double>::quiet_NaN();
++      const double u = x[0] * x[0] - 1.;
++      const double value = 2. * u * u - 0.5 * x[0];
++      fail = failAfterNewMinimum && value < 0.;
++      return value;
++   };
++   ROOT::Math::Functor fcn(wells, 1);
++   double low, up;
++
++   for (bool failing : {false, true}) {
++      SCOPED_TRACE(failing);
++      ROOT::Minuit2::Minuit2Minimizer minimizer;
++      minimizer.SetPrintLevel(-1);
++      minimizer.SetErrorDef(4.);
++      minimizer.SetFunction(fcn);
++      minimizer.SetVariable(0, "x", -1., 0.1);
++      // No minimization yet.
++      EXPECT_FALSE(minimizer.GetMinosError(0, low, up));
++      EXPECT_EQ(minimizer.MinosStatus(), 0);
++
++      ASSERT_TRUE(minimizer.Minimize());
++      ASSERT_LT(minimizer.X()[0], 0.);
++      failAfterNewMinimum = failing;
++      EXPECT_EQ(minimizer.GetMinosError(0, low, up), !failing);
++      EXPECT_NE(minimizer.MinosStatus() & 8, 0);
++
++      // MINOS does not run for a fixed parameter.
++      minimizer.FixVariable(0);
++      EXPECT_FALSE(minimizer.GetMinosError(0, low, up));
++      EXPECT_EQ(minimizer.MinosStatus(), 0);
++   }
++}
++
++TEST(Minuit2, MinosWithoutCovariance)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable unsigned int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0] + p[1] * p[1];
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   state.Add("y", 2., 0.1);
++   FunctionMinimum min = MnSimplex(fcn, state)();
++   ASSERT_TRUE(min.IsValid());
++   ASSERT_FALSE(min.HasCovariance());
++   fcn.calls = 0;
++   const auto error = MnMinos(fcn, min).Minos(0);
++   EXPECT_FALSE(error.IsValid());
++   EXPECT_EQ(error.NFcn(), 0u);
++   EXPECT_EQ(fcn.calls, 0u);
++   MnHesse{}(fcn, min);
++   ASSERT_TRUE(min.HasCovariance());
++   EXPECT_TRUE(MnMinos(fcn, min).Minos(0).IsValid());
++
++   // A scan of the only free parameter does not need a covariance.
++   state.SetValue("y", 0.);
++   state.Fix("y");
++   auto one = MnSimplex(fcn, state)(0, 1.e-8);
++   ASSERT_TRUE(one.IsValid());
++   ASSERT_FALSE(one.HasCovariance());
++   fcn.calls = 0;
++   const auto interval = MnMinos(fcn, one).Minos(0);
++   ASSERT_TRUE(interval.IsValid());
++   EXPECT_NEAR(one.UserState().Value(0) + interval.Lower(), -1., 0.01);
++   EXPECT_NEAR(one.UserState().Value(0) + interval.Upper(), 1., 0.01);
++   EXPECT_EQ(interval.NFcn(), fcn.calls);
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
+    using namespace ROOT::Minuit2;
+@@ -832,6 +1046,33 @@ TEST(Minuit2, KeepPrecisionAfterFit)
+    EXPECT_DOUBLE_EQ(MnSimplex(fcn, state)().UserState().Precision().Eps(), eps);
+ }
+ 
++// SetValue clamps a limited parameter. A fixed parameter is read from the cache on each function call.
++TEST(Minuit2, FixedParameterOutsideLimits)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable double fixed = 0.;
++      double operator()(const std::vector<double> &p) const override
++      {
++         fixed = p[0];
++         return (p[1] - p[0]) * (p[1] - p[0]);
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("fixed", 0., 0.1, -1., 1.);
++   state.Add("free", 0., 0.1);
++   state.Fix(0);
++   for (double limit : {-1., 1.}) {
++      state.SetValue(0, 2. * limit);
++      const FunctionMinimum min = MnMigrad(fcn, state)();
++      ASSERT_TRUE(min.IsValid());
++      EXPECT_DOUBLE_EQ(state.Value(0), limit);
++      EXPECT_DOUBLE_EQ(fcn.fixed, limit);
++      EXPECT_NEAR(min.UserState().Value(1), limit, 1.e-5);
++   }
++}
++
+ // The state of a fit stores the point where the fit ended, also at a two-sided
+ // limit and with a coarse precision. HESSE on that state is computed there.
+ TEST(Minuit2, KeepPointAtLimitWithCoarsePrecision)
+@@ -1087,6 +1328,32 @@ public:
+    }
+ };
+ 
++TEST(Minuit2, MigradCountsCallsBeforeNaN)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable unsigned int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0];
++      }
++      bool HasGradient() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &) const override
++      {
++         return {std::numeric_limits<double>::quiet_NaN()};
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   MnMigrad migrad(fcn, state, MnStrategy{0});
++   const auto min = migrad();
++   EXPECT_FALSE(min.IsValid());
++   EXPECT_EQ(static_cast<unsigned int>(min.NFcn()), fcn.calls);
++   EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+ {
+@@ -1111,6 +1378,43 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
+ }
+ 
++TEST(Minuit2, MigradCountsCallsWithNoFreeParameters)
++{
++   using namespace ROOT::Minuit2;
++   SparseQuadraticFCN fcn;
++   MnUserParameterState state;
++   state.Add("a", 0.1);
++   state.Add("b", 0.3);
++   state.Add("c", 0.5, 0.1);
++   state.Fix("c");
++
++   MnMigrad migrad(fcn, state);
++   for (unsigned int pass = 1; pass <= 2; ++pass) {
++      const auto min = migrad();
++      ASSERT_TRUE(min.IsValid());
++      EXPECT_EQ(min.NFcn(), 1);
++      EXPECT_EQ(fcn.fNCalls, pass);
++      EXPECT_EQ(migrad.NumOfCalls(), fcn.fNCalls);
++   }
++}
++
++TEST(Minuit2, ParameterScanCountsFunctionCalls)
++{
++   using namespace ROOT::Minuit2;
++   SparseQuadraticFCN fcn;
++   MnUserParameters upar;
++   upar.Add("a", 0.5, 0.1);
++   upar.Add("b", 0.5, 0.1);
++   upar.Add("c", 0.5, 0.1);
++   MnScan scan(fcn, upar);
++   for (unsigned int steps : {0u, 1u, 2u, 10u}) {
++      scan.Scan(0, steps);
++      EXPECT_EQ(scan.NumOfCalls(), static_cast<unsigned int>(fcn.fNCalls));
++   }
++   scan.Scan(0, 10, 1., -1.);
++   EXPECT_EQ(scan.NumOfCalls(), static_cast<unsigned int>(fcn.fNCalls));
++}
++
+ TEST(Minuit2, ScanCountsFunctionCalls)
+ {
+    using namespace ROOT::Minuit2;
+@@ -1194,6 +1498,34 @@ TEST(Minuit2, SecondDerivativeAlwaysVanishes)
+    EXPECT_LT(nCallsSparse, nCallsDense);
+ }
+ 
++// If a minimizer returns the seed, the EDM of the result is that of the seed and
++// not the function value.
++TEST(Minuit2, EdmWithoutFreeParameters)
++{
++   using namespace ROOT::Minuit2;
++
++   QuadraticFCNBase fcn;
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"}) {
++      state.Add(name, 1., 0.1);
++      state.Fix(name);
++   }
++   const FunctionMinimum min = MnMigrad(fcn, state)();
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_DOUBLE_EQ(min.Fval(), 125.);
++   EXPECT_DOUBLE_EQ(min.Edm(), 0.);
++   EXPECT_EQ(min.NFcn(), 1);
++
++   // The EDM is still zero when the function value is undefined.
++   struct Undefined : QuadraticFCNBase {
++      double operator()(const std::vector<double> &) const override { return std::numeric_limits<double>::quiet_NaN(); }
++   } undefined;
++   const FunctionMinimum bad = MnMigrad(undefined, state)();
++   EXPECT_TRUE(std::isnan(bad.Fval()));
++   EXPECT_DOUBLE_EQ(bad.Edm(), 0.);
++   EXPECT_FALSE(bad.IsValid());
++}
++
+ TEST(Minuit2, HessianStepWithFixedLimitedParameter)
+ {
+    using namespace ROOT::Minuit2;
+@@ -1537,6 +1869,44 @@ TEST(Minuit2, InitialCovarianceWithFixedParameter)
+    EXPECT_NEAR(state.IntCovariance()(0, 0), 0.5, 1.e-12);
+ }
+ 
++TEST(Minuit2, ReuseMovedVector)
++{
++   using namespace ROOT::Minuit2;
++
++   MnAlgebraicVector vector(1);
++   vector(0) = 2.;
++   MnAlgebraicVector movedVector(2);
++   movedVector = std::move(vector);
++   ASSERT_EQ(vector.size(), 0u);
++   ASSERT_EQ(movedVector.size(), 1u);
++   EXPECT_DOUBLE_EQ(movedVector(0), 2.);
++   vector = movedVector;
++   EXPECT_DOUBLE_EQ(vector(0), 2.);
++   MnAlgebraicVector movedAgain(std::move(vector));
++   ASSERT_EQ(vector.size(), 0u);
++   vector = movedAgain;
++   EXPECT_DOUBLE_EQ(vector(0), 2.);
++}
++
++TEST(Minuit2, ReuseMovedMatrix)
++{
++   using namespace ROOT::Minuit2;
++
++   MnAlgebraicSymMatrix matrix(1);
++   matrix(0, 0) = 3.;
++   MnAlgebraicSymMatrix movedMatrix(2);
++   movedMatrix = std::move(matrix);
++   ASSERT_EQ(matrix.Nrow(), 0u);
++   ASSERT_EQ(movedMatrix.Nrow(), 1u);
++   EXPECT_DOUBLE_EQ(movedMatrix(0, 0), 3.);
++   matrix = movedMatrix;
++   EXPECT_DOUBLE_EQ(matrix(0, 0), 3.);
++   MnAlgebraicSymMatrix movedMatrixAgain(std::move(matrix));
++   ASSERT_EQ(matrix.Nrow(), 0u);
++   matrix = movedMatrixAgain;
++   EXPECT_DOUBLE_EQ(matrix(0, 0), 3.);
++}
++
+ TEST(Minuit2, InvertSymMatrix)
+ {
+    using namespace ROOT::Minuit2;
+diff --git a/roofit/roofitcore/inc/RooMinimizer.h b/roofit/roofitcore/inc/RooMinimizer.h
+index 4fae9157f2..a18e74b09e 100644
+--- a/roofit/roofitcore/inc/RooMinimizer.h
++++ b/roofit/roofitcore/inc/RooMinimizer.h
+@@ -210,7 +210,7 @@ private:
+    void initMinimizerFirstPart();
+    void initMinimizerFcnDependentPart(double defaultErrorLevel);
+ 
+-   void determineStatus(bool fitterReturnValue);
++   void determineStatus(bool fitterReturnValue, int initialEvalCount, int initialInvalidNLL);
+ 
+    int exec(std::string const &algoName, std::string const &statusName);
+ 
+diff --git a/roofit/roofitcore/src/RooMinimizer.cxx b/roofit/roofitcore/src/RooMinimizer.cxx
+index 4f23d9d39a..dac70ac532 100644
+--- a/roofit/roofitcore/src/RooMinimizer.cxx
++++ b/roofit/roofitcore/src/RooMinimizer.cxx
+@@ -322,13 +322,18 @@ void RooMinimizer::setMinimizerType(std::string const &type)
+    }
+ }
+ 
+-void RooMinimizer::determineStatus(bool fitterReturnValue)
++void RooMinimizer::determineStatus(bool fitterReturnValue, int initialEvalCount, int initialInvalidNLL)
+ {
+    // Minuit-given status:
+    _status = fitterReturnValue ? _result->fStatus : -1;
+ 
+    // RooFit-based additional failed state information:
+-   if (evalCounter() <= _fcn->GetNumInvalidNLL()) {
++   const int evaluations = evalCounter() - initialEvalCount;
++   const int invalidEvaluations = _fcn->GetNumInvalidNLL() - initialInvalidNLL;
++   if (evaluations > 0 && evaluations == invalidEvaluations) {
++      // The minimizer only saw replacement values. Without the error wall it uses the original ones.
++      if (_status == 0 && _cfg.doEEWall)
++         _status = -1;
+       coutE(Minimization) << "RooMinimizer: all function calls during minimization gave invalid NLL values!"
+                           << std::endl;
+    }
+@@ -357,12 +362,14 @@ int RooMinimizer::minimize(const char *type, const char *alg)
+    setMinimizerType(type);
+    _config.SetMinimizer(_cfg.minimizerType.c_str(), alg);
+ 
++   const int initialEvalCount = evalCounter();
++   const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+    profileStart();
+    {
+       auto ctx = makeEvalErrorContext();
+ 
+       bool ret = fitFCN();
+-      determineStatus(ret);
++      determineStatus(ret, initialEvalCount, initialInvalidNLL);
+    }
+    profileStop();
+    _fcn->BackProp();
+@@ -388,6 +395,8 @@ int RooMinimizer::exec(std::string const &algoName, std::string const &statusNam
+    FreezeDisconnectedParametersRAII freeze(this, *_fcn);
+ 
+    _fcn->Synchronize(_config.ParamsSettings());
++   const int initialEvalCount = evalCounter();
++   const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+    profileStart();
+    {
+       auto ctx = makeEvalErrorContext();
+@@ -405,7 +414,7 @@ int RooMinimizer::exec(std::string const &algoName, std::string const &statusNam
+          _config.SetMinimizer(_cfg.minimizerType.c_str(), algoName.c_str());
+          ret = fitFCN();
+       }
+-      determineStatus(ret);
++      determineStatus(ret, initialEvalCount, initialInvalidNLL);
+    }
+    profileStop();
+    _fcn->BackProp();
+@@ -464,6 +473,8 @@ int RooMinimizer::minos(const RooArgSet &minosParamList)
+       FreezeDisconnectedParametersRAII freeze(this, *_fcn);
+ 
+       _fcn->Synchronize(_config.ParamsSettings());
++      const int initialEvalCount = evalCounter();
++      const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+       profileStart();
+       {
+          auto ctx = makeEvalErrorContext();
+@@ -485,7 +496,7 @@ int RooMinimizer::minos(const RooArgSet &minosParamList)
+ 
+             _config.SetMinimizer(_cfg.minimizerType.c_str());
+             bool ret = calculateMinosErrors();
+-            determineStatus(ret);
++            determineStatus(ret, initialEvalCount, initialInvalidNLL);
+             // to avoid that following minimization computes automatically the Minos errors
+             _config.SetMinosErrors(false);
+          }
+@@ -1123,7 +1134,7 @@ bool RooMinimizer::calculateMinosErrors()
+             iparNewMin = i;
+          }
+          if (ret)
+-            _result->fMinosErrors.emplace(index, std::make_pair(elow, eup));
++            _result->fMinosErrors.insert_or_assign(index, std::make_pair(elow, eup));
+          ok |= ret;
+       }
+ 
+diff --git a/roofit/roofitcore/test/testRooMinimizer.cxx b/roofit/roofitcore/test/testRooMinimizer.cxx
+index f3f3d3cbec..72e64c53c7 100644
+--- a/roofit/roofitcore/test/testRooMinimizer.cxx
++++ b/roofit/roofitcore/test/testRooMinimizer.cxx
+@@ -10,6 +10,7 @@
+ #include <RooHelpers.h>
+ #include <RooMinimizer.h>
+ #include <RooRandom.h>
++#include <RooRealProxy.h>
+ #include <RooRealVar.h>
+ 
+ #include <cmath>
+@@ -18,6 +19,56 @@
+ 
+ using EvalBackendParametrizedTest = RooFitEvalBackendTest;
+ 
++TEST(RooMinimizer, MinosUpdatesExistingErrors)
++{
++   RooHelpers::LocalChangeMsgLevel chmsglvl{RooFit::WARNING};
++   RooRealVar x("x", "x", 0.1, -10., 10.);
++   RooFormulaVar objective("f", "x*x", {x});
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setErrorLevel(1.);
++   ASSERT_EQ(minim.migrad(), 0);
++
++   for (double level : {1., 4.}) {
++      SCOPED_TRACE(level);
++      minim.setErrorLevel(level);
++      ASSERT_EQ(minim.minos(x), 0);
++      EXPECT_NEAR(x.getErrorLo(), -std::sqrt(level), 1.e-3);
++      EXPECT_NEAR(x.getErrorHi(), std::sqrt(level), 1.e-3);
++      std::unique_ptr<RooFitResult> fitResult{minim.save()};
++      const auto &fitParam = static_cast<const RooRealVar &>(fitResult->floatParsFinal()[0]);
++      EXPECT_DOUBLE_EQ(fitParam.getErrorLo(), x.getErrorLo());
++      EXPECT_DOUBLE_EQ(fitParam.getErrorHi(), x.getErrorHi());
++   }
++}
++
++// If MINOS finds a new minimum, the errors of the parameters before it are calculated again.
++TEST(RooMinimizer, MinosErrorsAfterNewMinimum)
++{
++   RooHelpers::LocalChangeMsgLevel chmsglvl{RooFit::WARNING};
++   // MIGRAD ends in the well at b = -1. MINOS for b finds the lower one at b = 1, where the error of a is smaller.
++   RooRealVar a("a", "a", 0.3, -20., 20.);
++   RooRealVar b("b", "b", -1., -3., 3.);
++   RooFormulaVar objective("f", "2*(b*b-1)*(b*b-1)-0.5*b+a*a*exp(b)", {a, b});
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setErrorLevel(4.);
++   ASSERT_EQ(minim.migrad(), 0);
++   ASSERT_LT(b.getVal(), 0.);
++   minim.minos();
++   ASSERT_GT(b.getVal(), 0.);
++   const double low = a.getErrorLo();
++   const double high = a.getErrorHi();
++
++   RooMinimizer reference(objective);
++   reference.setPrintLevel(-1);
++   reference.setErrorLevel(4.);
++   ASSERT_EQ(reference.migrad(), 0);
++   ASSERT_EQ(reference.minos(a), 0);
++   EXPECT_NEAR(low, a.getErrorLo(), 0.01);
++   EXPECT_NEAR(high, a.getErrorHi(), 0.01);
++}
++
+ // Unit test corresponding to the rf601 tutorial, but parametrized for the
+ // different evaluation backends.
+ TEST_P(EvalBackendParametrizedTest, RF601)
+@@ -152,6 +203,66 @@ TEST_P(EvalBackendParametrizedTest, RF601)
+ INSTANTIATE_TEST_SUITE_P(RooMinimizer, EvalBackendParametrizedTest, testing::Values(ROOFIT_EVAL_BACKENDS_WITH_CODEGEN),
+                          EvalBackendParamName{});
+ 
++TEST(RooMinimizer, AllEvaluationsInvalidSetsFailureStatus)
++{
++   RooRealVar x("x", "x", 0.1, -3., 3.);
++   RooRealVar domain("domain", "domain", 1.);
++   domain.setConstant(true);
++   RooFormulaVar objective("f", "sqrt(domain + x*x)", {x, domain});
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setPrintEvalErrors(-1);
++   minim.setStrategy(0);
++
++   RooHelpers::HijackMessageStream messages(RooFit::ERROR, RooFit::Minimization);
++   ASSERT_EQ(minim.migrad(), 0);
++
++   // Previous valid evaluations must not hide an operation with only invalid values.
++   domain.setVal(-20.);
++   EXPECT_EQ(minim.migrad(), -1);
++   std::unique_ptr<RooFitResult> failed{minim.save()};
++   EXPECT_EQ(failed->status(), -1);
++   EXPECT_GT(failed->numInvalidNLL(), 0);
++   EXPECT_NE(messages.str().find("all function calls during minimization gave invalid NLL values"), std::string::npos);
++
++   // Resetting the public evaluation counter leaves the cumulative invalid-NLL
++   // count intact. A successful operation must not inherit the previous failure.
++   messages.stream().str("");
++   minim.zeroEvalCount();
++   domain.setVal(1.);
++   EXPECT_EQ(minim.migrad(), 0);
++   EXPECT_EQ(messages.str().find("all function calls during minimization gave invalid NLL values"), std::string::npos);
++}
++
++// Without the error wall the minimizer uses the function values in spite of the logged errors.
++TEST(RooMinimizer, LoggedErrorsWithoutWallKeepStatus)
++{
++   struct ParabolaWithErrors : RooAbsReal {
++      ParabolaWithErrors(RooAbsReal &x) : RooAbsReal("f", "f"), _x("x", "x", this, x) {}
++      ParabolaWithErrors(const ParabolaWithErrors &other, const char *name)
++         : RooAbsReal(other, name), _x("x", this, other._x)
++      {
++      }
++      TObject *clone(const char *name) const override { return new ParabolaWithErrors(*this, name); }
++      double evaluate() const override
++      {
++         logEvalError("test");
++         return (_x - 1.) * (_x - 1.);
++      }
++      RooRealProxy _x;
++   };
++
++   RooHelpers::HijackMessageStream messages(RooFit::ERROR, RooFit::Minimization);
++   RooRealVar x("x", "x", 0.2, -5., 5.);
++   ParabolaWithErrors objective(x);
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setPrintEvalErrors(-1);
++   minim.setEvalErrorWall(false);
++   EXPECT_EQ(minim.migrad(), 0);
++   EXPECT_NEAR(x.getVal(), 1., 0.1);
++}
++
+ // Check the vanishing-second-derivative optimization in MnHesse, which is
+ // driven by the parameter independence information that RooMinimizerFcn
+ // derives from the computation graph. The covariance matrix from hesse() must
