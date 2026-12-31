@@ -1,0 +1,316 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..578e7079e6 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -44,6 +44,40 @@ public:
+    };
+
+ public:
++   struct MigradInfo {
++      enum class PassStop : unsigned char {
++         Unavailable,
++         EdmGoal,
++         ZeroGradient,
++         LineSearchStagnation,
++         CallLimit,
++         NonPositiveDefinite,
++         NaNEdm,
++      };
++      enum class EdmDecision : unsigned char {
++         Unavailable,
++         AtGoal,
++         WithinRelaxedGoal,
++         AboveRelaxedGoal,
++      };
++
++      /// Why the last variable-metric pass exited. The recorded stop can precede a
++      /// call-limit rejection or a verification by HESSE inside MIGRAD.
++      PassStop fLastPassStop = PassStop::Unavailable;
++      /// EDM decision at the end of MIGRAD, after any internal HESSE or retry.
++      /// The relaxed goal is ten times the EDM goal. An early return can leave this unavailable.
++      EdmDecision fEdmDecision = EdmDecision::Unavailable;
++      /// Whether the last pass provisionally accepted the EDM via its machine accuracy check.
++      bool fPassAcceptedAtMachineLimit = false;
++      /// Whether the EDM from internal HESSE was below the machine limit and stopped further passes.
++      bool fHesseStoppedAtMachineLimit = false;
++   };
++
++   /// Diagnostic from the MIGRAD search that produced this minimum. This describes the
++   /// search even after a later HESSE or other state append. It is unavailable when no
++   /// variable-metric pass produced the result, for example after SIMPLEX or seed call exhaustion.
++   MigradInfo GetMigradInfo() const { return fPtr->fMigradInfo; }
++
+    /// Constructor from only MinimumSeed. Minimum is only from seed result not the full minimization
+    FunctionMinimum(const MinimumSeed &seed, double up)
+       : FunctionMinimum(seed,
+@@ -55,7 +89,8 @@ public:
+
+    /// Constructor at the end of a minimization from seed and vector of states
+    FunctionMinimum(const MinimumSeed &seed, std::span<const MinimumState> states, double up, Status status = MnValid)
+-      : fPtr{new Data{seed, {states.begin(), states.end()}, up, status == MnAboveMaxEdm, status == MnReachedCallLimit, {}}}
++      : fPtr{new Data{{}, seed, {states.begin(), states.end()}, up, status == MnAboveMaxEdm,
++                         status == MnReachedCallLimit, {}}}
+    {
+    }
+
+@@ -119,7 +154,11 @@ public:
+    }
+
+ private:
++   friend class VariableMetricBuilder;
++   void SetMigradInfo(MigradInfo info) { fPtr->fMigradInfo = info; }
++
+    struct Data {
++      MigradInfo fMigradInfo;
+       MinimumSeed fSeed;
+       std::vector<MinimumState> fStates;
+       double fErrorDef;
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..e41257c0d8 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -103,6 +103,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    int maxfcn_eff = maxfcn;
+    int ipass = 0;
+    bool iterate = false;
++   bool hesseStoppedAtMachineLimit = false;
+
+    do {
+
+@@ -162,6 +163,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+                           "Edm",
+                           edm, "Required", edmval);
+             } else {
++               hesseStoppedAtMachineLimit = edm < machineLimit;
+                print.Warn("Reached machine accuracy limit; Edm", edm, "is smaller than machine limit", machineLimit,
+                           "while", edmval, "was requested");
+             }
+@@ -182,8 +184,13 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    // Add latest state (Hessian calculation)
+    const MinimumState &latest = result.back();
+
++   using EdmDecision = FunctionMinimum::MigradInfo::EdmDecision;
++   auto info = min.GetMigradInfo();
++   info.fHesseStoppedAtMachineLimit = hesseStoppedAtMachineLimit;
++
+    // check edm (add a factor of 10 in tolerance )
+    if (edm > 10 * edmval) {
++      info.fEdmDecision = EdmDecision::AboveRelaxedGoal;
+       min.Add(latest, FunctionMinimum::MnAboveMaxEdm);
+       print.Warn("No convergence; Edm", edm, "is above tolerance", 10 * edmval);
+    } else if (latest.Error().HasReachedCallLimit()) {
+@@ -194,8 +201,15 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       if (min.IsAboveMaxEdm())
+          print.Info("Edm has been re-computed after Hesse; Edm", edm, "is now within tolerance");
+       min.Add(latest);
++      if (min.IsValid()) {
++         if (edm <= edmval)
++            info.fEdmDecision = EdmDecision::AtGoal;
++         else if (edm <= 10 * edmval)
++            info.fEdmDecision = EdmDecision::WithinRelaxedGoal;
++      }
+    }
+
++   min.SetMigradInfo(info);
+    print.Debug("Minimum found", min);
+
+    return min;
+@@ -233,6 +247,18 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+
+    MinimumState s0 = result.back();
+
++   using PassStop = FunctionMinimum::MigradInfo::PassStop;
++   PassStop stop = PassStop::Unavailable;
++   const auto finish = [&](PassStop reason, FunctionMinimum::Status status = FunctionMinimum::MnValid,
++                           bool acceptedAtMachineLimit = false) {
++      FunctionMinimum min(seed, result, fcn.Up(), status);
++      FunctionMinimum::MigradInfo info;
++      info.fLastPassStop = reason;
++      info.fPassAcceptedAtMachineLimit = acceptedAtMachineLimit;
++      min.SetMigradInfo(info);
++      return min;
++   };
++
+    do {
+
+       // MinimumState s0 = result.back();
+@@ -245,6 +271,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       // check if derivatives are not zero
+       if (inner_product(s0.Gradient().Vec(), s0.Gradient().Vec()) <= 0) {
+          print.Debug("all derivatives are zero - return current status");
++         stop = PassStop::ZeroGradient;
+          break;
+       }
+
+@@ -268,7 +295,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (gdel > 0.) {
+             AddResult(result, s0);
+
+-            return FunctionMinimum(seed, result, fcn.Up());
++            return finish(PassStop::NonPositiveDefinite);
+          }
+       }
+
+@@ -283,6 +310,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          // keep the last accepted point, but count the calls of this line search
+          AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+
++         stop = PassStop::LineSearchStagnation;
+          break;
+       }
+
+@@ -298,7 +326,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       if (std::isnan(edm)) {
+          print.Warn("Edm is NaN; stop iterations");
+          AddResult(result, s0);
+-         return FunctionMinimum(seed, result, fcn.Up());
++         return finish(PassStop::NaNEdm);
+       }
+
+       if (edm < 0.) {
+@@ -312,7 +340,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+
+             AddResult(result, s0);
+
+-            return FunctionMinimum(seed, result, fcn.Up());
++            return finish(PassStop::NonPositiveDefinite);
+          }
+       }
+       MinimumError e = ErrorUpdator().Update(s0, p, g);
+@@ -345,20 +373,22 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+
+    if (fcn.NumOfCalls() >= maxfcn) {
+       print.Warn("Call limit exceeded");
+-      return FunctionMinimum(seed, result, fcn.Up(), FunctionMinimum::MnReachedCallLimit);
++      if (stop == PassStop::Unavailable)
++         stop = PassStop::CallLimit;
++      return finish(stop, FunctionMinimum::MnReachedCallLimit);
+    }
+
+    if (edm > edmval) {
+       if (edm < 10 * edmval) {
+          print.Info("Edm is close to limit - return current minimum");
+-         return FunctionMinimum(seed, result, fcn.Up());
++         return finish(stop);
+       } else if (edm < std::fabs(prec.Eps2() * result.back().Fval())) {
+          print.Warn("Edm is limited by Machine accuracy - return current minimum");
+-         return FunctionMinimum(seed, result, fcn.Up());
++         return finish(stop, FunctionMinimum::MnValid, true);
+       } else {
+          print.Warn("Iterations finish without convergence; Edm", edm, "Requested", edmval);
+
+-         return FunctionMinimum(seed, result, fcn.Up(), FunctionMinimum::MnAboveMaxEdm);
++         return finish(stop, FunctionMinimum::MnAboveMaxEdm);
+       }
+    }
+    //   std::cout<<"result.back().Error().Dcovar()= "<<result.back().Error().Dcovar()<<std::endl;
+@@ -366,7 +396,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    print.Debug("Exiting successfully;", "Ncalls", fcn.NumOfCalls(), "FCN", result.back().Fval(), "Edm", edm,
+                "Requested", edmval);
+
+-   return FunctionMinimum(seed, result, fcn.Up());
++   if (stop == PassStop::Unavailable && edm <= edmval)
++      stop = PassStop::EdmGoal;
++   return finish(stop);
+ }
+
+ } // namespace Minuit2
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..7b8bf15969 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1087,6 +1087,94 @@ public:
+    }
+ };
+
++TEST(Minuit2, MigradReportsStagnationAndEdmDecision)
++{
++   using namespace ROOT::Minuit2;
++   using Info = FunctionMinimum::MigradInfo;
++
++   struct Parabola final : FCNBase {
++      double fOffset = 1.e4;
++      mutable int fCalls = 0;
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++fCalls;
++         return fOffset + x[0] * x[0];
++      }
++      double Up() const override { return 1.; }
++      bool HasGradient() const override { return true; }
++      bool HasG2() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &x) const override { return {2. * x[0]}; }
++      std::vector<double> G2(const std::vector<double> &) const override { return {2.}; }
++      std::vector<double> Hessian(const std::vector<double> &) const override { return {2.}; }
++   } fcn;
++
++   // The offset makes the objective decrease too small for the line search. The
++   // initially corrected EDM is 0.0025, and HESSE finds the raw EDM of 0.000625.
++   // Both machine accuracy checks fire, and the final EDM is accepted at ten times the goal.
++   MnUserParameterState state;
++   state.Add("x", 0.025, 0.1);
++   state.SetPrecision(1.e-7);
++   MnMigrad migrad(fcn, state);
++   auto minimum = migrad();
++   const auto checkInfo = [](const FunctionMinimum &min) {
++      auto info = min.GetMigradInfo();
++      EXPECT_EQ(info.fLastPassStop, Info::PassStop::LineSearchStagnation);
++      EXPECT_EQ(info.fEdmDecision, Info::EdmDecision::WithinRelaxedGoal);
++      EXPECT_TRUE(info.fPassAcceptedAtMachineLimit);
++      EXPECT_TRUE(info.fHesseStoppedAtMachineLimit);
++   };
++   ASSERT_TRUE(minimum.IsValid());
++   EXPECT_DOUBLE_EQ(minimum.UserState().Value(0), 0.025);
++   EXPECT_DOUBLE_EQ(minimum.Edm(), 0.025 * 0.025);
++   EXPECT_EQ(minimum.NFcn(), fcn.fCalls);
++   checkInfo(minimum);
++
++   // HESSE called by the user appends a state and leaves the search diagnostic intact.
++   auto nstates = minimum.States().size();
++   MnHesse{}(fcn, minimum);
++   EXPECT_EQ(minimum.States().size(), nstates + 1);
++   checkInfo(minimum);
++
++   // A repeat fit can return before the builder runs. This result carries no old diagnosis.
++   const auto exhausted = migrad(1);
++   EXPECT_TRUE(exhausted.HasReachedCallLimit());
++   EXPECT_EQ(exhausted.GetMigradInfo().fLastPassStop, Info::PassStop::Unavailable);
++   EXPECT_EQ(exhausted.GetMigradInfo().fEdmDecision, Info::EdmDecision::Unavailable);
++   EXPECT_FALSE(exhausted.GetMigradInfo().fPassAcceptedAtMachineLimit);
++   EXPECT_FALSE(exhausted.GetMigradInfo().fHesseStoppedAtMachineLimit);
++   checkInfo(minimum);
++
++   const auto simplex = MnSimplex(fcn, state)();
++   EXPECT_EQ(simplex.GetMigradInfo().fLastPassStop, Info::PassStop::Unavailable);
++   EXPECT_EQ(simplex.GetMigradInfo().fEdmDecision, Info::EdmDecision::Unavailable);
++   EXPECT_FALSE(simplex.GetMigradInfo().fPassAcceptedAtMachineLimit);
++   EXPECT_FALSE(simplex.GetMigradInfo().fHesseStoppedAtMachineLimit);
++
++   // A higher EDM can satisfy both machine checks and still be rejected by the final EDM test.
++   fcn.fOffset = 1.e6;
++   state.SetValue("x", 0.1);
++   const auto rejected = MnMigrad(fcn, state, MnStrategy{2})();
++   EXPECT_FALSE(rejected.IsValid());
++   EXPECT_TRUE(rejected.IsAboveMaxEdm());
++   EXPECT_EQ(rejected.GetMigradInfo().fLastPassStop, Info::PassStop::LineSearchStagnation);
++   EXPECT_EQ(rejected.GetMigradInfo().fEdmDecision, Info::EdmDecision::AboveRelaxedGoal);
++   EXPECT_TRUE(rejected.GetMigradInfo().fPassAcceptedAtMachineLimit);
++   EXPECT_TRUE(rejected.GetMigradInfo().fHesseStoppedAtMachineLimit);
++
++   // The EDM and budget tests can end an iteration at the same point.
++   fcn.fOffset = 0.;
++   state.SetValue("x", 1.);
++   const auto converged = MnMigrad(fcn, state)(0);
++   EXPECT_TRUE(converged.IsValid());
++   EXPECT_EQ(converged.GetMigradInfo().fLastPassStop, Info::PassStop::EdmGoal);
++   EXPECT_EQ(converged.GetMigradInfo().fEdmDecision, Info::EdmDecision::AtGoal);
++   const auto callLimit = MnMigrad(fcn, state)(2);
++   EXPECT_TRUE(callLimit.HasReachedCallLimit());
++   EXPECT_EQ(callLimit.GetMigradInfo().fLastPassStop, Info::PassStop::CallLimit);
++   EXPECT_EQ(callLimit.GetMigradInfo().fEdmDecision, Info::EdmDecision::Unavailable);
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+ {

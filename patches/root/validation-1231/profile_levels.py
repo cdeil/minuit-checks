@@ -1,4 +1,4 @@
-"""Check newly valid sides and complete contours against independently minimized profiles.
+"""Check lost, new and changed sides and contours against independently minimized profiles.
 
 Run in a standalone scratch directory with the two measure.py --follow tables.
 By default rerun rows where the rounded tables differ. With --all, replay every
@@ -11,9 +11,10 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import minimize
+
 import precise
 from sample_grid import sample, shards
-from scipy.optimize import minimize
 
 
 def profile(kind, a, b, fixed):
@@ -128,46 +129,60 @@ def compare(x, y, i, counts, worst):
     counts["changed record with paired minimum"] += 1
     old = precise.minos(before)
     new = precise.minos(after)
+
+    def check_side(result, side, prefix):
+        center, lo, hi = (float.fromhex(t.decode()) for t in result["error_values"])
+        displacement = (lo, hi)[side]
+        x = center - c[0] + displacement
+        values = [profile(kind, a, b, [x + f * displacement]) for f in (-0.03, 0, 0.03)]
+        label = prefix + "side"
+        worst[label] = max(worst[label], abs(values[1] - 1))
+        if not (x * (2 * side - 1) > 0 and values[0] < 1 < values[2]):
+            counts[prefix + "wrong side or missed bracket"] += 1
+            print(label, i, side, values)
+
     for side in range(2):
         then, now = (int(r["error_flags"][side]) for r in (old, new))
         if then and not now:
             counts["lost side"] += 1
-        if (
+            check_side(old, side, "lost ")
+        elif now and not then:
+            counts["new side"] += 1
+            check_side(new, side, "")
+        elif (
             then
             and now
             and (old["error_values"][0], old["error_values"][side + 1])
             != (new["error_values"][0], new["error_values"][side + 1])
         ):
             counts["changed valid side"] += 1
-        if not now or then:
-            continue
-        center, lo, hi = (float.fromhex(t.decode()) for t in new["error_values"])
-        displacement = (lo, hi)[side]
-        x = center - c[0] + displacement
-        values = [profile(kind, a, b, [x + f * displacement]) for f in (-0.03, 0, 0.03)]
-        counts["new side"] += 1
-        worst["side"] = max(worst["side"], abs(values[1] - 1))
-        if not (x * (2 * side - 1) > 0 and values[0] < 1 < values[2]):
-            counts["wrong side or missed bracket"] += 1
-            print("side", i, side, values)
+            check_side(old, side, "old ")
+            check_side(new, side, "revised ")
+
+    def check_contour(record, prefix):
+        points = np.array([float.fromhex(t.decode()) for t in record]).reshape(8, 2)
+        if len(set(map(tuple, points))) != 8:
+            counts[prefix + "duplicate vertex"] += 1
+        label = prefix + "vertex"
+        for p in points:
+            value = profile(kind, a, b, p - c[:2])
+            counts[label if prefix else "new vertex"] += 1
+            worst[label] = max(worst[label], abs(value - 1))
+            if abs(value - 1) > 0.03:
+                counts[prefix + "missed level"] += 1
+                print(label, i, p, value)
+
     first, second = [r["CONTOUR"].split()[4:] for r in (before, after)]
     if len(first) == 16 and len(second) != 16:
         counts["lost contour"] += 1
-    if len(first) == len(second) == 16 and first != second:
+        check_contour(first, "lost ")
+    elif len(first) == len(second) == 16 and first != second:
         counts["changed complete contour"] += 1
-    if len(first) == 16 or len(second) != 16:
-        return
-    points = np.array([float.fromhex(t.decode()) for t in second]).reshape(8, 2)
-    if len(set(map(tuple, points))) != 8:
-        counts["duplicate vertex"] += 1
-    counts["new contour"] += 1
-    for p in points:
-        value = profile(kind, a, b, p - c[:2])
-        counts["new vertex"] += 1
-        worst["vertex"] = max(worst["vertex"], abs(value - 1))
-        if abs(value - 1) > 0.03:
-            counts["missed level"] += 1
-            print("vertex", i, p, value)
+        check_contour(first, "old ")
+        check_contour(second, "revised ")
+    elif len(first) != 16 and len(second) == 16:
+        counts["new contour"] += 1
+        check_contour(second, "")
 
 
 def main():

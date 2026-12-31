@@ -1,0 +1,76 @@
+diff --git a/math/minuit2/src/CombinedMinimumBuilder.cxx b/math/minuit2/src/CombinedMinimumBuilder.cxx
+index dfefa459eb..695fcb93ce 100644
+--- a/math/minuit2/src/CombinedMinimumBuilder.cxx
++++ b/math/minuit2/src/CombinedMinimumBuilder.cxx
+@@ -10,6 +10,7 @@
+ #include "Minuit2/CombinedMinimumBuilder.h"
+ #include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/MnStrategy.h"
++#include "Minuit2/MnFcn.h"
+ #include "Minuit2/MnPrint.h"
+
+ namespace ROOT {
+@@ -26,7 +27,7 @@ FunctionMinimum CombinedMinimumBuilder::Minimum(const MnFcn &fcn, const Gradient
+
+    FunctionMinimum min = fVMMinimizer.Builder().Minimum(fcn, gc, seed, strategy, maxfcn, edmval);
+
+-   if (!min.IsValid()) {
++   if (!min.IsValid() && fcn.NumOfCalls() < maxfcn) {
+       print.Warn("Migrad method fails, will try with simplex method first");
+
+       MnStrategy str(2);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8d1068b231 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -10,6 +10,7 @@
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
+ #include <Minuit2/MnSimplex.h>
++#include <Minuit2/MnMinimize.h>
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
+@@ -1087,6 +1088,42 @@ public:
+    }
+ };
+
++TEST(Minuit2, CombinedKeepsMigradWhenBudgetIsExhausted)
++{
++   using namespace ROOT::Minuit2;
++
++   struct CountingBanana : FCNBase {
++      mutable unsigned int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double u = p[0] * p[0] - p[1];
++         const double v = p[0] - 1.;
++         return 100. * u * u + v * v;
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", -1.2, 0.1);
++   state.Add("y", -1.2, 0.1);
++
++   constexpr unsigned int budget = 60;
++   const auto migrad = MnMigrad(fcn, state)(budget);
++   ASSERT_TRUE(migrad.HasReachedCallLimit());
++   const unsigned int migradCalls = fcn.calls;
++   ASSERT_GE(migradCalls, budget);
++
++   fcn.calls = 0;
++   const auto combined = MnMinimize(fcn, state)(budget);
++   EXPECT_TRUE(combined.HasReachedCallLimit());
++   EXPECT_DOUBLE_EQ(combined.Fval(), migrad.Fval());
++   EXPECT_DOUBLE_EQ(combined.UserState().Value("x"), migrad.UserState().Value("x"));
++   EXPECT_DOUBLE_EQ(combined.UserState().Value("y"), migrad.UserState().Value("y"));
++   EXPECT_EQ(fcn.calls, migradCalls);
++   EXPECT_EQ(combined.NFcn(), migrad.NFcn());
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+ {

@@ -1,0 +1,85 @@
+diff --git a/math/mathcore/src/FitUtil.cxx b/math/mathcore/src/FitUtil.cxx
+index a3f38ae640..779d1ddb83 100644
+--- a/math/mathcore/src/FitUtil.cxx
++++ b/math/mathcore/src/FitUtil.cxx
+@@ -994,12 +994,15 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+          // this will be done in sequential mode and parameters can be set in a thread safe manner
+          if (!normalizeFunc) {
+-            if (data.NDim() == 1) {
+-               const double * x = data.GetCoordComponent(0,0);
++            unsigned int first = 0;
++            while (iWeight > 0 && first < n && data.Weight(first) == 0.)
++               ++first;
++            if (first < n && data.NDim() == 1) {
++               const double * x = data.GetCoordComponent(first, 0);
+                func( x, p);
+             }
+-            else {
++            else if (first < n) {
+                std::vector<double> x(data.NDim());
+                for (unsigned int j = 0; j < data.NDim(); ++j)
+-                  x[j] = *data.GetCoordComponent(0, j);
++                  x[j] = *data.GetCoordComponent(first, j);
+                func( x.data(), p);
+             }
+@@ -1036,4 +1039,8 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+
+          auto mapFunction = [&](const unsigned i) {
++            const double weight = iWeight > 0 ? data.Weight(i) : 1.;
++            if (weight == 0.)
++               return LikelihoodAux<double>(0., 0., 0.);
++
+             double W = 0;
+             double W2 = 0;
+@@ -1066,5 +1073,4 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+             double logval = ROOT::Math::Util::EvalLog(fval);
+             if (iWeight > 0) {
+-               double weight = data.Weight(i);
+                logval *= weight;
+                if (iWeight == 2) {
+diff --git a/math/mathcore/test/testFitter.cxx b/math/mathcore/test/testFitter.cxx
+index 58971b501c..708aaa2a0f 100644
+--- a/math/mathcore/test/testFitter.cxx
++++ b/math/mathcore/test/testFitter.cxx
+@@ -2,6 +2,8 @@
+
+ #include <Fit/Fitter.h>
++#include <Fit/LogLikelihoodFCN.h>
+ #include <Math/Functor.h>
+ #include <Math/MinimizerOptions.h>
++#include <Math/WrappedParamFunction.h>
+
+ #include <TGraphErrors.h>
+@@ -13,4 +15,5 @@
+
+ #include <cmath>
++#include <limits>
+ #include <vector>
+
+@@ -88,4 +91,26 @@ void checkEffectiveChi2ExecPolicy(Graph &g)
+ } // namespace
+
++TEST(Fitter, UnbinnedLikelihoodSkipsZeroWeightEvent)
++{
++   const double x[]{0., 0.5};
++   const double weights[]{0., 2.};
++   const ROOT::Fit::UnBinData data(2, x, weights, true);
++   unsigned int excludedCalls = 0;
++   const auto pdf = [&](const double *point, const double *p) {
++      if (*point == 0.) {
++         ++excludedCalls;
++         return std::numeric_limits<double>::quiet_NaN();
++      }
++      return *p;
++   };
++   const ROOT::Math::WrappedParamFunction model(&pdf, 1, 1);
++   const double parameter = 0.25;
++   for (int weightMode : {1, 2}) {
++      const ROOT::Fit::LogLikelihoodFunction objective(data, model, weightMode);
++      EXPECT_DOUBLE_EQ(objective(&parameter), -(weightMode == 1 ? 2. : 4.) * std::log(parameter));
++   }
++   EXPECT_EQ(excludedCalls, 0u);
++}
++
+ /// Check if we can fix and release parameters, and that this will be correctly
+ /// reflected in the FitResult.

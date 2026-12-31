@@ -1,0 +1,70 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..4dbfd19057 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -45,13 +45,7 @@ public:
+
+ public:
+    /// Constructor from only MinimumSeed. Minimum is only from seed result not the full minimization
+-   FunctionMinimum(const MinimumSeed &seed, double up)
+-      : FunctionMinimum(seed,
+-                        std::vector<MinimumState>(1, MinimumState(seed.Parameters(), seed.Error(), seed.Gradient(),
+-                                                                  seed.Parameters().Fval(), seed.NFcn())),
+-                        up)
+-   {
+-   }
++   FunctionMinimum(const MinimumSeed &seed, double up) : FunctionMinimum(seed, {&seed.State(), 1}, up) {}
+
+    /// Constructor at the end of a minimization from seed and vector of states
+    FunctionMinimum(const MinimumSeed &seed, std::span<const MinimumState> states, double up, Status status = MnValid)
+@@ -100,7 +94,10 @@ public:
+    int NFcn() const { return States().back().NFcn(); }
+
+    double Up() const { return fPtr->fErrorDef; }
+-   bool IsValid() const { return State().IsValid() && !IsAboveMaxEdm() && !HasReachedCallLimit(); }
++   bool IsValid() const
++   {
++      return State().IsValid() && std::isfinite(Fval()) && !IsAboveMaxEdm() && !HasReachedCallLimit();
++   }
+    bool HasValidParameters() const { return State().Parameters().IsValid(); }
+    bool HasValidCovariance() const { return State().Error().IsValid(); }
+    bool HasAccurateCovar() const { return State().Error().IsAccurate(); }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..5a4e50eba3 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1194,6 +1194,34 @@ TEST(Minuit2, SecondDerivativeAlwaysVanishes)
+    EXPECT_LT(nCallsSparse, nCallsDense);
+ }
+
++// If a minimizer returns the seed, the EDM of the result is that of the seed and
++// not the function value.
++TEST(Minuit2, EdmWithoutFreeParameters)
++{
++   using namespace ROOT::Minuit2;
++
++   QuadraticFCNBase fcn;
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"}) {
++      state.Add(name, 1., 0.1);
++      state.Fix(name);
++   }
++   const FunctionMinimum min = MnMigrad(fcn, state)();
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_DOUBLE_EQ(min.Fval(), 125.);
++   EXPECT_DOUBLE_EQ(min.Edm(), 0.);
++   EXPECT_EQ(min.NFcn(), 1);
++
++   // The EDM is still zero when the function value is undefined.
++   struct Undefined : QuadraticFCNBase {
++      double operator()(const std::vector<double> &) const override { return std::numeric_limits<double>::quiet_NaN(); }
++   } undefined;
++   const FunctionMinimum bad = MnMigrad(undefined, state)();
++   EXPECT_TRUE(std::isnan(bad.Fval()));
++   EXPECT_DOUBLE_EQ(bad.Edm(), 0.);
++   EXPECT_FALSE(bad.IsValid());
++}
++
+ TEST(Minuit2, HessianStepWithFixedLimitedParameter)
+ {
+    using namespace ROOT::Minuit2;

@@ -1,0 +1,40 @@
+diff --git a/math/minuit2/src/MnPosDef.cxx b/math/minuit2/src/MnPosDef.cxx
+index 887cbb347f..bb4089fb6e 100644
+--- a/math/minuit2/src/MnPosDef.cxx
++++ b/math/minuit2/src/MnPosDef.cxx
+@@ -121,7 +121,8 @@ MinimumError MnPosDef::operator()(const MinimumError &e, const MnMachinePrecisio
+    MnAlgebraicSymMatrix p(err.Nrow());
+    for (unsigned int i = 0; i < err.Nrow(); i++) {
+       err(i, i) += dg;
+-      if (err(i, i) < 0.)
++      // For a large negative diagonal, rounding can cancel the entire positive shift.
++      if (err(i, i) <= 0.)
+          err(i, i) = 1.;
+       s(i) = 1. / std::sqrt(err(i, i));
+       for (unsigned int j = 0; j <= i; j++) {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..29f4cc19a4 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1474,6 +1474,21 @@ bool SameMatrix(const ROOT::Minuit2::MnAlgebraicSymMatrix &a, const ROOT::Minuit
+
+ } // namespace
+
++TEST(Minuit2, LargeNegativeDiagonal)
++{
++   using namespace ROOT::Minuit2;
++   MnAlgebraicSymMatrix matrix(2);
++   matrix(0, 0) = -1.e20;
++   matrix(1, 0) = 0.;
++   matrix(1, 1) = 1.;
++   const auto result = MnPosDef{}(MinimumError(matrix, 1.), MnMachinePrecision{});
++   for (unsigned int i = 0; i < 2; ++i) {
++      EXPECT_GT(result.InvHessian()(i, i), 0.);
++      EXPECT_TRUE(std::isfinite(result.InvHessian()(i, i)));
++   }
++   EXPECT_DOUBLE_EQ(result.InvHessian()(1, 0), 0.);
++}
++
+ // MnPosDef must leave a positive-definite matrix untouched, both when the cheap Cholesky test accepts it and when
+ // the matrix is so close to singular that only the eigenvalue computation can accept it, and it must still correct
+ // a matrix whose smallest eigenvalue is below the threshold or negative.

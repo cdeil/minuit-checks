@@ -1,0 +1,51 @@
+diff --git a/math/minuit2/src/FumiliGradientCalculator.cxx b/math/minuit2/src/FumiliGradientCalculator.cxx
+index b02807bc6f..ef23d8f26b 100644
+--- a/math/minuit2/src/FumiliGradientCalculator.cxx
++++ b/math/minuit2/src/FumiliGradientCalculator.cxx
+@@ -76,7 +76,9 @@ FunctionGradient FumiliGradientCalculator::operator()(const MinimumParameters &p
+       // compare Fumili with Minuit gradient
+       os << "Comparison of Fumili Gradient and standard (numerical) Minuit Gradient (done only when debugging enabled)" << std::endl;
+       int plevel = MnPrint::SetGlobalLevel(MnPrint::GlobalLevel()-1);
+-      Numerical2PGradientCalculator gc(MnFcn{fFcn, fTransformation}, fTransformation, MnStrategy(1));
++      const MnFcn mfcn{fFcn, fTransformation};
++      const MnStrategy strategy{1};
++      Numerical2PGradientCalculator gc(mfcn, fTransformation, strategy);
+       FunctionGradient grd2 = gc(par);
+       os << "Fumili Gradient:" << v << std::endl;
+       os << "Minuit Gradient" << grd2.Vec() << std::endl;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..e324bff408 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -4,6 +4,7 @@
+
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
++#include <Minuit2/FumiliGradientCalculator.h>
+ #include <Minuit2/FumiliMinimizer.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+@@ -993,6 +994,23 @@ private:
+
+ } // namespace
+
++TEST(Minuit2, FumiliDebugGradient)
++{
++   using namespace ROOT::Minuit2;
++
++   ParabolaFCN fcn(1., 1.);
++   MnUserParameters parameters;
++   parameters.Add("x", 2., 0.3);
++   const MnUserParameterState state(parameters);
++   const FumiliGradientCalculator calculator(fcn, state.Trafo(), 1);
++   const MinimumParameters point(MnAlgebraicVector(state.IntParameters()), 1.);
++   const int oldLevel = MnPrint::SetGlobalLevel(3);
++   const auto gradient = calculator(point);
++   MnPrint::SetGlobalLevel(oldLevel);
++   EXPECT_DOUBLE_EQ(gradient.Grad()(0), 2.);
++   EXPECT_DOUBLE_EQ(gradient.G2()(0), 2.);
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

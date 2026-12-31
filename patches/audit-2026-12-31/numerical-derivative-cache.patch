@@ -1,0 +1,152 @@
+diff --git a/math/minuit2/inc/Minuit2/NumericalDerivator.h b/math/minuit2/inc/Minuit2/NumericalDerivator.h
+index f8e42fc35f..9d2fdf9748 100644
+--- a/math/minuit2/inc/Minuit2/NumericalDerivator.h
++++ b/math/minuit2/inc/Minuit2/NumericalDerivator.h
+@@ -54,10 +54,18 @@ public:
+    /// Minuit just completed) can use this to avoid one full function call.
+    void PreseedFVal(double fval, std::span<const double> cx)
+    {
+-      fVxFValCache.assign(cx.begin(), cx.end());
++      fPreseededPoint.assign(cx.begin(), cx.end());
++      fUsePreseededValue = true;
+       fVal = fval;
+    }
+
++   /// Discard the cached central value if the state of the FCN has changed.
++   void ClearValueCache()
++   {
++      fCachedFunction = nullptr;
++      fUsePreseededValue = false;
++   }
++
+    std::vector<DerivatorElement> Differentiate(unsigned int nDim, const FCNBase *function, const double *x,
+                                                std::span<const ROOT::Fit::ParameterSettings> parameters,
+                                                std::span<const DerivatorElement> previous_gradient);
+@@ -96,7 +104,10 @@ private:
+
+    std::vector<double> fVx;
+    std::vector<double> fVxExternal;
+-   std::vector<double> fVxFValCache;
++   std::vector<double> fCachedExternalPoint;
++   std::vector<double> fPreseededPoint;
++   const FCNBase *fCachedFunction = nullptr;
++   bool fUsePreseededValue = false;
+    double fDfmin;
+    double fVrysml;
+
+diff --git a/math/minuit2/src/NumericalDerivator.cxx b/math/minuit2/src/NumericalDerivator.cxx
+index d028ed95d7..ee8778d35d 100644
+--- a/math/minuit2/src/NumericalDerivator.cxx
++++ b/math/minuit2/src/NumericalDerivator.cxx
+@@ -62,7 +62,6 @@ void NumericalDerivator::SetupDifferentiate(unsigned int nDim, const FCNBase *fu
+
+    fVx.resize(nDim);
+    fVxExternal.resize(nDim);
+-   fVxFValCache.resize(nDim);
+    std::copy(cx, cx + nDim, fVx.data());
+
+    // convert to Minuit external parameters
+@@ -70,10 +69,14 @@ void NumericalDerivator::SetupDifferentiate(unsigned int nDim, const FCNBase *fu
+       fVxExternal[i] = Int2ext(parameters[i], fVx[i]);
+    }
+
+-   if (fVx != fVxFValCache) {
+-      fVxFValCache = fVx;
+-      fVal = (*function)(fVxExternal); // value of function at given points
+-   }
++   const bool preseeded = fUsePreseededValue && fVx == fPreseededPoint;
++   const bool cached = fCachedFunction == function && fVxExternal == fCachedExternalPoint;
++   if (!preseeded && (fUsePreseededValue || !cached))
++      fVal = (*function)(fVxExternal);
++
++   fUsePreseededValue = false;
++   fCachedFunction = function;
++   fCachedExternalPoint = fVxExternal;
+
+    fDfmin = 8. * fPrecision.Eps2() * (std::abs(fVal) + fUp);
+    fVrysml = 8. * fPrecision.Eps() * fPrecision.Eps();
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..c98c3153b2 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -31,6 +31,10 @@
+
+ #include <gtest/gtest.h>
+
++#ifndef MATHCORE_STANDALONE
++#include <Minuit2/NumericalDerivator.h>
++#endif
++
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
+@@ -171,6 +175,57 @@ TEST(Minuit2, HesseFromStateWithGradientOnly)
+
+ // Minuit2Minimizer::Hesse has to use the current error definition, as GetMinosError and Contour do. It can change
+ // after the minimization: the user sets a new one, or computes a contour at another level and sets it back.
++#ifndef MATHCORE_STANDALONE
++TEST(Minuit2, NumericalDerivatorCachesCentralValue)
++{
++   using namespace ROOT::Minuit2;
++
++   class CountedQuadratic : public FCNBase {
++   public:
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++fCalls;
++         return (x[0] - 3.) * (x[0] - 3.) + fOffset;
++      }
++      double Up() const override { return 1.; }
++
++      mutable int fCalls = 0;
++      double fOffset = 8.;
++   };
++
++   CountedQuadratic fcn;
++   const std::vector<ROOT::Fit::ParameterSettings> parameters{{"x", 0., 0.5}};
++   const std::vector<ROOT::Fit::ParameterSettings> limited{{"x", 0., 0.5, 0., 20.}};
++   const double center = 0.;
++   NumericalDerivator derivator;
++   const auto result = derivator.PartialDerivative(1, &fcn, &center, parameters, 0, {0., 2., 0.5});
++   EXPECT_DOUBLE_EQ(derivator.GetValue(), 17.);
++   EXPECT_NEAR(result.second_derivative, 2., 1e-8);
++
++   const int ncalls = fcn.fCalls;
++   derivator.SetupDifferentiate(1, &fcn, &center, parameters);
++   EXPECT_EQ(fcn.fCalls, ncalls);
++   CountedQuadratic other;
++   other.fOffset = 200.;
++   derivator.SetupDifferentiate(1, &other, &center, parameters);
++   EXPECT_DOUBLE_EQ(derivator.GetValue(), 209.);
++   EXPECT_EQ(other.fCalls, 1);
++   derivator.SetupDifferentiate(1, &other, &center, limited);
++   EXPECT_DOUBLE_EQ(derivator.GetValue(), 249.);
++   EXPECT_EQ(other.fCalls, 2);
++
++   derivator.PreseedFVal(252., {&center, 1});
++   derivator.SetupDifferentiate(1, &other, &center, limited);
++   EXPECT_DOUBLE_EQ(derivator.GetValue(), 252.);
++   EXPECT_EQ(other.fCalls, 2);
++   const double shiftedCenter = 0.1;
++   derivator.PreseedFVal(252., {&center, 1});
++   derivator.SetupDifferentiate(1, &other, &shiftedCenter, parameters);
++   EXPECT_DOUBLE_EQ(derivator.GetValue(), 200. + (shiftedCenter - 3.) * (shiftedCenter - 3.));
++   EXPECT_EQ(other.fCalls, 3);
++}
++#endif
++
+ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+ {
+    // The errors are 1 and 2 for an error definition of 1, and scale with its square root.
+diff --git a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
+index 56b6d75d03..4c996430eb 100644
+--- a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
++++ b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
+@@ -181,6 +181,7 @@ void LikelihoodGradientJob::update_state()
+
+       if (more) {
+          // offsets also incoming
++         gradf_.ClearValueCache();
+          auto offsets_message =
+             get_manager()->messenger().receive_from_master_on_worker<RooFit::MultiProcess::Message>(&more);
+          assert(!more);

@@ -1,0 +1,613 @@
+diff --git a/math/minuit2/CMakeLists.txt b/math/minuit2/CMakeLists.txt
+index d52bcc8be0..0fd21625e5 100644
+--- a/math/minuit2/CMakeLists.txt
++++ b/math/minuit2/CMakeLists.txt
+@@ -205,15 +205,8 @@ if(minuit2_omp)
+ endif()
+
+ if(minuit2_mpi)
+-  find_package(MPI REQUIRED)
+-
+-  if(NOT TARGET MPI::MPI_CXX)
+-    add_library(MPI::MPI_CXX IMPORTED INTERFACE)
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_COMPILE_DEFINITIONS ${MPI_CXX_COMPILE_DEFINITIONS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_COMPILE_OPTIONS ${MPI_CXX_COMPILE_FLAGS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${MPI_CXX_INCLUDE_DIRS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_LINK_LIBRARIES ${MPI_CXX_LINK_FLAGS} ${MPI_CXX_LIBRARIES})
+-  endif()
++  # Minuit2 is written in C++ and calls the C MPI API.
++  find_package(MPI REQUIRED COMPONENTS CXX)
+
+   if(CMAKE_PROJECT_NAME STREQUAL ROOT)
+     target_compile_definitions(Minuit2 PUBLIC MPIPROC)
+diff --git a/math/minuit2/Minuit2Config.cmake.in b/math/minuit2/Minuit2Config.cmake.in
+index 633ff63fe4..4a43da2a19 100644
+--- a/math/minuit2/Minuit2Config.cmake.in
++++ b/math/minuit2/Minuit2Config.cmake.in
+@@ -8,7 +8,7 @@ if(minuit2_omp)
+ endif()
+
+ if(minuit2_mpi)
+-    find_dependency(MPI REQUIRED)
++    find_dependency(MPI REQUIRED COMPONENTS CXX)
+ endif()
+
+ include("${CMAKE_CURRENT_LIST_DIR}/Minuit2Targets.cmake")
+diff --git a/math/minuit2/README.md b/math/minuit2/README.md
+index badf42c322..b8958d5112 100644
+--- a/math/minuit2/README.md
++++ b/math/minuit2/README.md
+@@ -30,7 +30,7 @@ make
+
+ The standard [CMake] variables, such as `CMAKE_BUILD_TYPE` and `CMAKE_INSTALL_PREFIX`, work with Minuit2.  There are two other options:
+
+-* `minuit2_mpi` activates the (outdated C++) MPI bindings.
++* `minuit2_mpi` enables MPI for numerical derivatives. Run the same fit with identical inputs and a deterministic FCN on every participating rank of `MPI_COMM_WORLD`.
+ * `minuit2_omp` activates OpenMP (make sure all FCNs are threadsafe).
+
+ ## Testing
+diff --git a/math/minuit2/StandAlone.cmake b/math/minuit2/StandAlone.cmake
+index 4b9ee8faaf..414fda5174 100644
+--- a/math/minuit2/StandAlone.cmake
++++ b/math/minuit2/StandAlone.cmake
+@@ -94,7 +94,6 @@ if(minuit2_omp)
+ endif()
+
+ # MPI support
+-# Uses the old CXX bindings (deprecated), probably do not activate
+ if(minuit2_mpi)
+     if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+         message(STATUS "Building Minuit2 with MPI support")
+diff --git a/math/minuit2/inc/Minuit2/MnFcn.h b/math/minuit2/inc/Minuit2/MnFcn.h
+index 1688e303a2..9917de00b7 100644
+--- a/math/minuit2/inc/Minuit2/MnFcn.h
++++ b/math/minuit2/inc/Minuit2/MnFcn.h
+@@ -62,6 +62,8 @@ public:
+    double CallWithoutDoingTrafo(const MnAlgebraicVector &) const;
+
+ private:
++   friend class MPIProcess;
++
+    const FCNBase &fFCN;
+    mutable int fNumCall;
+    const MnUserTransformation *fTransform = nullptr;
+diff --git a/math/minuit2/src/HessianGradientCalculator.cxx b/math/minuit2/src/HessianGradientCalculator.cxx
+index 675d09bbf6..46d75f3db6 100644
+--- a/math/minuit2/src/HessianGradientCalculator.cxx
++++ b/math/minuit2/src/HessianGradientCalculator.cxx
+@@ -79,6 +79,7 @@ HessianGradientCalculator::DeltaGradient(const MinimumParameters &par, const Fun
+    MnAlgebraicVector dgrd(n);
+
+    MPIProcess mpiproc(n, 0);
++   const unsigned int callsBefore = fFcn.NumOfCalls();
+    // initial starting values
+    unsigned int startElementIndex = mpiproc.StartElementIndex();
+    unsigned int endElementIndex = mpiproc.EndElementIndex();
+@@ -139,6 +140,7 @@ HessianGradientCalculator::DeltaGradient(const MinimumParameters &par, const Fun
+    mpiproc.SyncVector(grd);
+    mpiproc.SyncVector(gstep);
+    mpiproc.SyncVector(dgrd);
++   mpiproc.SyncFunctionCalls(fFcn, callsBefore);
+
+    return std::pair<FunctionGradient, MnAlgebraicVector>(FunctionGradient(grd, g2, gstep), dgrd);
+ }
+diff --git a/math/minuit2/src/MPIProcess.cxx b/math/minuit2/src/MPIProcess.cxx
+index b5d63522c8..e1e980983d 100644
+--- a/math/minuit2/src/MPIProcess.cxx
++++ b/math/minuit2/src/MPIProcess.cxx
+@@ -9,8 +9,10 @@
+  ***************************************************************************/
+
+ #include "./MPIProcess.h"
++#include "Minuit2/MnFcn.h"
+
+ #include <iostream>
++#include <vector>
+
+ namespace ROOT {
+
+@@ -26,9 +28,9 @@ unsigned int MPIProcess::fgCartDimension = 0;
+ bool MPIProcess::fgNewCart = true;
+
+ #ifdef MPIPROC
+-MPI::Intracomm *MPIProcess::fgCommunicator = 0;
++MPI_Comm MPIProcess::fgCommunicator = MPI_COMM_NULL;
+ int MPIProcess::fgIndexComm = -1; // -1 for no-initialization
+-MPI::Intracomm *MPIProcess::fgCommunicators[2] = {0};
++MPI_Comm MPIProcess::fgCommunicators[2] = {MPI_COMM_NULL, MPI_COMM_NULL};
+ unsigned int MPIProcess::fgIndicesComm[2] = {0};
+ #endif
+
+@@ -45,7 +47,7 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+    if (fgGlobalSize == fgCartDimension && fgCartSizeX != fgCartDimension && fgCartSizeY != fgCartDimension) {
+       // declare the cartesian topology
+
+-      if (fgCommunicator == 0 && fgIndexComm < 0 && fgNewCart) {
++      if (fgCommunicator == MPI_COMM_NULL && fgIndexComm < 0 && fgNewCart) {
+          // first call, declare the topology
+          std::cout << "Info --> MPIProcess::MPIProcess: Declare cartesian Topology (" << fgCartSizeX << "x"
+                    << fgCartSizeY << ")" << std::endl;
+@@ -53,8 +55,8 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+          int color = fgGlobalRank / fgCartSizeY;
+          int key = fgGlobalRank % fgCartSizeY;
+
+-         fgCommunicators[0] = new MPI::Intracomm(MPI::COMM_WORLD.Split(key, color)); // rows for Minuit
+-         fgCommunicators[1] = new MPI::Intracomm(MPI::COMM_WORLD.Split(color, key)); // columns for NLL
++         MPI_Comm_split(MPI_COMM_WORLD, key, color, &fgCommunicators[0]); // rows for Minuit
++         MPI_Comm_split(MPI_COMM_WORLD, color, key, &fgCommunicators[1]); // columns for NLL
+
+          fgNewCart = false;
+       }
+@@ -62,15 +64,15 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+       fgIndexComm++;
+
+       if (fgIndexComm > 1 ||
+-          fgCommunicator == (&(MPI::COMM_WORLD))) { // Remember, no more than 2 dimensions in the topology!
++          fgCommunicator == MPI_COMM_WORLD) { // Remember, no more than 2 dimensions in the topology!
+          std::cerr << "Error --> MPIProcess::MPIProcess: Requiring more than 2 dimensions in the topology!"
+                    << std::endl;
+-         MPI::COMM_WORLD.Abort(-1);
++         MPI_Abort(MPI_COMM_WORLD, -1);
+       }
+
+       // requiring columns as first call. In this case use all nodes
+       if (((unsigned int)fgIndexComm) < indexComm)
+-         fgCommunicator = &(MPI::COMM_WORLD);
++         fgCommunicator = MPI_COMM_WORLD;
+       else {
+          fgIndicesComm[fgIndexComm] = indexComm;
+          fgCommunicator = fgCommunicators[fgIndicesComm[fgIndexComm]];
+@@ -90,11 +92,11 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+
+       if (fgIndexComm < 0) {
+          if (fgCartSizeX == fgCartDimension) {
+-            fgCommunicators[0] = &(MPI::COMM_WORLD);
+-            fgCommunicators[1] = 0;
++            fgCommunicators[0] = MPI_COMM_WORLD;
++            fgCommunicators[1] = MPI_COMM_NULL;
+          } else {
+-            fgCommunicators[0] = 0;
+-            fgCommunicators[1] = &(MPI::COMM_WORLD);
++            fgCommunicators[0] = MPI_COMM_NULL;
++            fgCommunicators[1] = MPI_COMM_WORLD;
+          }
+       }
+
+@@ -102,13 +104,13 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+
+       if (fgIndexComm > 1) { // Remember, no more than 2 nested MPI calls!
+          std::cerr << "Error --> MPIProcess::MPIProcess: More than 2 nested MPI calls!" << std::endl;
+-         MPI::COMM_WORLD.Abort(-1);
++         MPI_Abort(MPI_COMM_WORLD, -1);
+       }
+
+       fgIndicesComm[fgIndexComm] = indexComm;
+
+       // require 2 nested communicators
+-      if (fgCommunicator != 0 && fgCommunicators[indexComm] != 0) {
++      if (fgCommunicator != MPI_COMM_NULL && fgCommunicators[indexComm] != MPI_COMM_NULL) {
+          std::cout << "Warning --> MPIProcess::MPIProcess: Requiring 2 nested MPI calls!" << std::endl;
+          std::cout << "Warning --> MPIProcess::MPIProcess: Ignoring second call." << std::endl;
+          fgIndicesComm[fgIndexComm] = (indexComm == 0) ? 1 : 0;
+@@ -118,20 +120,19 @@ MPIProcess::MPIProcess(unsigned int nelements, unsigned int indexComm) : fNeleme
+    }
+
+    // set size and rank
+-   if (fgCommunicator != 0) {
+-      fSize = fgCommunicator->Get_size();
+-      fRank = fgCommunicator->Get_rank();
++   if (fgCommunicator != MPI_COMM_NULL) {
++      int size = 0;
++      int rank = 0;
++      MPI_Comm_size(fgCommunicator, &size);
++      MPI_Comm_rank(fgCommunicator, &rank);
++      fSize = size;
++      fRank = rank;
+    } else {
+       // no MPI calls
+       fSize = 1;
+       fRank = 0;
+    }
+
+-   if (fSize > fNelements) {
+-      std::cerr << "Error --> MPIProcess::MPIProcess: more processors than elements!" << std::endl;
+-      MPI::COMM_WORLD.Abort(-1);
+-   }
+-
+ #endif
+
+    fNumElements4JobIn = fNelements / fSize;
+@@ -142,7 +143,7 @@ MPIProcess::~MPIProcess()
+ {
+    // destructor
+ #ifdef MPIPROC
+-   fgCommunicator = 0;
++   fgCommunicator = MPI_COMM_NULL;
+    fgIndexComm--;
+    if (fgIndexComm == 0)
+       fgCommunicator = fgCommunicators[fgIndicesComm[fgIndexComm]];
+@@ -153,8 +154,8 @@ MPIProcess::~MPIProcess()
+ bool MPIProcess::SyncVector(ROOT::Minuit2::MnAlgebraicVector &mnvector)
+ {
+
+-   // In case of just one job, don't need sync, just go
+-   if (fSize < 2)
++   // There is nothing to gather if there is one rank or no work.
++   if (fSize < 2 || fNelements == 0)
+       return false;
+
+    if (mnvector.size() != fNelements) {
+@@ -165,20 +166,7 @@ bool MPIProcess::SyncVector(ROOT::Minuit2::MnAlgebraicVector &mnvector)
+    }
+
+ #ifdef MPIPROC
+-   unsigned int numElements4ThisJob = NumElements4Job(fRank);
+-   unsigned int startElementIndex = StartElementIndex();
+-   unsigned int endElementIndex = EndElementIndex();
+-
+-   double dvectorJob[numElements4ThisJob];
+-   for (unsigned int i = startElementIndex; i < endElementIndex; i++)
+-      dvectorJob[i - startElementIndex] = mnvector(i);
+-
+-   double dvector[fNelements];
+-   MPISyncVector(dvectorJob, numElements4ThisJob, dvector);
+-
+-   for (unsigned int i = 0; i < fNelements; i++) {
+-      mnvector(i) = dvector[i];
+-   }
++   MPISyncVector(mnvector.Data());
+
+    return true;
+
+@@ -193,8 +181,8 @@ bool MPIProcess::SyncVector(ROOT::Minuit2::MnAlgebraicVector &mnvector)
+ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &mnmatrix)
+ {
+
+-   // In case of just one job, don't need sync, just go
+-   if (fSize < 2)
++   // There is nothing to gather if there is one rank or no work.
++   if (fSize < 2 || fNelements == 0)
+       return false;
+
+    if (mnmatrix.size() - mnmatrix.Nrow() != fNelements) {
+@@ -206,7 +194,6 @@ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &m
+    }
+
+ #ifdef MPIPROC
+-   unsigned int numElements4ThisJob = NumElements4Job(fRank);
+    unsigned int startElementIndex = StartElementIndex();
+    unsigned int endElementIndex = EndElementIndex();
+    unsigned int nrow = mnmatrix.Nrow();
+@@ -216,7 +203,7 @@ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &m
+       if ((i + offsetVect) % (nrow - 1) == 0)
+          offsetVect += (i + offsetVect) / (nrow - 1);
+
+-   double dvectorJob[numElements4ThisJob];
++   std::vector<double> dvector(fNelements);
+    for (unsigned int i = startElementIndex; i < endElementIndex; i++) {
+
+       int x = (i + offsetVect) / (nrow - 1);
+@@ -224,11 +211,10 @@ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &m
+          offsetVect += x;
+       int y = (i + offsetVect) % (nrow - 1) + 1;
+
+-      dvectorJob[i - startElementIndex] = mnmatrix(x, y);
++      dvector[i] = mnmatrix(x, y);
+    }
+
+-   double dvector[fNelements];
+-   MPISyncVector(dvectorJob, numElements4ThisJob, dvector);
++   MPISyncVector(dvector.data());
+
+    offsetVect = 0;
+    for (unsigned int i = 0; i < fNelements; i++) {
+@@ -252,10 +238,23 @@ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &m
+ }
+
+ #ifdef MPIPROC
+-void MPIProcess::MPISyncVector(double *ivector, int svector, double *ovector)
++void MPIProcess::SyncFunctionCalls(const MnFcn &fcn, unsigned int callsBefore) const
++{
++   if (fSize < 2 || fNelements == 0)
++      return;
++
++   // Sum only the evaluations that were split across ranks. All ranks
++   // already counted the evaluations made before this batch.
++   const unsigned int localCalls = fcn.NumOfCalls() - callsBefore;
++   unsigned int totalCalls = 0;
++   MPI_Allreduce(&localCalls, &totalCalls, 1, MPI_UNSIGNED, MPI_SUM, fgCommunicator);
++   fcn.fNumCall = callsBefore + totalCalls;
++}
++
++void MPIProcess::MPISyncVector(double *vector)
+ {
+-   int offsets[fSize];
+-   int nconts[fSize];
++   std::vector<int> offsets(fSize);
++   std::vector<int> nconts(fSize);
+    nconts[0] = NumElements4Job(0);
+    offsets[0] = 0;
+    for (unsigned int i = 1; i < fSize; i++) {
+@@ -263,12 +262,13 @@ void MPIProcess::MPISyncVector(double *ivector, int svector, double *ovector)
+       offsets[i] = nconts[i - 1] + offsets[i - 1];
+    }
+
+-   fgCommunicator->Allgatherv(ivector, svector, MPI::DOUBLE, ovector, nconts, offsets, MPI::DOUBLE);
++   // Every rank participates, including those with no assigned elements.
++   MPI_Allgatherv(MPI_IN_PLACE, 0, MPI_DOUBLE, vector, nconts.data(), offsets.data(), MPI_DOUBLE, fgCommunicator);
+ }
+
+ bool MPIProcess::SetCartDimension(unsigned int dimX, unsigned int dimY)
+ {
+-   if (fgCommunicator != 0 || fgIndexComm >= 0) {
++   if (fgCommunicator != MPI_COMM_NULL || fgIndexComm >= 0) {
+       std::cout << "Warning --> MPIProcess::SetCartDimension: MPIProcess already declared! Ignoring command..."
+                 << std::endl;
+       return false;
+@@ -293,12 +293,10 @@ bool MPIProcess::SetCartDimension(unsigned int dimX, unsigned int dimY)
+       fgCartDimension = fgCartSizeX * fgCartSizeY;
+       fgNewCart = true;
+
+-      if (fgCommunicators[0] != 0 && fgCommunicators[1] != 0) {
+-         delete fgCommunicators[0];
+-         fgCommunicators[0] = 0;
++      if (fgCommunicators[0] != MPI_COMM_NULL && fgCommunicators[1] != MPI_COMM_NULL) {
++         MPI_Comm_free(&fgCommunicators[0]);
+          fgIndicesComm[0] = 0;
+-         delete fgCommunicators[1];
+-         fgCommunicators[1] = 0;
++         MPI_Comm_free(&fgCommunicators[1]);
+          fgIndicesComm[1] = 0;
+       }
+    }
+diff --git a/math/minuit2/src/MPIProcess.h b/math/minuit2/src/MPIProcess.h
+index a7c476f2cc..cb4a981771 100644
+--- a/math/minuit2/src/MPIProcess.h
++++ b/math/minuit2/src/MPIProcess.h
+@@ -25,15 +25,22 @@ namespace ROOT {
+
+ namespace Minuit2 {
+
++class MnFcn;
++
+ class MPITerminate {
+ public:
+    ~MPITerminate()
+    {
+ #ifdef MPIPROC
+-      if (MPI::Is_initialized() && !(MPI::Is_finalized())) {
+-         std::cout << "Info --> MPITerminate:: End MPI on #" << MPI::COMM_WORLD.Get_rank() << " processor" << std::endl;
+-
+-         MPI::Finalize();
++      int initialized = 0;
++      int finalized = 0;
++      MPI_Initialized(&initialized);
++      MPI_Finalized(&finalized);
++      if (initialized && !finalized) {
++         int rank = 0;
++         MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++         std::cout << "Info --> MPITerminate:: End MPI on #" << rank << " processor" << std::endl;
++         MPI_Finalize();
+       }
+ #endif
+    }
+@@ -66,6 +73,12 @@ public:
+    bool SyncVector(ROOT::Minuit2::MnAlgebraicVector &mnvector);
+    bool SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &mnmatrix);
+
++#ifdef MPIPROC
++   void SyncFunctionCalls(const MnFcn &fcn, unsigned int callsBefore) const;
++#else
++   void SyncFunctionCalls(const MnFcn &, unsigned int) const {}
++#endif
++
+    static unsigned int GetMPIGlobalRank()
+    {
+       StartMPI();
+@@ -79,25 +92,28 @@ public:
+    static inline void StartMPI()
+    {
+ #ifdef MPIPROC
+-      if (!(MPI::Is_initialized())) {
+-         MPI::Init();
+-         std::cout << "Info --> MPIProcess::StartMPI: Start MPI on #" << MPI::COMM_WORLD.Get_rank() << " processor"
+-                   << std::endl;
+-      }
+-      fgGlobalSize = MPI::COMM_WORLD.Get_size();
+-      fgGlobalRank = MPI::COMM_WORLD.Get_rank();
++      int initialized = 0;
++      MPI_Initialized(&initialized);
++      if (!initialized)
++         MPI_Init(nullptr, nullptr);
++      int size = 0;
++      int rank = 0;
++      MPI_Comm_size(MPI_COMM_WORLD, &size);
++      MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++      fgGlobalSize = size;
++      fgGlobalRank = rank;
++      if (!initialized)
++         std::cout << "Info --> MPIProcess::StartMPI: Start MPI on #" << rank << " processor" << std::endl;
+ #endif
+    }
+
+    static void TerminateMPI()
+    {
+ #ifdef MPIPROC
+-      if (fgCommunicators[0] != 0 && fgCommunicators[1] != 0) {
+-         delete fgCommunicators[0];
+-         fgCommunicators[0] = 0;
++      if (fgCommunicators[0] != MPI_COMM_NULL && fgCommunicators[1] != MPI_COMM_NULL) {
++         MPI_Comm_free(&fgCommunicators[0]);
+          fgIndicesComm[0] = 0;
+-         delete fgCommunicators[1];
+-         fgCommunicators[1] = 0;
++         MPI_Comm_free(&fgCommunicators[1]);
+          fgIndicesComm[1] = 0;
+       }
+
+@@ -115,14 +131,14 @@ public:
+
+ #ifdef MPIPROC
+       if (fSize > 1) {
+-         fgCommunicator->Allreduce(&sub, &total, 1, MPI::DOUBLE, MPI::SUM);
++         MPI_Allreduce(&sub, &total, 1, MPI_DOUBLE, MPI_SUM, fgCommunicator);
+       }
+ #endif
+    }
+
+ private:
+ #ifdef MPIPROC
+-   void MPISyncVector(double *ivector, int svector, double *ovector);
++   void MPISyncVector(double *vector);
+ #endif
+
+ private:
+@@ -142,9 +158,9 @@ private:
+    unsigned int fNumElements4JobOut;
+
+ #ifdef MPIPROC
+-   static MPI::Intracomm *fgCommunicator;
++   static MPI_Comm fgCommunicator;
+    static int fgIndexComm;                    // maximum 2 communicators, so index can be 0 and 1
+-   static MPI::Intracomm *fgCommunicators[2]; // maximum 2 communicators
++   static MPI_Comm fgCommunicators[2]; // maximum 2 communicators
+    static unsigned int fgIndicesComm[2];
+ #endif
+ };
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..fa60f4074e 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -335,6 +335,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    bool doCentralFD = strat.HessianCentralFDMixedDerivatives();
+    if (n > 0) {
+       MPIProcess mpiprocOffDiagonal(n * (n - 1) / 2, 0);
++      const unsigned int callsBefore = mfcn.NumOfCalls();
+       unsigned int startParIndexOffDiagonal = mpiprocOffDiagonal.StartElementIndex();
+       unsigned int endParIndexOffDiagonal = mpiprocOffDiagonal.EndElementIndex();
+
+@@ -387,6 +388,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+       }
+
+       mpiprocOffDiagonal.SyncSymMatrixOffDiagonal(vhmat);
++      mpiprocOffDiagonal.SyncFunctionCalls(mfcn, callsBefore);
+    }
+
+    // verify if matrix pos-def (still 2nd derivative)
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index 48f1a1ec3d..dd40e725b6 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -82,6 +82,7 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+ #ifndef _OPENMP
+
+    MPIProcess mpiproc(n, 0);
++   const unsigned int callsBefore = fFcn.NumOfCalls();
+
+    // for serial execution this can be outside the loop
+    MnAlgebraicVector x = par.Vec();
+@@ -200,6 +201,7 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+    mpiproc.SyncVector(grd);
+    mpiproc.SyncVector(g2);
+    mpiproc.SyncVector(gstep);
++   mpiproc.SyncFunctionCalls(fFcn, callsBefore);
+ #endif
+
+    // print after parallel processing to avoid synchronization issues
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..dd724ac8c6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -31,6 +31,10 @@
+
+ #include <gtest/gtest.h>
+
++#ifdef MPIPROC
++#include <mpi.h>
++#endif
++
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
+@@ -1087,6 +1091,30 @@ public:
+    }
+ };
+
++TEST(Minuit2, MigradCountsDistributedSeedEvaluations)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         return p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"})
++      state.Add(name, 1., 0.1);
++   MnStrategy strategy{0};
++   strategy.SetGradientNCycles(1);
++   MnMigrad migrad(fcn, state, strategy);
++   const auto min = migrad(1);
++   EXPECT_TRUE(min.HasReachedCallLimit());
++   EXPECT_EQ(min.NFcn(), 7); // One central evaluation plus a two-point derivative for each parameter.
++   EXPECT_EQ(migrad.NumOfCalls(), 7u);
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+ {
+@@ -1107,8 +1135,13 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    state.SetLowerLimit("x", 0.);
+    MnMigrad migrad(fcn, state, MnStrategy{0});
+    const auto min = migrad();
+-   EXPECT_EQ(static_cast<unsigned int>(min.NFcn()), fcn.calls);
+-   EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
++   unsigned int expectedCalls = fcn.calls;
++#ifdef MPIPROC
++   // Only one rank evaluates derivatives for the single free parameter.
++   MPI_Allreduce(MPI_IN_PLACE, &expectedCalls, 1, MPI_UNSIGNED, MPI_MAX, MPI_COMM_WORLD);
++#endif
++   EXPECT_EQ(static_cast<unsigned int>(min.NFcn()), expectedCalls);
++   EXPECT_EQ(migrad.NumOfCalls(), expectedCalls);
+ }
+
+ TEST(Minuit2, ScanCountsFunctionCalls)
+@@ -1154,6 +1187,11 @@ ROOT::Minuit2::FunctionMinimum RunMigradAndHesse(const FCN &fcn, int &nHesseCall
+    MnHesse hesse;
+    hesse(fcn, min);
+    nHesseCalls = fcn.fNCalls;
++#ifdef MPIPROC
++   // Compare the physical number of evaluations across all ranks: only
++   // the rank assigned a vanishing mixed derivative skips its evaluation.
++   MPI_Allreduce(MPI_IN_PLACE, &nHesseCalls, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
++#endif
+    return min;
+ }
+
+@@ -1222,6 +1260,22 @@ TEST(Minuit2, HessianStepWithFixedLimitedParameter)
+    }
+ }
+
++TEST(Minuit2, HessianWithOneFreeParameter)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return 4. * p[0] * p[0]; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   const auto result = MnHesse{}(fcn, state);
++   ASSERT_EQ(result.CovarianceStatus(), 3);
++   EXPECT_NEAR(result.Error("x"), 0.5, 1.e-12);
++}
++
+ // With all parameters fixed, HESSE has nothing to compute. It used to read
+ // from an empty matrix. The result is an empty covariance that counts as
+ // accurate, so that the callers do not take it for a failed HESSE.

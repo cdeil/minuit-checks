@@ -1,4 +1,31 @@
-# When two failed fits agree
+# Returning a Minuit2 seed as a minimum
+
+## Comparison on ROOT `5a24534344`, 2026-12-31
+
+Use [seed-edm.patch](seed-edm.patch) for this defect. The older combined experiment below also changed the search and validity rules. The isolated change copies the original seed state and requires a finite FCN value for a valid result. The latter preserves rejection of a NaN after the cost is removed from the EDM slot. It also rejects both signs of infinity. It leaves the treatment of a finite negative EDM for a separate experiment.
+
+The new unit test `EdmWithoutFreeParameters` fails against the original headers and library. At function value 125 the reported EDM is 125 instead of zero. With the change, MIGRAD makes one evaluation and returns zero EDM. In an [independent check](../../audit-2026-12-31/independent/state.cxx) four finite offsets give exactly zero EDM and remain valid. All three nonfinite values are invalid. The separate [application counter](../../audit-2026-12-31/diagnostics/all-fixed-calls.patch) still needs to record the all-fixed evaluation.
+
+| Test | macOS arm64 | Linux x86-64 |
+|---|---:|---:|
+| Standalone Release / Debug with assertions and AddressSanitizer / CTest | 31 / 31 / 14 | 31 / 31 / 14 |
+| ROOT with RooFit, passed / total | 720 / 721 | 724 / 725 |
+| New failed tests compared by name | 0 | 0 |
+| `Gaussian1DAlsoWithLikelihoodJob/1workers_seed3_WithOffsetting` | pass | pass |
+| Changed external fits, endpoints, contours or HESSE results in 252,000 runs | 0 | 0 |
+| Changed MINOS internal endpoint states | 3 | 0 |
+
+Only `testHistFactory` fails in the integrated builds, also on the reference. On Linux the standalone Debug test has the same 1,424 bytes in 100 leaked allocations as the original. It passes with leak detection disabled, and with leak detection enabled after applying the [matrix storage repair](../../audit-2026-12-31/matrix-move-storage.patch) separately. See the [build and comparison scripts](../validation-1231/README.md) and [cross-checks](../../audit-2026-12-31/independent/README.md).
+
+### A negative EDM is a different decision
+
+[edm-status.patch](edm-status.patch) also rejects negative and nonfinite estimates. A strict guard loses nine accurate contours and one accurate MINOS interval in the macOS follow-up. An inner minimization inherits a covariance for which the gradient has a negative quadratic form. [edm-reseed.patch](edm-reseed.patch) tests constructing a diagonal metric from the available second derivatives at the same point. It recovers those results with 134 additional evaluations across the grid. It needs further checks on correlated parameters. Neither change is part of `seed-edm`. Each patch here includes its dependencies and applies independently to the reference.
+
+---
+
+## Historical investigation of two failed RooFit fits
+
+The following measurements and patches describe earlier revisions. The Linux check and finite-value guard above supersede the open items in this investigation.
 
 One of [ROOT #24707](https://github.com/root-project/root/pull/24707)'s CI failures revealed a problem on the parent revision too. In a Gaussian test with likelihood offsetting, **both fits stopped at −2.47**. The expected mean is near zero. The test explicitly expects a matrix error, then compares the answers. Its failure on the draft came from a tiny difference between two unsuccessful fits.
 
@@ -8,7 +35,7 @@ One of [ROOT #24707](https://github.com/root-project/root/pull/24707)'s CI failu
 2. **[Try one more downhill search](retry.patch).** Only after the ordinary attempts have lowered the cost but still produced a finite negative EDM. Use the magnitude of the Newton step in the downhill direction, with the existing line search. With strategy 2 an initial HESSE may still recover the original seed. [Compare the regressions](../boundary/strategy.md) before considering this retry.
 3. **[Test convergence in RooFit](roofit.patch).** Replace the expected failure message in the two 1D comparisons with successful statuses, an estimate near the sample mean and errors near 0.01. Keep the existing comparisons and tolerances.
 
-## Status: unblocked, one check open
+### Status on December 24
 
 State of 2026-12-24. **Not submitted.** It waited for [ROOT #24707](https://github.com/root-project/root/pull/24707), which was merged on 2026-12-23. The local branch `edm-of-seed` in the ROOT clone is rebased onto `master` at `11a9e1b`, as one commit with the constructor change and the test `EdmWithoutFreeParameters`.
 

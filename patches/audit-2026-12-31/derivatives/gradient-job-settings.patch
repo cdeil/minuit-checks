@@ -1,0 +1,168 @@
+diff --git a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
+index 56b6d75d03..a877fc8ba5 100644
+--- a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
++++ b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.cxx
+@@ -36,12 +36,13 @@ LikelihoodGradientJob::LikelihoodGradientJob(std::shared_ptr<RooAbsL> likelihood
+      N_tasks_(N_dim),
+      offsets_previous_(shared_offset_.offsets())
+ {
+-   minuit_internal_x_.reserve(N_dim);
++   minuit_internal_x_.resize(N_dim);
+ }
+
+ void LikelihoodGradientJob::synchronizeParameterSettingsImpl(
+    const std::vector<ROOT::Fit::ParameterSettings> &parameter_settings)
+ {
++   calculation_is_clean_->gradient = false;
+    gradf_.SetInitialGradient(parameter_settings, grad_);
+ }
+
+@@ -112,11 +113,24 @@ bool LikelihoodGradientJob::receive_task_result_on_master(const RooFit::MultiPro
+
+ // SYNCHRONIZATION FROM MASTER TO WORKERS (STATE)
+
++namespace {
++struct GradientCoordinate {
++   double value;
++   bool fixed;
++};
++} // namespace
++
+ void LikelihoodGradientJob::update_workers_state()
+ {
+    // TODO optimization: only send changed parameters (now sending all)
+    RooFit::MultiProcess::Message gradient_message(grad_.begin(), grad_.end());
+-   RooFit::MultiProcess::Message minuit_internal_x_message(minuit_internal_x_.begin(), minuit_internal_x_.end());
++   // Minuit2Minimizer sets fixed variables without limits. Their coordinates
++   // are external. Worker processes can outlive a change of fixed parameters.
++   const auto &settings = minimizer_->fitter()->Config().ParamsSettings();
++   std::vector<GradientCoordinate> coordinates(N_tasks_);
++   for (std::size_t i = 0; i < N_tasks_; ++i)
++      coordinates[i] = {minuit_internal_x_[i], settings[i].IsFixed()};
++   RooFit::MultiProcess::Message minuit_internal_x_message(coordinates.begin(), coordinates.end());
+    double maxFCN = minimizer_->maxFCN();
+    double fcnOffset = minimizer_->fcnOffset();
+    ++state_id_;
+@@ -174,10 +188,19 @@ void LikelihoodGradientJob::update_state()
+
+       auto minuit_internal_x_message =
+          get_manager()->messenger().receive_from_master_on_worker<RooFit::MultiProcess::Message>(&more);
+-      auto minuit_internal_x_message_begin = minuit_internal_x_message.data<double>();
+-      auto minuit_internal_x_message_end =
+-         minuit_internal_x_message_begin + minuit_internal_x_message.size() / sizeof(double);
+-      std::copy(minuit_internal_x_message_begin, minuit_internal_x_message_end, minuit_internal_x_.begin());
++      assert(minuit_internal_x_message.size() == N_tasks_ * sizeof(GradientCoordinate));
++      const auto *coordinates = minuit_internal_x_message.data<GradientCoordinate>();
++      workerSettings_ = minimizer_->fitter()->Config().ParamsSettings();
++      for (std::size_t i = 0; i < N_tasks_; ++i) {
++         minuit_internal_x_[i] = coordinates[i].value;
++         if (coordinates[i].fixed) {
++            workerSettings_[i].Fix();
++            workerSettings_[i].RemoveLimits();
++            workerSettings_[i].SetValue(coordinates[i].value);
++         } else {
++            workerSettings_[i].Release();
++         }
++      }
+
+       if (more) {
+          // offsets also incoming
+@@ -204,8 +227,7 @@ void LikelihoodGradientJob::update_state()
+
+       // note: the next call must stay after the (possible) update of the offset, because it
+       // calls the likelihood function, so the offset must be correct at this point
+-      gradf_.SetupDifferentiate(minimizer_->getNPar(), minim.GetFCN(), minuit_internal_x_.data(),
+-                                minimizer_->fitter()->Config().ParamsSettings());
++      gradf_.SetupDifferentiate(minimizer_->getNPar(), minim.GetFCN(), minuit_internal_x_.data(), workerSettings_);
+    }
+ }
+
+@@ -220,8 +242,11 @@ void LikelihoodGradientJob::run_derivator(unsigned int i_component) const
+    auto &minim = static_cast<ROOT::Minuit2::Minuit2Minimizer &>(*minimizer_->_minimizer);
+
+    // Calculate the derivative etc for these parameters
+-   grad_[i_component] = gradf_.FastPartialDerivative(minim.GetFCN(), minimizer_->fitter()->Config().ParamsSettings(),
+-                                                     i_component, grad_[i_component]);
++   if (workerSettings_[i_component].IsFixed()) {
++      grad_[i_component] = {};
++      return;
++   }
++   grad_[i_component] = gradf_.FastPartialDerivative(minim.GetFCN(), workerSettings_, i_component, grad_[i_component]);
+ }
+
+ void LikelihoodGradientJob::calculate_all()
+diff --git a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.h b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.h
+index 185ee372fd..59ae905b17 100644
+--- a/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.h
++++ b/roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.h
+@@ -81,6 +81,7 @@ private:
+    std::size_t N_tasks_ = 0;
+    std::size_t N_tasks_at_workers_ = 0;
+    std::vector<double> minuit_internal_x_;
++   std::vector<ROOT::Fit::ParameterSettings> workerSettings_;
+    /// Function value at minuit_internal_x_ as known by the master (NaN when unknown); broadcast
+    /// to workers so their NumericalDerivator setup can skip the central-point evaluation.
+    double fval_at_x_ = std::numeric_limits<double>::quiet_NaN();
+diff --git a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+index 63997ecc78..db169f0903 100644
+--- a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
++++ b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+@@ -18,6 +18,7 @@
+ #include "RooCategory.h" // complete type in MultiBinnedConstraint test
+ #include "RooDataHist.h" // complete type in Binned test
+ #include "RooFitResult.h"
++#include "RooDataSet.h"
+ #include "RooGenericPdf.h"
+ #include "RooHelpers.h"
+ #include "RooMinimizer.h"
+@@ -196,6 +197,50 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1D)
+ #undef EXPECT_NEAR_REL
+ }
+
++TEST(LikelihoodGradientJob, FixedVariableWithLimits)
++{
++   RooWorkspace w;
++   w.factory("sum::location(a[1,-5,5],b[0,0,2])");
++   w.factory("Gaussian::model(x[-10,10],location,1.)");
++   auto &x = *w.var("x");
++   auto &a = *w.var("a");
++   auto &b = *w.var("b");
++   RooArgSet obs(x);
++   RooDataSet data("data", "data", obs);
++   for (int i = 0; i < 10; ++i) {
++      for (double value : {-1., 1.}) {
++         x.setVal(value);
++         data.add(obs);
++      }
++   }
++   std::unique_ptr<RooAbsReal> nll{w.pdf("model")->createNLL(data, RooFit::ModularL(true))};
++   RooMinimizer::Config cfg;
++   cfg.parallelize = 1;
++   RooMinimizer minim(*nll, cfg);
++   minim.setPrintLevel(-1);
++   minim.setStrategy(1);
++
++   // Both parameters were floating at construction. Keep the same workers
++   // when the fixed value or the set of free parameters changes.
++   auto fit = [&](RooRealVar &fixed, double value, RooRealVar &free, double start) {
++      fixed.setConstant(true);
++      fixed.setVal(value);
++      free.setConstant(false);
++      free.setVal(start);
++      fixed.setError(0.1);
++      free.setError(0.1);
++      EXPECT_EQ(minim.migrad(), 0);
++      EXPECT_DOUBLE_EQ(fixed.getVal(), value);
++      EXPECT_NEAR(free.getVal(), -value, 0.005);
++      EXPECT_NEAR(free.getError(), 1. / std::sqrt(20.), 0.004);
++   };
++   fit(b, 0., a, 1.);
++   fit(b, 0.25, a, 1.);
++   fit(a, -0.5, b, 1.3);
++   fit(a, -1., b, 1.3);
++   fit(b, 0., a, 1.);
++}
++
+ TEST(LikelihoodGradientJob, RepeatMigrad)
+ {
+    // do multiple minimizations using MP::GradMinimizer, testing breakdown and rebuild

@@ -1,0 +1,94 @@
+diff --git a/math/minuit2/src/ExternalInternalGradientCalculator.cxx b/math/minuit2/src/ExternalInternalGradientCalculator.cxx
+index a52f91d31b..eed5618119 100644
+--- a/math/minuit2/src/ExternalInternalGradientCalculator.cxx
++++ b/math/minuit2/src/ExternalInternalGradientCalculator.cxx
+@@ -7,6 +7,7 @@
+  *                                                                    *
+  **********************************************************************/
+
++#include <cmath>
+ #include <vector>
+ #include "Minuit2/ExternalInternalGradientCalculator.h"
+ #include "Minuit2/FCNBase.h"
+@@ -28,8 +29,18 @@ std::vector<double> AllInternalValues(const MinimumParameters &par, const MnUser
+    std::vector<double> x(npar);
+    for (unsigned int ext = 0; ext < npar; ext++) {
+       const MinuitParameter &parameter = trafo.Parameter(ext);
+-      if (parameter.IsFixed() || parameter.IsConst())
+-         x[ext] = trafo.Ext2int(ext, trafo.InitialParValues()[ext]);
++      if (!parameter.IsFixed() && !parameter.IsConst())
++         continue;
++      const double value = trafo.InitialParValues()[ext];
++      if (parameter.HasLowerLimit() && parameter.HasUpperLimit() &&
++          (value == parameter.LowerLimit() || value == parameter.UpperLimit())) {
++         // Ext2int moves a point on a two-sided limit inward so a free parameter
++         // can move. A fixed parameter must keep the same value as in the FCN.
++         const double halfPi = 2. * std::atan(1.);
++         x[ext] = value == parameter.LowerLimit() ? -halfPi : halfPi;
++      } else {
++         x[ext] = trafo.Ext2int(ext, value);
++      }
+    }
+    for (unsigned int i = 0; i < par.Vec().size(); i++)
+       x[trafo.ExtOfInt(i)] = par.Vec()(i);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..81b0806231 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1434,6 +1434,56 @@ TEST(Minuit2, InternalGradientWithFixedParameter)
+    }
+ }
+
++TEST(Minuit2, InternalGradientKeepsFixedParameterAtLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   class CoupledFCN final : public FCNBase {
++   public:
++      CoupledFCN(double lower, double upper) : fLower{lower}, fUpper{upper} {}
++
++      double Up() const override { return 1.; }
++      bool HasGradient() const override { return true; }
++      GradientParameterSpace gradParameterSpace() const override { return GradientParameterSpace::Internal; }
++
++      double operator()(const std::vector<double> &external) const override
++      {
++         const double d = external[1] - external[0];
++         return d * d * (1. + d * d);
++      }
++
++      std::vector<double> Gradient(const std::vector<double> &internal) const override
++      {
++         const SinParameterTransformation transformation;
++         fFixedSeenByGradient = transformation.Int2ext(internal[0], fUpper, fLower);
++         const double d = internal[1] - fFixedSeenByGradient;
++         const double gradient = 2. * d * (1. + 2. * d * d);
++         const double jacobian = transformation.DInt2Ext(internal[0], fUpper, fLower);
++         return {-gradient * jacobian, gradient};
++      }
++
++      mutable double fFixedSeenByGradient = 0.;
++
++   private:
++      const double fLower;
++      const double fUpper;
++   };
++
++   for (bool lowerBound : {false, true}) {
++      const double lower = lowerBound ? 0. : -1.e6;
++      const double upper = lowerBound ? 1.e6 : 0.;
++      CoupledFCN fcn(lower, upper);
++      MnUserParameterState state;
++      state.Add("fixed", 0., 0.1, lower, upper);
++      state.Fix(0);
++      state.Add("x", 1., 0.1);
++      const auto minimum = MnMigrad(fcn, state)(0, 1.e-4);
++      EXPECT_NEAR(fcn.fFixedSeenByGradient, 0., 1.e-12);
++      EXPECT_TRUE(minimum.IsValid());
++      EXPECT_NEAR(minimum.UserState().Value(1), 0., 1.e-4);
++   }
++}
++
+ // MINOS fixes the parameter that it scans, so it needs the same.
+ TEST(Minuit2, InternalGradientInMinos)
+ {

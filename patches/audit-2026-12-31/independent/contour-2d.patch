@@ -1,0 +1,117 @@
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..14859175d8 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -146,11 +146,37 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return yvalues;
+    };
+
++   // If the fit stops above the contour, it may have found a different stationary point.
++   // Try the same fixed coordinate from the corresponding MINOS solution.
++   auto minimizeAt = [&](MnMigrad &migrad, unsigned int fixed, const MnUserParameterState &end, bool atLimit) {
++      auto first = migrad();
++      if (fMinimum.UserState().VariableParameters() != 2 || atLimit || !first.IsValid() ||
++          first.Fval() <= fMinimum.Fval() + 1.01 * fFCN.Up())
++         return first;
++      MnUserParameterState state(end.Parameters());
++      state.SetPrecision(end.Precision().Eps());
++      for (unsigned int i = 0; i < end.VariableParameters(); ++i) {
++         const auto index = end.ExtOfInt(i);
++         if (!(end.Error(index) > 0.) || !std::isfinite(end.Error(index)))
++            state.SetError(index, fMinimum.UserState().Error(index));
++      }
++      MnMigrad other(fFCN, state, fStrategy.NextLower());
++      other.State().SetValue(fixed, migrad.State().Value(fixed));
++      auto second = other();
++      if (second.IsValid() && second.Fval() < first.Fval()) {
++         nfcn += first.NFcn();
++         migrad.State() = second.UserState();
++         return second;
++      }
++      nfcn += second.NFcn();
++      return first;
++   };
++
+    // start from minimizing in p1 and fixing p0 to lower Minos value
+    std::vector<double> yvalues_xlo(1);
+    migrad0.State().Fix(px);
+    migrad0.State().SetValue(px, valx + ex.first);
+-   FunctionMinimum exy_lo = migrad0();
++   FunctionMinimum exy_lo = minimizeAt(migrad0, px, mnex.LowerState(), mnex.AtLowerLimit());
+    nfcn += exy_lo.NFcn();
+    if (!exy_lo.IsValid()) {
+       print.Error("unable to find Lower y Value for x Parameter", px);
+@@ -171,7 +197,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    std::vector<double> yvalues_xup(1);
+    migrad0.State().SetValue(px, valx + ex.second);
+    migrad0.State().Fix(px);
+-   FunctionMinimum exy_up = migrad0();
++   FunctionMinimum exy_up = minimizeAt(migrad0, px, mnex.UpperState(), mnex.AtUpperLimit());
+    nfcn += exy_up.NFcn();
+    if (!exy_up.IsValid()) {
+       print.Error("unable to find Upper y Value for x Parameter", px);
+@@ -194,7 +220,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad1.State().Fix(py);
+    std::vector<double> xvalues_ylo(1);
+    migrad1.State().SetValue(py, valy + ey.first);
+-   FunctionMinimum eyx_lo = migrad1();
++   FunctionMinimum eyx_lo = minimizeAt(migrad1, py, mney.LowerState(), mney.AtLowerLimit());
+    nfcn += eyx_lo.NFcn();
+    if (!eyx_lo.IsValid()) {
+       print.Error("unable to find Lower x Value for y Parameter", py);
+@@ -214,7 +240,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    std::vector<double> xvalues_yup(1);
+    migrad1.State().Fix(py);
+    migrad1.State().SetValue(py, valy + ey.second);
+-   FunctionMinimum eyx_up = migrad1();
++   FunctionMinimum eyx_up = minimizeAt(migrad1, py, mney.UpperState(), mney.AtUpperLimit());
+    nfcn += eyx_up.NFcn();
+    if (!eyx_up.IsValid()) {
+       print.Error("unable to find Upper x Value for y Parameter", py);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..9d2b592a77 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -13,6 +13,8 @@
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
++#include <Minuit2/ContoursError.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MnMinos.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+@@ -800,6 +802,33 @@ TEST(Minuit2, MinosAtExactLimit)
+    }
+ }
+
++// At the upper end of the y interval the profile has two minima and a saddle at x = 0.
++TEST(Minuit2, ContourAtProfileMinimum)
++{
++   using namespace ROOT::Minuit2;
++   struct Valley : FCNBase {
++      mutable unsigned int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double xx = p[0] * p[0];
++         return 1.e-7 + xx + (p[1] - xx) * (p[1] - xx);
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", -2., 0.1);
++   state.Add("y", -2., 0.1);
++   auto min = MnMigrad(fcn, state)();
++   ASSERT_TRUE(min.IsValid());
++   const auto calls = fcn.calls;
++   const auto contour = MnContours(fcn, min).Contour(0, 1, 8);
++   EXPECT_EQ(contour.NFcn(), fcn.calls - calls);
++   ASSERT_EQ(contour().size(), 8u);
++   for (auto [x, y] : contour())
++      EXPECT_NEAR(fcn({x, y}) - min.Fval(), fcn.Up(), 0.01);
++}
++
+ // The precision set by the user must survive a fit, because MINOS, HESSE and
+ // further calls of the same MnApplication start from the resulting state.
+ TEST(Minuit2, KeepPrecisionAfterFit)

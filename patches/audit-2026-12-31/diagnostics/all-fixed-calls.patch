@@ -1,0 +1,43 @@
+diff --git a/math/minuit2/src/MnApplication.cxx b/math/minuit2/src/MnApplication.cxx
+index 2956e3339e..db3b2e6724 100644
+--- a/math/minuit2/src/MnApplication.cxx
++++ b/math/minuit2/src/MnApplication.cxx
+@@ -40,6 +40,7 @@ FunctionMinimum MnApplication::operator()(unsigned int maxfcn, double toler)
+
+    if (npar == 0) {
+       double fval = fcn(fState.Params());
++      ++fNumCall;
+       print.Info("Function has zero parameters - returning current function value - ",fval);
+       // create a valid Minuit-Parameter object with just the function value
+       MinimumParameters mparams(fval, MinimumParameters::MnValid);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..cfdfb98312 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1111,6 +1111,26 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
+ }
+
++TEST(Minuit2, MigradCountsCallsWithNoFreeParameters)
++{
++   using namespace ROOT::Minuit2;
++   SparseQuadraticFCN fcn;
++   MnUserParameterState state;
++   state.Add("a", 0.1);
++   state.Add("b", 0.3);
++   state.Add("c", 0.5, 0.1);
++   state.Fix("c");
++
++   MnMigrad migrad(fcn, state);
++   for (unsigned int pass = 1; pass <= 2; ++pass) {
++      const auto min = migrad();
++      ASSERT_TRUE(min.IsValid());
++      EXPECT_EQ(min.NFcn(), 1);
++      EXPECT_EQ(fcn.fNCalls, pass);
++      EXPECT_EQ(migrad.NumOfCalls(), fcn.fNCalls);
++   }
++}
++
+ TEST(Minuit2, ScanCountsFunctionCalls)
+ {
+    using namespace ROOT::Minuit2;

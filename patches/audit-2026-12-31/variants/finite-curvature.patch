@@ -1,0 +1,161 @@
+diff --git a/math/minuit2/src/FumiliErrorUpdator.cxx b/math/minuit2/src/FumiliErrorUpdator.cxx
+index 358a2f91ea..556f9f9bcd 100644
+--- a/math/minuit2/src/FumiliErrorUpdator.cxx
++++ b/math/minuit2/src/FumiliErrorUpdator.cxx
+@@ -19,6 +19,8 @@
+ #include "Minuit2/MinimumState.h"
+ #include "Minuit2/MnPrint.h"
+
++#include <algorithm>
++#include <cmath>
+ #include <limits>
+
+ namespace ROOT {
+@@ -74,6 +76,11 @@ MinimumError FumiliErrorUpdator::Update(const MinimumState &s0, const MinimumPar
+       }
+    }
+
++   if (std::any_of(h.Data(), h.Data() + h.size(), [](double value) { return !std::isfinite(value); })) {
++      print.Error("The approximate Hessian contains a nonfinite element");
++      return MinimumError(MnAlgebraicSymMatrix(nvar), MinimumError::MnInvertFailed);
++   }
++
+    MnAlgebraicSymMatrix cov(h);
+    int ifail = Invert(cov);
+    if (ifail != 0) {
+diff --git a/math/minuit2/src/FumiliMinimizer.cxx b/math/minuit2/src/FumiliMinimizer.cxx
+index ee05faf52a..262db5d2b8 100644
+--- a/math/minuit2/src/FumiliMinimizer.cxx
++++ b/math/minuit2/src/FumiliMinimizer.cxx
+@@ -25,6 +25,9 @@
+ #include "Minuit2/MnStrategy.h"
+ #include "Minuit2/MnPrint.h"
+
++#include <algorithm>
++#include <cmath>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -74,7 +77,27 @@ FunctionMinimum FumiliMinimizer::Minimize(const FCNBase &fcn, const MnUserParame
+    // set an arbitrary large initial edm (1.E10)
+    MinimumSeed mnseeds(MinimumState(pa, err, grad, 1.E10, 1), st.Trafo());
+
+-   return ModularFunctionMinimizer::Minimize(mfcn, fgc, mnseeds, strategy, maxfcn, toler);
++   FunctionMinimum minimum = ModularFunctionMinimizer::Minimize(mfcn, fgc, mnseeds, strategy, maxfcn, toler);
++   if (minimum.IsValid() && !std::isfinite(minimum.Fval())) {
++      print.Error("The function value at the returned point is not finite");
++      return FunctionMinimum(minimum.Seed(), minimum.States(), minimum.Up(), FunctionMinimum::MnAboveMaxEdm);
++   }
++   if (minimum.IsValid() && minimum.HasCovariance()) {
++      const auto &cov = minimum.Error().InvHessian();
++      bool validCovariance =
++         std::all_of(cov.Data(), cov.Data() + cov.size(), [](double value) { return std::isfinite(value); });
++      for (unsigned int i = 0; i < cov.Nrow(); ++i)
++         validCovariance &= cov(i, i) > 0.;
++      if (!validCovariance) {
++         print.Error("The returned covariance has a nonfinite element or nonpositive variance");
++         auto states = minimum.States();
++         const auto &state = minimum.State();
++         states.back() = MinimumState(state.Parameters(), MinimumError(cov, MinimumError::MnInvertFailed),
++                                      state.Gradient(), state.Edm(), state.NFcn());
++         return FunctionMinimum(minimum.Seed(), states, minimum.Up());
++      }
++   }
++   return minimum;
+ }
+
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8fea8c418d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -5,6 +5,10 @@
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++
++#ifndef MATHCORE_STANDALONE
++#include <ROOT/TestSupport.hxx>
++#endif
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -964,13 +968,16 @@ namespace {
+ // Parabola that records where it is evaluated first. Only Fumili uses the derivatives from EvaluateAll.
+ class ParabolaFCN final : public ROOT::Minuit2::FumiliFCNBase {
+ public:
+-   ParabolaFCN(double minimum, double sigma) : FumiliFCNBase(1), fMinimum(minimum), fSigma(sigma) {}
++   ParabolaFCN(double minimum, double sigma, double offset = 0.)
++      : FumiliFCNBase(1), fMinimum(minimum), fSigma(sigma), fOffset(offset)
++   {
++   }
+
+    double operator()(const std::vector<double> &p) const override
+    {
+       if (std::isnan(fFirst))
+          fFirst = p[0];
+-      return (p[0] - fMinimum) * (p[0] - fMinimum) / (fSigma * fSigma);
++      return (p[0] - fMinimum) * (p[0] - fMinimum) / (fSigma * fSigma) + fOffset;
+    }
+
+    double Up() const override { return 1.; }
+@@ -988,11 +995,30 @@ public:
+ private:
+    double fMinimum;
+    double fSigma;
++   double fOffset;
+    mutable double fFirst = std::numeric_limits<double>::quiet_NaN();
+ };
+
+ } // namespace
+
++TEST(Minuit2, FumiliRejectsNonfiniteObjective)
++{
++   using namespace ROOT::Minuit2;
++   MnUserParameters parameters;
++   parameters.Add("x", 0., 0.1);
++   for (double offset : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
++      ParabolaFCN fcn(0., 1., offset);
++#ifndef MATHCORE_STANDALONE
++      ROOT::TestSupport::CheckDiagsRAII diagnostics;
++      diagnostics.requiredDiag(kError, "Minuit2",
++                               "FumiliMinimizer::Minimize The function value at the returned point is not finite");
++#endif
++      const auto minimum = FumiliMinimizer{}.Minimize(fcn, MnUserParameterState(parameters), MnStrategy(0));
++      EXPECT_FALSE(minimum.IsValid());
++      EXPECT_FALSE(std::isfinite(minimum.Fval()));
++   }
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;
+@@ -1011,6 +1037,27 @@ TEST(Minuit2, HesseNearTwoSidedLimit)
+    EXPECT_NEAR(state.Error(0), sigma, 1e-3 * sigma);
+ }
+
++TEST(Minuit2, FumiliRejectsNonfiniteCurvature)
++{
++   using namespace ROOT::Minuit2;
++   ParabolaFCN fcn(0., 1.e-155);
++   MnUserParameters parameters;
++   parameters.Add("x", 0., 0.1);
++   for (unsigned int strategy : {0, 1, 2}) {
++      SCOPED_TRACE(strategy);
++#ifndef MATHCORE_STANDALONE
++      ROOT::TestSupport::CheckDiagsRAII diagnostics;
++      diagnostics.requiredDiag(kError, "Minuit2",
++                               "FumiliErrorUpdator The approximate Hessian contains a nonfinite element");
++      diagnostics.optionalDiag(kError, "Minuit2",
++                               "FumiliMinimizer::Minimize The returned covariance has a nonfinite element or nonpositive variance");
++#endif
++      const auto minimum = FumiliMinimizer{}.Minimize(fcn, MnUserParameterState(parameters), MnStrategy(strategy));
++      EXPECT_FALSE(minimum.IsValid());
++      EXPECT_DOUBLE_EQ(minimum.Fval(), 0.);
++   }
++}
++
+ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

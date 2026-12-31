@@ -1,0 +1,313 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionGradient.h b/math/minuit2/inc/Minuit2/FunctionGradient.h
+index b85a652eaa..5e8680530c 100644
+--- a/math/minuit2/inc/Minuit2/FunctionGradient.h
++++ b/math/minuit2/inc/Minuit2/FunctionGradient.h
+@@ -27,6 +27,14 @@ public:
+    {
+    }
+
++   /// Preserve a derivative probe scale for HESSE without claiming a measured gradient.
++   static FunctionGradient WithStepSizes(const MnAlgebraicVector &errors)
++   {
++      FunctionGradient result(errors.size());
++      result.fPtr->fGStepSize = 0.1 * errors;
++      return result;
++   }
++
+    explicit FunctionGradient(const MnAlgebraicVector &grd)
+       : fPtr{new Data{grd, MnAlgebraicVector(0), MnAlgebraicVector(0), true, true, false}}
+    {
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..bfed4199ff 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -15,6 +15,9 @@
+ #include "Minuit2/MnUserParameterState.h"
+ #include "Minuit2/MnUserTransformation.h"
+
++#include <algorithm>
++#include <limits>
++#include <stdexcept>
+ #include <vector>
+ #include <memory>
+ #include <cmath>
+@@ -59,6 +62,23 @@ public:
+    {
+    }
+
++   /// Import a result from another minimizer. Parameter names must be distinct.
++   /// Values must be inside their limits.
++   /// If present, the covariance must be positive definite on the free coordinates.
++   /// Supply it in free-parameter order or with independent rows for fixed
++   /// parameters. A full covariance with correlations to fixed parameters is
++   /// ambiguous. Supply the free covariance for this minimum. When the covariance
++   /// is absent, supply positive step sizes. Values must survive the round trip
++   /// through internal coordinates to sqrt(machine epsilon) of both their step
++   /// size and their distance to a limit. No FCN evaluation is performed. The
++   /// gradient is unavailable and the covariance is approximate until HESSE is run.
++   FunctionMinimum(const MnUserParameterState &state, double fval, double edm, double up, Status status = MnValid)
++   {
++      const MinimumSeed seed = SeedFromUserState(state, fval, edm, up);
++      fPtr = std::make_shared<Data>(
++         Data{seed, {seed.State()}, up, status == MnAboveMaxEdm, status == MnReachedCallLimit, {}});
++   }
++
+    /// add latest minimization state (for example add Hesse result after Migrad)
+    void Add(const MinimumState &state, Status status = MnValid)
+    {
+@@ -119,6 +139,92 @@ public:
+    }
+
+ private:
++   static MinimumSeed SeedFromUserState(const MnUserParameterState &state, double fval, double edm, double up)
++   {
++      const auto &trafo = state.Trafo();
++      const unsigned int n = state.VariableParameters();
++      if (!state.IsValid() || !(up > 0.) || !std::isfinite(up) || !std::isfinite(fval) ||
++          !(edm >= 0.) || !std::isfinite(edm) || state.NFcn() > std::numeric_limits<int>::max())
++         throw std::invalid_argument("Invalid minimum metadata");
++      for (const auto &p : trafo.Parameters()) {
++         if (trafo.FindIndex(p.GetName()) != static_cast<int>(p.Number()))
++            throw std::invalid_argument("Parameter names must be distinct");
++         if (!std::isfinite(p.Value()) ||
++             (p.HasLowerLimit() && !(p.Value() >= p.LowerLimit())) ||
++             (p.HasUpperLimit() && !(p.Value() <= p.UpperLimit())) ||
++             ((p.IsFixed() || p.IsConst()) && trafo.InitialParValues().at(p.Number()) != p.Value()))
++            throw std::invalid_argument("Invalid or inconsistent parameter value");
++      }
++
++      const auto &cov = state.Covariance();
++      const bool full = cov.Nrow() == trafo.Parameters().size();
++      if (state.HasCovariance() && !full && cov.Nrow() != n)
++         throw std::invalid_argument("Inconsistent covariance size");
++
++      if (state.HasCovariance() && full && n < cov.Nrow()) {
++         for (const auto &p : trafo.Parameters()) {
++            if (p.IsFixed() || p.IsConst()) {
++               for (unsigned int i = 0; i < n; ++i) {
++                  if (cov(p.Number(), trafo.ExtOfInt(i)) != 0.)
++                     throw std::invalid_argument("Supply the covariance of the free parameters");
++               }
++            }
++         }
++      }
++
++      MnAlgebraicVector x(state.IntParameters()), step(n), derivative(n);
++      for (unsigned int i = 0; i < n; ++i) {
++         const auto &p = trafo.Parameter(trafo.ExtOfInt(i));
++         if (!std::isfinite(x(i)) ||
++             (p.HasLowerLimit() && p.Value() <= p.LowerLimit()) ||
++             (p.HasUpperLimit() && p.Value() >= p.UpperLimit()))
++            throw std::invalid_argument("Free parameters must be strictly inside their limits");
++         derivative(i) = trafo.DInt2Ext(i, x(i));
++         if (!std::isfinite(derivative(i)) || derivative(i) == 0.)
++            throw std::invalid_argument("Singular parameter transformation");
++         const auto row = full ? trafo.ExtOfInt(i) : i;
++         const double sigma = state.HasCovariance() ? std::sqrt(cov(row, row)) : p.Error();
++         // Retain the point at which the caller evaluated the FCN. Very near a
++         // two-sided limit, distinct external values can have the same internal value.
++         double scale = sigma;
++         if (p.HasLowerLimit())
++            scale = std::min(scale, p.Value() - p.LowerLimit());
++         if (p.HasUpperLimit())
++            scale = std::min(scale, p.UpperLimit() - p.Value());
++         const double delta = std::abs(trafo.Int2ext(i, x(i)) - p.Value());
++         if (!(delta <= std::sqrt(std::numeric_limits<double>::epsilon()) * scale))
++            throw std::invalid_argument("Parameter value cannot be represented in internal coordinates");
++         step(i) = sigma / std::abs(derivative(i));
++         if (!(step(i) > 0.) || !std::isfinite(step(i)))
++            throw std::invalid_argument("Invalid parameter error");
++      }
++
++      MinimumError error(n);
++      if (state.HasCovariance()) {
++         // The inverse of C_external = 2 * up * J * V_internal * J.
++         // Check positive definiteness by Cholesky factorization, without repairing the input.
++         MnAlgebraicSymMatrix matrix(n), l(n);
++         for (unsigned int i = 0; i < n; ++i) {
++            for (unsigned int j = 0; j <= i; ++j) {
++               const auto c = full ? cov(trafo.ExtOfInt(i), trafo.ExtOfInt(j)) : cov(i, j);
++               // The product of two Jacobians can overflow at large scales.
++               matrix(i, j) = c / derivative(i) / derivative(j) / (2. * up);
++               double value = matrix(i, j);
++               for (unsigned int k = 0; k < j; ++k)
++                  value -= l(i, k) * l(j, k);
++               if (!std::isfinite(value) || (i == j && !(value > 0.)))
++                  throw std::invalid_argument("Covariance must be positive definite");
++               l(i, j) = i == j ? std::sqrt(value) : value / l(j, j);
++            }
++         }
++         error = MinimumError(matrix, 1.);
++      }
++      const MinimumParameters parameters(x, step, fval);
++      const auto gradient = FunctionGradient::WithStepSizes(step);
++      const MinimumState result(parameters, error, gradient, edm, static_cast<int>(state.NFcn()));
++      return MinimumSeed(result, trafo);
++   }
++
+    struct Data {
+       MinimumSeed fSeed;
+       std::vector<MinimumState> fStates;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..92660635bc 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -34,6 +34,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
++#include <stdexcept>
+ #include <random>
+ #include <vector>
+
+@@ -1133,6 +1134,150 @@ TEST(Minuit2, ScanCountsFunctionCalls)
+    EXPECT_DOUBLE_EQ(min.Fval(), fcn(min.UserState().Params()));
+ }
+
++TEST(Minuit2, ImportExternalMinimum)
++{
++   using namespace ROOT::Minuit2;
++   MnUserParameterState input;
++   input.Add("x", 0., 0.2);
++   struct Offset : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return 10000. + p[0] * p[0]; }
++   } fcn;
++   FunctionMinimum value(input, 10000., 0., 1.);
++   EXPECT_FALSE(value.Grad().IsValid());
++   MnHesse{}(fcn, value);
++   ASSERT_TRUE(value.HasAccurateCovar());
++   EXPECT_NEAR(value.UserState().Error(0), 1., 1.e-6);
++   input.SetLowerLimit(0, 0.);
++   input.SetValue(0, 0.);
++   EXPECT_THROW(FunctionMinimum(input, 10000., 0., 1.), std::invalid_argument);
++
++   MnUserParameters p;
++   for (auto name : {"x", "fixed", "y"})
++      p.Add(name, 0., 1.);
++   p.Fix(1);
++   MnUserCovariance cov(3);
++   cov(0, 0) = 1.;
++   cov(1, 1) = 4.;
++   cov(2, 2) = 9.;
++   cov(0, 2) = 0.25;
++   const MnUserParameterState full(p, cov);
++   const FunctionMinimum imported(full, 0., 0., 0.5);
++   EXPECT_DOUBLE_EQ(imported.UserCovariance()(1, 1), 9.);
++   EXPECT_DOUBLE_EQ(imported.UserCovariance()(0, 1), 0.25);
++   MnUserParameterState close;
++   close.Add("x", 1.e-70, 1.e-71, 0., 1.);
++   EXPECT_THROW(FunctionMinimum(close, 0., 0., 1.), std::invalid_argument);
++   input.Add("fixed", std::numeric_limits<double>::quiet_NaN(), 1.);
++   input.Fix(1);
++   input.RemoveLimits(0);
++   EXPECT_THROW(FunctionMinimum(input, 0., 0., 1.), std::invalid_argument);
++   cov(0, 1) = 0.5;
++   EXPECT_THROW(FunctionMinimum(MnUserParameterState(p, cov), 0., 0., 1.), std::invalid_argument);
++   cov(0, 1) = 0.;
++   MnUserParameterState outside;
++   outside.Add("x", 1., 1.);
++   outside.Add("b", 2., 0.5, 0., 1.);
++   outside.Fix(1);
++   EXPECT_THROW(FunctionMinimum(outside, 0., 0., 1.), std::invalid_argument);
++   outside.SetValue(1, 1.);
++   EXPECT_NO_THROW(FunctionMinimum(outside, 0., 0., 1.));
++   outside.SetUpperLimit(1, 0.5);
++   EXPECT_THROW(FunctionMinimum(outside, 0., 0., 1.), std::invalid_argument);
++   outside.SetUpperLimit(1, 2.);
++   outside.SetName(1, "x");
++   EXPECT_THROW(FunctionMinimum(outside, 0., 0., 1.), std::invalid_argument);
++
++   MnUserParameterState scaled;
++   scaled.Add("x", 0., 1.e154, -1.e155, 1.e155);
++   MnUserCovariance wide(1);
++   wide(0, 0) = 1.e308;
++   scaled.AddCovariance(wide);
++   const FunctionMinimum large(scaled, 0., 0., 1.);
++   EXPECT_NEAR(large.Error().InvHessian()(0, 0), 0.005, 1.e-16);
++   EXPECT_NEAR(large.UserCovariance()(0, 0) / wide(0, 0), 1., 1.e-14);
++   EXPECT_THROW(FunctionMinimum(full, 0., 0., 0.), std::invalid_argument);
++   cov(0, 2) = 4.;
++   EXPECT_THROW(FunctionMinimum(MnUserParameterState(p, cov), 0., 0., 1.), std::invalid_argument);
++}
++
++// A FunctionMinimum can be built from a result in external coordinates, for example from another minimizer.
++// HESSE and MINOS then give the same as after MIGRAD.
++TEST(Minuit2, FunctionMinimumFromUserState)
++{
++   using namespace ROOT::Minuit2;
++
++   // Two correlated parameters, the first one with limits, and a fixed one in between.
++   struct Fcn final : FCNBase {
++      double up = 1.;
++      double Up() const override { return up; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double a = p[0] - 1.;
++         const double b = p[2] - 2.;
++         return a * a / 4. + 25. * b * b + 2. * a * b + p[1];
++      }
++   } fcn;
++
++   for (double up : {1., 0.5}) {
++      SCOPED_TRACE(up);
++      fcn.up = up;
++      MnUserParameterState start;
++      start.Add("a", 0., 0.1, -10., 10.);
++      start.Add("fixed", 3., 0.1);
++      start.Fix(1);
++      start.Add("b", 0., 0.1);
++
++      const MnStrategy strategy(2);
++      FunctionMinimum reference = MnMigrad(fcn, start, strategy)();
++      ASSERT_TRUE(reference.IsValid());
++      MnHesse{strategy}(fcn, reference);
++      const MnUserParameterState result = reference.UserState();
++      const MinosError minos = MnMinos(fcn, reference).Minos(0);
++      ASSERT_TRUE(minos.IsValid());
++      const double tol = 1.e-3;
++
++      // From the values and errors only. HESSE has to compute the covariance.
++      FunctionMinimum fromValues(MnUserParameterState(result.Parameters()), reference.Fval(), reference.Edm(), up);
++      EXPECT_TRUE(fromValues.IsValid());
++      EXPECT_FALSE(fromValues.HasCovariance());
++      EXPECT_EQ(fromValues.Up(), up);
++      EXPECT_EQ(fromValues.Fval(), reference.Fval());
++      EXPECT_EQ(fromValues.Edm(), reference.Edm());
++      for (unsigned int i = 0; i < 3; i++)
++         EXPECT_NEAR(fromValues.UserState().Value(i), result.Value(i), 1.e-12);
++      MnHesse{strategy}(fcn, fromValues);
++      EXPECT_EQ(fromValues.UserState().CovarianceStatus(), 3);
++      for (unsigned int i : {0u, 2u})
++         EXPECT_NEAR(fromValues.UserState().Error(i), result.Error(i), tol * result.Error(i));
++      const MinosError minosFromValues = MnMinos(fcn, fromValues).Minos(0);
++      EXPECT_TRUE(minosFromValues.IsValid());
++      EXPECT_NEAR(minosFromValues.Lower(), minos.Lower(), tol * minos.Upper());
++      EXPECT_NEAR(minosFromValues.Upper(), minos.Upper(), tol * minos.Upper());
++
++      // With the covariance, MINOS can run directly.
++      FunctionMinimum fromCovariance(result, reference.Fval(), reference.Edm(), up);
++      EXPECT_TRUE(fromCovariance.IsValid());
++      ASSERT_TRUE(fromCovariance.HasCovariance());
++      EXPECT_EQ(fromCovariance.UserState().CovarianceStatus(), 1);
++      for (unsigned int i = 0; i < 2; i++) {
++         for (unsigned int j = 0; j <= i; j++) {
++            const double expected = result.Covariance()(i, j);
++            EXPECT_NEAR(fromCovariance.UserState().Covariance()(i, j), expected, 1.e-12 * std::abs(expected));
++         }
++      }
++      const MinosError minosFromCovariance = MnMinos(fcn, fromCovariance).Minos(0);
++      EXPECT_TRUE(minosFromCovariance.IsValid());
++      EXPECT_NEAR(minosFromCovariance.Lower(), minos.Lower(), tol * minos.Upper());
++      EXPECT_NEAR(minosFromCovariance.Upper(), minos.Upper(), tol * minos.Upper());
++
++      // The status is taken over.
++      const FunctionMinimum limited(result, reference.Fval(), reference.Edm(), up, FunctionMinimum::MnReachedCallLimit);
++      EXPECT_TRUE(limited.HasReachedCallLimit());
++      EXPECT_FALSE(limited.IsValid());
++   }
++}
++
+ namespace {
+
+ /// Minimize, run MnHesse explicitly, and report the number of FCN calls that

@@ -8,7 +8,15 @@ git -C "$root" cat-file -e "$ref^{commit}"
 mkdir -p "$(dirname "$out")"
 mkdir "$out"
 mkdir "$out"/{base,gtest,patches}
-git -C "$root" archive "$ref" math/minuit2 math/mathcore/{inc,src} core/foundation/inc LICENSE LGPL2_1.txt |
+# Include the adjoining files that can occur in an integrated test patch.
+# The standalone build still compiles only the Minuit2 package.
+git -C "$root" archive "$ref" math/minuit2 math/mathcore/{inc,src} core/foundation/inc LICENSE LGPL2_1.txt \
+    README/ReleaseNotes/v644/index.md hist/hist/test/test_TFractionFitter.cxx \
+    math/mathcore/test/{testFitter,testGradient,testGradientFitting}.cxx \
+    roofit/roofitcore/{inc/RooMinimizer.h,src/RooMinimizer.cxx,test/testRooMinimizer.cxx} \
+    roofit/roofitcore/src/TestStatistics/LikelihoodGradientJob.{cxx,h} \
+    roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx \
+    roofit/roostats/test/testAsymptoticCalculator.cxx |
     tar -xf - -C "$out/base"
 if [[ -n ${GTEST_ARCHIVE:-} ]]; then
     cp "$GTEST_ARCHIVE" "$out/gtest.tgz"

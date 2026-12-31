@@ -1,0 +1,60 @@
+diff --git a/math/minuit2/src/AnalyticalGradientCalculator.cxx b/math/minuit2/src/AnalyticalGradientCalculator.cxx
+index b38956523d..08470e759b 100644
+--- a/math/minuit2/src/AnalyticalGradientCalculator.cxx
++++ b/math/minuit2/src/AnalyticalGradientCalculator.cxx
+@@ -124,3 +124,4 @@ bool AnalyticalGradientCalculator::G2(const MinimumParameters &par, MnAlgebraicV
+          const double d2xdi2 = fTransformation.D2Int2Ext(i, par.Vec()(i));
+-         g2(i) = dxdi * dxdi * extG2[iext] + d2xdi2 * extGradient[iext];
++         // Multiply by the curvature first: dxdi squared can overflow even when G2 is finite.
++         g2(i) = dxdi * extG2[iext] * dxdi + d2xdi2 * extGradient[iext];
+       }
+@@ -155,3 +156,3 @@ bool AnalyticalGradientCalculator::G2(const MinimumParameters &par, MnAlgebraicV
+       const double d2xdi2 = fTransformation.D2Int2Ext(i, par.Vec()(i));
+-      g2(i) = dxdi * dxdi * diag + d2xdi2 * extGradient[iext];
++      g2(i) = dxdi * diag * dxdi + d2xdi2 * extGradient[iext];
+    }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..54537d9fa1 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -4,2 +4,3 @@
+
++#include <Minuit2/FCNAdapter.h>
+ #include <Minuit2/FCNBase.h>
+@@ -591,2 +592,36 @@ TEST(Minuit2, AnalyticalHessianLimitTransformation)
+
++TEST(Minuit2, AnalyticalG2DoesNotOverflowAtLargeLimitScale)
++{
++   using namespace ROOT::Minuit2;
++
++   constexpr double scale = 6.e153;
++   // At the start x=0, dx/dq = 3*scale. Its square overflows, but the
++   // product with the external curvature 2/scale^2 equals 18.
++   const double curvature = (2. / scale) / scale;
++   FCNAdapter fcn([](const double *p) {
++      const double d = p[0] / scale - 0.3;
++      return d * d;
++   });
++   fcn.SetGradientFunction([](const double *p, double *g) { g[0] = 2. * (p[0] / scale - 0.3) / scale; });
++   fcn.SetG2Function([curvature](const std::vector<double> &) { return std::vector<double>{curvature}; });
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1 * scale, -3. * scale, 3. * scale);
++   const auto minimum = MnMigrad(fcn, state, MnStrategy{0})(0, 1.e-4);
++   ASSERT_TRUE(minimum.IsValid());
++   EXPECT_NEAR(minimum.Seed().Gradient().G2()(0), 18., 1.e-12);
++   EXPECT_NEAR(minimum.UserState().Value(0) / scale, 0.3, 5.e-5);
++
++   FCNAdapter withHessian = fcn;
++   withHessian.SetG2Function({});
++   withHessian.SetHessianFunction([curvature](const std::vector<double> &, double *h) {
++      h[0] = curvature;
++      return true;
++   });
++   AnalyticalGradientCalculator calculator(withHessian, state.Trafo());
++   MnAlgebraicVector g2(1);
++   ASSERT_TRUE(calculator.G2(MinimumParameters{MnAlgebraicVector{state.IntParameters()}, 0.09}, g2));
++   EXPECT_NEAR(g2(0), 18., 1.e-12);
++}
++
+ // Changing the limits of a parameter that already has limits must not move its

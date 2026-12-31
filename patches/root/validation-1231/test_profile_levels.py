@@ -1,9 +1,11 @@
 """Independent checks for the profile-level scorer."""
 
 import unittest
+import unittest.mock
 from collections import Counter
 
 import numpy as np
+
 from profile_levels import compare, instrument, profile
 from test_validation import ROW
 
@@ -47,6 +49,8 @@ class Profiles(unittest.TestCase):
         self.assertEqual(worst["side"], 0)
         compare(current, before, 0, counts, worst)
         self.assertEqual(counts["lost side"], 1)
+        self.assertIn("lost side", worst)
+        self.assertEqual(worst["lost side"], 0)
         self.assertEqual(counts["changed valid side"], 0)
 
     def test_changed_lower_only(self):
@@ -56,6 +60,43 @@ class Profiles(unittest.TestCase):
         compare(before, current, 0, counts, worst)
         self.assertEqual(counts["changed valid side"], 1)
         self.assertEqual(counts["new side"], 0)
+        self.assertEqual(worst["revised side"], 0)
+        self.assertGreater(worst["old side"], 0)
+
+    def test_contour_level(self):
+        partial = b"0 1 0 0 1 0 0#" + ROW.encode()
+        t = 2**-0.5
+        points = [
+            (1.0, 0.0),
+            (t, t),
+            (0.0, 1.0),
+            (-t, t),
+            (-1.0, 0.0),
+            (-t, -t),
+            (0.0, -1.0),
+            (t, -t),
+        ]
+        full = partial.replace(
+            b"CONTOUR 4 4 1 0x1p0 0x0p0",
+            b"CONTOUR 4 4 8 "
+            + " ".join(float.hex(x) for pair in points for x in pair).encode(),
+        )
+        counts, worst = Counter(), Counter()
+        compare(partial, full, 0, counts, worst)
+        compare(full, partial, 0, counts, worst)
+        changed = full.replace(b"0x1.0000000000000p+0", b"0x1.0000000000000p-1", 1)
+        with unittest.mock.patch("builtins.print"):
+            compare(full, changed, 0, counts, worst)
+        for key in [
+            "new contour",
+            "lost contour",
+            "changed complete contour",
+            "revised missed level",
+        ]:
+            self.assertEqual(counts[key], 1)
+        for key in ["vertex", "lost vertex", "old vertex"]:
+            self.assertLess(worst[key], 1e-14)
+        self.assertEqual(worst["revised vertex"], 0.75)
 
 
 if __name__ == "__main__":

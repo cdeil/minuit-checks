@@ -1,0 +1,170 @@
+diff --git a/math/minuit2/inc/Minuit2/MinimumSeed.h b/math/minuit2/inc/Minuit2/MinimumSeed.h
+index ed9a35243d..b4359dbde0 100644
+--- a/math/minuit2/inc/Minuit2/MinimumSeed.h
++++ b/math/minuit2/inc/Minuit2/MinimumSeed.h
+@@ -16,6 +16,8 @@
+ #include "Minuit2/FunctionGradient.h"
+ #include "Minuit2/MnUserTransformation.h"
+
++#include <optional>
++
+ namespace ROOT {
+
+ namespace Minuit2 {
+@@ -24,7 +26,20 @@ class MinimumSeed {
+
+ public:
+
+-   MinimumSeed(const MinimumState &state, const MnUserTransformation &trafo) : fPtr{new Data{state, trafo, true}} {}
++   MinimumSeed(const MinimumState &state, const MnUserTransformation &trafo)
++      : fPtr{new Data{state, trafo, true, std::nullopt}}
++   {
++   }
++
++   MinimumSeed(const MinimumState &state, const MnUserTransformation &trafo, const MinimumParameters &evaluatedStart)
++      : fPtr{new Data{state, trafo, true, evaluatedStart}}
++   {
++   }
++
++   /// First objective evaluation during seed construction, before any negative-curvature line search.
++   /// Values are in internal coordinates; use Trafo() to transform them to the user's coordinates.
++   /// Empty for seeds constructed without information about the first evaluation.
++   const std::optional<MinimumParameters> &EvaluatedStart() const { return fPtr->fEvaluatedStart; }
+
+    const MinimumState &State() const { return fPtr->fState; }
+    const MinimumParameters &Parameters() const { return State().Parameters(); }
+@@ -42,6 +57,7 @@ private:
+       MinimumState fState;
+       MnUserTransformation fTrafo;
+       bool fValid;
++      std::optional<MinimumParameters> fEvaluatedStart;
+    };
+
+    std::shared_ptr<Data> fPtr;
+diff --git a/math/minuit2/src/FumiliMinimizer.cxx b/math/minuit2/src/FumiliMinimizer.cxx
+index ee05faf52a..d54da12dd4 100644
+--- a/math/minuit2/src/FumiliMinimizer.cxx
++++ b/math/minuit2/src/FumiliMinimizer.cxx
+@@ -72,7 +72,7 @@ FunctionMinimum FumiliMinimizer::Minimize(const FCNBase &fcn, const MnUserParame
+    FumiliErrorUpdator errUpdator;
+    MinimumError err = errUpdator.Update(MinimumState(0), pa, fgc, 0.);
+    // set an arbitrary large initial edm (1.E10)
+-   MinimumSeed mnseeds(MinimumState(pa, err, grad, 1.E10, 1), st.Trafo());
++   MinimumSeed mnseeds(MinimumState(pa, err, grad, 1.E10, 1), st.Trafo(), pa);
+
+    return ModularFunctionMinimizer::Minimize(mfcn, fgc, mnseeds, strategy, maxfcn, toler);
+ }
+diff --git a/math/minuit2/src/MnSeedGenerator.cxx b/math/minuit2/src/MnSeedGenerator.cxx
+index a40506fb04..b941755656 100644
+--- a/math/minuit2/src/MnSeedGenerator.cxx
++++ b/math/minuit2/src/MnSeedGenerator.cxx
+@@ -115,12 +115,12 @@ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameter
+
+       print.Info("run Hesse - Initial seeding state:", tmp);
+
+-      return MinimumSeed(tmp, st.Trafo());
++      return MinimumSeed(tmp, st.Trafo(), pa);
+    }
+
+    print.Info("Initial state ",state);
+
+-   return MinimumSeed(state, st.Trafo());
++   return MinimumSeed(state, st.Trafo(), pa);
+ }
+
+ MinimumSeed
+@@ -238,12 +238,12 @@ MnSeedGenerator::CallWithAnalyticalGradientCalculator(const MnFcn &fcn, const An
+       // can calculate full 2nd derivative
+       MinimumState tmpState = MnHesse(stra)(fcn, state, st.Trafo());
+       print.Info("Compute full Hessian: Initial seeding state is ",tmpState);
+-      return MinimumSeed(tmpState, st.Trafo());
++      return MinimumSeed(tmpState, st.Trafo(), pa);
+    }
+
+    print.Info("Initial seeding state ",state);
+
+-   return MinimumSeed(state, st.Trafo());
++   return MinimumSeed(state, st.Trafo(), pa);
+ }
+ #if 0
+ bool CheckGradient(MinimumState & st, MnUserTransformation & trafo, MnStrategy & stra)
+diff --git a/math/minuit2/src/SimplexSeedGenerator.cxx b/math/minuit2/src/SimplexSeedGenerator.cxx
+index b4b8c3eb6d..7754fc14bc 100644
+--- a/math/minuit2/src/SimplexSeedGenerator.cxx
++++ b/math/minuit2/src/SimplexSeedGenerator.cxx
+@@ -40,7 +40,7 @@ operator()(const MnFcn &fcn, const GradientCalculator &, const MnUserParameterSt
+    double edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
+    MinimumState state(pa, err, dgrad, edm, fcn.NumOfCalls());
+
+-   return MinimumSeed(state, st.Trafo());
++   return MinimumSeed(state, st.Trafo(), pa);
+ }
+
+ } // namespace Minuit2
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..a3998dbf80 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1030,7 +1030,10 @@ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+             ParabolaFCN fcn(0.5, 0.1);
+             MnUserParameters params;
+             params.Add("x", upper ? 1. - start : start, 0.1, 0., 1.);
+-            minimizer->Minimize(fcn, MnUserParameterState{params});
++            const auto min = minimizer->Minimize(fcn, MnUserParameterState{params});
++            const auto &seed = min.Seed();
++            ASSERT_TRUE(seed.EvaluatedStart());
++            EXPECT_DOUBLE_EQ(seed.Trafo()(seed.EvaluatedStart()->Vec())[0], fcn.First());
+             EXPECT_NEAR((upper ? 1. - fcn.First() : fcn.First()) / expected, 1., 1e-5);
+          }
+       }
+@@ -1042,12 +1045,49 @@ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+          MnUserParameterState state;
+          state.Add("x", upper ? 1. : 0., 0.1);
+          state.SetLimits("x", 0., 1.);
+-         minimizer->Minimize(fcn, state);
++         const auto min = minimizer->Minimize(fcn, state);
++         const auto &seed = min.Seed();
++         ASSERT_TRUE(seed.EvaluatedStart());
++         EXPECT_DOUBLE_EQ(seed.Trafo()(seed.EvaluatedStart()->Vec())[0], fcn.First());
+          EXPECT_NEAR(upper ? 1. - fcn.First() : fcn.First(), 0.01, 1e-12);
+       }
+    }
+ }
+
++TEST(Minuit2, SeedKeepsFirstObjectiveEvaluation)
++{
++   using namespace ROOT::Minuit2;
++   struct DoubleWell : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double g = p[0] * p[0] - 1.;
++         const double value = g * g + p[1] * p[1] + p[2];
++         if (fFirst.empty()) {
++            fFirst = p;
++            fFirstValue = value;
++         }
++         return value;
++      }
++      mutable std::vector<double> fFirst;
++      mutable double fFirstValue = 0.;
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0.1, 0.1);
++   state.Add("y", 0., 0.1, 0., 1.);
++   state.Add("z", 2., 0.1);
++   state.Fix("z");
++   const auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.IsValid());
++   const auto &seed = minimum.Seed();
++   ASSERT_TRUE(seed.EvaluatedStart());
++   EXPECT_EQ(seed.Trafo()(seed.EvaluatedStart()->Vec()), fcn.fFirst);
++   EXPECT_DOUBLE_EQ(seed.EvaluatedStart()->Fval(), fcn.fFirstValue);
++   EXPECT_GT(fcn.fFirst[1], state.Value("y"));
++   EXPECT_NE(seed.EvaluatedStart()->Vec()(0), seed.Parameters().Vec()(0));
++}
++
+ // ----------------------------------------------------------------------
+ // Tests for FCNBase::SecondDerivativeAlwaysVanishes()
+ // ----------------------------------------------------------------------

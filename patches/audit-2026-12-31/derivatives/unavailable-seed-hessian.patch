@@ -1,0 +1,66 @@
+diff --git a/math/minuit2/src/MnSeedGenerator.cxx b/math/minuit2/src/MnSeedGenerator.cxx
+index a40506fb04..6b257512ee 100644
+--- a/math/minuit2/src/MnSeedGenerator.cxx
++++ b/math/minuit2/src/MnSeedGenerator.cxx
+@@ -167,13 +167,13 @@ MnSeedGenerator::CallWithAnalyticalGradientCalculator(const MnFcn &fcn, const An
+    if (!grad.HasG2()) {
+-      assert(gc.CanComputeHessian());
+-      MnAlgebraicSymMatrix  hmat(n);
+-      bool ret = gc.Hessian(pa, hmat);
+-      if (!ret) {
+-         print.Error("Cannot compute G2 and Hessian");
+-         assert(true);
+-      }
+-      // update gradient using G2 from Hessian calculation
++      MnAlgebraicSymMatrix hmat(n);
+       MnAlgebraicVector g2(n);
+-      for (unsigned int i = 0; i < n; i++)
+-         g2(i) = hmat(i,i);
++      const bool canComputeHessian = gc.CanComputeHessian();
++      if (canComputeHessian && gc.Hessian(pa, hmat)) {
++         for (unsigned int i = 0; i < n; i++)
++            g2(i) = hmat(i, i);
++      } else if (!canComputeHessian || !fcn.Fcn().HasG2() || !gc.G2(pa, g2)) {
++         print.Info("Analytical second derivatives unavailable at the start; computing a numerical seed");
++         Numerical2PGradientCalculator ngc(fcn, st.Trafo(), stra);
++         return (*this)(fcn, ngc, st, stra);
++      }
+       grad = FunctionGradient(grad.Grad(),g2);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..ab06001264 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -4,2 +4,3 @@
+
++#include <Minuit2/FCNAdapter.h>
+ #include <Minuit2/FCNBase.h>
+@@ -591,2 +592,29 @@ TEST(Minuit2, AnalyticalHessianLimitTransformation)
+
++TEST(Minuit2, MigradSeedsNumericallyWhenHessianCallbackFails)
++{
++   using namespace ROOT::Minuit2;
++
++   // A Hessian callback can decline the starting point. Seeding with unit
++   // inverse curvature would give an EDM tiny enough to stop near the start.
++   constexpr double scale = 1.e4;
++   FCNAdapter fcn([](const double *p) {
++      const double d = p[0] / scale - 0.5;
++      return d * d;
++   });
++   fcn.SetGradientFunction([](const double *p, double *g) { g[0] = 2. * (p[0] / scale - 0.5) / scale; });
++   unsigned int hessianCalls = 0;
++   fcn.SetHessianFunction([&hessianCalls](const std::vector<double> &, double *) {
++      ++hessianCalls;
++      return false;
++   });
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1 * scale);
++   const auto minimum = MnMigrad(fcn, state, MnStrategy{0})(0, 1.e-4);
++   EXPECT_EQ(hessianCalls, 1u);
++   ASSERT_TRUE(minimum.IsValid());
++   EXPECT_NEAR(minimum.UserState().Value(0), 0.5 * scale, 1.e-2);
++   EXPECT_LT(minimum.Fval(), 1.e-10);
++}
++
+ // Changing the limits of a parameter that already has limits must not move its

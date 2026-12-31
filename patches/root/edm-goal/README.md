@@ -1,6 +1,44 @@
-# EDM goal in the `FunctionMinimum`
+# EDM goal in `FunctionMinimum`
 
-**State of 2026-12-24.** Ready, not submitted. [ROOT #24791](https://github.com/root-project/root/pull/24791) is merged, and the change is now one commit on ROOT `master` at `11a9e1b`. [edm-goal.patch](edm-goal.patch) is the diff against `master`. It only adds lines: 19 in headers and sources, 84 for the test and one release note.
+## Comparison on ROOT `5a24534344`, 2026-12-31
+
+**Expose the goal. Keep the existing status after HESSE.** The [field-only change](edm-goal-info.patch) records the effective MIGRAD goal even on early returns. `EdmGoal()` gives zero if the goal is unknown. A change to `Up` rescales the stored goal. This is the numerical target. The usual final MIGRAD test accepts up to ten times that distance. The separate [status experiment](hesse-goal.patch) updates validity from an explicit HESSE and guards against negative or nonfinite estimates. Both patches are cumulative alternatives against the same reference.
+
+The new `MigradEdmGoal` test cannot compile on the original headers, which lack the interface. It checks convergence, a NaN seed, exhaustion before starting, an unknown goal and changes of error definition including ratios outside the normal range. A separate [1,500-fit check](../../audit-2026-12-31/independent/state.cxx) verifies the initial and rescaled goals to a maximum relative difference of 2.22 × 10⁻¹⁶ on each platform.
+
+### Which classifications would change?
+
+- A chain of [180 fits](../validation-1231/hesse-grid.cxx) isolates the reported 38 rejections. With one million calls available all 180 are valid on the reference and 142 with the status experiment. Each rejection has a true objective excess of at least 0.002 `Up`. With the default HESSE budget there are already 90 failures on macOS and 88 on Linux because the earlier MIGRAD calls count against HESSE. The additional 38 rejections remain. At three calls all fail. The [HESSE budget change](../../audit-2026-12-31/budgets/hesse-call-budget.patch) addresses the independent counting problem.
+- The [curved-valley check](../../audit-2026-12-31/independent/README.md#a-computed-hesse-edm-can-be-less-trustworthy-than-the-prior-status) supplies exact local derivatives. Of 36 new rejections, five have positive local curvature and exact EDM below threshold. Two of three newly accepted points have indefinite Hessians. This occurs on both architectures.
+- On the 252,000-run [follow-up grid](../validation-1231/README.md) the field-only version leaves every recorded prior quantity unchanged. The status version loses 232 post-HESSE validities on macOS and 250 on Linux. No previously invalid result becomes valid in that sample.
+
+[The older measurement](fits.cxx) compares HESSE with ample calls after 31,500 MIGRAD runs on each machine. The known objective excess relative to the minimum is an independent measure of fit quality. It can differ from the EDM of the local quadratic approximation.
+
+| Status experiment | macOS arm64 | Linux x86-64 |
+|---|---:|---:|
+| Valid to invalid | 1,681 / 29,997 | 1,755 / 30,043 |
+| Of those, still within the objective threshold | 430 | 456 |
+| Above maximum EDM to valid | 558 / 1,224 | 584 / 1,204 |
+| Of those, beyond the objective threshold | 52 | 46 |
+| Additional 6,300 runs with tighter call limits, rejected / promoted | 189 / 52 | 184 / 61 |
+
+The getter-only version changes no classifications in either sample. In both builds the path with an unknown goal agrees with the reference for all 37,800 comparisons on each machine. The field-only version passes 31 standalone tests and the experiment passes 33, both in Release and Debug with assertions and AddressSanitizer, plus 14 CTests. For the new field, the integrated result is identical by test name to the reference on each machine, with 720/721 and 724/725 passing. Only `testHistFactory` fails. The Linux standalone test retains the baseline leak. The [storage fix](../../audit-2026-12-31/matrix-move-storage.patch) was also tested as a separate control with leak detection enabled.
+
+Build `base`, `edm-goal-info` and `hesse-goal` with [these instructions](../validation-1231/README.md). From that scratch directory, run the following command using the same `scripts` variable.
+
+```sh
+bash "$scripts/../edm-goal/compare.sh"
+```
+
+The [runner](compare.sh) rebuilds the two probes and saves their per-fit tables and summaries in `edm-comparison/`.
+
+---
+
+## Historical combined change, December 24
+
+The older results below combine the field and the status decision. The version above separates them.
+
+**State of 2026-12-24.** [ROOT #24791](https://github.com/root-project/root/pull/24791) is merged, and the change is now one commit on ROOT `master` at `11a9e1b`. [edm-goal.patch](edm-goal.patch) is the diff against `master`. It only adds lines: 19 in headers and sources, 84 for the test and one release note.
 
 Checked again after the rebase, on macOS arm64:
 

@@ -1,0 +1,135 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..b798347e38 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -111,8 +111,20 @@ public:
+    bool IsAboveMaxEdm() const { return fPtr->fAboveMaxEdm || std::isnan(Edm()); }
+    bool HasReachedCallLimit() const { return fPtr->fReachedCallLimit; }
+
++   /// EDM target in the units of Edm(), scaled to the current error definition.
++   /// Migrad checks for an EDM above 10 times this target after the last iteration.
++   /// Zero means unknown, for example after Simplex or when the seed exhausted the call budget.
++   double EdmGoal() const { return fPtr->fEdmGoal; }
++   void SetEdmGoal(double goal) { fPtr->fEdmGoal = goal; }
++
+    void SetErrorDef(double up)
+    {
++      // Keep the goal in units of Up when the error definition changes.
++      if (fPtr->fEdmGoal > 0. && fPtr->fErrorDef > 0.) {
++         // The ratio of the two error definitions can overflow even for a finite new goal.
++         const double ratio = up / fPtr->fErrorDef;
++         fPtr->fEdmGoal = std::isnormal(ratio) ? fPtr->fEdmGoal * ratio : (fPtr->fEdmGoal / fPtr->fErrorDef) * up;
++      }
+       fPtr->fErrorDef = up;
+       // update user state for new value of up (scaling of errors)
+       fPtr->fUserState = MnUserParameterState(State(), up, Seed().Trafo());
+@@ -126,6 +138,7 @@ private:
+       bool fAboveMaxEdm;
+       bool fReachedCallLimit;
+       mutable MnUserParameterState fUserState;
++      double fEdmGoal = 0.; // goal of the minimizer for the EDM, 0 if it is not known
+    };
+
+    std::shared_ptr<Data> fPtr;
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..a4b3e018ea 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -70,6 +70,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    double edm = seed.State().Edm();
+
+    FunctionMinimum min(seed, fcn.Up());
++   // Keep the effective target, including any lower bound applied by the minimizer.
++   min.SetEdmGoal(edmval);
+
+    if (seed.Parameters().Vec().size() == 0) {
+       print.Warn("No free parameters.");
+@@ -111,6 +113,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       print.Debug(ipass > 0 ? "Continue" : "Start", "iterating...");
+
+       min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval);
++      min.SetEdmGoal(edmval);
+
+       // if max function call reached exits
+       if (min.HasReachedCallLimit()) {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..aa59737d34 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -14,6 +14,7 @@
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
+ #include <Minuit2/MnMinos.h>
++#include <Minuit2/MnMinimize.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+ #include <Math/Functor.h>
+@@ -210,6 +211,68 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+    EXPECT_NEAR(fresh.Errors()[1], 4., 1.e-3);
+ }
+
++TEST(Minuit2, MigradEdmGoal)
++{
++   using namespace ROOT::Minuit2;
++
++   // At the point p, HESSE gets the EDM p[0]^2 + p[1]^2.
++   struct Paraboloid final : FCNBase {
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &p) const override { return p[0] * p[0] + p[1] * p[1]; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   state.Add("y", 1., 0.1);
++
++   // The goal is 0.002 * tolerance * Up(), also for MIGRAD after a failed first attempt in MnMinimize.
++   const double tolerance = 0.3;
++   const double goal = 0.002 * tolerance * 0.5;
++   FunctionMinimum converged = MnMigrad(fcn, state)(0, tolerance);
++   ASSERT_TRUE(converged.IsValid());
++   EXPECT_DOUBLE_EQ(converged.EdmGoal(), goal);
++   EXPECT_DOUBLE_EQ(MnMinimize(fcn, state)(0, tolerance).EdmGoal(), goal);
++
++   converged.SetErrorDef(2.);
++   EXPECT_DOUBLE_EQ(converged.EdmGoal(), 4. * goal);
++   converged.SetErrorDef(0.5);
++   EXPECT_DOUBLE_EQ(converged.EdmGoal(), goal);
++
++   // An extreme change of units can overflow up/oldUp while the new goal is finite.
++   converged.SetErrorDef(1.e-200);
++   converged.SetErrorDef(1.e200);
++   EXPECT_NEAR(converged.EdmGoal() / 1.e200, 2. * goal, 1.e-17);
++   converged.SetErrorDef(0.5);
++   EXPECT_NEAR(converged.EdmGoal(), goal, 1.e-17);
++
++   struct Undefined : FCNBase {
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &) const override { return std::numeric_limits<double>::quiet_NaN(); }
++   } undefined;
++   const FunctionMinimum bad = MnMigrad(undefined, state, MnStrategy{0})(0, tolerance);
++   EXPECT_FALSE(bad.IsValid());
++   EXPECT_DOUBLE_EQ(bad.EdmGoal(), goal);
++
++   // MIGRAD stores it also if it gives up before the first iteration, here because the function has no minimum.
++   struct Concave final : FCNBase {
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &p) const override { return -p[0] * p[0] - p[1] * p[1]; }
++   } concave;
++   const int printLevel = MnPrint::SetGlobalLevel(-1); // no error message about the initial matrix
++   FunctionMinimum notStarted = MnMigrad(concave, state)(0, tolerance);
++   MnPrint::SetGlobalLevel(printLevel);
++   EXPECT_EQ(notStarted.States().size(), 1u);
++   EXPECT_DOUBLE_EQ(notStarted.EdmGoal(), goal);
++
++   const auto atStart = MnMigrad(fcn, state)(1);
++   ASSERT_TRUE(atStart.HasReachedCallLimit());
++   EXPECT_DOUBLE_EQ(atStart.EdmGoal(), 0.);
++   EXPECT_DOUBLE_EQ(FunctionMinimum(atStart.Seed(), atStart.Up()).EdmGoal(), 0.);
++   // Adding the result of HESSE leaves the effective target available.
++   MnHesse{}(fcn, converged);
++   EXPECT_NEAR(converged.EdmGoal(), goal, 1.e-17);
++}
++
+ class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {
+
+ public:

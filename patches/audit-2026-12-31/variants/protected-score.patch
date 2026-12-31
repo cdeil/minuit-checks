@@ -1,0 +1,148 @@
+diff --git a/math/mathcore/inc/Math/Util.h b/math/mathcore/inc/Math/Util.h
+index 92b570d45e..24df10acc1 100644
+--- a/math/mathcore/inc/Math/Util.h
++++ b/math/mathcore/inc/Math/Util.h
+@@ -70,13 +70,15 @@ private:
+       return ret;
+    }
+
++   inline constexpr double kEvalLogThreshold = 2.0 * std::numeric_limits<double>::min();
++
+    /// safe evaluation of log(x) with a protections against negative or zero argument to the log
+    /// smooth linear extrapolation below function values smaller than  epsilon
+    /// (better than a simple cut-off)
+
+    template<class T>
+    inline T EvalLog(T x) {
+-      static const T epsilon = T(2.0 * std::numeric_limits<double>::min());
++      static const T epsilon = T(kEvalLogThreshold);
+
+       if constexpr (std::is_arithmetic_v<T>) {
+          return x <= epsilon ? x / epsilon + std::log(epsilon) - T(1.0) : std::log(x);
+diff --git a/math/mathcore/src/FitUtil.cxx b/math/mathcore/src/FitUtil.cxx
+index a3f38ae640..c3034e796a 100644
+--- a/math/mathcore/src/FitUtil.cxx
++++ b/math/mathcore/src/FitUtil.cxx
+@@ -949,9 +949,10 @@ double FitUtil::EvaluatePdf(const IModelFunction & func, const UnBinData & data,
+       SimpleGradientCalculator gc(func.NPar(), func);
+       gc.ParameterGradient(x, p, fval, g );
+    }
+-   // divide gradient by function value since returning the logs
++   // EvalLog extrapolates linearly below its threshold.
++   const double denominator = std::max(fval, ROOT::Math::Util::kEvalLogThreshold);
+    for (unsigned int ipar = 0; ipar < func.NPar(); ++ipar) {
+-      g[ipar] /= fval; // this should be checked against infinities
++      g[ipar] /= denominator;
+    }
+
+ #ifdef DEBUG
+@@ -993,14 +994,17 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+          // in case parameter needs to be propagated to user function use trick to set parameters by calling one time the function
+          // this will be done in sequential mode and parameters can be set in a thread safe manner
+          if (!normalizeFunc) {
+-            if (data.NDim() == 1) {
+-               const double * x = data.GetCoordComponent(0,0);
++            unsigned int first = 0;
++            while (iWeight > 0 && first < n && data.Weight(first) == 0.)
++               ++first;
++            if (first < n && data.NDim() == 1) {
++               const double * x = data.GetCoordComponent(first, 0);
+                func( x, p);
+             }
+-            else {
++            else if (first < n) {
+                std::vector<double> x(data.NDim());
+                for (unsigned int j = 0; j < data.NDim(); ++j)
+-                  x[j] = *data.GetCoordComponent(0, j);
++                  x[j] = *data.GetCoordComponent(first, j);
+                func( x.data(), p);
+             }
+          }
+@@ -1035,6 +1039,10 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+          // needed to compute effective global weight in case of extended likelihood
+
+          auto mapFunction = [&](const unsigned i) {
++            const double weight = iWeight > 0 ? data.Weight(i) : 1.;
++            if (weight == 0.)
++               return LikelihoodAux<double>(0., 0., 0.);
++
+             double W = 0;
+             double W2 = 0;
+             double fval = 0;
+@@ -1065,7 +1073,6 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+             // function EvalLog protects against negative or too small values of fval
+             double logval = ROOT::Math::Util::EvalLog(fval);
+             if (iWeight > 0) {
+-               double weight = data.Weight(i);
+                logval *= weight;
+                if (iWeight == 2) {
+                   logval *= weight; // use square of weights in likelihood
+diff --git a/math/mathcore/test/testFitter.cxx b/math/mathcore/test/testFitter.cxx
+index 58971b501c..42f17de6f8 100644
+--- a/math/mathcore/test/testFitter.cxx
++++ b/math/mathcore/test/testFitter.cxx
+@@ -1,8 +1,10 @@
+ // Tests for the ROOT::Fit::Fitter
+
+ #include <Fit/Fitter.h>
++#include <Fit/LogLikelihoodFCN.h>
+ #include <Math/Functor.h>
+ #include <Math/MinimizerOptions.h>
++#include <Math/WrappedParamFunction.h>
+
+ #include <TGraphErrors.h>
+ #include <TGraphAsymmErrors.h>
+@@ -12,6 +14,7 @@
+ #include <gtest/gtest.h>
+
+ #include <cmath>
++#include <limits>
+ #include <vector>
+
+ namespace {
+@@ -87,6 +90,45 @@ void checkEffectiveChi2ExecPolicy(Graph &g)
+
+ } // namespace
+
++TEST(Fitter, UnbinnedLikelihoodSkipsZeroWeightEvent)
++{
++   const double x[]{0., 0.5};
++   const double weights[]{0., 2.};
++   const ROOT::Fit::UnBinData data(2, x, weights, true);
++   unsigned int excludedCalls = 0;
++   const auto pdf = [&](const double *point, const double *p) {
++      if (*point == 0.) {
++         ++excludedCalls;
++         return std::numeric_limits<double>::quiet_NaN();
++      }
++      return *p;
++   };
++   const ROOT::Math::WrappedParamFunction model(&pdf, 1, 1);
++   const double parameter = 0.25;
++   for (int weightMode : {1, 2}) {
++      const ROOT::Fit::LogLikelihoodFunction objective(data, model, weightMode);
++      EXPECT_DOUBLE_EQ(objective(&parameter), -(weightMode == 1 ? 2. : 4.) * std::log(parameter));
++   }
++   EXPECT_EQ(excludedCalls, 0u);
++}
++
++TEST(Fitter, UnbinnedEventScoreUsesProtectedLog)
++{
++   const double x = 0.25;
++   const ROOT::Fit::UnBinData data(1, &x);
++   const ROOT::Math::WrappedParamFunction model(
++      +[](const double *point, const double *p) {
++         const double lowDensity = 2.e-308 * *p;
++         return *point < 0.5 ? lowDensity : 2. - lowDensity;
++      },
++      1, 1);
++   const ROOT::Fit::LogLikelihoodFunction objective(data, model);
++   const double parameter = 1., lower = 0.9999, upper = 1.0001;
++   double logScore = 0.;
++   objective.DataElement(&parameter, 0, &logScore);
++   EXPECT_NEAR(-logScore, (objective(&upper) - objective(&lower)) / (upper - lower), 1.e-7);
++}
++
+ /// Check if we can fix and release parameters, and that this will be correctly
+ /// reflected in the FitResult.
+ /// Covers https://github.com/root-project/root/issues/20703

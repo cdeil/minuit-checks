@@ -1,0 +1,93 @@
+diff --git a/math/mathcore/src/FitUtil.cxx b/math/mathcore/src/FitUtil.cxx
+index a3f38ae640..5d5efa7f39 100644
+--- a/math/mathcore/src/FitUtil.cxx
++++ b/math/mathcore/src/FitUtil.cxx
+@@ -1070,6 +1070,6 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+                if (iWeight == 2) {
+                   logval *= weight; // use square of weights in likelihood
+-                  if (!extended) {
+-                     // needed sum of weights and sum of weight square if likelkihood is extended
++                  if (extended) {
++                     // needed for the extended term of the squared-weight likelihood
+                      W = weight;
+                      W2 = weight * weight;
+@@ -1133,4 +1133,8 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+
+   if (extended) {
++      // The squared-weight rate factor is undefined when the original weights sum to zero.
++      if (iWeight == 2 && sumW == 0.)
++         return std::numeric_limits<double>::quiet_NaN();
++
+       // add Poisson extended term
+       double extendedTerm = 0; // extended term in likelihood
+@@ -1167,5 +1171,4 @@ double FitUtil::EvaluateLogL(const IModelFunction &func, const UnBinData &data,
+          else {
+             // case use weight square in likelihood : compute total effective weight = sw2/sw
+-            // ignore for the moment case when sumW is zero
+             extendedTerm = - (sumW2 / sumW) * nuTot;
+          }
+diff --git a/math/mathcore/test/testGradient.cxx b/math/mathcore/test/testGradient.cxx
+index 96333bcddb..25f8698d11 100644
+--- a/math/mathcore/test/testGradient.cxx
++++ b/math/mathcore/test/testGradient.cxx
+@@ -7,4 +7,5 @@
+ #include "Fit/UnBinData.h"
+ #include "Math/WrappedMultiTF1.h"
++#include "Math/WrappedParamFunction.h"
+
+ #include "Fit/Chi2FCN.h"
+@@ -24,4 +25,5 @@
+
+ #include <chrono>
++#include <cmath>
+ #include <iostream>
+ #include <string>
+@@ -518,4 +520,48 @@ TYPED_TEST(PoissonLikelihoodGradientTest, PoissonLikelihoodGradient)
+
+ // add main() to avoid a linking error
++TEST(Gradient, ExtendedUnbinnedSquaredWeights)
++{
++   const double points[]{0.1, 0.4, 0.9};
++   const double weights[]{2., -0.5, 0.};
++   const ROOT::Fit::DataRange range(0., 1.);
++   const ROOT::Fit::UnBinData data(3, points, weights, range, true);
++   const ROOT::Math::WrappedParamFunction intensity(
++      +[](const double *x, const double *p) { return p[0] + p[1] * *x; }, 1, 2);
++   const ROOT::Fit::LogLikelihoodFunction objective(data, intensity, 2, true);
++   for (double slope : {0., 0.5}) {
++      const double p[]{3., slope};
++      const double integral = p[0] + 0.5 * slope;
++      const double expected = (4.25 / 1.5) * integral - 4. * std::log(intensity(points, p)) -
++                              0.25 * std::log(intensity(points + 1, p));
++      EXPECT_NEAR(objective(p), expected, 1.e-12);
++   }
++
++   const double zeroSumWeights[]{2., -2., 0.};
++   const ROOT::Fit::UnBinData zeroSumData(3, points, zeroSumWeights, range, true);
++   const ROOT::Fit::LogLikelihoodFunction zeroSumObjective(zeroSumData, intensity, 2, true);
++   const double p[]{3., 0.5};
++   EXPECT_TRUE(std::isnan(zeroSumObjective(p)));
++}
++
++TEST(Gradient, FitExtendedUnbinnedWithWeightCorrection)
++{
++   const double points[]{0.1, 0.4, 0.9};
++   const double weights[]{2., 0., 1.5};
++   const ROOT::Fit::UnBinData data(3, points, weights, ROOT::Fit::DataRange(0., 1.), true);
++   const ROOT::Math::WrappedParamFunction intensity(+[](const double *, const double *p) { return *p; }, 1, 1);
++   ROOT::Fit::Fitter fitter;
++   fitter.SetFunction(intensity);
++   fitter.Config().SetMinimizer("Minuit2");
++   fitter.Config().SetWeightCorrection(true);
++   fitter.Config().MinimizerOptions().SetTolerance(1.e-4);
++   auto &rate = fitter.Config().ParSettings(0);
++   rate.SetValue(2.);
++   rate.SetLowerLimit(0.001);
++   ASSERT_TRUE(fitter.LikelihoodFit(data, true));
++   ASSERT_TRUE(fitter.Result().IsValid());
++   EXPECT_NEAR(fitter.Result().Parameter(0), 3.5, 1.e-3);
++   EXPECT_NEAR(fitter.Result().CovMatrix(0, 0), 6.25, 1.e-2);
++}
++
+ int main(int argc, char **argv)
+ {

@@ -1,0 +1,60 @@
+diff --git a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+index c188f6038d..05b285fe3c 100644
+--- a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
++++ b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+@@ -237,7 +237,7 @@ public:
+    bool GetMinosError(unsigned int i, double &errLow, double &errUp, int = 0) override;
+
+    /**
+-      MINOS status code of last Minos run
++      MINOS status code of the last call. A call rejected before scanning clears the flags.
+        `status & 1 > 0`  : invalid lower error
+        `status & 2 > 0`  : invalid upper error
+        `status & 4 > 0`  : invalid because maximum number of function calls exceeded
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..859c98a870 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -895,6 +895,7 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+    // if runopt = 0 both, = 1 only lower, + 2 only upper errors
+    errLow = 0;
+    errUp = 0;
++   fMinosStatus = 0;
+
+    assert(fMinuitFCN);
+
+@@ -927,6 +928,7 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+       fMinimum->SetErrorDef(ErrorDef());
+
+    int mstatus = RunMinosError(i, errLow, errUp, runopt);
++   fMinosStatus = mstatus;
+
+    // run again the Minimization in case of a new minimum
+    // bit 8 is set
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8480786106 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -755,6 +755,22 @@ TEST(Minuit2, MinosInSmallUnits)
+    }
+ }
+
++TEST(Minuit2, MinimizerMinosClearsStatusWhenParameterIsFixed)
++{
++   ROOT::Math::Functor fcn([](const double *x) { return (x[0] - 0.2) * (x[0] - 0.2); }, 1);
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetFunction(fcn);
++   minimizer.SetLowerLimitedVariable(0, "x", 0.4, 0.1, 0.);
++   ASSERT_TRUE(minimizer.Minimize());
++
++   double lower, upper;
++   ASSERT_TRUE(minimizer.GetMinosError(0, lower, upper));
++   ASSERT_EQ(minimizer.MinosStatus(), 16);
++   ASSERT_TRUE(minimizer.FixVariable(0));
++   EXPECT_FALSE(minimizer.GetMinosError(0, lower, upper));
++   EXPECT_EQ(minimizer.MinosStatus(), 0);
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
+    using namespace ROOT::Minuit2;

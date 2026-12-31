@@ -1,0 +1,51 @@
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+index 196e8f6c11..691d9d097a 100644
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -374,8 +374,15 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+                auto diffP = step - stepC;
+                double a = inner_product(diffP, diffP);
+                double b = 2. * inner_product(stepC, diffP);
+-               // norm cauchy point is tau*delta
+-               double c = (scaleTR) ? inner_product(stepC, stepC) - delta * delta : delta * delta * (tau * tau - 1.);
++               if (scaleTR) {
++                  // Intersect the dogleg using the same norm as the Newton step.
++                  const MnAlgebraicVector scaledCauchy = D * stepC;
++                  const MnAlgebraicVector scaledDifference = stepScaled - scaledCauchy;
++                  a = inner_product(scaledDifference, scaledDifference);
++                  b = 2. * inner_product(scaledCauchy, scaledDifference);
++               }
++               // The Cauchy point has norm tau * delta in the trust-region metric.
++               double c = delta * delta * (tau * tau - 1.);
+
+                print.Debug(" dogleg equation", a, b, c);
+                // solution is
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..54e5d7e771 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -993,6 +993,24 @@ private:
+
+ } // namespace
+
++TEST(Minuit2, FumiliScaledDoglegUsesScaledRadius)
++{
++   using namespace ROOT::Minuit2;
++
++   ParabolaFCN fcn(0., 0.05);
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++
++   FumiliMinimizer minimizer;
++   minimizer.SetMethod("trs");
++   const auto minimum = minimizer.Minimize(fcn, state, MnStrategy{0}, 100, 0.1);
++   ASSERT_TRUE(minimum.IsValid());
++   ASSERT_GE(minimum.States().size(), 2u);
++   // The scaled Newton step has norm sqrt(2)/sigma. The first dogleg step has norm 0.3.
++   EXPECT_NEAR(minimum.States()[1].Vec()(0), 1. - 0.3 * 0.05 / std::sqrt(2.), 1.e-12);
++   EXPECT_NEAR(minimum.UserState().Value("x"), 0., 1.e-10);
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;
