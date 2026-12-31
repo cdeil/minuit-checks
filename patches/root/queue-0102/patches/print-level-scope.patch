@@ -1,0 +1,286 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..5c42e74669 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -43,7 +43,6 @@
+ #include <functional>
+ 
+ #ifdef USE_ROOT_ERROR
+-#include "TError.h"
+ #include "TROOT.h"
+ #include "TMinuit2TraceObject.h"
+ #endif
+@@ -52,37 +51,20 @@ namespace ROOT {
+ 
+ namespace Minuit2 {
+ 
+-// functions needed to control siwthc off of Minuit2 printing level
+-#ifdef USE_ROOT_ERROR
+-int TurnOffPrintInfoLevel()
+-{
+-   // switch off Minuit2 printing of INFO message (cut off is 1001)
+-   int prevErrorIgnoreLevel = gErrorIgnoreLevel;
+-   if (prevErrorIgnoreLevel < 1001) {
+-      gErrorIgnoreLevel = 1001;
+-      return prevErrorIgnoreLevel;
+-   }
+-   return -2; // no op in this case
+-}
++namespace {
+ 
+-void RestoreGlobalPrintLevel(int value)
+-{
+-   gErrorIgnoreLevel = value;
+-}
+-#else
+-// dummy functions
+-int TurnOffPrintInfoLevel()
+-{
+-   return -1;
+-}
+-int ControlPrintLevel()
+-{
+-   return -1;
+-}
+-void RestoreGlobalPrintLevel(int) {}
+-#endif
++// Use the print level of the minimizer in the Minuit2 classes that it calls. The destructor restores the
++// previous level, also if the function throws. MnPrint keeps this level for each thread.
++class PrintLevelScope {
++public:
++   explicit PrintLevelScope(int level) : fPrevious(MnPrint::SetGlobalLevel(level)) {}
++   ~PrintLevelScope() { MnPrint::SetGlobalLevel(fPrevious); }
++   PrintLevelScope(const PrintLevelScope &) = delete;
++   PrintLevelScope &operator=(const PrintLevelScope &) = delete;
+ 
+-namespace {
++private:
++   int fPrevious;
++};
+ 
+ // Pass the precision option on to the state. The state keeps its precision from one call to the next, so a
+ // value <= 0, which leaves the choice to Minuit2, has to bring back the default.
+@@ -518,9 +500,7 @@ bool Minuit2Minimizer::Minimize()
+    // internal minuit messages
+    fMinimizer->Builder().SetPrintLevel(printLevel);
+ 
+-   // switch off Minuit2 printing
+-   const int prev_level = (printLevel <= 0) ? TurnOffPrintInfoLevel() : -2;
+-   const int prevGlobalLevel = MnPrint::SetGlobalLevel(printLevel);
++   const PrintLevelScope printLevelScope(printLevel);
+ 
+    SetStatePrecision(fState, Precision());
+ 
+@@ -600,11 +580,6 @@ bool Minuit2Minimizer::Minimize()
+       hesse(*fMinuitFCN, *fMinimum, maxfcn);
+    }
+ 
+-   // -2 is the highest low invalid value for gErrorIgnoreLevel
+-   if (prev_level > -2)
+-      RestoreGlobalPrintLevel(prev_level);
+-   MnPrint::SetGlobalLevel(prevGlobalLevel);
+-
+    // copy minimum state (parameter values and errors)
+    fState = fMinimum->UserState();
+    bool ok = ExamineMinimum(*fMinimum);
+@@ -965,9 +940,7 @@ int Minuit2Minimizer::RunMinosError(unsigned int i, double &errLow, double &errU
+    bool runUpper = runopt != 1;
+ 
+    const int debugLevel = PrintLevel();
+-   // switch off Minuit2 printing
+-   const int prev_level = (debugLevel <= 0) ? TurnOffPrintInfoLevel() : -2;
+-   const int prevGlobalLevel = MnPrint::SetGlobalLevel(debugLevel);
++   const PrintLevelScope printLevelScope(debugLevel);
+ 
+    SetStatePrecision(fState, Precision());
+ 
+@@ -1014,11 +987,6 @@ int Minuit2Minimizer::RunMinosError(unsigned int i, double &errLow, double &errU
+ 
+    ROOT::Minuit2::MinosError me(i, fMinimum->UserState().Value(i), low, up);
+ 
+-   // restore global print level
+-   if (prev_level > -2)
+-      RestoreGlobalPrintLevel(prev_level);
+-   MnPrint::SetGlobalLevel(prevGlobalLevel);
+-
+    // debug result of Minos
+    // print error message in Minos
+    // Note that the only invalid condition can happen when the (npar-1) minimization fails
+@@ -1140,9 +1108,7 @@ bool Minuit2Minimizer::Scan(unsigned int ipar, unsigned int &nstep, double *x, d
+       return false;
+    }
+ 
+-   // switch off Minuit2 printing
+-   const int prev_level = (PrintLevel() <= 0) ? TurnOffPrintInfoLevel() : -2;
+-   const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel());
++   const PrintLevelScope printLevelScope(PrintLevel());
+ 
+    SetStatePrecision(fState, Precision());
+ 
+@@ -1152,11 +1118,6 @@ bool Minuit2Minimizer::Scan(unsigned int ipar, unsigned int &nstep, double *x, d
+    // first value is param value
+    std::vector<std::pair<double, double>> result = scan(ipar, nstep - 1, xmin, xmax);
+ 
+-   // restore global print level
+-   if (prev_level > -2)
+-      RestoreGlobalPrintLevel(prev_level);
+-   MnPrint::SetGlobalLevel(prevGlobalLevel);
+-
+    if (result.size() != nstep) {
+       print.Error("Invalid result from MnParameterScan");
+       return false;
+@@ -1205,20 +1166,14 @@ bool Minuit2Minimizer::Contour(unsigned int ipar, unsigned int jpar, unsigned in
+ 
+    print.Info("Computing contours at level -", ErrorDef());
+ 
+-   // switch off Minuit2 printing (for level of  0,1)
+-   const int prev_level = (PrintLevel() <= 1) ? TurnOffPrintInfoLevel() : -2;
+-   const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel() - 1);
++   // print less for the many fits of a contour, but always the errors
++   const PrintLevelScope printLevelScope(PrintLevel() > 0 ? PrintLevel() - 1 : PrintLevel());
+ 
+    SetStatePrecision(fState, Precision());
+ 
+    // eventually one should specify tolerance in contours
+    MnContours contour(*fMinuitFCN, *fMinimum, Strategy());
+ 
+-   // restore global print level
+-   if (prev_level > -2)
+-      RestoreGlobalPrintLevel(prev_level);
+-   MnPrint::SetGlobalLevel(prevGlobalLevel);
+-
+    // compute the contour
+    std::vector<std::pair<double, double>> result = contour(ipar, jpar, npoints);
+    if (result.size() != npoints) {
+@@ -1263,9 +1218,7 @@ bool Minuit2Minimizer::Hesse()
+    const int maxfcn = MaxFunctionCalls();
+    print.Info("Using max-calls", maxfcn);
+ 
+-   // switch off Minuit2 printing
+-   const int prev_level = (PrintLevel() <= 0) ? TurnOffPrintInfoLevel() : -2;
+-   const int prevGlobalLevel = MnPrint::SetGlobalLevel(PrintLevel());
++   const PrintLevelScope printLevelScope(PrintLevel());
+ 
+    SetStatePrecision(fState, Precision());
+ 
+@@ -1291,11 +1244,6 @@ bool Minuit2Minimizer::Hesse()
+       fState = hesse(*fMinuitFCN, fState, maxfcn);
+    }
+ 
+-   // restore global print level
+-   if (prev_level > -2)
+-      RestoreGlobalPrintLevel(prev_level);
+-   MnPrint::SetGlobalLevel(prevGlobalLevel);
+-
+    if (PrintLevel() >= 3) {
+       std::cout << "Minuit2Minimizer::Hesse  - State returned from Hesse " << std::endl;
+       std::cout << fState << std::endl;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8d4fc2bf99 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -28,11 +28,15 @@
+ #include <Minuit2/MinimumError.h>
+ #include <Minuit2/SimplexMinimizer.h>
+ #include <Minuit2/VariableMetricMinimizer.h>
++#ifndef MATHCORE_STANDALONE
++#include <TError.h>
++#endif
+ 
+ #include <gtest/gtest.h>
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <functional>
+ #include <limits>
+ #include <random>
+ #include <vector>
+@@ -300,6 +304,88 @@ TEST(Minuit2, InitialErrorsFromCovariance)
+    }
+ }
+ 
++// The print level of a Minuit2Minimizer applies to all Minuit2 classes that it uses, and only while it runs.
++TEST(Minuit2, MinimizerPrintLevel)
++{
++   using ROOT::Minuit2::MnPrint;
++   const int outside = MnPrint::SetGlobalLevel(3);
++
++   struct FunctionFails {};
++   int nCalls = 0;
++   int nCallsAtLevel0 = 0;
++   bool fail = false;
++   ROOT::Math::Functor fcn(
++      [&](const double *x) {
++         ++nCalls;
++         nCallsAtLevel0 += MnPrint::GlobalLevel() == 0;
++         if (fail)
++            throw FunctionFails{};
++         return x[0] * x[0] + x[1] * x[1];
++      },
++      2);
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetPrintLevel(0);
++   minimizer.SetFunction(fcn);
++   minimizer.SetVariable(0, "x", 1., 0.1);
++   minimizer.SetVariable(1, "y", 1., 0.1);
++   minimizer.SetErrorDef(1.);
++   EXPECT_TRUE(minimizer.Minimize());
++
++   double low = 0., up = 0.;
++   std::vector<double> x(10), y(10);
++   unsigned int n = x.size();
++   const std::vector<std::function<bool()>> calls{
++      [&] { return minimizer.Hesse(); }, [&] { return minimizer.GetMinosError(0, low, up); },
++      [&] { return minimizer.Contour(0, 1, n, x.data(), y.data()); },
++      [&] { return minimizer.Scan(0, n, x.data(), y.data(), -1., 1.); }, [&] { return minimizer.Minimize(); }};
++   for (auto const &call : calls) {
++      nCalls = nCallsAtLevel0 = 0;
++      EXPECT_TRUE(call());
++      EXPECT_GT(nCalls, 0);
++      EXPECT_EQ(nCallsAtLevel0, nCalls);
++      EXPECT_EQ(MnPrint::GlobalLevel(), 3);
++   }
++
++   // The many fits of a contour print one level less.
++   minimizer.SetPrintLevel(1);
++   nCalls = nCallsAtLevel0 = 0;
++   EXPECT_TRUE(minimizer.Contour(0, 1, n, x.data(), y.data()));
++   EXPECT_GT(nCalls, 0);
++   EXPECT_EQ(nCallsAtLevel0, nCalls);
++
++   // The level is restored if the function throws.
++   minimizer.SetPrintLevel(0);
++   fail = true;
++   for (auto const &call : calls) {
++      EXPECT_THROW(call(), FunctionFails);
++      EXPECT_EQ(MnPrint::SetGlobalLevel(3), 3);
++   }
++   MnPrint::SetGlobalLevel(outside);
++}
++
++#ifndef MATHCORE_STANDALONE
++// gErrorIgnoreLevel belongs to the whole process, so a fit in one thread must not hide the messages of others.
++TEST(Minuit2, MinimizerKeepsErrorIgnoreLevel)
++{
++   const int outside = gErrorIgnoreLevel;
++   gErrorIgnoreLevel = kInfo;
++   int seen = kInfo;
++   ROOT::Math::Functor fcn(
++      [&](const double *x) {
++         seen = std::max(seen, gErrorIgnoreLevel);
++         return x[0] * x[0];
++      },
++      1);
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetPrintLevel(0);
++   minimizer.SetFunction(fcn);
++   minimizer.SetVariable(0, "x", 1., 0.1);
++   EXPECT_TRUE(minimizer.Minimize());
++   EXPECT_EQ(seen, kInfo);
++   gErrorIgnoreLevel = outside;
++}
++#endif
++
+ // Verify that the G2() method is not called when we don't claim to implement
+ // it in the FCN (HasG2() returns false).
+ //

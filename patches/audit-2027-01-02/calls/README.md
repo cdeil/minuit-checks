@@ -51,7 +51,7 @@ Through ROOT ([fitter.cxx](fitter.cxx), master): a `Fitter` with MINOS makes 107
 | `Minimize()` | `Minimizer::NCalls` | 138 of 6,048 | 115 | 0 |
 | `GetMinosError`, `Contour`, `Scan` | `Minimizer::NCalls` | not included | not included | not included |
 
-[All rows, macOS](counts-macos.md) and [Linux x86-64](counts-linux.md). On Linux the last column is zero as well. The combined minimizer with analytical second derivatives is only in the last column, because it crashes without the fix below.
+[All rows, macOS](counts-macos.md) and [Linux x86-64](counts-linux.md). On Linux the last column is zero as well, except for `Minimize()` with SIMPLEX and all parameters fixed: 540 of 1,152 cells, also on master. It is [fixed in the queue](../../root/queue-0102/README.md#new-in-this-round). The combined minimizer with analytical second derivatives is only in the last column, because it crashes without the fix below.
 
 OpenMP: with four threads 184 to 294 of 300 fits lose calls on master, none with the fix ([earlier measurement](../../audit-2026-12-31/parallel.md) repeated on both platforms). MPI was not run again. The [earlier audit](../../audit-2026-12-31/mpi/README.md) shows that ranks disagree about the count and can hang at the limit.
 

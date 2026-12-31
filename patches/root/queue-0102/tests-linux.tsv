@@ -1,0 +1,28 @@
+branch	new_tests_on_reference	release	asan	ctest	root_passed	root_total	changed	new_tests_in_root
+migrad-derivative-safety	2 fail	32/32	32/32	14/14	724	725	0	2 pass, 0 fail
+covariance-accuracy	2 fail	32/32	32/32	14/14	724	725	0	2 pass, 0 fail
+call-counts-limits	5 fail	35/35	35/35	14/14	724	725	0	5 pass, 0 fail
+message-output	3 fail	33/33	33/33	14/14	724	725	0	3 pass, 0 fail
+search-status	does not compile	34/34	34/34	14/14	724	725	0	4 pass, 0 fail
+roofit-fit-status					724	725	0	4 pass, 0 fail
+migrad-endless-loop	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+simplex-analytical-seed	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+fit-call-counts	3 fail	33/33	33/33	14/14	724	725	0	3 pass, 0 fail
+combined-call-limit	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+openmp-call-counts	none fails	30/30	30/30	14/14	724	725	0	0 pass, 0 fail
+call-limit-docs	none fails	30/30	30/30	14/14	724	725	0	0 pass, 0 fail
+covariance-shift-status	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+negative-seed-edm	3 fail	33/33	33/33	14/14	724	725	0	3 pass, 0 fail
+minos-crossing-status	does not compile	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+contour-search-status	does not compile	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+migrad-stop-reason	does not compile	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+print-level-scope	1 fail	31/31	31/31	14/14	724	725	0	2 pass, 0 fail
+message-whole-lines	1 fail	31/31	31/31	14/14	724	725	0	0 pass, 0 fail
+hesse-gradient-debug-level	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+simplex-fixed-calls	1 fail	31/31	31/31	14/14	724	725	0	1 pass, 0 fail
+derivative-steps-large-fcn	1 fail	31/31	31/31	14/14				
+migrad-nan-guard	1 fail	31/31	31/31	14/14				
+minos-linear-profile	1 fail	31/31	31/31	14/14				
+hesse-own-budget	1 fail	31/31	31/31	14/14				
+queue-open	13 fail	43/43	43/43	14/14				
+queue-merged	does not compile	65/65	65/65	14/14	724	725	0	42 pass, 0 fail

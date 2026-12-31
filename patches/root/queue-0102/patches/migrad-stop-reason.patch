@@ -1,0 +1,324 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..ede0feec1e 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -27,6 +27,8 @@ namespace ROOT {
+ 
+ namespace Minuit2 {
+ 
++class VariableMetricBuilder;
++
+ //______________________________________________________________________________________________
+ /**
+     class holding the full result of the minimization;
+@@ -43,6 +45,18 @@ public:
+       MnAboveMaxEdm,
+    };
+ 
++   /// Why MIGRAD stopped. IsValid() tells whether the result is good.
++   enum class StopReason {
++      NotAvailable,        ///< another minimizer, or MIGRAD did not start to iterate
++      Converged,           ///< the EDM is below the goal
++      MachineLimit,        ///< the EDM is above the goal, but too small to see in the function value
++      ZeroGradient,        ///< all derivatives are zero
++      NoImprovement,       ///< the last line search did not find a lower function value
++      CallLimit,           ///< reached the limit of function calls
++      NotPositiveDefinite, ///< the covariance could not be made positive definite
++      NaN                  ///< the EDM is NaN, for example because of the gradient
++   };
++
+ public:
+    /// Constructor from only MinimumSeed. Minimum is only from seed result not the full minimization
+    FunctionMinimum(const MinimumSeed &seed, double up)
+@@ -111,6 +125,9 @@ public:
+    bool IsAboveMaxEdm() const { return fPtr->fAboveMaxEdm || std::isnan(Edm()); }
+    bool HasReachedCallLimit() const { return fPtr->fReachedCallLimit; }
+ 
++   /// Why MIGRAD stopped. A later HESSE does not change it.
++   StopReason GetStopReason() const { return fPtr->fStopReason; }
++
+    void SetErrorDef(double up)
+    {
+       fPtr->fErrorDef = up;
+@@ -119,6 +136,8 @@ public:
+    }
+ 
+ private:
++   friend class VariableMetricBuilder; // sets the stop reason
++
+    struct Data {
+       MinimumSeed fSeed;
+       std::vector<MinimumState> fStates;
+@@ -126,6 +145,7 @@ private:
+       bool fAboveMaxEdm;
+       bool fReachedCallLimit;
+       mutable MnUserParameterState fUserState;
++      StopReason fStopReason = StopReason::NotAvailable;
+    };
+ 
+    std::shared_ptr<Data> fPtr;
+diff --git a/math/minuit2/inc/Minuit2/VariableMetricBuilder.h b/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
+index 664c747fe7..fdbb25f7fb 100644
+--- a/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
++++ b/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
+@@ -12,6 +12,7 @@
+ 
+ #include "Minuit2/MnConfig.h"
+ #include "Minuit2/MinimumBuilder.h"
++#include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/VariableMetricEDMEstimator.h"
+ #include "Minuit2/DavidonErrorUpdator.h"
+ #include "Minuit2/BFGSErrorUpdator.h"
+@@ -48,7 +49,7 @@ public:
+                                    unsigned int, double) const override;
+ 
+    FunctionMinimum Minimum(const MnFcn &, const GradientCalculator &, const MinimumSeed &, std::vector<MinimumState> &,
+-                           unsigned int, double) const;
++                           unsigned int, double, FunctionMinimum::StopReason &) const;
+ 
+    const VariableMetricEDMEstimator &Estimator() const { return fEstimator; }
+    const MinimumErrorUpdator &ErrorUpdator() const { return *fErrorUpdator; }
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..8043066932 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -82,6 +82,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    }
+ 
+    if (edm < 0.) {
++      min.fPtr->fStopReason = FunctionMinimum::StopReason::NotPositiveDefinite;
+       print.Error("Initial matrix not pos.def.");
+ 
+       // assert(!seed.Error().IsPosDef());
+@@ -104,25 +105,32 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    int ipass = 0;
+    bool iterate = false;
+ 
++   auto stop = FunctionMinimum::StopReason::NotAvailable;
++   const auto finish = [&] {
++      min.fPtr->fStopReason = stop;
++      return min;
++   };
++
+    do {
+ 
+       iterate = false;
+ 
+       print.Debug(ipass > 0 ? "Continue" : "Start", "iterating...");
+ 
+-      min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval);
++      min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval, stop);
+ 
+       // if max function call reached exits
+       if (min.HasReachedCallLimit()) {
++         stop = FunctionMinimum::StopReason::CallLimit;
+          print.Warn("FunctionMinimum is invalid, reached function call limit");
+-         return min;
++         return finish();
+       }
+ 
+       // second time check for validity of function Minimum
+       if (ipass > 0) {
+          if (!min.IsValid()) {
+             print.Warn("FunctionMinimum is invalid after second try");
+-            return min;
++            return finish();
+          }
+       }
+ 
+@@ -152,6 +160,10 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+          print.Debug("New Edm", edm, "Requested", edmval);
+ 
++         // the EDM of HESSE decides, whatever ended the iterations
++         if (edm <= edmval && stop != FunctionMinimum::StopReason::ZeroGradient)
++            stop = FunctionMinimum::StopReason::Converged;
++
+          if (edm > edmval) {
+             // be careful with machine precision and avoid too small edm
+             double machineLimit = std::fabs(seed.Precision().Eps2() * result.back().Fval());
+@@ -162,6 +174,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+                           "Edm",
+                           edm, "Required", edmval);
+             } else {
++               stop = FunctionMinimum::StopReason::MachineLimit;
+                print.Warn("Reached machine accuracy limit; Edm", edm, "is smaller than machine limit", machineLimit,
+                           "while", edmval, "was requested");
+             }
+@@ -188,6 +201,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       print.Warn("No convergence; Edm", edm, "is above tolerance", 10 * edmval);
+    } else if (latest.Error().HasReachedCallLimit()) {
+       // communicate to user that call limit was reached in MnHesse
++      stop = FunctionMinimum::StopReason::CallLimit;
+       min.Add(latest, FunctionMinimum::MnReachedCallLimit);
+    } else if (latest.Error().IsAvailable()) {
+       // check if minimum had edm above max before
+@@ -198,12 +212,12 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+    print.Debug("Minimum found", min);
+ 
+-   return min;
++   return finish();
+ }
+ 
+ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientCalculator &gc, const MinimumSeed &seed,
+-                                               std::vector<MinimumState> &result, unsigned int maxfcn,
+-                                               double edmval) const
++                                               std::vector<MinimumState> &result, unsigned int maxfcn, double edmval,
++                                               FunctionMinimum::StopReason &stop) const
+ {
+    // function performing the minimum searches using the Variable Metric  algorithm (MIGRAD)
+    // perform first a line search in the - Vg direction and then update using the Davidon formula (Davidon Error
+@@ -231,6 +245,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    // keep also prevStep
+    MnAlgebraicVector prevStep(initialState.Gradient().Vec().size());
+ 
++   using StopReason = FunctionMinimum::StopReason;
++   stop = StopReason::Converged;
++
+    MinimumState s0 = result.back();
+ 
+    do {
+@@ -244,6 +261,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+       // check if derivatives are not zero
+       if (inner_product(s0.Gradient().Vec(), s0.Gradient().Vec()) <= 0) {
++         stop = StopReason::ZeroGradient;
+          print.Debug("all derivatives are zero - return current status");
+          break;
+       }
+@@ -266,6 +284,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          print.Warn("gdel =", gdel);
+ 
+          if (gdel > 0.) {
++            stop = StopReason::NotPositiveDefinite;
+             AddResult(result, s0);
+ 
+             return FunctionMinimum(seed, result, fcn.Up());
+@@ -277,6 +296,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       // <= needed for case 0 <= 0
+       if (std::fabs(pp.Y() - s0.Fval()) <= std::fabs(s0.Fval()) * prec.Eps()) {
+ 
++         stop = StopReason::NoImprovement;
+          print.Warn("No improvement in line search");
+ 
+          // no improvement exit   (is it really needed LM ? in vers. 1.22 tried alternative )
+@@ -296,6 +316,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       edm = Estimator().Estimate(g, s0.Error());
+ 
+       if (std::isnan(edm)) {
++         stop = StopReason::NaN;
+          print.Warn("Edm is NaN; stop iterations");
+          AddResult(result, s0);
+          return FunctionMinimum(seed, result, fcn.Up());
+@@ -308,6 +329,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          s0 = psdf(s0, prec);
+          edm = Estimator().Estimate(g, s0.Error());
+          if (edm < 0.) {
++            stop = StopReason::NotPositiveDefinite;
+             print.Warn("Matrix still not pos.def.; stop iterations");
+ 
+             AddResult(result, s0);
+@@ -344,6 +366,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       result.back() = s0;
+ 
+    if (fcn.NumOfCalls() >= maxfcn) {
++      stop = StopReason::CallLimit;
+       print.Warn("Call limit exceeded");
+       return FunctionMinimum(seed, result, fcn.Up(), FunctionMinimum::MnReachedCallLimit);
+    }
+@@ -353,6 +376,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          print.Info("Edm is close to limit - return current minimum");
+          return FunctionMinimum(seed, result, fcn.Up());
+       } else if (edm < std::fabs(prec.Eps2() * result.back().Fval())) {
++         stop = StopReason::MachineLimit;
+          print.Warn("Edm is limited by Machine accuracy - return current minimum");
+          return FunctionMinimum(seed, result, fcn.Up());
+       } else {
+@@ -363,6 +387,10 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    }
+    //   std::cout<<"result.back().Error().Dcovar()= "<<result.back().Error().Dcovar()<<std::endl;
+ 
++   // the point was good enough before the last line search
++   if (stop == StopReason::NoImprovement)
++      stop = StopReason::Converged;
++
+    print.Debug("Exiting successfully;", "Ncalls", fcn.NumOfCalls(), "FCN", result.back().Fval(), "Edm", edm,
+                "Requested", edmval);
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..6e75f268e1 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1133,6 +1133,71 @@ TEST(Minuit2, ScanCountsFunctionCalls)
+    EXPECT_DOUBLE_EQ(min.Fval(), fcn(min.UserState().Params()));
+ }
+ 
++// A minimum tells why MIGRAD stopped.
++TEST(Minuit2, MigradStopReason)
++{
++   using namespace ROOT::Minuit2;
++   using Reason = FunctionMinimum::StopReason;
++   struct Parabola final : FCNBase {
++      double offset = 0.;
++      double curvature = 2.;
++      double gradientShift = 0.;
++      double Up() const override { return 1.; }
++      bool HasGradient() const override { return true; }
++      double operator()(const std::vector<double> &x) const override { return offset + 0.5 * curvature * x[0] * x[0]; }
++      std::vector<double> Gradient(const std::vector<double> &x) const override
++      {
++         return {curvature * x[0] + gradientShift};
++      }
++   };
++   const int printLevel = MnPrint::SetGlobalLevel(-1);
++   MnUserParameterState state;
++   state.Add("x", 0.5, 0.1);
++
++   Parabola good;
++   FunctionMinimum min = MnMigrad(good, state)();
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_EQ(min.GetStopReason(), Reason::Converged);
++   MnHesse{}(good, min);
++   EXPECT_EQ(min.GetStopReason(), Reason::Converged);
++   EXPECT_EQ(MnSimplex(good, state)().GetStopReason(), Reason::NotAvailable);
++
++   Parabola flat;
++   flat.curvature = 0.;
++   EXPECT_EQ(MnMigrad(flat, state, MnStrategy(0))().GetStopReason(), Reason::ZeroGradient);
++
++   Parabola wrongGradient;
++   wrongGradient.gradientShift = 5.;
++   EXPECT_EQ(MnMigrad(wrongGradient, state, MnStrategy(0))().GetStopReason(), Reason::NoImprovement);
++
++   Parabola nanGradient;
++   nanGradient.gradientShift = std::numeric_limits<double>::quiet_NaN();
++   EXPECT_EQ(MnMigrad(nanGradient, state, MnStrategy(0))().GetStopReason(), Reason::NaN);
++
++   RosenbrockFCNWithoutG2 slow;
++   MnUserParameterState far;
++   far.Add("x", -1.2, 0.1);
++   far.Add("y", 1., 0.1);
++   min = MnMigrad(slow, far)(30);
++   EXPECT_TRUE(min.HasReachedCallLimit());
++   EXPECT_EQ(min.GetStopReason(), Reason::CallLimit);
++
++   Parabola noMinimum;
++   noMinimum.curvature = -2.;
++   EXPECT_EQ(MnMigrad(noMinimum, state, MnStrategy(0))().GetStopReason(), Reason::NotPositiveDefinite);
++
++   // The function changes by less than its precision.
++   Parabola large;
++   large.offset = 1.e4;
++   state.SetValue(0, 0.025);
++   state.SetPrecision(1.e-7);
++   min = MnMigrad(large, state)();
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_GT(min.Edm(), 0.0002);
++   EXPECT_EQ(min.GetStopReason(), Reason::MachineLimit);
++   MnPrint::SetGlobalLevel(printLevel);
++}
++
+ namespace {
+ 
+ /// Minimize, run MnHesse explicitly, and report the number of FCN calls that

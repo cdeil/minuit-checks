@@ -1,0 +1,255 @@
+diff --git a/math/minuit2/inc/Minuit2/ContoursError.h b/math/minuit2/inc/Minuit2/ContoursError.h
+index 3a23e910a5..004609de58 100644
+--- a/math/minuit2/inc/Minuit2/ContoursError.h
++++ b/math/minuit2/inc/Minuit2/ContoursError.h
+@@ -25,9 +25,33 @@ namespace Minuit2 {
+ class ContoursError {
+ 
+ public:
++   /// How the calculation of the contour ended. The points found before are in the result in any case.
++   enum class Status {
++      NotAvailable,         ///< not set by the caller of the constructor
++      Complete,             ///< found all points
++      XMinosFailed,         ///< MINOS failed for the first parameter
++      YMinosFailed,         ///< MINOS failed for the second parameter
++      EndpointFitFailed,    ///< the fit of the other parameters failed at an end of a MINOS interval
++      BoundarySearchFailed, ///< found no point on the limit of a parameter
++      CallLimit,            ///< reached the limit of function calls
++      PointSearchFailed     ///< found no further point
++   };
++
+    ContoursError(unsigned int parX, unsigned int parY, std::span<const std::pair<double, double>> points,
+                  const MinosError &xmnos, const MinosError &ymnos, unsigned int nfcn)
+-      : fParX(parX), fParY(parY), fPoints(points.begin(), points.end()), fXMinos(xmnos), fYMinos(ymnos), fNFcn(nfcn)
++      : ContoursError(parX, parY, points, xmnos, ymnos, nfcn, Status::NotAvailable)
++   {
++   }
++
++   ContoursError(unsigned int parX, unsigned int parY, std::span<const std::pair<double, double>> points,
++                 const MinosError &xmnos, const MinosError &ymnos, unsigned int nfcn, Status status)
++      : fParX(parX),
++        fParY(parY),
++        fPoints(points.begin(), points.end()),
++        fXMinos(xmnos),
++        fYMinos(ymnos),
++        fNFcn(nfcn),
++        fStatus(status)
+    {
+    }
+ 
+@@ -41,6 +65,7 @@ public:
+       fXMinos = cont.fXMinos;
+       fYMinos = cont.fYMinos;
+       fNFcn = cont.fNFcn;
++      fStatus = cont.fStatus;
+       return *this;
+    }
+ 
+@@ -57,6 +82,7 @@ public:
+ 
+    const MinosError &YMinosError() const { return fYMinos; }
+ 
++   Status GetStatus() const { return fStatus; }
+    unsigned int NFcn() const { return fNFcn; }
+    double XMin() const { return fXMinos.Min(); }
+    double YMin() const { return fYMinos.Min(); }
+@@ -68,6 +94,7 @@ private:
+    MinosError fXMinos;
+    MinosError fYMinos;
+    unsigned int fNFcn;
++   Status fStatus;
+ };
+ 
+ } // namespace Minuit2
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..063b7bd46d 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -35,6 +35,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+ {
+    // calculate the contour passing the parameter index (px, py)  and the number of requested points (>=4)
+    // the fcn.UP() has to be set to the required value (see Minuit document on errors)
++   using Status = ContoursError::Status;
+    assert(npoints > 3);
+    unsigned int maxcalls = 100 * (npoints + 5) * (fMinimum.UserState().VariableParameters() + 1);
+    unsigned int nfcn = 0;
+@@ -67,7 +68,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += mnex.NFcn();
+    if (!mnex.IsValid()) {
+       print.Error("unable to find first two points");
+-      return ContoursError(px, py, result, mnex, mnex, nfcn);
++      return ContoursError(px, py, result, mnex, mnex, nfcn, Status::XMinosFailed);
+    }
+    std::pair<double, double> ex = mnex();
+ 
+@@ -77,7 +78,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += mney.NFcn();
+    if (!mney.IsValid()) {
+       print.Error("unable to find second two points");
+-      return ContoursError(px, py, result, mnex, mney, nfcn);
++      return ContoursError(px, py, result, mnex, mney, nfcn, Status::YMinosFailed);
+    }
+    std::pair<double, double> ey = mney();
+ 
+@@ -154,7 +155,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += exy_lo.NFcn();
+    if (!exy_lo.IsValid()) {
+       print.Error("unable to find Lower y Value for x Parameter", px);
+-      return ContoursError(px, py, result, mnex, mney, nfcn);
++      return ContoursError(px, py, result, mnex, mney, nfcn, Status::EndpointFitFailed);
+    }
+    yvalues_xlo[0] = exy_lo.UserState().Value(py);
+    print.Debug("Minimum fcn value for px set to ",valx + ex.first," is at py = ",yvalues_xlo[0]," fcn = ",exy_lo.UserState().Fval());
+@@ -163,7 +164,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       yvalues_xlo = findContourPointsAtBorder(px,py,ustate.Parameter(px).LowerLimit(),exy_lo, false);
+       if (yvalues_xlo.empty()) {
+          print.Error("unable to find corresponding value for ",py,"when Parameter",px,"is at lower limit: ", ustate.Value(px));
+-         return ContoursError(px, py, result, mnex, mney, nfcn);
++         return ContoursError(px, py, result, mnex, mney, nfcn, Status::BoundarySearchFailed);
+       }
+    }
+ 
+@@ -175,7 +176,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += exy_up.NFcn();
+    if (!exy_up.IsValid()) {
+       print.Error("unable to find Upper y Value for x Parameter", px);
+-      return ContoursError(px, py, result, mnex, mney, nfcn);
++      return ContoursError(px, py, result, mnex, mney, nfcn, Status::EndpointFitFailed);
+    }
+    yvalues_xup[0] = exy_up.UserState().Value(py);
+    print.Debug("Minimum fcn value for px set to ",valx + ex.second," is at py = ",yvalues_xup[0]," fcn = ",exy_up.UserState().Fval());
+@@ -184,7 +185,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       yvalues_xup = findContourPointsAtBorder(px,py,ustate.Parameter(px).UpperLimit(),exy_up, true);
+       if (yvalues_xup.empty()) {
+          print.Error("unable to find corresponding value for ",py,"when Parameter",px,"is at upper limit: ", ustate.Value(px));
+-         return ContoursError(px, py, result, mnex, mney, nfcn);
++         return ContoursError(px, py, result, mnex, mney, nfcn, Status::BoundarySearchFailed);
+       }
+    }
+ 
+@@ -198,7 +199,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += eyx_lo.NFcn();
+    if (!eyx_lo.IsValid()) {
+       print.Error("unable to find Lower x Value for y Parameter", py);
+-      return ContoursError(px, py, result, mnex, mney, nfcn);
++      return ContoursError(px, py, result, mnex, mney, nfcn, Status::EndpointFitFailed);
+    }
+    xvalues_ylo[0] = eyx_lo.UserState().Value(px);
+    print.Debug("Minimum fcn value for py set to ",valy + ey.first," is at px = ",xvalues_ylo[0]," fcn = ",eyx_lo.UserState().Fval());
+@@ -207,7 +208,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       xvalues_ylo = findContourPointsAtBorder(py,px,ustate.Parameter(py).LowerLimit(),eyx_lo, true);
+       if (xvalues_ylo.empty()) {
+          print.Error("unable to find corresponding value for ",px,"when Parameter",py,"is at lower limit: ", ustate.Value(py));
+-         return ContoursError(px, py, result, mnex, mney, nfcn);
++         return ContoursError(px, py, result, mnex, mney, nfcn, Status::BoundarySearchFailed);
+       }
+    }
+ 
+@@ -218,7 +219,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    nfcn += eyx_up.NFcn();
+    if (!eyx_up.IsValid()) {
+       print.Error("unable to find Upper x Value for y Parameter", py);
+-      return ContoursError(px, py, result, mnex, mney, nfcn);
++      return ContoursError(px, py, result, mnex, mney, nfcn, Status::EndpointFitFailed);
+    }
+    xvalues_yup[0] = eyx_up.UserState().Value(px);
+    print.Debug("Minimum fcn value for py set to ",valy + ey.second," is at px = ",xvalues_yup[0]," fcn = ",eyx_up.UserState().Fval());
+@@ -227,7 +228,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       xvalues_yup = findContourPointsAtBorder(py,px,ustate.Parameter(py).UpperLimit(),eyx_up, false);
+       if (xvalues_yup.empty()) {
+          print.Error("unable to find corresponding value for ",px,"when Parameter",py,"is at upper limit: ", ustate.Value(py));
+-         return ContoursError(px, py, result, mnex, mney, nfcn);
++         return ContoursError(px, py, result, mnex, mney, nfcn, Status::BoundarySearchFailed);
+       }
+    }
+ 
+@@ -305,7 +306,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+ 
+          if (nfcn > maxcalls) {
+             print.Error("maximum number of function calls exhausted");
+-            return ContoursError(px, py, result, mnex, mney, nfcn);
++            return ContoursError(px, py, result, mnex, mney, nfcn, Status::CallLimit);
+          }
+ 
+          print.Debug("Find new contour point between points with max sep:  (",idist1->first,", ",idist1->second,") and (",
+@@ -337,7 +338,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+             if (a1 < 0.3) {
+                // here when having tried with a1=0.5, a1 = 0.75 and a1=0.25
+                print.Info("Unable to find point on Contour", i + 1, '\n', "found only", i, "points");
+-               return ContoursError(px, py, result, mnex, mney, nfcn);
++               return ContoursError(px, py, result, mnex, mney, nfcn, Status::PointSearchFailed);
+             } else if (a1 > 0.5) {
+                a1 = 0.25;
+                a2 = 0.75;
+@@ -370,7 +371,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+ 
+    print.Info("Number of contour points =", result.size());
+ 
+-   return ContoursError(px, py, result, mnex, mney, nfcn);
++   return ContoursError(px, py, result, mnex, mney, nfcn, Status::Complete);
+ }
+ 
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..2c4746eb28 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -5,6 +5,8 @@
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/MnContours.h>
++#include <Minuit2/ContoursError.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -1011,6 +1013,49 @@ TEST(Minuit2, HesseNearTwoSidedLimit)
+    EXPECT_NEAR(state.Error(0), sigma, 1e-3 * sigma);
+ }
+ 
++// The result of a contour tells why points are missing.
++TEST(Minuit2, ContourSearchStatus)
++{
++   using namespace ROOT::Minuit2;
++   using Status = ContoursError::Status;
++   struct Bowl : FCNBase {
++      bool flat = false;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x2 = p[0] * p[0];
++         return (flat ? 0.5 * (1. - std::exp(-x2)) : x2) + p[1] * p[1];
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   state.Add("y", 0., 0.1);
++
++   const ContoursError complete = MnContours(fcn, MnMigrad(fcn, state)()).Contour(0, 1, 16);
++   EXPECT_EQ(complete.GetStatus(), Status::Complete);
++   EXPECT_EQ(complete().size(), 16u);
++
++   // All allowed points are below the level of the contour. The MINOS errors end at the limits and are valid.
++   MnUserParameterState limited = state;
++   limited.SetLimits("x", -0.2, 0.2);
++   limited.SetLimits("y", -0.2, 0.2);
++   const ContoursError partial = MnContours(fcn, MnMigrad(fcn, limited)()).Contour(0, 1, 16);
++   EXPECT_TRUE(partial.XMinosError().IsValid());
++   EXPECT_TRUE(partial.YMinosError().IsValid());
++   EXPECT_EQ(partial.GetStatus(), Status::PointSearchFailed);
++   EXPECT_FALSE(partial().empty());
++   EXPECT_LT(partial().size(), 16u);
++
++   // The function never reaches the level in the direction of x.
++   fcn.flat = true;
++   const FunctionMinimum min = MnMigrad(fcn, state)();
++   ASSERT_TRUE(min.IsValid());
++   const int printLevel = MnPrint::SetGlobalLevel(-1);
++   EXPECT_EQ(MnContours(fcn, min).Contour(0, 1, 16).GetStatus(), Status::XMinosFailed);
++   EXPECT_EQ(MnContours(fcn, min).Contour(1, 0, 16).GetStatus(), Status::YMinosFailed);
++   MnPrint::SetGlobalLevel(printLevel);
++}
++
+ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

@@ -1,0 +1,252 @@
+diff --git a/README/ReleaseNotes/v644/index.md b/README/ReleaseNotes/v644/index.md
+index 7dcd597049..23cdc48c02 100644
+--- a/README/ReleaseNotes/v644/index.md
++++ b/README/ReleaseNotes/v644/index.md
+@@ -154,6 +154,20 @@ The section names lost their `master:` and `worker:` prefixes, since every
+ process is its own track in the trace, and the task sections include the job
+ ID, as in `eval_task:<job>:<task>`.
+ 
++### Status of a failed fit
++
++`RooMinimizer` replaced the status of every failed fit by -1. It now returns the
++code of the minimizer, for example 4 if Minuit2 reached the limit of function
++calls, and -1 only if there is no such code. `RooFitResult::status()` returns the
++same. Code that looks for -1 has to look for a status that is not 0.
++
++If all function values of a fit are invalid, for example because the likelihood
++is NaN everywhere, `RooMinimizer` prints an error. With strategy 0,
++`RooMinimizer::migrad()` and `minimize()` could still return 0 in this case.
++They now return -1. Code that repeats a fit with a nonzero status, like
++`RooStats::ProfileLikelihoodTestStat`, now repeats these fits. With
++`RooMinimizer::setEvalErrorWall(false)` the status does not change.
++
+ ## Graphics and GUI
+ 
+ ### REve
+diff --git a/roofit/roofitcore/inc/RooMinimizer.h b/roofit/roofitcore/inc/RooMinimizer.h
+index 4fae9157f2..a18e74b09e 100644
+--- a/roofit/roofitcore/inc/RooMinimizer.h
++++ b/roofit/roofitcore/inc/RooMinimizer.h
+@@ -210,7 +210,7 @@ private:
+    void initMinimizerFirstPart();
+    void initMinimizerFcnDependentPart(double defaultErrorLevel);
+ 
+-   void determineStatus(bool fitterReturnValue);
++   void determineStatus(bool fitterReturnValue, int initialEvalCount, int initialInvalidNLL);
+ 
+    int exec(std::string const &algoName, std::string const &statusName);
+ 
+diff --git a/roofit/roofitcore/src/RooMinimizer.cxx b/roofit/roofitcore/src/RooMinimizer.cxx
+index 4f23d9d39a..30dcdce45d 100644
+--- a/roofit/roofitcore/src/RooMinimizer.cxx
++++ b/roofit/roofitcore/src/RooMinimizer.cxx
+@@ -322,13 +322,20 @@ void RooMinimizer::setMinimizerType(std::string const &type)
+    }
+ }
+ 
+-void RooMinimizer::determineStatus(bool fitterReturnValue)
++void RooMinimizer::determineStatus(bool fitterReturnValue, int initialEvalCount, int initialInvalidNLL)
+ {
+-   // Minuit-given status:
+-   _status = fitterReturnValue ? _result->fStatus : -1;
++   // Status code of the minimizer. If the fit failed, it tells why. Use -1 only if there is no such code.
++   _status = _result ? _result->fStatus : 0;
++   if (!fitterReturnValue && _status == 0)
++      _status = -1;
+ 
+    // RooFit-based additional failed state information:
+-   if (evalCounter() <= _fcn->GetNumInvalidNLL()) {
++   const int evaluations = evalCounter() - initialEvalCount;
++   const int invalidEvaluations = _fcn->GetNumInvalidNLL() - initialInvalidNLL;
++   if (evaluations > 0 && evaluations == invalidEvaluations) {
++      // The minimizer only saw replacement values. Without the error wall it uses the original ones.
++      if (_status == 0 && _cfg.doEEWall)
++         _status = -1;
+       coutE(Minimization) << "RooMinimizer: all function calls during minimization gave invalid NLL values!"
+                           << std::endl;
+    }
+@@ -357,12 +364,14 @@ int RooMinimizer::minimize(const char *type, const char *alg)
+    setMinimizerType(type);
+    _config.SetMinimizer(_cfg.minimizerType.c_str(), alg);
+ 
++   const int initialEvalCount = evalCounter();
++   const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+    profileStart();
+    {
+       auto ctx = makeEvalErrorContext();
+ 
+       bool ret = fitFCN();
+-      determineStatus(ret);
++      determineStatus(ret, initialEvalCount, initialInvalidNLL);
+    }
+    profileStop();
+    _fcn->BackProp();
+@@ -388,6 +397,8 @@ int RooMinimizer::exec(std::string const &algoName, std::string const &statusNam
+    FreezeDisconnectedParametersRAII freeze(this, *_fcn);
+ 
+    _fcn->Synchronize(_config.ParamsSettings());
++   const int initialEvalCount = evalCounter();
++   const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+    profileStart();
+    {
+       auto ctx = makeEvalErrorContext();
+@@ -405,7 +416,7 @@ int RooMinimizer::exec(std::string const &algoName, std::string const &statusNam
+          _config.SetMinimizer(_cfg.minimizerType.c_str(), algoName.c_str());
+          ret = fitFCN();
+       }
+-      determineStatus(ret);
++      determineStatus(ret, initialEvalCount, initialInvalidNLL);
+    }
+    profileStop();
+    _fcn->BackProp();
+@@ -464,6 +475,8 @@ int RooMinimizer::minos(const RooArgSet &minosParamList)
+       FreezeDisconnectedParametersRAII freeze(this, *_fcn);
+ 
+       _fcn->Synchronize(_config.ParamsSettings());
++      const int initialEvalCount = evalCounter();
++      const int initialInvalidNLL = _fcn->GetNumInvalidNLL();
+       profileStart();
+       {
+          auto ctx = makeEvalErrorContext();
+@@ -485,7 +498,7 @@ int RooMinimizer::minos(const RooArgSet &minosParamList)
+ 
+             _config.SetMinimizer(_cfg.minimizerType.c_str());
+             bool ret = calculateMinosErrors();
+-            determineStatus(ret);
++            determineStatus(ret, initialEvalCount, initialInvalidNLL);
+             // to avoid that following minimization computes automatically the Minos errors
+             _config.SetMinosErrors(false);
+          }
+@@ -541,11 +554,11 @@ void RooMinimizer::setPrintLevel(int newLevel)
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+-/// Get the MINUIT internal printing level
++/// Get the MINUIT internal printing level, in the convention of setPrintLevel()
+ 
+ int RooMinimizer::getPrintLevel()
+ {
+-   return _config.MinimizerOptions().PrintLevel() + 1;
++   return _config.MinimizerOptions().PrintLevel() - 1;
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+diff --git a/roofit/roofitcore/test/testRooMinimizer.cxx b/roofit/roofitcore/test/testRooMinimizer.cxx
+index f3f3d3cbec..e0c9e4a211 100644
+--- a/roofit/roofitcore/test/testRooMinimizer.cxx
++++ b/roofit/roofitcore/test/testRooMinimizer.cxx
+@@ -10,6 +10,7 @@
+ #include <RooHelpers.h>
+ #include <RooMinimizer.h>
+ #include <RooRandom.h>
++#include <RooRealProxy.h>
+ #include <RooRealVar.h>
+ 
+ #include <cmath>
+@@ -152,6 +153,91 @@ TEST_P(EvalBackendParametrizedTest, RF601)
+ INSTANTIATE_TEST_SUITE_P(RooMinimizer, EvalBackendParametrizedTest, testing::Values(ROOFIT_EVAL_BACKENDS_WITH_CODEGEN),
+                          EvalBackendParamName{});
+ 
++// The status of a failed fit tells why it failed. The codes are documented in ROOT::Minuit2::Minuit2Minimizer.
++TEST(RooMinimizer, StatusOfFailedFit)
++{
++   RooHelpers::LocalChangeMsgLevel chmsglvl{RooFit::WARNING};
++
++   RooRealVar x("x", "x", -1.2, -10, 10);
++   RooRealVar y("y", "y", 1, -10, 10);
++   RooFormulaVar rosenbrock("rosenbrock", "100*(y-x*x)^2 + (1-x)^2", {x, y});
++   RooFormulaVar flat("flat", "x*x + 0*y", {x, y});
++
++   {
++      RooMinimizer m(rosenbrock);
++      m.setPrintLevel(-1);
++      m.setMaxFunctionCalls(30);
++      EXPECT_EQ(m.migrad(), 4); // call limit
++      std::unique_ptr<RooFitResult> result{m.save()};
++      EXPECT_EQ(result->status(), 4);
++   }
++   {
++      RooMinimizer m(flat);
++      m.setPrintLevel(-1);
++      EXPECT_EQ(m.migrad(), 2); // HESSE failed, the function does not depend on y
++   }
++}
++
++TEST(RooMinimizer, AllEvaluationsInvalidSetsFailureStatus)
++{
++   RooRealVar x("x", "x", 0.1, -3., 3.);
++   RooRealVar domain("domain", "domain", 1.);
++   domain.setConstant(true);
++   RooFormulaVar objective("f", "sqrt(domain + x*x)", {x, domain});
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setPrintEvalErrors(-1);
++   minim.setStrategy(0);
++
++   RooHelpers::HijackMessageStream messages(RooFit::ERROR, RooFit::Minimization);
++   ASSERT_EQ(minim.migrad(), 0);
++
++   // Previous valid evaluations must not hide an operation with only invalid values.
++   domain.setVal(-20.);
++   EXPECT_EQ(minim.migrad(), -1);
++   std::unique_ptr<RooFitResult> failed{minim.save()};
++   EXPECT_EQ(failed->status(), -1);
++   EXPECT_GT(failed->numInvalidNLL(), 0);
++   EXPECT_NE(messages.str().find("all function calls during minimization gave invalid NLL values"), std::string::npos);
++
++   // Resetting the public evaluation counter leaves the cumulative invalid-NLL
++   // count intact. A successful operation must not inherit the previous failure.
++   messages.stream().str("");
++   minim.zeroEvalCount();
++   domain.setVal(1.);
++   EXPECT_EQ(minim.migrad(), 0);
++   EXPECT_EQ(messages.str().find("all function calls during minimization gave invalid NLL values"), std::string::npos);
++}
++
++// Without the error wall the minimizer uses the function values in spite of the logged errors.
++TEST(RooMinimizer, LoggedErrorsWithoutWallKeepStatus)
++{
++   struct ParabolaWithErrors : RooAbsReal {
++      ParabolaWithErrors(RooAbsReal &x) : RooAbsReal("f", "f"), _x("x", "x", this, x) {}
++      ParabolaWithErrors(const ParabolaWithErrors &other, const char *name)
++         : RooAbsReal(other, name), _x("x", this, other._x)
++      {
++      }
++      TObject *clone(const char *name) const override { return new ParabolaWithErrors(*this, name); }
++      double evaluate() const override
++      {
++         logEvalError("test");
++         return (_x - 1.) * (_x - 1.);
++      }
++      RooRealProxy _x;
++   };
++
++   RooHelpers::HijackMessageStream messages(RooFit::ERROR, RooFit::Minimization);
++   RooRealVar x("x", "x", 0.2, -5., 5.);
++   ParabolaWithErrors objective(x);
++   RooMinimizer minim(objective);
++   minim.setPrintLevel(-1);
++   minim.setPrintEvalErrors(-1);
++   minim.setEvalErrorWall(false);
++   EXPECT_EQ(minim.migrad(), 0);
++   EXPECT_NEAR(x.getVal(), 1., 0.1);
++}
++
+ // Check the vanishing-second-derivative optimization in MnHesse, which is
+ // driven by the parameter independence information that RooMinimizerFcn
+ // derives from the computation graph. The covariance matrix from hesse() must
+@@ -224,3 +310,14 @@ TEST(RooMinimizer, SecondDerivativeAlwaysVanishesHesse)
+       EXPECT_NEAR(c.getError(), std::sqrt(0.4), tol) << "fixAfterConstruction = " << fixAfterConstruction;
+    }
+ }
++
++TEST(RooMinimizer, GetPrintLevel)
++{
++   RooRealVar x("x", "x", 1, -10, 10);
++   RooFormulaVar f("f", "f", "x*x", {x});
++   RooMinimizer m(f);
++   for (int level : {-1, 0, 1, 2, 3}) {
++      m.setPrintLevel(level);
++      EXPECT_EQ(m.getPrintLevel(), level);
++   }
++}
