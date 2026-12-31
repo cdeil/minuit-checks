@@ -1,0 +1,89 @@
+diff --git a/math/minuit2/src/MnLineSearch.cxx b/math/minuit2/src/MnLineSearch.cxx
+index 3b86924580..61bccd1702 100644
+--- a/math/minuit2/src/MnLineSearch.cxx
++++ b/math/minuit2/src/MnLineSearch.cxx
+@@ -86,6 +86,22 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+    double f0 = st.Fval();
+    double f1 = fcnCaller(st.Vec() + step);
+    niter++;
++
++   // The step can leave the domain of the function, and the interpolation below needs a number. Shorten the step until
++   // the function is defined, and search along the shorter one.
++   double cut = 1.;
++   while (std::isnan(f1) && niter < maxiter) {
++      cut *= 0.25;
++      f1 = fcnCaller(st.Vec() + cut * step);
++      niter++;
++   }
++   if (std::isnan(f1))
++      return {0., f0};
++   if (cut < 1.) {
++      print.Debug("The function is NaN after the full step, search along", cut, "of it");
++      const MnPoint p = (*this)(fcn, st, cut * step, cut * gdel, prec);
++      return {cut * p.X(), p.Y()};
++   }
+    double fvmin = st.Fval();
+    double xvmin = 0.;
+ 
+@@ -175,6 +191,8 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+       f2 = fcnCaller(st.Vec() + slam * step);
+ 
+       niter++; // do as in Minuit (count all func evalu)
++      if (std::isnan(f2))
++         return {xvmin, fvmin};
+ 
+ #ifdef TRY_OPPOSITE_DIR
+       if (slamIsNeg) {
+@@ -265,6 +283,8 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+          //       MnAlgebraicVector tmp = step;
+          //       tmp *= slam;
+          f3 = fcnCaller(st.Vec() + slam * step);
++         if (std::isnan(f3))
++            return {xvmin, fvmin};
+          print.Trace("f3", f3, "f3-p(2-0).Y()", f3 - p2.Y(), f3 - p1.Y(), f3 - p0.Y());
+          // if latest point worse than all three previous, cut step
+          if (f3 > p0.Y() && f3 > p1.Y() && f3 > p2.Y()) {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..fb6fd521a0 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -876,6 +876,39 @@ TEST(Minuit2, MinimizerPrecisionBackToDefault)
+    EXPECT_DOUBLE_EQ(minimizer.State().Precision().Eps(), ROOT::Minuit2::MnMachinePrecision().Eps());
+ }
+ 
++// The first step from a far start goes to negative rates, where the logarithm is NaN.
++TEST(Minuit2, MigradStepsBackFromNaN)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Counts : FCNBase {
++      mutable int undefinedParameters = 0;
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &rates) const override
++      {
++         double sum = 0.;
++         for (double rate : rates) {
++            undefinedParameters += std::isnan(rate);
++            sum += rate - 5. * std::log(rate);
++         }
++         return sum;
++      }
++   } fcn;
++
++   for (unsigned int n : {1u, 3u}) {
++      for (unsigned int strategy : {0u, 1u, 2u}) {
++         MnUserParameterState state;
++         for (unsigned int i = 0; i < n; ++i)
++            state.Add("rate" + std::to_string(i), 100., 1.);
++         const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy{strategy})();
++         EXPECT_TRUE(min.IsValid());
++         for (unsigned int i = 0; i < n; ++i)
++            EXPECT_NEAR(min.UserState().Value(i), 5., 0.05);
++         EXPECT_EQ(fcn.undefinedParameters, 0);
++      }
++   }
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

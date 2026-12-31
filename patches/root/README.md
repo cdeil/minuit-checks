@@ -1,5 +1,6 @@
 # ROOT Minuit2 review
 
+- **[Six more changes, January 2](jan02/)** · large function values, NaN, the accurate flag, HESSE budget, RooFit status, EDM goal.
 - [Two-sided limits and #24707](two-sided/) · compare the draft with its parent, the old guard and [an outer 1% switch](two-sided/band.md).
 - [Stopping at the wrong limit](boundary/) · physical direction check, [post-fit tests](boundary/strategy.md) and a separate call counter fix.
 - [Failed fits that agree](edm/) · status and search proposals plus a stronger RooFit comparison.

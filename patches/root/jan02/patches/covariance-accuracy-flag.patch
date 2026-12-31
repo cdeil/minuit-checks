@@ -1,0 +1,91 @@
+diff --git a/math/minuit2/src/MnSeedGenerator.cxx b/math/minuit2/src/MnSeedGenerator.cxx
+index a40506fb04..76af394c54 100644
+--- a/math/minuit2/src/MnSeedGenerator.cxx
++++ b/math/minuit2/src/MnSeedGenerator.cxx
+@@ -39,6 +39,17 @@ namespace ROOT {
+ 
+ namespace Minuit2 {
+ 
++namespace {
++
++/// The uncertainty of the covariance that the user state provides. If it comes from a fit and was not accurate, it is
++/// a good start, but not better known than the diagonal matrix of a first fit. A covariance set by the user is trusted.
++double InitialDcovar(const MnUserParameterState &st)
++{
++   return st.CovarianceStatus() == 1 || st.CovarianceStatus() == 2 ? 1. : 0.;
++}
++
++} // namespace
++
+ MinimumSeed MnSeedGenerator::
+ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameterState &st, const MnStrategy &stra) const
+ {
+@@ -82,7 +93,7 @@ operator()(const MnFcn &fcn, const GradientCalculator &gc, const MnUserParameter
+          for (unsigned int j = i + 1; j < n; j++)
+             mat(i, j) = st.IntCovariance()(i, j);
+       }
+-      dcovar = 0.;
++      dcovar = InitialDcovar(st);
+    } else {
+       for (unsigned int i = 0; i < n; i++)
+         // if G2 is small better using an arbitrary value (e.g. 1)
+@@ -204,7 +215,7 @@ MnSeedGenerator::CallWithAnalyticalGradientCalculator(const MnFcn &fcn, const An
+             for (unsigned int j = i + 1; j < n; j++)
+                mat(i, j) = st.IntCovariance()(i, j);
+          }
+-         dcovar = 0.;
++         dcovar = InitialDcovar(st);
+       } else {
+          for (unsigned int i = 0; i < n; i++) {
+             // if G2 is very small, better using an arbitrary value (e.g. 1.)
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..951c5e9193 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1517,6 +1517,46 @@ TEST(Minuit2, MnPosDef)
+    EXPECT_TRUE(MnPosDef()(MinimumError(cov, 0.), prec).IsMadePosDef());
+ }
+ 
++// The covariance of a fit at strategy 0 is approximate. A second fit starts from it, and must not call it accurate.
++TEST(Minuit2, SecondMigradKeepsCovarianceStatus)
++{
++   using namespace ROOT::Minuit2;
++
++   struct CorrelatedParabola : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0] - 1.;
++         const double y = p[1] - 1.;
++         return x * x + y * y + 1.8 * x * y;
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   state.Add("y", 0., 0.1);
++   const FunctionMinimum first = MnMigrad(fcn, state, MnStrategy{0})();
++   ASSERT_TRUE(first.IsValid());
++   ASSERT_FALSE(first.HasAccurateCovar());
++
++   // Without HESSE the covariance stays approximate.
++   EXPECT_FALSE(MnMigrad(fcn, first.UserState(), MnStrategy{0})().HasAccurateCovar());
++
++   // Strategy 1 runs HESSE because the covariance is not known well.
++   const double error = 1. / std::sqrt(1. - 0.9 * 0.9);
++   const FunctionMinimum second = MnMigrad(fcn, first.UserState(), MnStrategy{1})();
++   ASSERT_TRUE(second.IsValid());
++   EXPECT_TRUE(second.HasAccurateCovar());
++   EXPECT_NEAR(second.UserState().Error(0), error, 1.e-3);
++   EXPECT_NEAR(second.UserState().Error(1), error, 1.e-3);
++
++   // A covariance from the user is still taken as it is.
++   MnUserCovariance covariance(2);
++   covariance(0, 0) = covariance(1, 1) = error * error;
++   covariance(0, 1) = -0.9 * error * error;
++   state.AddCovariance(covariance);
++   EXPECT_TRUE(MnMigrad(fcn, state, MnStrategy{0})().HasAccurateCovar());
++}
++
+ // The inverse of a random positive-definite matrix must satisfy A * A^-1 = 1.
+ // The covariance of the free parameters must be transformed with the values of
+ // these parameters, also if a fixed parameter comes first.
