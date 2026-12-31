@@ -1,0 +1,138 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..f5a7c0b79b 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -207,6 +207,19 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    MnAlgebraicVector dirin = st.Gradient().Gstep();
+    MnAlgebraicVector yy(n);
+
++   auto callLimitReached = [&] {
++      print.Warn("Maximum number of allowed function calls exhausted; will return diagonal matrix");
++
++      MnAlgebraicSymMatrix diagonal(n);
++      for (unsigned int j = 0; j < n; j++) {
++         double tmp = g2(j) < prec.Eps2() ? 1. : 1. / g2(j);
++         diagonal(j, j) = tmp < prec.Eps2() ? 1. : tmp;
++      }
++
++      return MinimumState(st.Parameters(), MinimumError(diagonal, MinimumError::MnReachedCallLimit), st.Gradient(),
++                          st.Edm(), mfcn.NumOfCalls());
++   };
++
+    // case gradient is not numeric (could be analytical or from FumiliGradientCalculator)
+
+    if (st.Gradient().IsAnalytical()) {
+@@ -304,21 +317,13 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+          d = std::max(d, 0.1 * dlast);
+       }
+       vhmat(i, i) = g2(i);
+-      if (mfcn.NumOfCalls() > maxcalls) {
+-
+-         // std::cout<<"maxcalls " << maxcalls << " " << mfcn.NumOfCalls() << "  " <<   st.NFcn() << std::endl;
+-         print.Warn("Maximum number of allowed function calls exhausted; will return diagonal matrix");
+-
+-         for (unsigned int j = 0; j < n; j++) {
+-            double tmp = g2(j) < prec.Eps2() ? 1. : 1. / g2(j);
+-            vhmat(j, j) = tmp < prec.Eps2() ? 1. : tmp;
+-         }
+-
+-         return MinimumState(st.Parameters(), MinimumError(vhmat, MinimumError::MnReachedCallLimit), st.Gradient(),
+-                             st.Edm(), mfcn.NumOfCalls());
+-      }
++      if (mfcn.NumOfCalls() > maxcalls)
++         return callLimitReached();
+    }
+
++   // A rank-local count cannot be used to exit before an MPI collective.
++   const bool checkBudget = MPIProcess::GetMPIGlobalSize() == 1;
++
+    print.Debug("Second derivatives", g2);
+
+    if (strat.RefineGradientInHessian()) {
+@@ -328,6 +333,9 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+       // update gradient and step values
+       grd = gr.Grad();
+       gst = gr.Gstep();
++
++      if (checkBudget && mfcn.NumOfCalls() > maxcalls)
++         return callLimitReached();
+    }
+
+    // off-diagonal Elements
+@@ -382,6 +390,10 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             vhmat(i, j) = elem;
+          }
+
++         // Keep each finite-difference stencil together.
++         if (checkBudget && mfcn.NumOfCalls() > maxcalls)
++            return callLimitReached();
++
+          if (j % (n - 1) == 0 || in == endParIndexOffDiagonal - 1)
+             x(i) -= dirin(i);
+       }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..d82b6b9caf 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -6,6 +6,7 @@
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
+ #include <Minuit2/MnHesse.h>
++#include <Minuit2/MnFcn.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
+@@ -406,6 +407,53 @@ TEST(Minuit2, HesseKeepsStatusOfMinimum)
+    }
+ }
+
++// The budget also applies to the gradient refinement and the mixed second derivatives.
++TEST(Minuit2, HesseChecksCallLimitAfterDiagonal)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Quadratic : FCNBase {
++      mutable unsigned int fCalls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++fCalls;
++         return x[0] * x[0] + x[1] * x[1] + 0.125 * x[0] * x[1];
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   state.Add("y", 0., 0.1);
++   auto min = MnMigrad(fcn, state, MnStrategy{0})();
++   ASSERT_TRUE(min.IsValid());
++
++   const auto &trafo = min.Seed().Trafo();
++   for (unsigned int level : {0, 1, 3}) {
++      MnStrategy strategy(level);
++      strategy.SetHessianNCycles(1);
++      strategy.SetHessianGradientNCycles(1);
++      MnHesse hesse(strategy);
++
++      // One call at the minimum and two per parameter for the diagonal.
++      // Strategies 1 and 3 need four more to refine the gradient.
++      // The mixed derivative costs one call (forward difference) or four (central).
++      const unsigned int budget = level == 3 ? 9 : 5;
++      fcn.fCalls = 0;
++      auto limited = hesse(MnFcn{fcn, trafo}, min.State(), trafo, budget);
++      EXPECT_TRUE(limited.Error().HasReachedCallLimit()) << level;
++      EXPECT_EQ(static_cast<unsigned int>(limited.NFcn()), fcn.fCalls) << level;
++      EXPECT_LE(fcn.fCalls, budget + 4) << level;
++      EXPECT_EQ(limited.Error().InvHessian()(0, 1), 0.) << level;
++
++      const unsigned int exact = level == 0 ? 6 : level == 1 ? 10 : 13;
++      fcn.fCalls = 0;
++      auto complete = hesse(MnFcn{fcn, trafo}, min.State(), trafo, exact);
++      EXPECT_TRUE(complete.Error().IsAccurate()) << level;
++      EXPECT_EQ(fcn.fCalls, exact) << level;
++   }
++}
++
+ // Least-squares fit of a simplified, piecewise binding-kinetics model with an
+ // optional analytical Hessian. The model gradient and Hessian are exact. The
+ // two rate parameters (ka, kd) have a physical lower limit of zero and are
