@@ -1,0 +1,64 @@
+diff --git a/src/iminuit/util.py b/src/iminuit/util.py
+index a3e6ff65..539e19e0 100644
+--- a/src/iminuit/util.py
++++ b/src/iminuit/util.py
+@@ -1267,9 +1267,14 @@ if sys.version_info >= (3, 14):
+ 
+ def _describe_impl_inspect(callable):
+     try:
+-        signature = _signature(callable)
+-    except ValueError:  # raised when used on built-in function
+-        return {}
++        # Evaluates string annotations with the names of the module of the callable.
++        # This raises if one of them has a name that is not defined at run time.
++        signature = inspect.signature(callable, eval_str=True)
++    except Exception:  # noqa: BLE001
++        try:
++            signature = _signature(callable)
++        except ValueError:  # raised when used on built-in function
++            return {}
+ 
+     _check_partial_keywords(callable, signature)
+ 
+@@ -1420,10 +1425,6 @@ def _get_limit(
+             annotation = eval(annotation, None, typing.__dict__)
+         except Exception:  # noqa: BLE001, S110
+             # We ignore annotations that cannot be evaluated to fix issue #846.
+-            # I cannot replicate here what inspect.signature(..., eval_str=True) does.
+-            # I need a dict with the global objects at the call site of describe, but
+-            # it is not globals(). Anyway, when using strings, only the annotations
+-            # from the package annotated-types are supported.
+             pass
+ 
+     if annotation == inspect.Parameter.empty:
+diff --git a/tests/test_describe.py b/tests/test_describe.py
+index a47b75e1..106cc80b 100644
+--- a/tests/test_describe.py
++++ b/tests/test_describe.py
+@@ -356,6 +356,26 @@ def test_string_annotation_4():
+     assert describe(f, annotations=True) == {"x": None, "mu": None}
+ 
+ 
++Positive = Annotated[float, Gt(0)]
++
++
++class PositiveCost:
++    def __call__(self, x, a: "Positive"):
++        pass
++
++    def method(self, x, a: "Positive"):
++        pass
++
++
++@pytest.mark.parametrize(
++    "func",
++    (PositiveCost(), PositiveCost().method, partial(PositiveCost.method, None)),
++    ids=("functor", "method", "partial"),
++)
++def test_string_annotation_with_name_from_module_of_callable(func):
++    assert describe(func, annotations=True) == {"x": None, "a": (0, np.inf)}
++
++
+ def test_annotation_with_string_metadata():
+     # a str is a Sequence, but it is not a limit
+     def f(x: Annotated[float, "units: meters"], y: Annotated[float, "ab"]):  # noqa: F821

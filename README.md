@@ -23,7 +23,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 |---|---|
 | [contributions](contributions/) | The log, the changes that are not filed yet, and their patches |
 | [docs](docs/) | The website. GitHub Pages serves it from `main` |
-| [notes](notes/) | One page per topic: [function calls](notes/function-calls/README.md), [messages](notes/messages/README.md), [precision](notes/precision.md), [experiments](notes/experiments.md), [benchmarks](notes/benchmarks.md), [sums in cost functions](notes/summation.md), [limits](notes/minuit2-limits.md), [iminuit for maintainers](notes/maintainer-intro.md), [questions about its code](notes/code-notes.md) |
+| [notes](notes/) | One page per topic: [iminuit and Minuit2 compared](notes/iminuit-and-minuit2/README.md), [FUMILI](notes/fumili.md), [function calls](notes/function-calls/README.md), [call counts of SciPy](notes/scipy-calls/README.md), [messages](notes/messages/README.md), [precision](notes/precision.md), [experiments](notes/experiments.md), [benchmarks](notes/benchmarks.md), [sums in cost functions](notes/summation.md), [limits](notes/minuit2-limits.md), [iminuit for maintainers](notes/maintainer-intro.md), [questions about its code](notes/code-notes.md) |
 | [validation](validation/) | Scripts that compare a patched Minuit2 with the original |
 | [checks](checks/) | Programs behind the website, including the WebAssembly builds |
 | [fit-cases](fit-cases/) | Fits with known answers, and programs to run them |

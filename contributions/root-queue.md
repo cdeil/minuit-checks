@@ -17,9 +17,20 @@ ROOT allows ten open pull requests per contributor, and ten are open. These chan
 
 With few free slots, file 1 and 4 first.
 
+These came later. They passed the standalone tests on both systems, but **not yet the ROOT and RooFit tests**, and they are not in the numbers below. Each new test fails on the reference.
+
+| Change | How often it matters |
+|---|---|
+| [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
+| [fumili-nan-step](#fumili-nan-step) | rare |
+| [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
+| [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
+| [minos-user-strategy](#minos-user-strategy) | rare, strategy 2 |
+
+
 ## Tests of all of them together
 
-macOS arm64 and Linux x86-64, with the ten open pull requests. No test of ROOT with RooFit changes its outcome: 720 of 721 pass on macOS and 724 of 725 on Linux, with and without the changes (`testHistFactory` fails on the reference too). The new tests bring the standalone unit tests from 30 to 65. They pass in Release and with assertions and AddressSanitizer.
+The ten changes of the first table, with the ten open pull requests, on macOS arm64 and Linux x86-64. No test of ROOT with RooFit changes its outcome: 720 of 721 pass on macOS and 724 of 725 on Linux, with and without the changes (`testHistFactory` fails on the reference too). The new tests bring the standalone unit tests from 30 to 65. They pass in Release and with assertions and AddressSanitizer.
 
 [252,000 generated fits](../validation/README.md), macOS / Linux:
 
@@ -110,3 +121,37 @@ A fit no longer changes the ROOT message level of other threads, each message is
 **The reason of a failure as data.** `FunctionMinimum::GetStopReason()` and `EdmGoal()`, `MnCross::GetStatus()`, `ContoursError::GetStatus()`. iminuit could then say why a fit, a MINOS side or a contour stopped.
 
 **Decision:** it is new interface. File it, and with or without the last commit (EDM goal)?
+
+## fumili-limit-curvature
+
+**FUMILI does not converge if the best value of a parameter is at its limit**, for example a yield of zero. At a limit the slope of the conversion is zero, and FUMILI leaves out the only term that remains. MIGRAD's code for a Hessian from the user has it. Line with a peak, best amplitude at the limit, 50 data sets:
+
+| Limit of the amplitude | Valid before | After | Calls before | After |
+|---|---:|---:|---:|---:|
+| (0, ∞) | 3 | 50 | 2,955 | 90 |
+| (0, 100) | 1 | 50 | 2,653 | 89 |
+| none | 50 | 50 | 60 | 60 |
+
+[What FUMILI could do for iminuit](../notes/fumili.md).
+
+## fumili-nan-step
+
+**FUMILI repeats a step to a point with NaN until the call limit.** No comparison with NaN is true, so the trust region kept its size. Now it shrinks. Fits without NaN do not change.
+
+## fumili-scaled-region
+
+**The option `trs` fails in most fits.** It decides with scaled lengths and cuts with unscaled ones. NIST regressions that reach the known minimum: 24 % before, 93 % after. The default `tr` reaches 89 % and does not change.
+
+**Decision:** worth it for an option that few people use?
+
+## strategy-storage-level
+
+**`MnStrategy::SetStorageLevel(0)` does nothing.** Minuit2 reads another setting with the same name. With the change, a fit with 1,000 parameters needs 31 MB in place of 250 MB. The results are the same. The patch conflicts with others of the queue in one function signature.
+
+**Decision:** make it work, or remove the setting?
+
+## minos-user-strategy
+
+**MINOS in the ROOT interface always uses strategy 1**, because the strategy of the user is not passed on. In 3,000 fits at strategy 2 the change takes 6 % more calls. All errors are valid before and after. Nothing changes at strategy 0 and 1.
+
+**Decision:** accept slightly different numbers at strategy 2?

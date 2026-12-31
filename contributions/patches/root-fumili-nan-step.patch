@@ -1,0 +1,56 @@
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+index 196e8f6c11..8e8548f209 100644
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -414,7 +414,8 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+ 
+          double svs = 0.5 * similarity(step, s0.Error().Hessian());
+          double rho = (p.Fval()-s0.Fval())/(gdel+svs);
+-         if (rho < 0.25) {
++         // rho is NaN if the function is not defined at the new point, which also calls for a smaller region
++         if (!(rho >= 0.25)) {
+             delta = tr_factor_down * delta;
+          } else {
+             if (rho > 0.75 && norm == delta) {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..aec83e5d81 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -993,6 +993,37 @@ private:
+ 
+ } // namespace
+ 
++TEST(Minuit2, FumiliShortensStepWithoutFunctionValue)
++{
++   using namespace ROOT::Minuit2;
++
++   // The square root is NaN for x < 0, where the Newton step from larger x leads to.
++   class SqrtFCN final : public FumiliFCNBase {
++   public:
++      SqrtFCN() : FumiliFCNBase(1) {}
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double residual = std::sqrt(p[0]) - 0.1;
++         return residual * residual;
++      }
++      double Up() const override { return 1.; }
++      void EvaluateAll(const std::vector<double> &p) override
++      {
++         SetFCNValue((*this)(p));
++         const double derivative = 0.5 / std::sqrt(p[0]);
++         Gradient()[0] = 2. * (std::sqrt(p[0]) - 0.1) * derivative;
++         Hessian()[0] = 2. * derivative * derivative;
++      }
++   };
++
++   SqrtFCN fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   const auto minimum = FumiliMinimizer().Minimize(fcn, state, MnStrategy{1}, 200, 0.1);
++   EXPECT_TRUE(minimum.IsValid());
++   EXPECT_NEAR(minimum.UserState().Value("x"), 0.01, 1.e-4);
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

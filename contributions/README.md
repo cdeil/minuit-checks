@@ -8,11 +8,11 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 16 | 9 |  | 3 |
+| [Waiting for a decision](#waiting-for-a-decision) | 18 | 14 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 10 | 12 | 2 |  |
-| [Prepared](#prepared) | 5 | 1 |  |  |
+| [Prepared](#prepared) | 7 | 2 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 18 | 89 | 11 |  |
-| [Not pursued](#not-pursued) | 6 | 9 |  |  |
+| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 11 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
 
@@ -25,29 +25,36 @@ A person has to decide before this can go on.
 | R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. **Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.** | `derivative-steps-large-fcn` · [note](root-queue.md#derivative-steps-large-fcn) · [patch](patches/root-derivative-steps-large-fcn.patch) |
 | R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
 | I108 | iminuit | After a failed HESSE all errors are 0, also those of parameters that are well measured. **NaN in iminuit, an estimate in Minuit2, or both?** | `nan-error-without-covariance` · [note](iminuit-prepared.md#nan-error-without-covariance) |
+| I126 | iminuit | iminuit does not offer FUMILI, a faster minimizer for least squares and likelihoods. A prototype needs 336 instead of 912 calls for 20 parameters. **Add a second gradient-based minimizer? It needs the fix R56 in Minuit2 first.** | `fumili` · [note](../notes/fumili.md) |
 | R34 | ROOT | HESSE fails if MIGRAD has used most of the call limit, because both share it. **A minimization can then use up to twice the call limit. Accept?** | `hesse-own-budget` · [note](root-queue.md#hesse-own-budget) · [patch](patches/root-hesse-own-budget.patch) |
 | R36 | ROOT | The RooFit status is −1 or 0 for failed fits and does not say why they failed. **The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?** | `roofit-fit-status` · [note](root-queue.md#roofit-fit-status) · [patch](patches/root-roofit-fit-status.patch) |
 | R38 | ROOT | Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data. **It adds to the interface of Minuit2. File it at all?** | `search-status` · [note](root-queue.md#search-status) · [patch](patches/root-search-status.patch) |
-| R40 | ROOT | FUMILI starts with a step far outside its trust region if parameters have different scales, and can diverge on 200 x². **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers) |
 | R41 | ROOT | FUMILI ignores event weights in unbinned fits: the start point is returned as valid, 22 error definitions above the minimum. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/weighted) |
 | R42 | ROOT | Binned FUMILI fits with weights, bin volumes or integrals use wrong derivatives, and a fit of two bins can stop at its start. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/binned) |
 | R43 | ROOT | The gradient of weighted unbinned likelihoods ignores the weights, and extended weighted fits never succeed. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/likelihood) |
 | R49 | ROOT | Restore a complete parameter state, build a minimum from external values, and compare results with ==. This would replace code in iminuit. **Waits for feedback in iminuit #1351. The second one still fails in four corner cases.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/interface) |
-| I104 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be 0, for example with method="TNC". **Compare with the counts of SciPy itself first.** | `scipy-call-counts` · [note](iminuit-prepared.md#scipy-call-counts) · [patch](patches/iminuit-scipy-call-counts.patch) |
 | I107 | iminuit | With two templates and a start at 0, events in bins without prediction are ignored. **A yield fixed at 0 makes some fits invalid (184 of 300). Accept?** | `template-impossible-bins` · [note](iminuit-prepared.md#template-impossible-bins) · [patch](patches/iminuit-template-impossible-bins.patch) |
-| I109 | iminuit | Ctrl-C during a fit with print_level=2 can end Python (33 of 300 trials). **Choose: pass the interrupt on, never raise while printing, or send messages to Python logging.** | `print-errors-raise` · [note](iminuit-prepared.md#print-errors-raise) · [patch](patches/iminuit-print-errors-raise.patch) |
 | I110 | iminuit | migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit. **Make it a total (21 of 792 valid fits become invalid), or document "per attempt"?** | `migrad-call-limit` · [note](iminuit-prepared.md#migrad-call-limit) · [patch](patches/iminuit-migrad-call-limit.patch) |
 | I112 | iminuit | minos() does not warn if one side fails. **Should it warn by default?** | `minos-warnings` · [note](iminuit-prepared.md#minos-warnings) · [patch](patches/iminuit-minos-warnings.patch) |
+| I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. **Add covariance.global_correlation()?** | `global-correlation` · [note](iminuit-prepared.md#global-correlation) · [patch](patches/iminuit-global-correlation.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I122 | iminuit | You cannot see the steps of a fit. m.fmin.iterations gives calls, function value, EDM and parameters of each step, at no cost during the fit. **Is "iterations" the right name?** | `fit-history` · [note](iminuit-prepared.md#fit-history) · [patch](patches/iminuit-fit-history.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. **The errors are then off by 2 to 6 %, and by up to 16 % for 1 fit in 20, unless hesse() follows. Offer it, or always call hesse()?** | `start-covariance` · [note](iminuit-prepared.md#start-covariance) · [patch](patches/iminuit-start-covariance.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I125 | iminuit | After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. **Change the meaning in iminuit 3? Prototype only.** | `nfcn-per-minimum` · [note](iminuit-prepared.md#nfcn-per-minimum) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. **Use this in place of I104? The function then gets Python floats, as in migrad().** | `scipy-counts-simple` · [note](iminuit-prepared.md#scipy-counts-simple) · [patch](patches/iminuit-scipy-counts-simple.patch) · [SciPy counts](../notes/scipy-calls/README.md) |
 | G1 | Gammapy | With a log or square-root scale, profile errors and contours are returned in transformed units. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
 | G2 | Gammapy | A negative scale swaps the limits, and a log scale can start with a step that is far too large. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md) |
 | R37 | ROOT | A fit in one thread can hide the messages of another one, and lines of threads mix. **Messages of the user function become visible at level 0. Accept?** | `message-output` · [note](root-queue.md#message-output) · [patch](patches/root-message-output.patch) |
+| R40 | ROOT | FUMILI with the option "trs" mixes scaled and unscaled lengths. It fails in most fits and can diverge on 200 x². **Worth it? The default option is nearly as good.** | `fumili-scaled-region` · [note](root-queue.md#fumili-scaled-region) · [patch](patches/root-fumili-scaled-region.patch) |
 | R44 | ROOT | Three rare seed and gradient errors with analytical derivatives and very wide limits. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/derivatives) |
 | R45 | ROOT | The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers) |
 | R46 | ROOT | The optional MPI build aborts for few parameters and can hang at the call limit. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mpi) |
 | R47 | ROOT | Eigenvalues are wrong for covariances with very small or large units, and errors overflow for a huge error definition. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/scale-check) |
 | R48 | ROOT | The Minuit2 tests notice 24 of 67 errors put in on purpose. Six more tests raise this to 42. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mutations) |
-| I106 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. **Worth the extra lookup? With Python 3.14 and normal annotations it already works.** | `string-annotations-namespace` · [note](iminuit-prepared.md#string-annotations-namespace) · [patch](patches/iminuit-string-annotations-namespace.patch) |
-| I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name?** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](patches/iminuit-count-nan-evaluations.patch) |
+| R58 | ROOT | The storage level of the strategy has no effect. With the fix, a fit with 1,000 parameters needs 31 instead of 250 MB. **Make it work, or remove the setting?** | `strategy-storage-level` · [note](root-queue.md#strategy-storage-level) · [patch](patches/root-strategy-storage-level.patch) |
+| R59 | ROOT | MINOS in the ROOT interface always uses strategy 1, whatever the user has set. **Numbers change slightly at strategy 2, for 6 % more calls. Accept?** | `minos-user-strategy` · [note](root-queue.md#minos-user-strategy) · [patch](patches/root-minos-user-strategy.patch) |
+| I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
+| I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. **File it after I127, or drop it?** | `fcn-count-threads` · [numbers](../notes/scipy-calls/README.md) |
 | G3 | Gammapy | A constant function gives a covariance of NaN that is called successful. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
@@ -94,11 +101,14 @@ Tested here and not filed yet.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
+| I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | `matrix-diagonal-slice` · [note](iminuit-prepared.md#matrix-diagonal-slice) · [patch](patches/iminuit-matrix-diagonal-slice.patch) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
+| R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
@@ -236,12 +246,13 @@ Newest first in each project.
 
 </details>
 
-## Not pursued
+## Not pursued, replaced or on hold
 
-Tried or considered, and dropped for the reason given.
+Dropped or waiting, for the reason given.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| I109 | iminuit | Pass on Ctrl-C and errors that happen while Minuit2 prints (branches print-errors-raise and print-never-raises). On hold: a design that sends the messages to Python logging is in progress. | `print-errors-raise` · [state](iminuit-prepared.md#messages-through-python-logging) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch) |
 | I114 | iminuit | Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls. | [why](../notes/experiments.md#nan) |
 | I116 | iminuit | Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186. | [why](../notes/experiments.md#scipy) |
 | R50 | ROOT | Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum. | [why](../notes/experiments.md#machine-limit) |
@@ -250,9 +261,10 @@ Tried or considered, and dropped for the reason given.
 | R53 | ROOT | Restart or correct two-parameter contours. New contours can follow the wrong minimum. | [why](../notes/experiments.md#contours) |
 | R54 | ROOT | Keep any small positive curvature in one-parameter fits. Two other smooth functions then fail. | [why](../notes/experiments.md#units) |
 | R55 | ROOT | Let HESSE decide again whether the minimum is valid. Half of the promotions were wrong. | [why](../notes/experiments.md#hesse-status) |
+| I104 | iminuit | Count the calls of Minuit.scipy in wrappers with a lock. Replaced by the simpler I127, if that is accepted. | `scipy-call-counts` · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-scipy-call-counts.patch) |
+| I106 | iminuit | Look up names of string annotations in the module of the user. On hold: I124 does nearly the same with the standard library. | `string-annotations-namespace` · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-string-annotations-namespace.patch) |
 | I115 | iminuit | Keep NormalConstraint finite for errors below 1e-19 or above 1e19 in single precision. Too rare. | [why](../notes/experiments.md#cost-functions) |
 | I117 | iminuit | Return partial contours as open lines. This would stop 94 drawings that are mostly right. | [why](../notes/experiments.md#contours) |
-| I118 | iminuit | Global correlation coefficients. One line of NumPy gives them from the covariance. | [why](../notes/experiments.md#cost-functions) |
 | I119 | iminuit | Hide the NumPy warning for a negative density. The warning is useful. | [why](../notes/experiments.md#cost-functions) |
 | I120 | iminuit | Six more changes of cost functions for extreme scales and empty input. | [why](../notes/experiments.md#cost-functions) |
 

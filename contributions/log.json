@@ -505,15 +505,20 @@
    "repo": "root-project/root",
    "state": "decision",
    "kind": "fix",
-   "rank": 2,
-   "what": "FUMILI starts with a step far outside its trust region if parameters have different scales, and can diverge on 200 x².",
-   "need": "File it? Not in the queue yet.",
+   "rank": 3,
+   "what": "FUMILI with the option \"trs\" mixes scaled and unscaled lengths. It fails in most fits and can diverge on 200 x².",
+   "need": "Worth it? The default option is nearly as good.",
    "evidence": [
     {
-     "text": "evidence and patch",
-     "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers"
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-scaled-region"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-scaled-region.patch"
     }
-   ]
+   ],
+   "branch": "fumili-scaled-region"
   },
   {
    "id": "R41",
@@ -1751,20 +1756,15 @@
   {
    "id": "I104",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
-   "rank": 2,
-   "what": "After Minuit.scipy the counters for gradient and Hessian calls can be 0, for example with method=\"TNC\".",
+   "rank": 3,
+   "what": "Count the calls of Minuit.scipy in wrappers with a lock. Replaced by the simpler I127, if that is accepted.",
    "branch": "scipy-call-counts",
-   "need": "Compare with the counts of SciPy itself first.",
    "evidence": [
     {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#scipy-call-counts"
-    },
-    {
      "text": "patch",
-     "to": "contributions/patches/iminuit-scipy-call-counts.patch"
+     "to": "https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-scipy-call-counts.patch"
     }
    ]
   },
@@ -1790,20 +1790,15 @@
   {
    "id": "I106",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
    "rank": 3,
-   "what": "A limit in a string annotation is ignored if it uses a name from the module of the user.",
+   "what": "Look up names of string annotations in the module of the user. On hold: I124 does nearly the same with the standard library.",
    "branch": "string-annotations-namespace",
-   "need": "Worth the extra lookup? With Python 3.14 and normal annotations it already works.",
    "evidence": [
     {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#string-annotations-namespace"
-    },
-    {
      "text": "patch",
-     "to": "contributions/patches/iminuit-string-annotations-namespace.patch"
+     "to": "https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-string-annotations-namespace.patch"
     }
    ]
   },
@@ -1846,20 +1841,19 @@
   {
    "id": "I109",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
    "rank": 2,
-   "what": "Ctrl-C during a fit with print_level=2 can end Python (33 of 300 trials).",
+   "what": "Pass on Ctrl-C and errors that happen while Minuit2 prints (branches print-errors-raise and print-never-raises). On hold: a design that sends the messages to Python logging is in progress.",
    "branch": "print-errors-raise",
-   "need": "Choose: pass the interrupt on, never raise while printing, or send messages to Python logging.",
    "evidence": [
     {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#print-errors-raise"
+     "text": "state",
+     "to": "contributions/iminuit-prepared.md#messages-through-python-logging"
     },
     {
      "text": "patch",
-     "to": "contributions/patches/iminuit-print-errors-raise.patch"
+     "to": "https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch"
     }
    ]
   },
@@ -1891,7 +1885,7 @@
    "rank": 3,
    "what": "You cannot see how often the function returned NaN.",
    "branch": "count-nan-evaluations",
-   "need": "Add a counter, and under which name?",
+   "need": "Add a counter, and under which name? The prototype has to be adapted to I127 first.",
    "evidence": [
     {
      "text": "note",
@@ -1899,7 +1893,7 @@
     },
     {
      "text": "patch",
-     "to": "contributions/patches/iminuit-count-nan-evaluations.patch"
+     "to": "https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch"
     }
    ]
   },
@@ -1992,16 +1986,26 @@
   {
    "id": "I118",
    "repo": "scikit-hep/iminuit",
-   "state": "declined",
+   "state": "decision",
    "kind": "fix",
-   "rank": 3,
-   "what": "Global correlation coefficients. One line of NumPy gives them from the covariance.",
+   "rank": 2,
+   "what": "iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.",
    "evidence": [
     {
-     "text": "why",
-     "to": "notes/experiments.md#cost-functions"
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#global-correlation"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-global-correlation.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/iminuit-and-minuit2/README.md"
     }
-   ]
+   ],
+   "branch": "global-correlation",
+   "need": "Add covariance.global_correlation()?"
   },
   {
    "id": "I119",
@@ -2196,6 +2200,255 @@
     {
      "text": "evidence and patch",
      "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy"
+    }
+   ]
+  },
+  {
+   "id": "I121",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "matrix-diagonal-slice",
+   "what": "np.diag(m.covariance)[:2] raises an IndexError.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#matrix-diagonal-slice"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-matrix-diagonal-slice.patch"
+    }
+   ]
+  },
+  {
+   "id": "I122",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "fit-history",
+   "what": "You cannot see the steps of a fit. m.fmin.iterations gives calls, function value, EDM and parameters of each step, at no cost during the fit.",
+   "need": "Is \"iterations\" the right name?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#fit-history"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-fit-history.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/iminuit-and-minuit2/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I123",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "start-covariance",
+   "what": "A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls.",
+   "need": "The errors are then off by 2 to 6 %, and by up to 16 % for 1 fit in 20, unless hesse() follows. Offer it, or always call hesse()?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#start-covariance"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-start-covariance.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/iminuit-and-minuit2/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I124",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "annotations-eval-str",
+   "what": "A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it.",
+   "need": "File it, or leave the feature as it is?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#annotations-eval-str"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-annotations-eval-str.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/iminuit-and-minuit2/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I125",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "nfcn-per-minimum",
+   "what": "After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum.",
+   "need": "Change the meaning in iminuit 3? Prototype only.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#nfcn-per-minimum"
+    },
+    {
+     "text": "background",
+     "to": "notes/iminuit-and-minuit2/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I126",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "fumili",
+   "what": "iminuit does not offer FUMILI, a faster minimizer for least squares and likelihoods. A prototype needs 336 instead of 912 calls for 20 parameters.",
+   "need": "Add a second gradient-based minimizer? It needs the fix R56 in Minuit2 first.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md"
+    }
+   ]
+  },
+  {
+   "id": "I127",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "scipy-counts-simple",
+   "what": "After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted.",
+   "need": "Use this in place of I104? The function then gets Python floats, as in migrad().",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#scipy-counts-simple"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/iminuit-scipy-counts-simple.patch"
+    },
+    {
+     "text": "SciPy counts",
+     "to": "notes/scipy-calls/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I128",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "fcn-count-threads",
+   "what": "In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits.",
+   "need": "File it after I127, or drop it?",
+   "evidence": [
+    {
+     "text": "numbers",
+     "to": "notes/scipy-calls/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R56",
+   "repo": "root-project/root",
+   "kind": "fix",
+   "state": "prepared",
+   "rank": 1,
+   "branch": "fumili-limit-curvature",
+   "what": "FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-limit-curvature"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-limit-curvature.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/fumili.md"
+    }
+   ]
+  },
+  {
+   "id": "R57",
+   "repo": "root-project/root",
+   "kind": "fix",
+   "state": "prepared",
+   "rank": 3,
+   "branch": "fumili-nan-step",
+   "what": "FUMILI repeats the same step until the call limit if the function is NaN there.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-nan-step"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-nan-step.patch"
+    }
+   ]
+  },
+  {
+   "id": "R58",
+   "repo": "root-project/root",
+   "kind": "fix",
+   "state": "decision",
+   "rank": 3,
+   "branch": "strategy-storage-level",
+   "what": "The storage level of the strategy has no effect. With the fix, a fit with 1,000 parameters needs 31 instead of 250 MB.",
+   "need": "Make it work, or remove the setting?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#strategy-storage-level"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-strategy-storage-level.patch"
+    }
+   ]
+  },
+  {
+   "id": "R59",
+   "repo": "root-project/root",
+   "kind": "fix",
+   "state": "decision",
+   "rank": 3,
+   "branch": "minos-user-strategy",
+   "what": "MINOS in the ROOT interface always uses strategy 1, whatever the user has set.",
+   "need": "Numbers change slightly at strategy 2, for 6 % more calls. Accept?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minos-user-strategy"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minos-user-strategy.patch"
     }
    ]
   }

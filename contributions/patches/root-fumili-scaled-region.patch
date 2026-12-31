@@ -1,0 +1,115 @@
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+index 196e8f6c11..36af84be6d 100644
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -215,9 +215,16 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+    const bool doTrustRegion = (fMethodType == kTrustRegion || fMethodType == kTrustRegionScaled);
+    const bool scaleTR = (fMethodType == kTrustRegionScaled);
+    // trust region parameter
+-   // use as initial value 0.3 * || x0 ||
++   // use as initial value 0.3 * || x0 ||, for the scaled trust region 0.3 * || D x0 ||
+    auto & x0 = initialState.Vec();
+    double normX0 = std::sqrt(inner_product(x0,x0));
++   if (scaleTR) {
++      const auto &h0 = initialState.Error().Hessian();
++      double norm2 = 0;
++      for (unsigned int i = 0; i < x0.size(); i++)
++         norm2 += h0(i, i) * x0(i) * x0(i);
++      normX0 = std::sqrt(norm2);
++   }
+    double delta = 0.3 * std::max(1.0 , normX0);
+    const double eta = 0.1;
+    // use same values as used in GSL implementation
+@@ -374,8 +381,15 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+                auto diffP = step - stepC;
+                double a = inner_product(diffP, diffP);
+                double b = 2. * inner_product(stepC, diffP);
+-               // norm cauchy point is tau*delta
+-               double c = (scaleTR) ? inner_product(stepC, stepC) - delta * delta : delta * delta * (tau * tau - 1.);
++               if (scaleTR) {
++                  // Intersect the dogleg using the same norm as the Newton step.
++                  const MnAlgebraicVector scaledCauchy = D * stepC;
++                  const MnAlgebraicVector scaledDifference = stepScaled - scaledCauchy;
++                  a = inner_product(scaledDifference, scaledDifference);
++                  b = 2. * inner_product(scaledCauchy, scaledDifference);
++               }
++               // The Cauchy point has norm tau * delta in the trust-region metric.
++               double c = delta * delta * (tau * tau - 1.);
+ 
+                print.Debug(" dogleg equation", a, b, c);
+                // solution is
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..4cb9760ad6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -993,6 +993,70 @@ private:
+ 
+ } // namespace
+ 
++TEST(Minuit2, FumiliScaledRegionIgnoresUnits)
++{
++   using namespace ROOT::Minuit2;
++
++   // Least squares fit of a * exp(-b * x), where the unit of a is 1 / scale.
++   class ExpFCN final : public FumiliFCNBase {
++   public:
++      explicit ExpFCN(double scale) : FumiliFCNBase(2), fScale(scale) {}
++      double operator()(const std::vector<double> &p) const override
++      {
++         double sum = 0;
++         for (int i = 0; i < 10; i++) {
++            const double residual = Residual(p, i);
++            sum += residual * residual;
++         }
++         return sum;
++      }
++      double Up() const override { return 1.; }
++      void EvaluateAll(const std::vector<double> &p) override
++      {
++         SetFCNValue((*this)(p));
++         Gradient().assign(2, 0.);
++         Hessian().assign(3, 0.);
++         for (int i = 0; i < 10; i++) {
++            const double x = 0.2 * i;
++            const double e = 10. * std::exp(-p[1] * x);
++            const double da = e / fScale;
++            const double db = -x * e * p[0] / fScale;
++            const double residual = Residual(p, i);
++            Gradient()[0] += 2. * residual * da;
++            Gradient()[1] += 2. * residual * db;
++            Hessian()[0] += 2. * da * da;
++            Hessian()[1] += 2. * da * db;
++            Hessian()[2] += 2. * db * db;
++         }
++      }
++
++   private:
++      double Residual(const std::vector<double> &p, int i) const
++      {
++         const double x = 0.2 * i;
++         return 10. * (p[0] / fScale * std::exp(-p[1] * x) - 3. * std::exp(-2. * x));
++      }
++      double fScale;
++   };
++
++   std::vector<unsigned int> calls;
++   for (double scale : {1., 1024.}) {
++      ExpFCN fcn(scale);
++      MnUserParameterState state;
++      state.Add("a", 1. * scale, 0.1 * scale);
++      state.Add("b", 0.1, 0.1);
++      FumiliMinimizer minimizer;
++      minimizer.SetMethod("trs");
++      const auto minimum = minimizer.Minimize(fcn, state, MnStrategy{0}, 200, 0.1);
++      EXPECT_TRUE(minimum.IsValid());
++      EXPECT_NEAR(minimum.UserState().Value("a") / scale, 3., 1.e-3);
++      EXPECT_NEAR(minimum.UserState().Value("b"), 2., 1.e-3);
++      calls.push_back(minimum.NFcn());
++   }
++   EXPECT_EQ(calls[0], calls[1]);
++   EXPECT_LT(calls[0], 15u);
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

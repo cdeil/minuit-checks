@@ -153,7 +153,7 @@ None of them reports through messages only. What does not fit Minuit2: one resul
 
 The levels keep their meaning: error at 0, warning at 1. Nothing is renamed or removed, and all new data is additional.
 
-These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [print-errors-raise](../../contributions/iminuit-prepared.md#print-errors-raise) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
+These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [messages through Python logging](../../contributions/iminuit-prepared.md#messages-through-python-logging) (in progress) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
 
 ## What needs a redesign
 

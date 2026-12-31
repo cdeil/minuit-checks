@@ -96,7 +96,7 @@ Longest overruns at a limit of 40 calls, with one to three parameters ([all rows
 | Five places in Minuit2 that leave calls out | [ROOT #24880](https://github.com/root-project/root/pull/24880) |
 | MIGRAD with an invalid matrix, FUMILI and the combined minimizer drop calls. For example 11 reported of 307. The call limit of the combined minimizer. OpenMP. Missing documentation | [call-counts-limits](../../contributions/root-queue.md#call-counts-limits) |
 | The limit of HESSE includes the calls of MIGRAD | [hesse-own-budget](../../contributions/root-queue.md#hesse-own-budget) |
-| `Minuit.scipy` relies on the counts in the result of SciPy | [scipy-call-counts](../../contributions/iminuit-prepared.md#scipy-call-counts) |
+| `Minuit.scipy` relies on the counts in the result of SciPy | [scipy-counts-simple](../../contributions/iminuit-prepared.md#scipy-counts-simple). See the [call counts of SciPy](../scipy-calls/README.md) |
 | `m.migrad(ncall)` gives each attempt the full limit | [migrad-call-limit](../../contributions/iminuit-prepared.md#migrad-call-limit) |
 | `FMin.nfcn` against `Minuit.nfcn`, and the limit of `minos` | documented in [iminuit #1405](https://github.com/scikit-hep/iminuit/pull/1405) |
 
@@ -113,7 +113,7 @@ Longest overruns at a limit of 40 calls, with one to three parameters ([all rows
 | Optim.jl | function, gradient and Hessian calls | which criterion was met, limit flags |
 | NativeMinuit.jl | function calls and non-finite values | flags as in Minuit |
 
-**iminuit: add `Minuit.nnan` and `FMin.nnan`** ([prototype](../../contributions/patches/iminuit-count-nan-evaluations.patch), on top of the `scipy` fix). It is one number for the function and its derivatives, and an invalid minimum prints it: `Nfcn = 345, NaN = 12`. An earlier prototype was dropped for good reasons:
+**iminuit: add `Minuit.nnan` and `FMin.nnan`** ([prototype](../../contributions/iminuit-prepared.md#count-nan-evaluations), on top of the `scipy` fix). It is one number for the function and its derivatives, and an invalid minimum prints it: `Nfcn = 345, NaN = 12`. An earlier prototype was dropped for good reasons:
 
 | Objection | Answer |
 |---|---|

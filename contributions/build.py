@@ -28,7 +28,7 @@ states = [
     ("open", "Open pull requests", "Filed upstream, waiting for review."),
     ("prepared", "Prepared", "Tested here and not filed yet."),
     ("merged", "Fixed and merged", "Newest first in each project."),
-    ("declined", "Not pursued", "Tried or considered, and dropped for the reason given."),
+    ("declined", "Not pursued, replaced or on hold", "Dropped or waiting, for the reason given."),
 ]
 # The website starts with what is fixed or in review.
 site_order = ["open", "merged", "prepared", "decision", "declined"]
@@ -72,7 +72,7 @@ def markdown():
     ]
     for state, title, _ in states:
         counts = [sum(e["repo"] == r for e in entries(state)) or "" for r in names]
-        out.append(f"| [{title}](#{title.lower().replace(' ', '-')}) | " + " | ".join(map(str, counts)) + " |")
+        out.append(f"| [{title}](#{title.lower().replace(',', '').replace(' ', '-')}) | " + " | ".join(map(str, counts)) + " |")
     out += [
         "",
         "Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). "
@@ -199,7 +199,22 @@ def implementations():
         for o in data["others"]
     ]
     others += ["</tbody>", "</table>", "</div>"]
-    return {"table": out, "codes": cards, "others": others}
+    extra = []
+    for t in data["tables"]:
+        extra += [
+            f'<div class="heading" id="{t["id"]}">',
+            f'  <h2>{escape(t["title"])}</h2>',
+            f'  <span>{escape(t["about"])}</span>',
+            f'  <a class="last" href="{site_link(t["link"]["path"])}">{escape(t["link"]["text"])} ↗</a>',
+            "</div>",
+            '<div class="scroll">',
+            '<table class="wide compare">',
+            "<thead><tr>" + "".join(f"<th>{escape(c)}</th>" for c in t["columns"]) + "</tr></thead>",
+            "<tbody>",
+        ]
+        extra += [f"<tr><th>{escape(r[0])}</th>" + "".join(f"<td>{escape(c)}</td>" for c in r[1:]) + "</tr>" for r in t["rows"]]
+        extra += ["</tbody>", "</table>", "</div>"]
+    return {"table": out, "tables": extra, "codes": cards, "others": others}
 
 
 def insert(page, parts):

@@ -1,0 +1,131 @@
+diff --git a/math/minuit2/inc/Minuit2/VariableMetricBuilder.h b/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
+index 664c747fe7..d650315627 100644
+--- a/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
++++ b/math/minuit2/inc/Minuit2/VariableMetricBuilder.h
+@@ -48,7 +48,7 @@ public:
+                                    unsigned int, double) const override;
+ 
+    FunctionMinimum Minimum(const MnFcn &, const GradientCalculator &, const MinimumSeed &, std::vector<MinimumState> &,
+-                           unsigned int, double) const;
++                           unsigned int, double, bool storeAll = true) const;
+ 
+    const VariableMetricEDMEstimator &Estimator() const { return fEstimator; }
+    const MinimumErrorUpdator &ErrorUpdator() const { return *fErrorUpdator; }
+diff --git a/math/minuit2/src/MnStrategy.cxx b/math/minuit2/src/MnStrategy.cxx
+index e44727380d..affdb1086e 100644
+--- a/math/minuit2/src/MnStrategy.cxx
++++ b/math/minuit2/src/MnStrategy.cxx
+@@ -94,7 +94,9 @@ void MnStrategy::SetVeryHighStrategy()
+ 
+ MnStrategy MnStrategy::NextLower() const
+ {
+-   return MnStrategy(std::max(0, int(fStrategy - 1)));
++   MnStrategy lower(std::max(0, int(fStrategy - 1)));
++   lower.SetStorageLevel(fStoreLevel);
++   return lower;
+ }
+ 
+ double MnStrategy::HessianRecomputeThreshold() const
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..3df52c8593 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -88,8 +88,10 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       return min;
+    }
+ 
++   // the level can be reduced in the builder or in the strategy
++   const bool storeAll = StorageLevel() > 0 && strategy.StorageLevel() > 0;
+    std::vector<MinimumState> result;
+-   result.reserve(StorageLevel() > 0 ? 10 : 2);
++   result.reserve(storeAll ? 10 : 2);
+ 
+    // do actual iterations
+    print.Info("Start iterating until Edm is <", edmval, "with call limit =", maxfcn);
+@@ -110,7 +112,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+       print.Debug(ipass > 0 ? "Continue" : "Start", "iterating...");
+ 
+-      min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval);
++      min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval, storeAll);
+ 
+       // if max function call reached exits
+       if (min.HasReachedCallLimit()) {
+@@ -202,8 +204,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ }
+ 
+ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientCalculator &gc, const MinimumSeed &seed,
+-                                               std::vector<MinimumState> &result, unsigned int maxfcn,
+-                                               double edmval) const
++                                               std::vector<MinimumState> &result, unsigned int maxfcn, double edmval,
++                                               bool storeAll) const
+ {
+    // function performing the minimum searches using the Variable Metric  algorithm (MIGRAD)
+    // perform first a line search in the - Vg direction and then update using the Davidon formula (Davidon Error
+@@ -323,7 +325,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+       // update the state
+       s0 = MinimumState(p, e, g, edm, fcn.NumOfCalls());
+-      if (StorageLevel() || result.size() <= 1)
++      if ((StorageLevel() && storeAll) || result.size() <= 1)
+          AddResult(result, s0);
+       else
+          // use a reduced state for not-final iterations
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..1cc6d8a1e5 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1537,6 +1537,53 @@ TEST(Minuit2, InitialCovarianceWithFixedParameter)
+    EXPECT_NEAR(state.IntCovariance()(0, 0), 0.5, 1.e-12);
+ }
+ 
++// The storage level of the strategy had no effect, only the one of the builder did
++TEST(Minuit2, StrategyStorageLevel)
++{
++   class Rosenbrock : public ROOT::Minuit2::FCNBase {
++   public:
++      double operator()(const std::vector<double> &x) const override
++      {
++         const double a = 1. - x[0];
++         const double b = x[1] - x[0] * x[0];
++         return a * a + 100. * b * b;
++      }
++      double Up() const override { return 1.; }
++   };
++   Rosenbrock fcn;
++   ROOT::Minuit2::MnUserParameters par;
++   par.Add("x", -1., 0.1);
++   par.Add("y", 2., 0.1);
++
++   auto fit = [&](unsigned int level) {
++      ROOT::Minuit2::MnStrategy strategy(1);
++      strategy.SetStorageLevel(level);
++      ROOT::Minuit2::MnMigrad migrad(fcn, par, strategy);
++      return migrad();
++   };
++   auto countFull = [](const ROOT::Minuit2::FunctionMinimum &min) {
++      return std::count_if(min.States().begin(), min.States().end(),
++                           [](const ROOT::Minuit2::MinimumState &s) { return s.IsValid(); });
++   };
++
++   const auto full = fit(1);
++   const auto reduced = fit(0);
++   ASSERT_TRUE(full.IsValid());
++   ASSERT_TRUE(reduced.IsValid());
++   ASSERT_EQ(full.States().size(), reduced.States().size());
++   EXPECT_EQ(countFull(full), static_cast<long>(full.States().size()));
++   EXPECT_LT(countFull(reduced), 6);
++
++   // the result and the short record of each iteration are the same
++   EXPECT_EQ(full.UserState().Params(), reduced.UserState().Params());
++   EXPECT_EQ(full.UserState().Errors(), reduced.UserState().Errors());
++   for (std::size_t i = 0; i < full.States().size(); ++i) {
++      EXPECT_EQ(full.States()[i].Fval(), reduced.States()[i].Fval());
++      EXPECT_EQ(full.States()[i].Edm(), reduced.States()[i].Edm());
++      EXPECT_EQ(full.States()[i].NFcn(), reduced.States()[i].NFcn());
++   }
++}
++
+ TEST(Minuit2, InvertSymMatrix)
+ {
+    using namespace ROOT::Minuit2;

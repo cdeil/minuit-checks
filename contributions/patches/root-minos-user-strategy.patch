@@ -1,0 +1,68 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..d39280db17 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -971,7 +971,7 @@ int Minuit2Minimizer::RunMinosError(unsigned int i, double &errLow, double &errU
+ 
+    SetStatePrecision(fState, Precision());
+ 
+-   ROOT::Minuit2::MnMinos minos(*fMinuitFCN, *fMinimum);
++   ROOT::Minuit2::MnMinos minos(*fMinuitFCN, *fMinimum, customizedStrategy(Strategy(), fOptions));
+ 
+    // run MnCross
+    MnCross low;
+@@ -1212,7 +1212,7 @@ bool Minuit2Minimizer::Contour(unsigned int ipar, unsigned int jpar, unsigned in
+    SetStatePrecision(fState, Precision());
+ 
+    // eventually one should specify tolerance in contours
+-   MnContours contour(*fMinuitFCN, *fMinimum, Strategy());
++   MnContours contour(*fMinuitFCN, *fMinimum, customizedStrategy(Strategy(), fOptions));
+ 
+    // restore global print level
+    if (prev_level > -2)
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..f4ba498844 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1537,6 +1537,41 @@ TEST(Minuit2, InitialCovarianceWithFixedParameter)
+    EXPECT_NEAR(state.IntCovariance()(0, 0), 0.5, 1.e-12);
+ }
+ 
++// Minuit2Minimizer::GetMinosError always used strategy 1, whatever the user had set
++TEST(Minuit2, MinosUsesStrategyOfMinimizer)
++{
++   unsigned int ncalls = 0;
++   auto fcn = [&ncalls](const double *x) {
++      ++ncalls;
++      const double a = 1. - x[0];
++      const double b = x[1] - x[0] * x[0];
++      const double c = x[2] - x[0] * x[1];
++      const double d = x[3] - x[2];
++      return a * a + 100. * b * b + c * c + 0.1 * std::pow(x[2], 4) + d * d + 0.1 * std::pow(d, 4);
++   };
++   const ROOT::Math::Functor functor(fcn, 4);
++
++   auto countMinosCalls = [&](int strategy) {
++      ROOT::Minuit2::Minuit2Minimizer minimizer;
++      minimizer.SetPrintLevel(-1);
++      minimizer.SetFunction(functor);
++      for (unsigned int i = 0; i < 4; i++)
++         minimizer.SetVariable(i, "p" + std::to_string(i), 0.5, 0.1);
++      EXPECT_TRUE(minimizer.Minimize()); // the same minimum for each strategy
++      minimizer.SetStrategy(strategy);
++      ncalls = 0;
++      double low = 0.;
++      double up = 0.;
++      EXPECT_TRUE(minimizer.GetMinosError(0, low, up));
++      EXPECT_NEAR(low, -0.8975, 1e-3);
++      EXPECT_NEAR(up, 0.4132, 1e-3);
++      return ncalls;
++   };
++
++   // with strategy 2, MINOS computes more accurate gradients
++   EXPECT_GT(countMinosCalls(2), countMinosCalls(1));
++}
++
+ TEST(Minuit2, InvertSymMatrix)
+ {
+    using namespace ROOT::Minuit2;

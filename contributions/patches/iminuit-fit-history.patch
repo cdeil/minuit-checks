@@ -1,0 +1,361 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 232fc01d..fe2fcbc9 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -8,3 +8,4 @@ This file lists what coding agents tend to get wrong in this repository. It is s
+ - Run `uvx prek run -a` before you push. It runs ruff and the type checkers mypy, ty and Pyrefly, as CI does.
+ - A fix needs a test that fails without it. CI requires 100 % line coverage; `uvx nox -s cov` shows the lines that are not covered.
+ - The cost functions have a NumPy and a Numba implementation. Test a change to them with and without Numba installed.
++- Pickles only need to work within one version of iminuit. Do not add code or tests to read pickles that were written with an older version.
+diff --git a/src/functionminimum.cpp b/src/functionminimum.cpp
+index 0a3b4d07..233c3ce9 100644
+--- a/src/functionminimum.cpp
++++ b/src/functionminimum.cpp
+@@ -30,6 +30,26 @@ bool hesse_failed(const FunctionMinimum& self) {
+          err.IsNotPosDef();
+ }
+ 
++// Calls, function value, EDM and external parameter values of each iteration. States
++// have no parameters if MnStrategy::StorageLevel is 0.
++py::list iterations(const FunctionMinimum& self) {
++  const auto& trafo = self.Seed().Trafo();
++  const auto n = trafo.Parameters().size();
++  py::list result;
++  for (const auto& st : self.States()) {
++    py::object values = py::none();
++    if (st.HasParameters() && st.Vec().size() == trafo.VariableParameters()) {
++      py::array_t<double> x(static_cast<py::ssize_t>(n));
++      for (unsigned i = 0; i < n; ++i) x.mutable_at(i) = trafo.Parameter(i).Value();
++      for (unsigned i = 0; i < st.Vec().size(); ++i)
++        x.mutable_at(trafo.ExtOfInt(i)) = trafo.Int2ext(i, st.Vec()(i));
++      values = x;
++    }
++    result.append(py::make_tuple(st.NFcn(), st.Fval(), st.Edm(), values));
++  }
++  return result;
++}
++
+ } // namespace
+ 
+ void bind_functionminimum(py::module_& m) {
+@@ -39,6 +59,7 @@ void bind_functionminimum(py::module_& m) {
+       .def(py::init(&init2))
+ 
+       .def_property_readonly("state", &FunctionMinimum::UserState)
++      .def_property_readonly("iterations", iterations)
+       .def_property_readonly("edm", &FunctionMinimum::Edm)
+       .def_property_readonly("fval", &FunctionMinimum::Fval)
+       .def_property_readonly("is_valid", &FunctionMinimum::IsValid)
+diff --git a/src/hesse.cpp b/src/hesse.cpp
+index 52df35cc..eca84983 100644
+--- a/src/hesse.cpp
++++ b/src/hesse.cpp
+@@ -21,6 +21,9 @@ void update_fmin(MnHesse& self, const FCNBase& fcn, FunctionMinimum& min,
+   // Need to re-evalute status of minimum, EDM could now be over max EDM or
+   // maxcalls could be exhausted, see MnMigrad.cxx:187
+   const auto edm = st.Edm();
++  // The counter of the minimum includes the calls before Hesse
++  st = MinimumState(st.Parameters(), st.Error(), st.Gradient(), edm,
++                    min.NFcn() + st.NFcn());
+   if (edm > 10 * maxedm)
+     min.Add(st, FunctionMinimum::MnAboveMaxEdm);
+   else if (st.Error().HasReachedCallLimit())
+diff --git a/src/iminuit/_core.pyi b/src/iminuit/_core.pyi
+index dd368e2d..e39c8637 100644
+--- a/src/iminuit/_core.pyi
++++ b/src/iminuit/_core.pyi
+@@ -444,6 +444,8 @@ class FunctionMinimum:
+     @property
+     def is_valid(self) -> bool: ...
+     @property
++    def iterations(self) -> list: ...
++    @property
+     def state(self) -> MnUserParameterState: ...
+ 
+ class MnApplication:
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index 72bf89ed..5163959b 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -844,7 +844,7 @@ class Minuit:
+ 
+         t = mutil._Timer(self._fmin)
+         with t, _TemporaryPrintLevel(self._print_level):
+-            fm = _robust_low_level_fit(
++            *earlier, (_, fm) = _robust_low_level_fit(
+                 self._fcn,
+                 self._last_state,
+                 replace_none(ncall, 0),
+@@ -866,6 +866,7 @@ class Minuit:
+             self.ndof,
+             self._edm_goal(migrad_factor=True),
+             t.value,
++            tuple(earlier),
+         )
+         self._make_covariance()
+         self._merrors = mutil.MErrors()
+@@ -1524,6 +1525,7 @@ class Minuit:
+             self.ndof,
+             edm_goal,
+             t.value,
++            self._fmin._earlier,
+         )
+ 
+         self._make_covariance()
+@@ -1739,7 +1741,7 @@ class Minuit:
+         for i, v in enumerate(x):
+             state.set_value(ipar, v)
+             with _TemporaryPrintLevel(self._print_level):
+-                fm = _robust_low_level_fit(
++                _, fm = _robust_low_level_fit(
+                     self._fcn,
+                     state,
+                     ncall,
+@@ -1748,7 +1750,7 @@ class Minuit:
+                     self._precision,
+                     iterate,
+                     use_simplex,
+-                )
++                )[-1]
+             if not fm.is_valid:
+                 warnings.warn(
+                     f"MIGRAD fails to converge for {pname}={v}",
+@@ -2708,7 +2710,7 @@ class Minuit:
+                 xy = args(z)
+                 state.set_value(ix, xy[0])
+                 state.set_value(iy, xy[1])
+-                fm = _robust_low_level_fit(
++                _, fm = _robust_low_level_fit(
+                     self._fcn,
+                     state,
+                     ncall,
+@@ -2717,7 +2719,7 @@ class Minuit:
+                     self._precision,
+                     iterate,
+                     use_simplex,
+-                )
++                )[-1]
+                 return fm.fval - fval - factor * self._fcn._errordef
+ 
+             # find bracket
+@@ -2921,7 +2923,10 @@ def _robust_low_level_fit(
+     precision: float | None,
+     iterate: int,
+     use_simplex: bool,
+-) -> FunctionMinimum:
++) -> list[tuple[str, FunctionMinimum]]:
++    # Return the result of each attempt with the name of the algorithm, the last one is
++    # the final result.
++    #
+     # Automatically call Migrad up to `iterate` times if minimum is not valid.
+     # This simple heuristic makes Migrad converge more often. Optionally,
+     # one can interleave calls to Simplex and Migrad, which may also help.
+@@ -2929,6 +2934,7 @@ def _robust_low_level_fit(
+     if precision is not None:
+         migrad.precision = precision
+     fm = migrad(ncall, tolerance)
++    attempts = [("Migrad", fm)]
+     # If we have to iterate, we have a pathological case. Increasing the
+     # strategy to 2 in this case was found to be beneficial.
+     if not fm.is_valid and not fm.has_reached_call_limit and iterate > 1:
+@@ -2940,11 +2946,13 @@ def _robust_low_level_fit(
+             if precision is not None:
+                 simplex.precision = precision
+             fm = simplex(ncall, tolerance)
++            attempts.append(("Simplex", fm))
+             # recreate MnMigrad instance to start from updated state
+             migrad = MnMigrad(fcn, fm.state, strategy)
+         # workaround: precision must be set again after each call
+         if precision is not None:
+             migrad.precision = precision
+         fm = migrad(ncall, tolerance)
++        attempts.append(("Migrad", fm))
+         iterate -= 1
+-    return fm
++    return attempts
+diff --git a/src/iminuit/util.py b/src/iminuit/util.py
+index a3e6ff65..d7d2dc70 100644
+--- a/src/iminuit/util.py
++++ b/src/iminuit/util.py
+@@ -34,6 +34,7 @@ from types import EllipsisType
+ from typing import (
+     Annotated,
+     Any,
++    NamedTuple,
+     SupportsIndex,
+     TypeVar,
+     get_args,
+@@ -55,6 +56,7 @@ __all__ = (
+     "FixedView",
+     "HesseFailedWarning",
+     "IMinuitWarning",
++    "Iteration",
+     "LimitView",
+     "MError",
+     "MErrors",
+@@ -446,6 +448,31 @@ class Matrix(np.ndarray):
+         super().__setstate__(state)
+ 
+ 
++class Iteration(NamedTuple):
++    """
++    Point that the minimizer accepted.
++
++    Attributes
++    ----------
++    algorithm : str
++        Name of the minimizer.
++    nfcn : int
++        Number of function calls until this point, starting from 0 for each fit.
++    fval : float
++        Function value.
++    edm : float
++        Estimated distance to minimum.
++    values : numpy.ndarray or None
++        Parameter values. None if they are not stored.
++    """
++
++    algorithm: str
++    nfcn: int
++    fval: float
++    edm: float
++    values: NDArray | None
++
++
+ class FMin:
+     """
+     Function minimum view.
+@@ -470,6 +497,7 @@ class FMin:
+ 
+     __slots__ = (
+         "_algorithm",
++        "_earlier",
+         "_edm_goal",
+         "_has_parameters_at_limit",
+         "_ndof",
+@@ -492,9 +520,11 @@ class FMin:
+         ndof: float,
+         edm_goal: float,
+         time: float,
++        earlier: tuple[tuple[str, Any], ...] = (),
+     ):
+         # Users should not call this __init__, instances are created by the library
+         self._src = fmin
++        self._earlier = earlier
+         self._algorithm = algorithm
+         self._has_parameters_at_limit = False
+         for mp in fmin.state:
+@@ -519,6 +549,30 @@ class FMin:
+         """Get algorithm that was used to compute the function minimum."""
+         return self._algorithm
+ 
++    @property
++    def iterations(self) -> list[Iteration]:
++        """
++        Get the points that the minimizer accepted on the way to the minimum.
++
++        The first point of each attempt is the start. If the first attempt of
++        :meth:`iminuit.Minuit.migrad` failed, all attempts are listed, with Simplex in
++        between. A last point with the same function value comes from Hesse, which
++        computes a new EDM. Trial points that were not accepted are not included.
++
++        Use this to see why a fit is slow or does not converge. For example, plot the
++        function value or the EDM over the number of calls::
++
++            it = m.fmin.iterations
++            plt.semilogy([p.nfcn for p in it], [p.edm for p in it])
++        """
++        result = []
++        ncalls = 0
++        for algorithm, fm in (*self._earlier, (self._algorithm, self._src)):
++            rows = fm.iterations
++            result += [Iteration(algorithm, ncalls + n, *row) for n, *row in rows]
++            ncalls += rows[-1][0]
++        return result
++
+     @property
+     def edm(self) -> float:
+         """
+@@ -735,7 +789,7 @@ class FMin:
+         """Get detailed text representation."""
+         s = "<FMin"
+         for key in sorted(dir(self)):
+-            if key.startswith("_"):
++            if key.startswith("_") or key == "iterations":
+                 continue
+             val = getattr(self, key)
+             s += f" {key}={val!r}"
+diff --git a/tests/test_minuit.py b/tests/test_minuit.py
+index ce680278..fa33f618 100644
+--- a/tests/test_minuit.py
++++ b/tests/test_minuit.py
+@@ -1,5 +1,7 @@
+ # type:ignore
+ import copy
++import itertools
++import pickle
+ import sys
+ import warnings
+ from argparse import Namespace
+@@ -766,6 +768,49 @@ def test_minos_updates_fmin_counters(kwargs):
+     assert m.fmin.nhessian == m.nhessian
+ 
+ 
++def test_fmin_iterations():
++    def fcn(x, y, z):
++        return (1 - x) ** 2 + 100 * (y - x**2) ** 2 + z
++
++    m = Minuit(fcn, x=-1, y=2, z=3)
++    m.limits["x"] = (-5, 5)
++    m.fixed["z"] = True
++    m.migrad()
++    it = m.fmin.iterations
++    assert len(it) > 10
++    assert {p.algorithm for p in it} == {"Migrad"}
++    assert_allclose(it[0].values, (-1, 2, 3))
++    assert_allclose(it[-1].values, m.values)
++    for p in it:
++        assert p.fval == approx(fcn(*p.values))
++    assert np.all(np.diff([p.fval for p in it]) <= 0)
++    assert np.all(np.diff([p.nfcn for p in it]) > 0)
++    assert it[-1].nfcn == m.nfcn
++    assert it[-1].edm == m.fmin.edm
++    assert "iterations" not in repr(m.fmin)
++
++    m.hesse()
++    assert len(m.fmin.iterations) == len(it) + 1
++    assert m.fmin.iterations[-1].nfcn == m.nfcn
++
++    fmin = pickle.loads(pickle.dumps(m.fmin))
++    assert repr(fmin.iterations) == repr(m.fmin.iterations)
++
++
++def test_fmin_iterations_with_retries():
++    # y is not used, so the fit cannot be valid
++    m = Minuit(lambda x, y: (x - 1) ** 2, x=0, y=0)
++    m.migrad(iterate=3)
++    assert not m.valid
++    algorithms = [
++        k for k, _ in itertools.groupby(p.algorithm for p in m.fmin.iterations)
++    ]
++    assert algorithms == ["Migrad", "Simplex", "Migrad", "Simplex", "Migrad"]
++    assert m.fmin.iterations[-1].nfcn == m.nfcn
++    m.hesse()
++    assert m.fmin.iterations[-1].nfcn == m.nfcn
++
++
+ def test_minos_single_fixed():
+     m = Minuit(func0, x=0, y=0)
+     m.fixed["x"] = True
+diff --git a/tests/test_util.py b/tests/test_util.py
+index 1d18f07b..b18c5023 100644
+--- a/tests/test_util.py
++++ b/tests/test_util.py
+@@ -538,6 +538,7 @@ def test_FMin(errordef):
+         "ng2",
+         "nhessian",
+         "is_valid",
++        "iterations",
+         "has_accurate_covar",
+         "has_valid_parameters",
+         "has_posdef_covar",

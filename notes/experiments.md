@@ -63,7 +63,6 @@ Each of these looked like a fix and then lost good fits, or was too rare to matt
 | Small weights in templates | Fits with weights of 1e-20 fail with and without it |
 | Gradient of the soft L1 loss for extreme scales, empty sums, a mask that selects nothing, likelihoods without parameters | Nobody meets these cases |
 | No NumPy warning for a negative density | The warning is useful, and it is not new |
-| Global correlation coefficients | `1 - 1 / (diag(C) * diag(inv(C)))` gives their squares. iminuit had them until version 2.0 |
 
 A cross-check of all cost functions against direct formulas made 3,752 comparisons. 500 fits before and after the fixes moved by at most 4 · 10⁻⁸ errors. [Details](https://github.com/cdeil/minuit-checks/tree/8275e11/iminuit-audit.md)
 

@@ -1,0 +1,60 @@
+diff --git a/math/minuit2/src/FumiliGradientCalculator.cxx b/math/minuit2/src/FumiliGradientCalculator.cxx
+index b02807bc6f..067aed65a1 100644
+--- a/math/minuit2/src/FumiliGradientCalculator.cxx
++++ b/math/minuit2/src/FumiliGradientCalculator.cxx
+@@ -19,6 +19,8 @@
+ #include "Minuit2/MnStrategy.h"
+ #include "Minuit2/MnFcn.h"
+ 
++#include <algorithm>
++
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+@@ -69,6 +71,12 @@ FunctionGradient FumiliGradientCalculator::operator()(const MinimumParameters &p
+       for (int j = 0; j <= i; ++j) {
+          h(i, j) = deriv[i] * deriv[j] * fFcn.Hessian(extIndex[i], extIndex[j]);
+       }
++
++      // The internal Hessian also has the term g d2x/du2 of the limit transformation. It is the only curvature that is
++      // left at a limit, where dx/du = 0. Away from the minimum it can be negative. Then it is skipped, as the
++      // approximate Hessian must be positive.
++      if (fTransformation.Parameter(extIndex[i]).HasLimits())
++         h(i, i) += std::max(0., fcn_gradient[extIndex[i]] * fTransformation.D2Int2Ext(i, par.Vec()(i)));
+    }
+ 
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..3308d05abb 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -993,6 +993,29 @@ private:
+ 
+ } // namespace
+ 
++TEST(Minuit2, FumiliConvergesAtLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   // The minimum at -1 is outside of the limits, so the best allowed value is the limit itself.
++   ParabolaFCN fcn(-1., 1.);
++   MnUserParameterState oneSided;
++   oneSided.Add("x", 1., 0.1);
++   oneSided.SetLowerLimit("x", 0.);
++   MnUserParameterState twoSided;
++   twoSided.Add("x", 1., 0.1, 0., 10.);
++
++   for (const auto &state : {oneSided, twoSided}) {
++      for (const char *method : {"ls", "tr", "trs"}) {
++         FumiliMinimizer minimizer;
++         minimizer.SetMethod(method);
++         const auto minimum = minimizer.Minimize(fcn, state, MnStrategy{1}, 100, 0.1);
++         EXPECT_TRUE(minimum.IsValid()) << method;
++         EXPECT_NEAR(minimum.UserState().Value("x"), 0., 1.e-4) << method;
++      }
++   }
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;
