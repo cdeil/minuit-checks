@@ -1,0 +1,67 @@
+diff --git a/math/minuit2/src/NumericalDerivator.cxx b/math/minuit2/src/NumericalDerivator.cxx
+--- a/math/minuit2/src/NumericalDerivator.cxx
++++ b/math/minuit2/src/NumericalDerivator.cxx
+@@ -68,5 +68,7 @@
+    // convert to Minuit external parameters
+    for (unsigned i = 0; i < nDim; i++) {
+-      fVxExternal[i] = Int2ext(parameters[i], fVx[i]);
++      // SetFixedVariable passes an external value without its limits. A worker
++      // can still have those limits in its original parameter settings.
++      fVxExternal[i] = parameters[i].IsFixed() ? parameters[i].Value() : Int2ext(parameters[i], fVx[i]);
+    }
+
+@@ -93,4 +95,7 @@
+                                                            unsigned int i_component, const DerivatorElement &previous)
+ {
++   if (parameters[i_component].IsFixed())
++      return {};
++
+    DerivatorElement deriv{previous};
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -6,4 +6,7 @@
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#ifndef MATHCORE_STANDALONE
++#include <Minuit2/NumericalDerivator.h>
++#endif
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+@@ -1436,4 +1439,35 @@
+
+ // MINOS fixes the parameter that it scans, so it needs the same.
++#ifndef MATHCORE_STANDALONE
++TEST(Minuit2, NumericalDerivatorKeepsFixedValues)
++{
++   using namespace ROOT::Minuit2;
++   struct Coupled : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++calls;
++         EXPECT_DOUBLE_EQ(x[1], 0.25);
++         return (x[0] + x[1]) * (x[0] + x[1]);
++      }
++      mutable int calls = 0;
++   } f;
++   std::vector<ROOT::Fit::ParameterSettings> settings{{"a", 1., 0.1}, {"b", 0.25, 0.1, 0., 2.}};
++   settings[1].Fix();
++   const double x[] = {1., 0.25};
++   NumericalDerivator worker;
++   const DerivatorElement prev{0., 2., 0.1};
++   worker.SetupDifferentiate(2, &f, x, settings);
++   EXPECT_DOUBLE_EQ(worker.GetValue(), 1.5625);
++   const auto fixed = worker.FastPartialDerivative(&f, settings, 1, prev);
++   EXPECT_EQ(f.calls, 1);
++   EXPECT_EQ(fixed.derivative, 0.);
++   EXPECT_EQ(fixed.second_derivative, 0.);
++   const auto free = worker.FastPartialDerivative(&f, settings, 0, prev);
++   EXPECT_NEAR(free.derivative, 2.5, 1.e-8);
++   EXPECT_NEAR(free.second_derivative, 2., 1.e-6);
++}
++#endif
++
+ TEST(Minuit2, InternalGradientInMinos)
+ {

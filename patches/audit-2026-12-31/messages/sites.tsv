@@ -1,0 +1,118 @@
+file	line	level	prefix	first argument	source context	old line	hits
+inc/Minuit2/FumiliFCNAdapter.h	76	error	FumiliFCNAdapter	"npar"	default	76	0
+inc/Minuit2/FumiliFCNAdapter.h	141	error	FumiliFCNAdapter	"Type of fit method is not supported, it must be chi2 or log-likelihood or Poisson Likelihood"	default	141	0
+inc/Minuit2/MinimumError.h	67	warn	MinimumError::Invert	"Inversion fails; return diagonal matrix"	default	67	0
+src/AnalyticalGradientCalculator.cxx	47	error	AnalyticalGradientCalculator	"Error computing G2"	default	47	0
+src/AnalyticalGradientCalculator.cxx	145	error	AnalyticalGradientCalculator::G2	"Unexpected Hessian size; cannot derive G2 from Hessian diagonal"	default	145	0
+src/BFGSErrorUpdator.cxx	96	warn	BFGSErrorUpdator	"delgam = 0 : cannot update - return same matrix"	default	96	0
+src/BFGSErrorUpdator.cxx	101	warn	BFGSErrorUpdator	"delgam < 0 : first derivatives increasing along search line"	default	101	0
+src/BFGSErrorUpdator.cxx	106	warn	BFGSErrorUpdator	"gvg <= 0"	default	106	0
+src/CombinedMinimumBuilder.cxx	30	warn	CombinedMinimumBuilder	"Migrad method fails, will try with simplex method first"	default	30	0
+src/CombinedMinimumBuilder.cxx	35	warn	CombinedMinimumBuilder	"Both Migrad and Simplex methods failed"	default	35	0
+src/CombinedMinimumBuilder.cxx	44	warn	CombinedMinimumBuilder	"Both migrad and method failed also at 2nd attempt; return simplex Minimum"	default	44	0
+src/DavidonErrorUpdator.cxx	39	warn	DavidonErrorUpdator	"delgam = 0 : cannot update - return same matrix (details in info log)"	default	39	0
+src/DavidonErrorUpdator.cxx	55	warn	DavidonErrorUpdator	"delgam < 0 : first derivatives increasing along search line (details in info log)"	default	55	255
+src/DavidonErrorUpdator.cxx	76	warn	DavidonErrorUpdator	"gvg <= 0 : cannot update - return same matrix"	default	76	0
+src/FumiliBuilder.cxx	44	warn	FumiliBuilder	"No variable parameters are defined! - Return current function value "	default	44	0
+src/FumiliBuilder.cxx	56	error	FumiliBuilder	"Initial matrix not positive defined, edm = "	default	56	0
+src/FumiliBuilder.cxx	87	warn	FumiliBuilder	"FunctionMinimum is invalid"	default	87	0
+src/FumiliBuilder.cxx	126	warn	FumiliBuilder	"Stop iterations, no improvements after Hesse; current Edm"	default	126	0
+src/FumiliBuilder.cxx	253	warn	FumiliBuilder	"Matrix not pos.def, gdel ="	default	253	0
+src/FumiliBuilder.cxx	260	warn	FumiliBuilder	"After correction, gdel ="	default	260	0
+src/FumiliBuilder.cxx	386	warn	FumiliBuilder	"a is equal to zero! a = "	default	386	0
+src/FumiliBuilder.cxx	465	warn	FumiliBuilder	"Matrix not pos.def., Edm < 0"	default	465	0
+src/FumiliBuilder.cxx	508	warn	FumiliBuilder	"Call limit exceeded"	default	508	0
+src/FumiliBuilder.cxx	515	warn	FumiliBuilder	"Machine accuracy limits further improvement"	default	515	0
+src/FumiliBuilder.cxx	522	warn	FumiliBuilder	"No convergence; Edm"	default	522	0
+src/FumiliErrorUpdator.cxx	80	warn	FumiliErrorUpdator	"inversion fails; return diagonal matrix"	default	80	0
+src/FumiliMinimizer.cxx	56	error	FumiliMinimizer::Minimize	"Wrong FCN type; try to use default minimizer"	default	54	0
+src/GradientCalculator.cxx	26	error	GradientCalculator	"Minuit 2 was built without OpenMP support! Can't enable OMP-parallel gradients."	no OpenMP	26	0
+src/Minuit2Minimizer.cxx	178	warn	Minuit2Minimizer::SetVariable	"Wrong index"	default	166	0
+src/Minuit2Minimizer.cxx	352	error	Minuit2Minimizer	"Wrong variable index"	default	340	0
+src/Minuit2Minimizer.cxx	363	error	Minuit2Minimizer	"Wrong variable index"	default	351	0
+src/Minuit2Minimizer.cxx	404	error	Minuit2Minimizer	"Wrong Fit method function for Fumili"	default	392	0
+src/Minuit2Minimizer.cxx	414	error	Minuit2Minimizer	"Wrong Fit method function for Fumili"	default	402	0
+src/Minuit2Minimizer.cxx	491	error	Minuit2Minimizer::Minimize	"FCN function has not been set"	default	479	0
+src/Minuit2Minimizer.cxx	681	warn	Minuit2Minimizer::Minimize	txt	default	671	0
+src/Minuit2Minimizer.cxx	689	warn	Minuit2Minimizer::Minimize	"Minimization did NOT converge,"	default	679	0
+src/Minuit2Minimizer.cxx	915	error	Minuit2Minimizer::GetMinosError	"Failed - no function minimum existing"	default	905	0
+src/Minuit2Minimizer.cxx	920	error	Minuit2Minimizer::GetMinosError	"Failed - invalid function minimum"	default	910	0
+src/Minuit2Minimizer.cxx	1068	warn	RunMinosError	"Invalid lower error for parameter"	default	1060	0
+src/Minuit2Minimizer.cxx	1071	warn	RunMinosError	"Invalid upper error for parameter"	default	1063	0
+src/Minuit2Minimizer.cxx	1075	warn	RunMinosError	"Lower error for parameter"	default	1067	0
+src/Minuit2Minimizer.cxx	1078	warn	RunMinosError	"Upper error for parameter"	default	1070	0
+src/Minuit2Minimizer.cxx	1134	error	Minuit2Minimizer::Scan	"Function must be set before using Scan"	default	1126	0
+src/Minuit2Minimizer.cxx	1139	error	Minuit2Minimizer::Scan	"Invalid number; minimizer variables must be set before using Scan"	default	1131	0
+src/Minuit2Minimizer.cxx	1161	error	Minuit2Minimizer::Scan	"Invalid result from MnParameterScan"	default	1155	0
+src/Minuit2Minimizer.cxx	1190	error	Minuit2Minimizer::Contour	"No function minimum existing; must minimize function before"	default	1184	0
+src/Minuit2Minimizer.cxx	1195	error	Minuit2Minimizer::Contour	"Invalid function minimum"	default	1189	0
+src/Minuit2Minimizer.cxx	1225	error	Minuit2Minimizer::Contour	"Invalid result from MnContours"	default	1221	0
+src/Minuit2Minimizer.cxx	1254	error	Minuit2Minimizer::Hesse	"FCN function has not been set"	default	1250	0
+src/Minuit2Minimizer.cxx	1329	warn	Minuit2Minimizer::Hesse	"Hesse failed - matrix is"	default	1322	0
+src/Minuit2Minimizer.cxx	1330	warn	Minuit2Minimizer::Hesse	hstatus	default	1323	0
+src/MnContours.cxx	69	error	MnContours	"unable to find first two points"	default	69	23
+src/MnContours.cxx	79	error	MnContours	"unable to find second two points"	default	79	36
+src/MnContours.cxx	156	error	MnContours	"unable to find Lower y Value for x Parameter"	default	156	1
+src/MnContours.cxx	165	error	MnContours	"unable to find corresponding value for "	default	165	3 shared
+src/MnContours.cxx	177	error	MnContours	"unable to find Upper y Value for x Parameter"	default	177	0
+src/MnContours.cxx	186	error	MnContours	"unable to find corresponding value for "	default	186	3 shared
+src/MnContours.cxx	200	error	MnContours	"unable to find Lower x Value for y Parameter"	default	200	0
+src/MnContours.cxx	209	error	MnContours	"unable to find corresponding value for "	default	209	3 shared
+src/MnContours.cxx	220	error	MnContours	"unable to find Upper x Value for y Parameter"	default	220	1
+src/MnContours.cxx	229	error	MnContours	"unable to find corresponding value for "	default	229	3 shared
+src/MnContours.cxx	307	error	MnContours	"maximum number of function calls exhausted"	default	307	0
+src/MnCovarianceSqueeze.cxx	39	warn	MnCovarianceSqueeze	"inversion failed; return diagonal matrix;"	default	39	0
+src/MnCovarianceSqueeze.cxx	54	warn	MnCovarianceSqueeze	"back-inversion failed; return diagonal matrix;"	default	54	0
+src/MnCovarianceSqueeze.cxx	78	warn	MnCovarianceSqueeze	"MinimumError inversion fails; return diagonal matrix."	default	78	0
+src/MnCovarianceSqueeze.cxx	82	warn	MnCovarianceSqueeze	"MinimumError back-inversion fails; return diagonal matrix."	default	82	0
+src/MnFunctionCross.cxx	113	warn	MnFunctionCross	"New minimum found while scanning parameter"	default	128	14
+src/MnFunctionCross.cxx	400	warn	MnFunctionCross	"Problem 1"	default	415	0
+src/MnGlobalCorrelationCoeff.cxx	27	warn	MnGlobalCorrelationCoeff	"inversion of matrix fails"	default	27	0
+src/MnHesse.cxx	129	error	MnHesse	"Error computing analytical Hessian. MnHesse fails and will return a null matrix"	default	119	0
+src/MnHesse.cxx	151	warn	MnHesse	"Matrix inversion fails; will return diagonal matrix"	default	141	0
+src/MnHesse.cxx	220	warn	MnHesse	"Analytical calculator "	default	210	4354
+src/MnHesse.cxx	270	warn	MnHesse	"2nd derivative zero for parameter"	default	259	1163
+src/MnHesse.cxx	310	warn	MnHesse	"Maximum number of allowed function calls exhausted; will return diagonal matrix"	default	299	1211
+src/MnHesse.cxx	410	warn	MnHesse	"Matrix inversion fails; will return diagonal matrix"	default	399	0
+src/MnLineSearch.cxx	394	warn	MnLineSearch::CubicSearch	"Inversion failed - return"	optional line search	394	0
+src/MnLineSearch.cxx	612	warn	MnLineSearch::BrentSearch	"Inversion failed - return"	optional line search	612	0
+src/MnMinos.cxx	30	warn	MnMinos	"MnMinos: UP value has changed, need to update FunctionMinimum class"	default	30	0
+src/MnMinos.cxx	42	warn	MnMinos	"UP value has changed, need to update FunctionMinimum class"	default	42	0
+src/MnMinos.cxx	189	warn	MnMinos	"maximum number of function calls exceeded for Parameter"	default	180	55
+src/MnMinos.cxx	191	warn	MnMinos	"new Minimum found while looking for Parameter"	default	182	12
+src/MnMinos.cxx	194	warn	MnMinos	"parameter"	default	185	2427 shared
+src/MnMinos.cxx	196	warn	MnMinos	"could not find Upper Value for Parameter"	default	187	392
+src/MnMinos.cxx	199	warn	MnMinos	"parameter"	default	190	2427 shared
+src/MnMinos.cxx	201	warn	MnMinos	"could not find Lower Value for Parameter"	default	192	370
+src/MnPosDef.cxx	104	warn	MnPosDef	"non-positive diagonal element in covariance matrix["	default	50	92
+src/MnPosDef.cxx	115	warn	MnPosDef	"Added to diagonal of Error matrix a value"	default	61	67
+src/MnPosDef.cxx	157	warn	MnPosDef	"Matrix forced pos-def by adding to diagonal"	default	100	887
+src/MnSeedGenerator.cxx	172	error	MnSeedGenerator	"Cannot compute G2 and Hessian"	default	172	0
+src/MnSeedGenerator.cxx	223	error	MnSeedGenerator	"Cannot compute seed because G2 is not computed"	default	223	0
+src/MnSeedGenerator.cxx	270	warn	MnSeedGenerator	"Gradient discrepancy of external Parameter too large:"	disabled source	270	0
+src/MnSeedGenerator.cxx	277	error	MnSeedGenerator	"Minuit does not accept user specified Gradient. To force acceptance, override 'virtual bool "	disabled source	277	0
+src/MnUserParameterState.cxx	185	warn	MnUserParameterState::Hessian	"Inversion failed; return diagonal matrix"	default	174	0
+src/MnUserParameterState.cxx	238	warn	MnUserParameterState::Add	"Cannot modify status of constant parameter"	default	227	0
+src/MnUserParameterState.cxx	261	warn	MnUserParameterState::Add	"Cannot modify status of constant parameter"	default	250	0
+src/ModularFunctionMinimizer.cxx	106	warn	ModularFunctionMinimizer	"Stop before iterating - call limit already exceeded"	default	81	904
+src/NegativeG2LineSearch.cxx	57	error	NegativeG2LineSearch	"Input gradient to NG2LS must have G2 already computed"	default	57	0
+src/NegativeG2LineSearch.cxx	107	error	NegativeG2LineSearch	"Cannot compute G2"	default	107	0
+src/SimplexBuilder.cxx	230	warn	SimplexBuilder	"Simplex did not converge, #fcn calls exhausted"	default	230	0
+src/SimplexBuilder.cxx	235	warn	SimplexBuilder	"Simplex did not converge, edm > minedm"	default	235	0
+src/VariableMetricBuilder.cxx	75	warn	VariableMetricBuilder	"No free parameters."	default	75	0
+src/VariableMetricBuilder.cxx	80	error	VariableMetricBuilder	"Minimum seed invalid."	default	80	0
+src/VariableMetricBuilder.cxx	85	error	VariableMetricBuilder	"Initial matrix not pos.def."	default	85	0
+src/VariableMetricBuilder.cxx	117	warn	VariableMetricBuilder	"FunctionMinimum is invalid, reached function call limit"	default	117	602
+src/VariableMetricBuilder.cxx	124	warn	VariableMetricBuilder	"FunctionMinimum is invalid after second try"	default	124	3
+src/VariableMetricBuilder.cxx	146	warn	VariableMetricBuilder	"Invalid Hessian - exit the minimization"	default	146	1008
+src/VariableMetricBuilder.cxx	165	warn	VariableMetricBuilder	"Reached machine accuracy limit; Edm"	default	165	900
+src/VariableMetricBuilder.cxx	188	warn	VariableMetricBuilder	"No convergence; Edm"	default	188	1446
+src/VariableMetricBuilder.cxx	255	warn	VariableMetricBuilder	"Matrix not pos.def, gdel ="	default	255	168
+src/VariableMetricBuilder.cxx	266	warn	VariableMetricBuilder	"gdel ="	default	266	168
+src/VariableMetricBuilder.cxx	280	warn	VariableMetricBuilder	"No improvement in line search"	default	280	7222
+src/VariableMetricBuilder.cxx	299	warn	VariableMetricBuilder	"Edm is NaN; stop iterations"	default	303	1981
+src/VariableMetricBuilder.cxx	305	warn	VariableMetricBuilder	"Matrix not pos.def., try to make pos.def."	default	309	6
+src/VariableMetricBuilder.cxx	311	warn	VariableMetricBuilder	"Matrix still not pos.def.; stop iterations"	default	315	0
+src/VariableMetricBuilder.cxx	347	warn	VariableMetricBuilder	"Call limit exceeded"	default	351	602
+src/VariableMetricBuilder.cxx	356	warn	VariableMetricBuilder	"Edm is limited by Machine accuracy - return current minimum"	default	360	1362
+src/VariableMetricBuilder.cxx	359	warn	VariableMetricBuilder	"Iterations finish without convergence; Edm"	default	363	64

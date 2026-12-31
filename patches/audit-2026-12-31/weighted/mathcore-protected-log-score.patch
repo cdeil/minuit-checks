@@ -1,0 +1,59 @@
+diff --git a/math/mathcore/inc/Math/Util.h b/math/mathcore/inc/Math/Util.h
+index 92b570d45e..24df10acc1 100644
+--- a/math/mathcore/inc/Math/Util.h
++++ b/math/mathcore/inc/Math/Util.h
+@@ -71,4 +71,6 @@ private:
+    }
+
++   inline constexpr double kEvalLogThreshold = 2.0 * std::numeric_limits<double>::min();
++
+    /// safe evaluation of log(x) with a protections against negative or zero argument to the log
+    /// smooth linear extrapolation below function values smaller than  epsilon
+@@ -77,5 +79,5 @@ private:
+    template<class T>
+    inline T EvalLog(T x) {
+-      static const T epsilon = T(2.0 * std::numeric_limits<double>::min());
++      static const T epsilon = T(kEvalLogThreshold);
+
+       if constexpr (std::is_arithmetic_v<T>) {
+diff --git a/math/mathcore/src/FitUtil.cxx b/math/mathcore/src/FitUtil.cxx
+index 779d1ddb83..c3034e796a 100644
+--- a/math/mathcore/src/FitUtil.cxx
++++ b/math/mathcore/src/FitUtil.cxx
+@@ -950,7 +950,8 @@ double FitUtil::EvaluatePdf(const IModelFunction & func, const UnBinData & data,
+       gc.ParameterGradient(x, p, fval, g );
+    }
+-   // divide gradient by function value since returning the logs
++   // EvalLog extrapolates linearly below its threshold.
++   const double denominator = std::max(fval, ROOT::Math::Util::kEvalLogThreshold);
+    for (unsigned int ipar = 0; ipar < func.NPar(); ++ipar) {
+-      g[ipar] /= fval; // this should be checked against infinities
++      g[ipar] /= denominator;
+    }
+
+diff --git a/math/mathcore/test/testFitter.cxx b/math/mathcore/test/testFitter.cxx
+index 708aaa2a0f..42f17de6f8 100644
+--- a/math/mathcore/test/testFitter.cxx
++++ b/math/mathcore/test/testFitter.cxx
+@@ -113,4 +113,21 @@ TEST(Fitter, UnbinnedLikelihoodSkipsZeroWeightEvent)
+ }
+
++TEST(Fitter, UnbinnedEventScoreUsesProtectedLog)
++{
++   const double x = 0.25;
++   const ROOT::Fit::UnBinData data(1, &x);
++   const ROOT::Math::WrappedParamFunction model(
++      +[](const double *point, const double *p) {
++         const double lowDensity = 2.e-308 * *p;
++         return *point < 0.5 ? lowDensity : 2. - lowDensity;
++      },
++      1, 1);
++   const ROOT::Fit::LogLikelihoodFunction objective(data, model);
++   const double parameter = 1., lower = 0.9999, upper = 1.0001;
++   double logScore = 0.;
++   objective.DataElement(&parameter, 0, &logScore);
++   EXPECT_NEAR(-logScore, (objective(&upper) - objective(&lower)) / (upper - lower), 1.e-7);
++}
++
+ /// Check if we can fix and release parameters, and that this will be correctly
+ /// reflected in the FitResult.

@@ -1,0 +1,47 @@
+--- a/math/minuit2/src/CombinedMinimumBuilder.cxx
++++ b/math/minuit2/src/CombinedMinimumBuilder.cxx
+@@ -43,6 +43,9 @@
+       if (!min2.IsValid()) {
+
+          print.Warn("Both migrad and method failed also at 2nd attempt; return simplex Minimum");
++         const auto &latest = min1.State();
++         min1.AddKeepingStatus(
++            MinimumState(latest.Parameters(), latest.Error(), latest.Gradient(), latest.Edm(), fcn.NumOfCalls()));
+          return min1;
+       }
+
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1088,6 +1088,32 @@
+    }
+ };
+
++TEST(Minuit2, CombinedCountsFailedMigradRetry)
++{
++   using namespace ROOT::Minuit2;
++
++   struct CountingCusp : FCNBase {
++      mutable unsigned int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return std::abs(p[0] - 1.) + std::abs(p[1] - 2.);
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", -2., 0.1);
++   state.Add("y", -2., 0.1);
++
++   MnMinimize minimize(fcn, state, MnStrategy{0});
++   const auto minimum = minimize(400, 0.01);
++   ASSERT_TRUE(minimum.IsValid());
++   ASSERT_FALSE(minimum.HasCovariance());
++   EXPECT_EQ(static_cast<unsigned int>(minimum.NFcn()), fcn.calls);
++   EXPECT_EQ(minimize.NumOfCalls(), fcn.calls);
++}
++
+ TEST(Minuit2, CombinedKeepsMigradWhenBudgetIsExhausted)
+ {
+    using namespace ROOT::Minuit2;

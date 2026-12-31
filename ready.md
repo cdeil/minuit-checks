@@ -83,6 +83,10 @@ These have different evidence or require a decision about behavior. The [audit](
 | [`roofit-invalid-status`](patches/audit-2026-12-31/diagnostics/roofit-invalid-status.patch) | `148d48c94f` | RooFit. Review how a failing minimization propagates its status. | component |
 | [`roofit-minos-refresh`](patches/audit-2026-12-31/diagnostics/roofit-minos-refresh.patch) | `32c964ef4b` | RooFit. Refresh the saved asymmetric errors after a second successful MINOS run. | component |
 
+## What the benchmark work established
+
+The [449 standalone fits](fit-cases/README.md) include 54 NIST starts, simulated data and compact counterexamples. A [blinded diagnosis trial](fit-cases/diagnosis/TRIAL.md) used 24 independent sessions. Both groups solved all 12 cases, including seven faults and five clean controls. The guided solutions used 28 extra model or Jacobian calls in total on each platform. This trial gives no reason to adopt automated retries by default.
+
 ## Next work and holds
 
 1. Review the existing [iminuit #1328](https://github.com/scikit-hep/iminuit/pull/1328) refresh. Local `fit-benchmarks` at `497976c9` was rebased and the [benchmark page](benchmarks.md) remeasured. The remote draft was left unchanged. #1380 awaits review.

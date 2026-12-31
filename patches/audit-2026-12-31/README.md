@@ -38,3 +38,18 @@ Each platform has its own deterministic baseline. The C++ standard library can g
 The [independent probes](independent/README.md) include external evaluations, objective and gradient counts, exact locations, profile levels and known covariances. The integrated comparison uses a fresh ROOT build with RooFit and compares CTest outcomes by name. The reference has 720 of 721 passing on macOS arm64 and 724 of 725 on Linux x86-64. The common failure is `testHistFactory`. Other ROOT configurations and additional platform-specific results need their own reference run.
 
 For a new failure, first preserve the smallest objective, seed, bounds, steps, error definition, precision, strategy and budget. Record whether the quantity at issue is the value, uncertainty, profile level, status, point count or callback count. Check that the independent reference exercises the same objective as the original fit. A passing test that compares two solvers can still compare two wrong answers.
+
+## Supplementary studies
+
+Use the [filing checklist](../../ready.md) for current decisions. These focused studies record observations on individual source revisions, including early designs and negative results. Their local test counts describe the particular harness. See the [paired platform results](../root/validation-1231/results.md) for the later comparisons.
+
+| Question | Evidence |
+|---|---|
+| Which results and counts can callers trust? | [Counters and wrapper statuses](diagnostics/README.md), [117 diagnostic sites](messages/README.md), [state replay](../root/interface/recheck/README.md) |
+| What could an interface expose? | [Crossing status](cross-status/README.md), [MIGRAD termination](migrad-status/README.md), [matrix correction](matrix-info/README.md) |
+| Where do numerical paths differ? | [Derivatives](derivatives/README.md), [solver comparisons](solvers/README.md), [SIMPLEX replay](simplex-shrink/replay.sh) |
+| What happens with event weights? | [Weighted objectives](weighted/results.md), [likelihood gradients](likelihood/results.md) |
+| What happens near limits or another minimum? | [Bounded contours](held-profiles/README.md), [second lower minimum](repeat-minimum/README.md), [axis probes](../root/profile-precision/axis/run.sh) |
+| Which explanations can be made clearer? | [Documentation review](cleanup/README.md) |
+
+Keep generated outputs in scratch. For scripts that write alongside the source, copy the study directory to scratch before running them.

@@ -107,6 +107,7 @@ and [issues](https://github.com/scikit-hep/iminuit/issues) for live status.
 
 | Document | Content |
 |---|---|
+| [Ready contributions](ready.md) | Submission order, single-topic branches, test results and changes to hold |
 | [overview.md](overview.md) | Every open pull request and issue: date, assessment, next step |
 | [next.md](next.md) | Handover: all prepared work, its state and the suggested order |
 | [Fit cases](fit-cases/) | Small reproducible problems with independent targets, objective and gradient counts, and comparisons across restart policies |

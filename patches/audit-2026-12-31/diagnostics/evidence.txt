@@ -1,0 +1,74 @@
+batch 0 fits 1960 valid MIGRAD 1960 valid HESSE covariance 1960 profiled 1960 valid MINOS x 1950 contours of 16 points 1610
+batch 1 fits 1960 valid MIGRAD 1959 valid HESSE covariance 1959 profiled 1959 valid MINOS x 1831 contours of 16 points 1394
+batch 2 fits 1960 valid MIGRAD 1954 valid HESSE covariance 1954 profiled 1954 valid MINOS x 1949 contours of 16 points 1584
+batch 0 fits 1960 valid MIGRAD 1960 valid HESSE covariance 1960 profiled 1960 valid MINOS x 1950 contours of 16 points 1610
+contour status [unavailable complete minosX minosY endpoint boundary calls insertion] 0 1610 10 1 0 7 0 332
+batch 1 fits 1960 valid MIGRAD 1959 valid HESSE covariance 1959 profiled 1959 valid MINOS x 1831 contours of 16 points 1394
+contour status [unavailable complete minosX minosY endpoint boundary calls insertion] 0 1394 128 50 0 11 0 376
+batch 2 fits 1960 valid MIGRAD 1954 valid HESSE covariance 1954 profiled 1954 valid MINOS x 1949 contours of 16 points 1584
+contour status [unavailable complete minosX minosY endpoint boundary calls insertion] 0 1584 5 6 1 0 0 358
+batch 0 fits 1960 valid MIGRAD 1960 valid HESSE covariance 1960 profiled 1960 valid MINOS x 1950 contours of 16 points 1610
+seed start equals callback 1960 differs from requested 0 differs from seed 0
+batch 1 fits 1960 valid MIGRAD 1959 valid HESSE covariance 1959 profiled 1959 valid MINOS x 1831 contours of 16 points 1394
+seed start equals callback 1960 differs from requested 980 differs from seed 1470
+batch 2 fits 1960 valid MIGRAD 1954 valid HESSE covariance 1954 profiled 1954 valid MINOS x 1949 contours of 16 points 1584
+seed start equals callback 1960 differs from requested 980 differs from seed 1470
+batch 0 cases 1200 postfit states 600 analyses 2400 with covariance 2400 count matches 0 objective calls 2400 reported 0 Hessian calls 2400
+batch 1 cases 1200 postfit states 600 analyses 2400 with covariance 2400 count matches 0 objective calls 2400 reported 0 Hessian calls 2400
+batch 0 cases 1200 postfit states 600 analyses 2400 with covariance 2400 count matches 2400 objective calls 2400 reported 2400 Hessian calls 2400
+batch 1 cases 1200 postfit states 600 analyses 2400 with covariance 2400 count matches 2400 objective calls 2400 reported 2400 Hessian calls 2400
+
+start requested=0.10000000000000001,0 callback=0.10000000000000001,9.5367401324144774e-07 callback_fval=0.98010000000090947 seed=0.59330189808782652,9.5367401324144774e-07 seed_fval=0.41989474366401719
+setlimits requested=0 state_int2ext=0.009999999999999995 first=0.009999999999999995
+one-sided exact requested=0 state_int2ext=0 first=0
+two-sided exact requested=0 state_int2ext=9.5367401324144774e-07 first=9.5367401324144774e-07
+fixed MIGRAD reported=1 application=0 evaluated=1
+contour shape=0 returned=4 requested=16 xvalid=1 yvalid=1 y_min_error_parameter=1 reported=46 evaluated=62
+contour shape=3 returned=0 requested=16 xvalid=0 yvalid=0 y_min_error_parameter=0 reported=310 evaluated=310
+minos flat profile: valid=0 limit=0 call_limit=0 new_min=0 nfcn=155 last_state_fval=0
+contour shape=4 returned=0 requested=16 xvalid=1 yvalid=1 y_min_error_parameter=1 reported=71 evaluated=83
+contour x cut: requested=4 returned=6
+changed Up: points=16 fit_Up=1 contour_Up=2.2999999999999998
+matrix input_diagonal=-2,2 output_diagonal=0.50000005960464478,4.5000000596046448 made_pos_def=0 accurate=1
+saddle HESSE covariance=1 cov_status=3 diagonal=3.9999995231629004,0.44444448565261535
+analytic state HESSE covariance=1 recorded=0 evaluated=1 analytic_hessian=1
+generic MIGRAD valid=1 status=0 recorded=19 evaluated=19
+generic MINOS valid=1 status=160 minos_status=16 recorded=19 evaluated=3 low=-0.2000670504534654 high=0.99993340046165335
+generic MINOS valid=1 status=320 minos_status=16 recorded=19 evaluated=3 low=-0.2000670504534654 high=0.99993340046165335
+generic HESSE after flat callback: MIGRAD valid=1 HESSE valid=0 status=300 cov_status=0
+
+[Warn] MnMinos UP value has changed, need to update FunctionMinimum class
+[Warn] MnPosDef Added to diagonal of Error matrix a value 2.5
+[Warn] MnPosDef Added to diagonal of Error matrix a value 2.5
+[Info] MnContours Unable to find point on Contour 5
+
+iminuit 2.34.0
+MINOS True True 32 bool 0.20204532000048436 0.20204532000048436 5.000010776705957
+CONTOUR closed points 5 live callback delta 62 fmin callback delta 0
+
+Additional standalone observations
+base
+fixed cases 600 actual objective calls 1800 accurate application totals 0
+HESSE wrapper cases 600 valid 200 flat status 100 0 flat status 300 200 budget status 300 200
+MINOS wrapper cases 400 valid clipped 400 cleared status after skipped call 0
+all-fixed-calls
+fixed cases 600 actual objective calls 1800 accurate application totals 1800
+HESSE wrapper cases 600 valid 200 flat status 100 0 flat status 300 200 budget status 300 200
+MINOS wrapper cases 400 valid clipped 400 cleared status after skipped call 0
+hesse-wrapper-status
+fixed cases 600 actual objective calls 1800 accurate application totals 0
+HESSE wrapper cases 600 valid 200 flat status 100 200 flat status 300 0 budget status 300 200
+MINOS wrapper cases 400 valid clipped 400 cleared status after skipped call 0
+minos-last-status
+fixed cases 600 actual objective calls 1800 accurate application totals 0
+HESSE wrapper cases 600 valid 200 flat status 100 0 flat status 300 200 budget status 300 200
+MINOS wrapper cases 400 valid clipped 400 cleared status after skipped call 400
+
+RooFit repeated MINOS
+RooFit cases 378 valid MIGRAD 378 valid MINOS 1134 evaluations 29063 matching analytic profile at Up=1,4,0.25 373 0 0
+RooFit cases 378 valid MIGRAD 378 valid MINOS 1134 evaluations 29063 matching analytic profile at Up=1,4,0.25 373 378 368
+
+RooFit invalid evaluation status
+RooFit cases 588 initially valid 588 all-invalid failures 392 recovered 343 mixed-domain fits with status 0 30
+RooFit cases 588 initially valid 588 all-invalid failures 588 recovered 343 mixed-domain fits with status 0 30
+The per-case status comparison changed only 196 all-invalid phases from 0 to -1.
