@@ -13,9 +13,12 @@ With single-precision costs and `precision = 1e-7`, [three likelihoods](patches/
 | Before #24774 | 17,637 | 17,585 |
 | Current ROOT | 9,905 | 9,915 |
 | Retry with conditional curvature checks | 17,956 | 17,951 |
+| Covariance-scaled continuation | 17,978 | 17,992 |
 | Current ROOT with better-conditioned likelihoods | 18,000 | 18,000 |
 
 The [retry](patches/root/profile-precision/curvature/README.md) meets the count target on this panel. It also triples the evaluation cost and gives ±1 for a profile whose correct endpoints are ±2. A [pair of smooth examples](patches/root/profile-precision/hidden/README.md) has identical sampled values and different exact upper endpoints. The [numerical workaround](patches/root/profile-precision/stable/README.md) is useful now. Form the differences per observation before summation. Subtracting a constant from an already rounded sum can lose accurate intervals.
+
+[Following the conditional minimum](patches/root/profile-precision/scaled-path/README.md) preserves all previously valid sides. It recovers 14,477 on macOS and 14,528 on Linux. The physical endpoint coordinates agree closely with independent references, but 180 and 181 of the new errors differ by more than 3% from double MINOS because the centers shift. A [separate contour change](patches/root/profile-precision/scaled-path/contours/README.md) can recover every eligible contour. A competing minimum gives 113 newly complete contours in the wrong region. Keep these changes experimental.
 
 Keep the [float32 regression test](patches/iminuit/dec31/minos-float32-test.patch) on the list for iminuit now. It passes with 6.42.00 and detects the regression with the new core on both systems. Do not rely on the fallback that ignores the user's precision. It reproduces a Poisson contour point 17.76% off its target in the comparison above.
 

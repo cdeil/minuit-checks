@@ -11,6 +11,7 @@ A reproducer can establish a problem even when the candidate patch is unsuitable
 | Problem | Evidence and scope | Decision |
 |---|---|---|
 | Precision and conditional minimization | [Single-precision likelihoods](../root/profile-precision/README.md), [known exact profiles](../root/profile-precision/curvature/README.md) and [two indistinguishable sampled functions](../root/profile-precision/hidden/README.md) | Open. Reformulating the cost helps immediately. A general retry still accepts wrong endpoints. |
+| MINOS displacement and incomplete contours | [Coordinates, signed errors and exact profile levels](../root/profile-precision/scaled-path/README.md), [inherited vertices](../root/profile-precision/scaled-path/contours/README.md) | Hold. An accurate endpoint around a displaced center gives the wrong error. A new complete contour can still select the wrong well. |
 | Machine-limit retry | [Outer fits](../root/migrad-machine-limit/outer/README.md) and [inner minimizations](../root/migrad-machine-limit/README.md) | Hold. Newly valid fits can have large objective gaps and understated errors. |
 | EDM of a seed | [Finite, NaN and infinite costs](../root/edm/README.md) | Review the isolated correction. A stricter rule for negative EDM loses accurate profiles. |
 | Effective convergence target | [EDM goal and explicit HESSE](../root/edm-goal/README.md) | Review the field. Hold status reclassification. |

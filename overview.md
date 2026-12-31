@@ -2,7 +2,7 @@
 
 ## December 31 results
 
-Start with [the current state and review order](next.md). It supersedes the older recommendations below. The [precision study](patches/root/profile-precision/README.md) compares proposed recoveries with independently profiled likelihoods. A stable cost formulation recovers the single-precision test panel. A general change to MINOS is still open.
+Start with [the current state and review order](next.md). It supersedes the older recommendations below. The [precision study](patches/root/profile-precision/README.md) compares proposed recoveries with independently profiled likelihoods. A stable cost formulation recovers the single-precision test panel. A general change to MINOS is still open. [Endpoint coordinates and reported errors](patches/root/profile-precision/scaled-path/README.md) can disagree in their accuracy. [Rechecking contour vertices](patches/root/profile-precision/scaled-path/contours/README.md) catches one source of wrong results even on a convex function.
 
 - [ROOT numerical checks and experiments](patches/audit-2026-12-31/README.md) cover the updated seed and goal fields, call counts, estimates of curvature, contours, parallel evaluation and test sensitivity. [Exact inputs and comparison tools](patches/root/validation-1231/README.md)
 - [The iminuit audit](iminuit-audit.md) includes the bounded-contour regression, covariance counterexamples, cost functions, the Minuit2 update and documentation fixes. [Refreshed RooFit benchmarks](patches/iminuit/fit-benchmarks/README.md)

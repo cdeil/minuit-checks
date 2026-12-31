@@ -34,7 +34,7 @@ for name in "$@"; do
             uv pip install --no-deps --python "$py" --target "$out/$name" iminuit==2.34.0
             continue ;;
         pre) ref=$pre ;;
-        base|wrapper|old-limits|one-sided) ;;
+        base|wrapper|old-limits|one-sided|scaled-path|scaled-checked|scaled-checked-refit) ;;
         quartic) patches=("$src/curvature/quartic.patch") ;;
         early|guarded) patches=("$src/experiments/$name.patch") ;;
         axis-only|two-starts) patches=("$src/experiments/guarded.patch" "$src/experiments/$name.patch") ;;
@@ -62,6 +62,9 @@ for name in "$@"; do
         for path in "${patches[@]}"; do
             (cd "$target" && git apply --whitespace=error -) < "$path"
         done
+    fi
+    if [[ $name == scaled-* ]]; then
+        "$py" -B "$src/scaled-path/bindings.py" "$target/math/minuit2/src" "$name"
     fi
     cmake -G Ninja -S "$target/math/minuit2" -B "$out/copy-$name" -Dminuit2_standalone=ON \
         -DBUILD_TESTING=OFF > "$out/$name.configure" 2>&1
