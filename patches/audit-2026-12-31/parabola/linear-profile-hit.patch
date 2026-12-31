@@ -1,0 +1,73 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..867cdc55cc 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -382,4 +382,11 @@ L500:
+       double coeff2 = parbol.B();
+       double coeff3 = parbol.A();
++
++      // The last fit can already be on the rising linear crossing. Avoid
++      // dividing by zero, but require enough resolution to distinguish the level.
++      if (coeff3 == 0. && coeff2 > 0. && std::isfinite(coeff2) && min2.Fval() == aim &&
++          prec.Eps() * std::abs(aim) < tlf)
++         return MnCross(aopt, min2.UserState(), nfcn);
++
+       double determ = coeff2 * coeff2 - 4. * coeff3 * (coeff1 - aim);
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..1175c19122 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -721,4 +721,52 @@ private:
+ } // namespace
+
++TEST(Minuit2, MinosWithLinearProfileCrossing)
++{
++   using namespace ROOT::Minuit2;
++
++   class LinearTailFCN : public FCNBase {
++   public:
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return std::abs(x) - 0.25;
++         const double factor = 1. - 4. * x * x;
++         return x * x * (1. + 3. * factor * factor);
++      }
++      double Up() const override { return 1.; }
++      bool HasGradient() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return {std::copysign(1., x)};
++         const double u = 4. * x * x;
++         return {2. * x * (1. + 3. * (1. - 4. * u + 3. * u * u))};
++      }
++      std::vector<double> Hessian(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return {0.};
++         const double u = 4. * x * x;
++         return {2. * (1. + 3. * (1. - 12. * u + 15. * u * u))};
++      }
++   };
++
++   const LinearTailFCN fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.25);
++   const auto minimum = MnMigrad(fcn, state)(0, 0.01);
++   ASSERT_TRUE(minimum.IsValid());
++   // A Hessian error of 0.5 places all three crossing samples on the linear tail.
++   ASSERT_DOUBLE_EQ(minimum.UserState().Error(0), 0.5);
++   const auto error = MnMinos(fcn, minimum).Minos(0, 0, 0.01);
++   ASSERT_TRUE(error.IsValid());
++   EXPECT_DOUBLE_EQ(error.Lower(), -1.25);
++   EXPECT_DOUBLE_EQ(error.Upper(), 1.25);
++}
++
+ TEST(Minuit2, MinosInSmallUnits)
+ {

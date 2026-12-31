@@ -1,0 +1,124 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -381,30 +381,38 @@
+       double coeff1 = parbol.C();
+       double coeff2 = parbol.B();
+       double coeff3 = parbol.A();
+-      double determ = coeff2 * coeff2 - 4. * coeff3 * (coeff1 - aim);
+-
+-      print.Debug("Parabola fit: a =", coeff3, "b =", coeff2, "c =", coeff1, "determ =", determ);
+-
+-      // curvature is negative
+-      if (determ < prec.Eps())
+-         return MnCross(fState, nfcn);
+-      double rt = std::sqrt(determ);
+-      double x1 = (-coeff2 + rt) / (2. * coeff3);
+-      double x2 = (-coeff2 - rt) / (2. * coeff3);
+-      double s1 = coeff2 + 2. * x1 * coeff3;
+-      double s2 = coeff2 + 2. * x2 * coeff3;
+-
+-      print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
+-
+-      if (s1 * s2 > 0.)
+-         print.Warn("Problem 1");
+-
+-      // find with root is the right one
+-      aopt = x1;
+-      double slope = s1;
+-      if (s2 > 0.) {
+-         aopt = x2;
+-         slope = s2;
++      double slope = coeff2;
++      if (coeff3 == 0.) {
++         // For a linear profile, solve directly for the rising crossing.
++         if (!(coeff2 > 0.))
++            return MnCross(fState, nfcn);
++         aopt = (aim - coeff1) / coeff2;
++      } else {
++         double determ = coeff2 * coeff2 - 4. * coeff3 * (coeff1 - aim);
++
++         print.Debug("Parabola fit: a =", coeff3, "b =", coeff2, "c =", coeff1, "determ =", determ);
++
++         // curvature is negative
++         if (determ < prec.Eps())
++            return MnCross(fState, nfcn);
++         double rt = std::sqrt(determ);
++         double x1 = (-coeff2 + rt) / (2. * coeff3);
++         double x2 = (-coeff2 - rt) / (2. * coeff3);
++         double s1 = coeff2 + 2. * x1 * coeff3;
++         double s2 = coeff2 + 2. * x2 * coeff3;
++
++         print.Debug("Parabola fit: x1", x1, "x2", x2, "s1", s1, "s2", s2);
++
++         if (s1 * s2 > 0.)
++            print.Warn("Problem 1");
++
++         // find with root is the right one
++         aopt = x1;
++         slope = s1;
++         if (s2 > 0.) {
++            aopt = x2;
++            slope = s2;
++         }
+       }
+
+       print.Debug("Parabola fit: aopt", aopt, "slope", slope);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -720,6 +720,54 @@
+
+ } // namespace
+
++TEST(Minuit2, MinosWithLinearProfileCrossing)
++{
++   using namespace ROOT::Minuit2;
++
++   class LinearTailFCN : public FCNBase {
++   public:
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return std::abs(x) - 0.25;
++         const double factor = 1. - 4. * x * x;
++         return x * x * (1. + 3. * factor * factor);
++      }
++      double Up() const override { return 1.; }
++      bool HasGradient() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return {std::copysign(1., x)};
++         const double u = 4. * x * x;
++         return {2. * x * (1. + 3. * (1. - 4. * u + 3. * u * u))};
++      }
++      std::vector<double> Hessian(const std::vector<double> &p) const override
++      {
++         const double x = p[0];
++         if (std::abs(x) > 0.5)
++            return {0.};
++         const double u = 4. * x * x;
++         return {2. * (1. + 3. * (1. - 12. * u + 15. * u * u))};
++      }
++   };
++
++   const LinearTailFCN fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.25);
++   const auto minimum = MnMigrad(fcn, state)(0, 0.01);
++   ASSERT_TRUE(minimum.IsValid());
++   // A Hessian error of 0.5 places all three crossing samples on the linear tail.
++   ASSERT_DOUBLE_EQ(minimum.UserState().Error(0), 0.5);
++   const auto error = MnMinos(fcn, minimum).Minos(0, 0, 0.01);
++   ASSERT_TRUE(error.IsValid());
++   EXPECT_DOUBLE_EQ(error.Lower(), -1.25);
++   EXPECT_DOUBLE_EQ(error.Upper(), 1.25);
++}
++
+ TEST(Minuit2, MinosInSmallUnits)
+ {
+    using namespace ROOT::Minuit2;
