@@ -14,6 +14,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Uncertainty after projection](uncertainty/README.md) follows two small decay fits through HESSE and MINOS. With just two observations, fixing the amplitude gives a retention error of 0.100. Profiling it gives 0.127. The examples compare the full and reduced fits with independent equations for the covariance and endpoints.
 
+[HESSE at the exact minimum](../patches/audit-2026-12-31/hesse-pairs/README.md) needs just one parameter. Changing the input step or adding a constant moves the reported error from 1 to 0.707107 or 0.0099995. All three covariance estimates carry the accurate flag. The controls include a three-bin likelihood and rounded costs.
+
 [Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.
 
 [When SIMPLEX says a quadratic fit is valid](simplex/README.md) starts with a two-parameter example where the solver reports success almost 18 error-definition units above the minimum. The replay compares 14 ways of setting scales and following up with MIGRAD through 100 dimensions. It charges preliminary probes to the same budget.

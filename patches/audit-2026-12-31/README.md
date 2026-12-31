@@ -16,6 +16,7 @@ A reproducer can establish a problem even when the candidate patch is unsuitable
 | Effective convergence target | [EDM goal and explicit HESSE](../root/edm-goal/README.md) | Review the field. Hold status reclassification. |
 | MINOS at an exactly sampled crossing | [Level, slope, scale and nearby limits](parabola/README.md) | Review the narrow rising-crossing check. Hold the broader interpolation changes. |
 | Fixed-parameter cache, missing nuisance covariance and count discrepancies | [Independent grid](independent/README.md) | Review the small corrections separately. Skipping one-dimensional MINOS would lose good intervals. |
+| HESSE reports accurate curvature at the wrong step | [Analytic quartic, three Poisson bins and 202,720 multivariate controls](hesse-pairs/README.md) | Hold. Smaller steps can improve local errors and still spoil a minimization or a nearly singular covariance. |
 | HESSE budget | [Inherited calls and later batches](budgets/README.md) | Review the entry counter. Hold the check that discards accurate results from a late batch. |
 | Counting in OpenMP and MPI | [Measured counts](parallel.md) and [MPI builds](mpi/README.md) | Review independently of serial counts. MPI also needs consistent decisions across ranks. |
 | Contour on a saddle | [6,000 curves](independent/README.md) and [32,768 warped contours](independent/contour-check/README.md) | Hold. The changed warm start can send a later endpoint into another basin. |
