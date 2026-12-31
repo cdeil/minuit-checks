@@ -1,0 +1,140 @@
+iminuit 2.34.0
+
+### good fit
+  data:  as in a good fit | x=9.546e-11 y=9.546e-11 fval=1.8225424953721808e-20 edm=1.8e-20
+
+### call limit
+  data:  is_valid=False; has_reached_call_limit=True; has_accurate_covar=False | x=-0.775 y=0.539 fval=3.531388431867229 edm=0.59
+  lost:   W VariableMetricBuilder Call limit exceeded
+  lost:   W VariableMetricBuilder FunctionMinimum is invalid, reached function call limit
+
+### parameter y not used by the function
+  data:  is_valid=False; has_accurate_covar=False; has_posdef_covar=False; hesse_failed=True | x=-2.889e-20 y=1 fval=8.34734052182101e-40 edm=0
+  lost:  9 x W MnHesse 2nd derivative zero for parameter y ; MnHesse fails and will return diagonal matrix
+  lost:  5 x W VariableMetricBuilder Invalid Hessian - exit the minimization
+
+### hesse() at a saddle, diagonal
+  data:  is_valid=False; is_above_max_edm=True | x=-4.121 y=0 fval=-16.98135279387029 edm=68
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 0 ] = -2
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 2.5
+
+### hesse() at a saddle, correlated
+  data:  has_accurate_covar=False; has_posdef_covar=False; has_made_posdef_covar=True | x=0 y=0 fval=0.0 edm=0
+  lost:   W MnPosDef Matrix forced pos-def by adding to diagonal 0.5025
+
+### migrad starts at a saddle
+  data:  as in a good fit | x=-0.9995 y=-0.00257 fval=7.525005222086056e-06 edm=7.5e-06
+
+### offset 1e12, EDM below rounding
+  data:  as in a good fit | x=0.001326 y=0.001326 fval=1000000000000.0 edm=4.7e-06
+
+### function is NaN on part of the range
+  data:  is_valid=False; is_above_max_edm=True | x=0.75 y=0.25 fval=0.18500000011618195 edm=0.19
+  lost:   W FCN result is NaN for [ 0.4 5.47914e-10 ]
+  lost:  655 x W FCN result is NaN for [ nan nan ]
+  lost:  10 x W VariableMetricBuilder No improvement in line search
+  lost:   W VariableMetricBuilder Iterations finish without convergence; Edm 5.44 Requested 0.0002
+  lost:   W FCN result is NaN for [ 0.4 4.29599e-10 ]
+  lost:   W VariableMetricBuilder Iterations finish without convergence; Edm 1.36 Requested 0.0002
+  lost:  5 x W VariableMetricBuilder FunctionMinimum is invalid after second try
+  lost:  138 x W FCN result is NaN for [ -0.5 0.5 ]
+  lost:  138 x W FCN result is NaN for [ -1.75 0.75 ]
+  lost:  4 x W SimplexBuilder Simplex did not converge, #fcn calls exhausted
+  lost:   W FCN result is NaN for [ 0.4 1.52894e-12 ]
+  lost:  8 x W VariableMetricBuilder Iterations finish without convergence; Edm 0.185 Requested 0.0002
+  lost:   W FCN result is NaN for [ 0.4 1.30435e-10 ]
+  lost:  417 x W FCN result is NaN for [ -0.25 1.25 ]
+  lost:  417 x W FCN result is NaN for [ -1.25 1.75 ]
+  lost:   W FCN result is NaN for [ 0.4 9.79716e-12 ]
+  lost:   W FCN result is NaN for [ 0.4 2.2773e-11 ]
+  lost:   W FCN result is NaN for [ 0.4 6.16573e-12 ]
+  lost:   W FCN result is NaN for [ 0.4 -3.32111e-10 ]
+  lost:   W FCN result is NaN for [ 0.4 -6.63997e-12 ]
+  lost:   W FCN result is NaN for [ 0.4 -1.59809e-10 ]
+
+### start value moved into the limits
+  data:  as in a good fit | x=0.0001424 y=6.039e-05 fval=2.3933863452421576e-08 edm=2.4e-08
+
+### minimum at a limit
+  data:  has_parameters_at_limit=True | x=0.5 y=-0.0005142 fval=0.25000029182124417 edm=2.9e-07
+
+### MINOS side at a limit
+  data:  has_parameters_at_limit=True; x.at_lower_limit=True; x: lower=-0.304 upper=0.997 hesse=0.68 | x=0.003587 y=-0.003568 fval=2.5600198565292076e-05 edm=2.6e-05
+  lost:   W MnMinos parameter x is at Lower limit
+
+### MINOS call limit
+  data:  x.lower_valid=False; x.upper_valid=False; x.at_lower_max_fcn=True; x.at_upper_max_fcn=True; x: lower=-1 upper=1 hesse=1 | x=4.79e-07 y=0.0001 fval=1.0025957681891934e-10 edm=1e-10
+  lost:  2 x W ModularFunctionMinimizer Stop before iterating - call limit already exceeded
+  lost:  2 x W MnMinos maximum number of function calls exceeded for Parameter x
+  lost:   W MnMinos could not find Upper Value for Parameter x
+  lost:   W MnMinos could not find Lower Value for Parameter x
+
+### MINOS finds a lower minimum
+  data:  x.lower_valid=False; x.lower_new_min=True; x: lower=-0.53 upper=0.429 hesse=0.53 | x=0.9625 y=1.225e-10 fval=0.2941660389183175 edm=2e-05
+  lost:  8 x W VariableMetricBuilder No improvement in line search
+  lost:   W MnMinos new Minimum found while looking for Parameter x
+  lost:   W MnMinos could not find Lower Value for Parameter x
+
+### MINOS side does not exist
+  data:  x.lower_valid=False; x.upper_valid=False; x: lower=-1 upper=1 hesse=1 | x=-1.981e-06 y=-0.0001621 fval=2.626615327853783e-08 edm=2.6e-08
+  lost:   W MnMinos could not find Upper Value for Parameter x
+  lost:  30 x W VariableMetricBuilder No improvement in line search
+  lost:   W MnMinos could not find Lower Value for Parameter x
+
+### contour clipped by limits, 16 points
+  data:  as in a good fit | x=0.1 y=0 fval=0.0 edm=1.7e-34
+  shown:  mncontour returns 5 points
+  lost:   W VariableMetricBuilder No improvement in line search
+  lost:   W MnMinos UP value has changed, need to update FunctionMinimum class
+  lost:   W MnMinos parameter x is at Upper limit
+  lost:   W MnMinos parameter x is at Lower limit
+  lost:   W MnMinos parameter y is at Upper limit
+  lost:   W MnMinos parameter y is at Lower limit
+
+### migrad needs retries
+  data:  as in a good fit | x=-9.705e-06 y=-9.457e-06 fval=9.952184012899972e-06 edm=8.7e-06
+  lost:  3 x W DavidonErrorUpdator delgam < 0 : first derivatives increasing along search line (details in info log)
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.307596 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.307596
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.807596
+  lost:  2 x W VariableMetricBuilder gdel = -0.5
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.00645946 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.00645946
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.50646
+  lost:   W VariableMetricBuilder No improvement in line search
+  lost:   W VariableMetricBuilder Iterations finish without convergence; Edm 2.99763e+11 Requested 0.0002
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.185215 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 0 ] = -0.0492235
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.0108024
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.549224
+  lost:   W VariableMetricBuilder gdel = -2.01888
+
+### the same without retries
+  data:  as in a good fit | x=-9.705e-06 y=-9.457e-06 fval=9.952184012899972e-06 edm=8.7e-06
+  lost:  3 x W DavidonErrorUpdator delgam < 0 : first derivatives increasing along search line (details in info log)
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.307596 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.307596
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.807596
+  lost:  2 x W VariableMetricBuilder gdel = -0.5
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.00645946 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.00645946
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.50646
+  lost:   W VariableMetricBuilder No improvement in line search
+  lost:   W VariableMetricBuilder Iterations finish without convergence; Edm 2.99763e+11 Requested 0.0002
+  lost:   W VariableMetricBuilder Matrix not pos.def, gdel = 0.185215 > 0
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 0 ] = -0.0492235
+  lost:   W MnPosDef non-positive diagonal element in covariance matrix[ 1 ] = -0.0108024
+  lost:   W MnPosDef Added to diagonal of Error matrix a value 0.549224
+  lost:   W VariableMetricBuilder gdel = -2.01888
+
+### supplied gradient is wrong
+  data:  as in a good fit | x=9.546e-11 y=9.546e-11 fval=1.8225424953721808e-20 edm=1.8e-20
+  lost:   W VariableMetricBuilder No improvement in line search
+  lost:   W VariableMetricBuilder Iterations finish without convergence; Edm 7.24622 Requested 0.0002
+  lost:   W MnHesse Analytical calculator  	[  1.909210567e-10               -3]	  numerical  	[  1.909210567e-10  1.909210567e-10]	  g2  	[                2   
+
+### constant function
+  data:  is_valid=False; is_above_max_edm=True; has_accurate_covar=False; has_posdef_covar=False; hesse_failed=True | x=1 y=1 fval=3.0 edm=nan
+  lost:  9 x W MnHesse 2nd derivative zero for parameter x ; MnHesse fails and will return diagonal matrix
+  lost:  5 x W VariableMetricBuilder Invalid Hessian - exit the minimization
+  lost:  4 x W VariableMetricBuilder No improvement in line search

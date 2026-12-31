@@ -1,0 +1,37 @@
+diff --git a/roofit/roofitcore/src/RooMinimizer.cxx b/roofit/roofitcore/src/RooMinimizer.cxx
+index 4f23d9d39a..d10c31d87c 100644
+--- a/roofit/roofitcore/src/RooMinimizer.cxx
++++ b/roofit/roofitcore/src/RooMinimizer.cxx
+@@ -541,11 +541,11 @@ void RooMinimizer::setPrintLevel(int newLevel)
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+-/// Get the MINUIT internal printing level
++/// Get the MINUIT internal printing level, in the convention of setPrintLevel()
+ 
+ int RooMinimizer::getPrintLevel()
+ {
+-   return _config.MinimizerOptions().PrintLevel() + 1;
++   return _config.MinimizerOptions().PrintLevel() - 1;
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+diff --git a/roofit/roofitcore/test/testRooMinimizer.cxx b/roofit/roofitcore/test/testRooMinimizer.cxx
+index f3f3d3cbec..af795deb3c 100644
+--- a/roofit/roofitcore/test/testRooMinimizer.cxx
++++ b/roofit/roofitcore/test/testRooMinimizer.cxx
+@@ -224,3 +224,14 @@ TEST(RooMinimizer, SecondDerivativeAlwaysVanishesHesse)
+       EXPECT_NEAR(c.getError(), std::sqrt(0.4), tol) << "fixAfterConstruction = " << fixAfterConstruction;
+    }
+ }
++
++TEST(RooMinimizer, GetPrintLevel)
++{
++   RooRealVar x("x", "x", 1, -10, 10);
++   RooFormulaVar f("f", "f", "x*x", {x});
++   RooMinimizer m(f);
++   for (int level : {-1, 0, 1, 2, 3}) {
++      m.setPrintLevel(level);
++      EXPECT_EQ(m.getPrintLevel(), level);
++   }
++}

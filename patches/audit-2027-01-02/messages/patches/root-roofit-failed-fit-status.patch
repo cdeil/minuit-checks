@@ -1,0 +1,53 @@
+diff --git a/roofit/roofitcore/src/RooMinimizer.cxx b/roofit/roofitcore/src/RooMinimizer.cxx
+index 4f23d9d39a..14a0845836 100644
+--- a/roofit/roofitcore/src/RooMinimizer.cxx
++++ b/roofit/roofitcore/src/RooMinimizer.cxx
+@@ -324,8 +324,10 @@ void RooMinimizer::setMinimizerType(std::string const &type)
+ 
+ void RooMinimizer::determineStatus(bool fitterReturnValue)
+ {
+-   // Minuit-given status:
+-   _status = fitterReturnValue ? _result->fStatus : -1;
++   // Status code of the minimizer. If the fit failed, it tells why. Use -1 only if there is no such code.
++   _status = _result ? _result->fStatus : 0;
++   if (!fitterReturnValue && _status == 0)
++      _status = -1;
+ 
+    // RooFit-based additional failed state information:
+    if (evalCounter() <= _fcn->GetNumInvalidNLL()) {
+diff --git a/roofit/roofitcore/test/testRooMinimizer.cxx b/roofit/roofitcore/test/testRooMinimizer.cxx
+index f3f3d3cbec..f7e5bfd1e7 100644
+--- a/roofit/roofitcore/test/testRooMinimizer.cxx
++++ b/roofit/roofitcore/test/testRooMinimizer.cxx
+@@ -152,6 +152,31 @@ TEST_P(EvalBackendParametrizedTest, RF601)
+ INSTANTIATE_TEST_SUITE_P(RooMinimizer, EvalBackendParametrizedTest, testing::Values(ROOFIT_EVAL_BACKENDS_WITH_CODEGEN),
+                          EvalBackendParamName{});
+ 
++// The status of a failed fit tells why it failed. The codes are documented in ROOT::Minuit2::Minuit2Minimizer.
++TEST(RooMinimizer, StatusOfFailedFit)
++{
++   RooHelpers::LocalChangeMsgLevel chmsglvl{RooFit::WARNING};
++
++   RooRealVar x("x", "x", -1.2, -10, 10);
++   RooRealVar y("y", "y", 1, -10, 10);
++   RooFormulaVar rosenbrock("rosenbrock", "100*(y-x*x)^2 + (1-x)^2", {x, y});
++   RooFormulaVar flat("flat", "x*x + 0*y", {x, y});
++
++   {
++      RooMinimizer m(rosenbrock);
++      m.setPrintLevel(-1);
++      m.setMaxFunctionCalls(30);
++      EXPECT_EQ(m.migrad(), 4); // call limit
++      std::unique_ptr<RooFitResult> result{m.save()};
++      EXPECT_EQ(result->status(), 4);
++   }
++   {
++      RooMinimizer m(flat);
++      m.setPrintLevel(-1);
++      EXPECT_EQ(m.migrad(), 2); // HESSE failed, the function does not depend on y
++   }
++}
++
+ // Check the vanishing-second-derivative optimization in MnHesse, which is
+ // driven by the parameter independence information that RooMinimizerFcn
+ // derives from the computation graph. The covariance matrix from hesse() must
