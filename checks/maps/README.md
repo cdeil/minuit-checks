@@ -1,6 +1,6 @@
 # Does a different curve solve the limits problem?
 
-[Try the curves and compare the results](https://christophdeil.com/minuit-checks/transforms/maps.html) · [Precision experiment](../wasm/precision/) · [ROOT #24707](../../patches/root/two-sided/)
+[Try the curves and compare the results](https://christophdeil.com/minuit-checks/transforms/maps.html) · [Precision experiment](../wasm/precision/) · [ROOT #24707](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/two-sided)
 
 **Prefer a stable formula today. Test a search in bounded coordinates separately.** The current sine lets an unconstrained optimizer use either endpoint at a finite internal position. The price is zero slope there. This is a property of any differentiable map that reaches a bound. If it had a nonzero slope, one direction would leave the interval. An activation function changes more than the arithmetic.
 
@@ -16,7 +16,7 @@
 
 [LMFit](https://lmfit.github.io/lmfit-py/bounds.html) also uses MINUIT-style transformations. [Stan](https://mc-stan.org/docs/reference-manual/transforms.html#lower-and-upper-bounded-scalar) uses the sigmoid for two bounds and the exponential for a single lower bound. Our one-sided comparison uses softplus, which grows linearly for large positive inputs. A sampling transform need not serve an optimizer that should report an exact zero. A sigmoid also flattens as the edge approaches. Just clipping x inside the cost creates a flat region outside the box.
 
-**Follow-up.** Sixteen accepted misses for the local angle were traced to [an early exit in ROOT](../../patches/root/edm/). The same failure occurs without a transformation. Changing the curve can change which starting points trigger this exit.
+**Follow-up.** Sixteen accepted misses for the local angle were traced to [an early exit in ROOT](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/edm). The same failure occurs without a transformation. Changing the curve can change which starting points trigger this exit.
 
 ## Does extra precision fix the real search?
 
@@ -35,7 +35,7 @@ With the draft, both remaining misses have a target of 3.99 and start at the upp
 
 **A limit of 10¹⁴.** Take target 1.5, start 0.3, σ = 0.1 and the linear correlation below. On Linux the first evaluation is near 95,367,401 in all three trials. The early displacement is a policy choice. The parent with forced double gives 1.498801, invalid. Native long double gives 1.500205, valid, with σ = 0.08511. The draft with forced double gives 1.500010, valid, with σ = 0.09986.
 
-**Keep the qualification.** With numerical gradients the native draft passes 466, 474 and 474 ordinary starts in table order. Only 150, 146 and 146 of 198 interior cases meet the independent covariance check with analytic gradients. The narrow candidate preserves ordinary rounding in [RooFit](../../patches/root/two-sided/ci.md). Across both groups on the Mac its numerical-gradient runs lose 12 draft passes and recover eight. The 12 losses are rejected fits. Among the ordinary starts it also has six accepted misses instead of two. The extra four finish near zero with a target of 0.01 and σ = 0.1. Improving one formula cannot choose a reliable finite-difference step.
+**Keep the qualification.** With numerical gradients the native draft passes 466, 474 and 474 ordinary starts in table order. Only 150, 146 and 146 of 198 interior cases meet the independent covariance check with analytic gradients. The narrow candidate preserves ordinary rounding in [RooFit](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/ci.md). Across both groups on the Mac its numerical-gradient runs lose 12 draft passes and recover eight. The 12 losses are rejected fits. Among the ordinary starts it also has six accepted misses instead of two. The extra four finish near zero with a target of 0.01 and σ = 0.1. Improving one formula cannot choose a reliable finite-difference step.
 
 ## Changing the curve versus changing the solver
 
@@ -69,7 +69,7 @@ Start y at 1 with step 1. Use σ = 0.1 or 1 as the x step. Eight targets from �
 
 ## Reproduce
 
-Run from minuit-checks. The ROOT clone needs both public [revisions](../../patches/root/two-sided/). Native runs require Bash, CMake, Git, patch and C++17. The optional WebAssembly run uses Emscripten 6.0.0 and Node's WASI runtime. It executes the full C++ driver in Node. The page reads those recorded counts. The curve illustrations use JavaScript.
+Run from minuit-checks. The ROOT clone needs both public [revisions](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/two-sided). Native runs require Bash, CMake, Git, patch and C++17. The optional WebAssembly run uses Emscripten 6.0.0 and Node's WASI runtime. It executes the full C++ driver in Node. The page reads those recorded counts. The curve illustrations use JavaScript.
 
 ```sh
 root="$HOME/code/oss/root"
@@ -80,7 +80,7 @@ BANDS=1 checks/maps/native.sh "$root" "$base/mac"
 WASM=1 BANDS=1 checks/maps/native.sh "$root" "$base/wasm"
 ```
 
-[BANDS=1](../../patches/root/two-sided/band.md) adds the 1% candidate and precision sweep. Repeat the first two runs on Linux with output names python-linux and linux. Bring both sets of results into the same directory. To regenerate the site data
+[BANDS=1](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/band.md) adds the 1% candidate and precision sweep. Repeat the first two runs on Linux with output names python-linux and linux. Bring both sets of results into the same directory. To regenerate the site data
 
 ```sh
 node checks/maps/record.mjs "$base"/{python-mac,python-linux,mac,linux,wasm} > docs/transforms/maps.json

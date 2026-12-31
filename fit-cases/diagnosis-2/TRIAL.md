@@ -1,6 +1,6 @@
 # A second blinded trial, ready to run
 
-**No agent has run this trial.** The [first trial](../diagnosis/TRIAL.md) could not tell the arms apart because both solved all twelve cases. Here the ordinary Python calls fail on 10 of 15 problems, so there is room for a difference in either direction. The rules below are fixed before any session starts.
+**No agent has run this trial.** The [first trial](https://github.com/cdeil/minuit-checks/blob/8275e11/fit-cases/diagnosis/TRIAL.md) could not tell the arms apart because both solved all twelve cases. Here the ordinary Python calls fail on 10 of 15 problems, so there is room for a difference in either direction. The rules below are fixed before any session starts.
 
 ## The question
 

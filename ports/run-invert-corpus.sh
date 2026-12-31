@@ -13,7 +13,7 @@ else
 fi
 mkdir "$work"
 cp "$sources/math/minuit2/src/MnMatrix.cxx" "$work/MnMatrix.cxx"
-python3 - "$repo/patches/root/edm-goal/fits.cxx" "$work" <<'PY'
+python3 - "$repo/ports/hesse-fits.cxx" "$work" <<'PY'
 from pathlib import Path
 import sys
 

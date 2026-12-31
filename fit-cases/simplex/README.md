@@ -14,7 +14,7 @@ print(m.valid, m.fval, m.fmin.edm, m.nfcn)
 
 With a fresh fit from the same start, a step of 0.5 gives a gap of 0.00588 in 23 FCN calls. Changing just `tol` from 0.1 to 0.001 gives a gap of 0.03261 in 47 calls. Repeating SIMPLEX from the first fit with its returned steps gives 0.02385 in 35 total calls. Applying one MIGRAD pass instead gives a gap below `1e-14` in 31 total calls. Direct MIGRAD from the original start takes 28 calls and gives a gap of about `6e-9`.
 
-The improvement from larger steps and a tighter tolerance depends on the objective units. Multiply both the function and `errordef` by `2**-30` and the step-0.5, tolerance-0.001 fit returns valid in seven calls with a gap of 2 `errordef` units. The audited Minuit2 code floors the tolerance in absolute FCN units. In this example direct MIGRAD still passes the independent check. [C++ investigation](../../patches/audit-2026-12-31/solvers/README.md#what-simplex-validity-measures)
+The improvement from larger steps and a tighter tolerance depends on the objective units. Multiply both the function and `errordef` by `2**-30` and the step-0.5, tolerance-0.001 fit returns valid in seven calls with a gap of 2 `errordef` units. The audited Minuit2 code floors the tolerance in absolute FCN units. In this example direct MIGRAD still passes the independent check. [C++ investigation](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/audit-2026-12-31/solvers/README.md#what-simplex-validity-measures)
 
 ## Paired replay
 

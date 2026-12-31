@@ -2,9 +2,9 @@
 
 **Use sensible units. A distant upper limit still matters.** A positive flux of 1.5 × 10⁻¹² erg cm⁻² s⁻¹ becomes a factor of 1.5 in Gammapy. The optimizer works on that factor. MINUIT then applies its own limit transformation.
 
-[A photon-counting fit](../../patches/root/minos/#a-source-with-uncertain-background) starts at zero, where the default scale can stay at 1. Using the starting step helps MIGRAD here. A separate [MINOS check](../../patches/root/minos/#2--an-interior-fit-in-small-units) shows why ROOT still needs to handle small physical units directly.
+[A photon-counting fit](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/minos#a-source-with-uncertain-background) starts at zero, where the default scale can stay at 1. Using the starting step helps MIGRAD here. A separate [MINOS check](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/minos#2--an-interior-fit-in-small-units) shows why ROOT still needs to handle small physical units directly.
 
-[Should iminuit rescale automatically?](../../patches/iminuit/scaling/) A correlated fit shows why a model written directly in local units can do better than an affine wrapper.
+[Should iminuit rescale automatically?](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/scaling) A correlated fit shows why a model written directly in local units can do better than an affine wrapper.
 
 ## What Gammapy does
 
@@ -40,27 +40,27 @@ With a lower bound alone the square-root formula contains a fixed 1. Changing un
 
 | Layer | Recommendation |
 |---|---|
-| Gammapy | Keep units and model-specific choices here. Scale values, steps, bounds and covariance consistently. Convert profile endpoints through the full inverse map. See the [interval regression and patch](../../patches/gammapy/). |
+| Gammapy | Keep units and model-specific choices here. Scale values, steps, bounds and covariance consistently. Convert profile endpoints through the full inverse map. See the [interval regression and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy). |
 | iminuit | Show how to choose a meaningful starting step in physical units. Its [default step](https://github.com/scikit-hep/iminuit/blob/382dc9c54cd93ac9aa3e250bfe1020241637b0a4/src/iminuit/util.py#L1510-L1511) is 1% of the absolute start or 0.1 at zero. Avoid silently normalizing a second time. |
 | ROOT C++ | Handle roundoff and boundary decisions where they arise. Use local steps or curvature to scale search directions and finite differences. Test equivalent physical fits across units. Avoid inferring a physical scale from the magnitude of the start, especially at zero. |
 
 Optional nonlinear transforms are a model choice. A log flux cannot express an exact zero and can flatten the search near zero. It changes derivatives, step sizes and how intervals map back. A log transform is inappropriate as an automatic repair for a fit whose null hypothesis is zero flux.
 
-The optional log and square-root transformations need their own step conversion. [A log example and 2,040 trials](../../patches/gammapy/scaling.md) illustrate a failure even after the linear scaling step.
+The optional log and square-root transformations need their own step conversion. [A log example and 2,040 trials](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/gammapy/scaling.md) illustrate a failure even after the linear scaling step.
 
 ## After ROOT's one-sided fix
 
-[The native comparison](root.cpp) repeats the same physical flux measurement directly in C++ with starts 1.5 and 0.3 and six units ranging from 10⁻¹⁸ to 10¹². Run [the three builds](../../patches/root/two-sided/run.sh) from the repository root with `patches/root/two-sided/run.sh /path/to/root`.
+[The native comparison](root.cpp) repeats the same physical flux measurement directly in C++ with starts 1.5 and 0.3 and six units ranging from 10⁻¹⁸ to 10¹². Run [the three builds](../root/two-sided/run.sh) from the repository root with `patches/root/two-sided/run.sh /path/to/root`.
 
 - With one lower limit and a unit of 10⁻¹², the [ROOT parent](https://github.com/root-project/root/commit/13fa4754e611b6dafe036acd253b5e841ea5b4d2) already recovers 1.5 and σ = 0.1. Its one-sided fix removes the deficit seen in the released Python wheel here.
 - With two limits [0, 10⁹], all six unit choices still make MIGRAD start at 953.674, even with #24707.
-- With free or lower-bounded X expressed as 10¹² times the flux, MIGRAD can mark 0.3 valid without approaching 1.5. [Two ROOT proposals and 2,160 additional fits](../../patches/root/scaling/) show when changing units, adjusting the initial inverse Hessian or preserving small positive curvature helps.
+- With free or lower-bounded X expressed as 10¹² times the flux, MIGRAD can mark 0.3 valid without approaching 1.5. [Two ROOT proposals and 2,160 additional fits](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/scaling) show when changing units, adjusting the initial inverse Hessian or preserving small positive curvature helps.
 
-The [Minuit.scipy experiment](../../patches/iminuit/scipy/) separates bounds passed to SciPy, the transfer back to ROOT and the steps used for HESSE. Even when all three work, choosing the scale still matters for the search.
+The [Minuit.scipy experiment](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/iminuit/scipy) separates bounds passed to SciPy, the transfer back to ROOT and the steps used for HESSE. Even when all three work, choosing the scale still matters for the search.
 
 ## Regenerate the [Scaling page](https://christophdeil.com/minuit-checks/scaling/)
 
-Run from minuit-checks with uv, Node, CMake, Git, Bash and a C++17 compiler. The ROOT clone needs both public commits listed [here](../../patches/root/two-sided/). The committed measurements are from macOS arm64. Inspect any differences in the recorded counts and labels when updating them.
+Run from minuit-checks with uv, Node, CMake, Git, Bash and a C++17 compiler. The ROOT clone needs both public commits listed [here](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/two-sided). The committed measurements are from macOS arm64. Inspect any differences in the recorded counts and labels when updating them.
 
 ```sh
 set -eu

@@ -14,7 +14,7 @@ The [gradient experiment](../fit-cases/gradients/README.md) tests the two-direct
 
 ### Diagnosing success with a faulty workflow
 
-A [paired comparison on twelve workflows](../fit-cases/diagnosis/TRIAL.md) used 24 fresh sessions. Both groups identified all seven faults, retained all five controls and returned the requested uncertainties. The guided scripts saved 16 model or Jacobian calls on refits and used 44 more on checks. The net increase was 28 on both macOS and Linux. The common task already gave both groups substantial guidance.
+A [paired comparison on twelve workflows](https://github.com/cdeil/minuit-checks/blob/8275e11/fit-cases/diagnosis/TRIAL.md) used 24 fresh sessions. Both groups identified all seven faults, retained all five controls and returned the requested uncertainties. The guided scripts saved 16 model or Jacobian calls on refits and used 44 more on checks. The net increase was 28 on both macOS and Linux. The common task already gave both groups substantial guidance.
 
 ### Diagnosing a fit
 
@@ -53,7 +53,7 @@ Two findings suggested follow-up experiments.
 
 ## After the pilots
 
-The same policies ran on [another 210 classic and bounded examples](../fit-cases/generalization/README.md). Their scores still overlap. A 100-parameter problem exhausted the budget during numerical checks despite having a gradient. A bounded example returned a valid coordinate just outside the requested interval. A [separate single-precision experiment](../patches/root/profile-precision/stable/README.md) recovered 8,000 Poisson intervals and 2,000 contours on each platform by changing the arithmetic inside the objective. The current guide adds these checks and a worked example with a known optimum. The pilot scores describe the earlier instructions.
+The same policies ran on [another 210 classic and bounded examples](../fit-cases/generalization/README.md). Their scores still overlap. A 100-parameter problem exhausted the budget during numerical checks despite having a gradient. A bounded example returned a valid coordinate just outside the requested interval. A [separate single-precision experiment](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/stable/README.md) recovered 8,000 Poisson intervals and 2,000 contours on each platform by changing the arithmetic inside the objective. The current guide adds these checks and a worked example with a known optimum. The pilot scores describe the earlier instructions.
 
 The [variable projection experiment](../fit-cases/projection/README.md) motivated a short note on linear nuisance parameters. On two sets of 48 starts with a 1,500-unit budget, eliminating them saved work on common passes and lost five direct-fit passes per set. Advice to compare the original residuals and retain a direct fit comes from these cases. The new note has yet to be tested in another agent trial.
 

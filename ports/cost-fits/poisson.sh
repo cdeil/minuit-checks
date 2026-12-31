@@ -20,7 +20,7 @@ else
 fi
 cp -R "$out/base" "$out/candidate"
 (cd "$out/candidate"
-    git apply --whitespace=error "$src/../../patches/iminuit/dec31/poisson-deviance-scale.patch"
+    git apply --whitespace=error "$src/poisson-deviance-scale.patch"
     git apply --whitespace=error "$src/poisson-fit-test.patch"
 )
 

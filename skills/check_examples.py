@@ -1,7 +1,7 @@
 """Run every fenced Python and C++ example in the portable skill, in fresh processes.
 
 Usage: python skills/check_examples.py [--standalone SCRATCH] --output SCRATCH/skill
-The standalone layout is produced by patches/root/validation-1231/check.sh.
+The standalone layout is produced by validation/check.sh.
 """
 
 import argparse

@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict')
 const playwright = require('playwright-core')
 const base = process.env.BASE || 'http://127.0.0.1:8000/'
-const paths = ['', 'transforms/', 'code/', 'architecture/', 'history/', 'checks/', 'issues/', 'reading/']
+const paths = ['', 'learn/', 'implementations/', 'issues/', 'studies/']
 async function verify(page) {
   const errors = []
   page.setDefaultTimeout(15000)
@@ -19,7 +19,7 @@ async function verify(page) {
       paths.map((s) => new URL(s, base).href),
     )
     assert.equal(await get('header nav [aria-current]').count(), 1)
-    assert.equal(await get('header nav a').nth(2).innerText(), 'Code')
+    assert.equal(await get('header nav a').nth(2).innerText(), 'Implementations')
   }
   async function checkLayout() {
     assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false, page.url())
@@ -211,7 +211,7 @@ async function verify(page) {
       }
     }
   }
-  await open('code/')
+  await open('implementations/')
   await get('#counts button').first().waitFor()
   assert.deepEqual(await get('#counts button').allTextContents(), [
     'Fortran MINUIT',

@@ -17,19 +17,19 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Checking an analytic gradient](gradients/README.md) uses at most eight objective calls and one gradient call, even for 100 parameters. A two-parameter example gives a valid fit with EDM zero when the gradient is identically zero. The controls include active bounds, a missing normalization, fixed parameters and cancellation.
 
-[HESSE at the exact minimum](../patches/audit-2026-12-31/hesse-pairs/README.md) needs just one parameter. Changing the input step or adding a constant moves the reported error from 1 to 0.707107 or 0.0099995. All three covariance estimates carry the accurate flag. The controls include a three-bin likelihood and rounded costs.
+[HESSE at the exact minimum](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/audit-2026-12-31/hesse-pairs/README.md) needs just one parameter. Changing the input step or adding a constant moves the reported error from 1 to 0.707107 or 0.0099995. All three covariance estimates carry the accurate flag. The controls include a three-bin likelihood and rounded costs.
 
-[Two one-dimensional costs](../patches/root/profile-precision/quantized/README.md) round to identical values everywhere. The true endpoints coincide, yet no common signed error is within 3% of both. [Move a probe across the minima](https://christophdeil.com/minuit-checks/fit-cases/rounding.html).
+[Two one-dimensional costs](../checks/rounding/README.md) round to identical values everywhere. The true endpoints coincide, yet no common signed error is within 3% of both. [Move a probe across the minima](https://christophdeil.com/minuit-checks/fit-cases/rounding.html).
 
-[Six counts and two double wells](../patches/root/profile-precision/finite-inputs/README.md) catch nonfinite calls in MINOS, missed lower minima and the failure of an automatic refit. The [Python script](../patches/root/profile-precision/finite-inputs/small.py) has no data files.
+[Six counts and two double wells](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/finite-inputs/README.md) catch nonfinite calls in MINOS, missed lower minima and the failure of an automatic refit. The [Python script](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/finite-inputs/small.py) has no data files.
 
-[Fifteen binomial trials](../patches/root/profile-precision/scaled-path/shapes/README.md) produce a valid MINOS displacement off by 3.73%. Run [the three-parameter example](../patches/root/profile-precision/scaled-path/shapes/binomial.py) with NumPy and iminuit. A grid of 2,172 small fits and 144 further simulated fits compares three ways of recovering intervals.
+[Fifteen binomial trials](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/scaled-path/shapes/README.md) produce a valid MINOS displacement off by 3.73%. Run [the three-parameter example](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/scaled-path/shapes/binomial.py) with NumPy and iminuit. A grid of 2,172 small fits and 144 further simulated fits compares three ways of recovering intervals.
 
 [Changing coordinates](coordinates/README.md) compares 1, 2, 3, 10, 20 and 100 parameter fits. A known rotation recovers accurate estimates and covariance on one family, then exhausts the same call budget on three members of a closely related family.
 
 [When SIMPLEX says a quadratic fit is valid](simplex/README.md) starts with a two-parameter example where the solver reports success almost 18 error-definition units above the minimum. The replay compares 14 ways of setting scales and following up with MIGRAD through 100 dimensions. It charges preliminary probes to the same budget.
 
-[Diagnosing a valid fit](diagnosis/README.md) starts with twelve small workflows that all report success. Seven answer the wrong statistical question or supply a faulty derivative. A [paired trial](diagnosis/TRIAL.md) scores twenty-four independent answers for diagnosis, uncertainty, calls and changes to sound workflows.
+[Diagnosing a valid fit](diagnosis/README.md) starts with twelve small workflows that all report success. Seven answer the wrong statistical question or supply a faulty derivative. A [paired trial](https://github.com/cdeil/minuit-checks/blob/8275e11/fit-cases/diagnosis/TRIAL.md) scores twenty-four independent answers for diagnosis, uncertainty, calls and changes to sound workflows.
 
 ## Start small
 
@@ -71,11 +71,11 @@ The points below are useful for testing selection rules.
 
 ## Small C++ regressions
 
-[Coupled convex fits](../patches/audit-2026-12-31/mutations/synthetic.cxx) have a known minimum and 1, 2, 5, 12, 30 or 100 parameters. Each coordinate has a different scale. The [48 reference results](../patches/audit-2026-12-31/mutations/fits.tsv) include four starts with both analytical and numerical derivatives. To see why the objective check matters, compare `n30_s2_numeric` to the [deliberately perturbed gradient](../patches/audit-2026-12-31/mutations/). Both runs reported a valid minimum. The perturbed build used 4,028 calls instead of 682 and missed the minimum by 160 objective units.
+[Coupled convex fits](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/audit-2026-12-31/mutations/synthetic.cxx) have a known minimum and 1, 2, 5, 12, 30 or 100 parameters. Each coordinate has a different scale. The [48 reference results](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/audit-2026-12-31/mutations/fits.tsv) include four starts with both analytical and numerical derivatives. To see why the objective check matters, compare `n30_s2_numeric` to the [deliberately perturbed gradient](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/mutations). Both runs reported a valid minimum. The perturbed build used 4,028 calls instead of 682 and missed the minimum by 160 objective units.
 
-[Two competing nuisance minima](../patches/root/profile-precision/curvature/README.md#a-short-counterexample) give an exact interval of [−2, 2] with two parameters and no input data. A local fit can give the wrong lower end even in double precision. For a convex control, try the [three-parameter calibration example](../patches/root/profile-precision/smooth/README.md).
+[Two competing nuisance minima](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/curvature/README.md#a-short-counterexample) give an exact interval of [−2, 2] with two parameters and no input data. A local fit can give the wrong lower end even in double precision. For a convex control, try the [three-parameter calibration example](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/smooth/README.md).
 
-[HESSE after SIMPLEX](../patches/root/hesse-missing-gradient/) starts at the known solution of a one-parameter quadratic. A constant offset makes the covariance calculation fail. A second family combines two smooth scales to check for a plausible but inaccurate recovery. The tests score errors and actual evaluations separately from the location of the minimum.
+[HESSE after SIMPLEX](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/hesse-missing-gradient) starts at the known solution of a one-parameter quadratic. A constant offset makes the covariance calculation fail. A second family combines two smooth scales to check for a plausible but inaccurate recovery. The tests score errors and actual evaluations separately from the location of the minimum.
 
 ## Cases and targets
 

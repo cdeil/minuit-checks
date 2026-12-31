@@ -71,7 +71,7 @@ At \(n=10^{14}\), the exact deviance at \(q=1\) is approximately 0.99999993. Nat
 
 ### Regression on iminuit develop
 
-The [one-bin fit test](poisson-fit-test.patch) applies after the [deviance fix](../../patches/iminuit/dec31/poisson-deviance-scale.patch). Together they reproduce the local branch `poisson-deviance-fit` at `1fa3f258` on `27c13b6c`. Production code is identical to `af30f4e9`. The new test exercises both numerical and analytic gradients, the default MIGRAD retry policy and an explicit HESSE. These settings differ from the single-attempt, tightened-tolerance table above.
+The [one-bin fit test](poisson-fit-test.patch) applies after the [deviance fix](poisson-deviance-scale.patch). Together they reproduce the local branch `poisson-deviance-fit` at `1fa3f258` on `27c13b6c`. Production code is identical to `af30f4e9`. The new test exercises both numerical and analytic gradients, the default MIGRAD retry policy and an explicit HESSE. These settings differ from the single-attempt, tightened-tolerance table above.
 
 Both macOS arm64 and Linux x86-64 gave these results with NumPy and with Numba 0.68.1. The test failed on the original code in all four environments and passed with the patch.
 

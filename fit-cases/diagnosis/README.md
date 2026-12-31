@@ -4,7 +4,9 @@ The twelve small cases ask whether an apparently successful fitted result answer
 
 Use these cases to test fit-diagnosis instructions or a repair helper with access to the user's data and workflow. The six open cases include two clean controls. The six held-out cases include three clean controls and introduce two-dimensional confidence regions, observation-covariance errors, missing bin integrals, and an intentionally conditional interval. A task supplies the full submitted script and statistical request. It can be understood without seeing any other case.
 
-[Fresh paired diagnosis trial](TRIAL.md) · [Unmodified solutions](responses) · [Task given to each participant](TASK.md)
+[Task given to each participant](TASK.md)
+
+**Result of the trial with the skill.** 24 fresh agent sessions, half of them with the [iminuit skill](../../skills/), solved these twelve cases. Both groups solved all twelve. The sessions with the skill used 28 more model or Jacobian calls in total. So this trial gives no evidence that the skill helps. [Protocol, answers and counts](https://github.com/cdeil/minuit-checks/tree/8275e11/fit-cases/diagnosis/TRIAL.md) in the history.
 
 ## Replay
 
@@ -74,4 +76,4 @@ The unchanged and tighter-MIGRAD-plus-HESSE baselines each passed five of twelve
 | `fit_59` | Bin densities are treated as integrated probabilities | Shape estimate 0.50487 instead of 0.28191 |
 | `fit_92` | Correct conditional interval and full-fit covariance | Conditional slope interval [0.23733, 0.62325] with offset held at its fitted value |
 
-Two positive controls know the planted fault and replay its correction. Both pass all twelve cases. Calculating the exact Gaussian regions from the corrected fit covariance reduced total model and Jacobian work from 2,972 calls to 2,208 while retaining all passes. The largest saving was the incorrect joint-confidence example, from 1,350 to 730 across reproduction and correction. The cases support that comparison because the independent references validate the same requested results. See the [independent guided and plain submissions](TRIAL.md) for a comparison without the answer key.
+Two positive controls know the planted fault and replay its correction. Both pass all twelve cases. Calculating the exact Gaussian regions from the corrected fit covariance reduced total model and Jacobian work from 2,972 calls to 2,208 while retaining all passes. The largest saving was the incorrect joint-confidence example, from 1,350 to 730 across reproduction and correction. The cases support that comparison because the independent references validate the same requested results. See the [independent guided and plain submissions](https://github.com/cdeil/minuit-checks/blob/8275e11/fit-cases/diagnosis/TRIAL.md) for a comparison without the answer key.

@@ -3,7 +3,7 @@
 set -euo pipefail
 repo=${1:?Usage: native.sh /path/to/root [output-directory]}
 here=$(cd "$(dirname "$0")" && pwd)
-study="$here/../../patches/root/two-sided"
+study="$here/../root/two-sided"
 if [[ ${BANDS:-0} == 1 ]]; then source "$study/band.sh"; fi
 tasks="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks"
 mkdir -p "$tasks"

@@ -25,9 +25,9 @@ Take x = 10⁻¹⁸ in [0, 1]. Each entry below is the returned x divided by the
 | Local angle, float | 0.99999994 | 0.99999994 | 0.99999994 |
 | ROOT #24707, stored double angle | 1.000000005 | 1.000000005 | 1.000000005 |
 
-The double formula rounds 2x − 1 to −1. A better inverse starts from v = asin(√x). Taking sin²v puts the small angle directly into a small result. For a lower limit a and width W, use (x − a)/W in place of x. Mirror at the upper end. A solver also needs a rule for crossing the interval. See the [limitations of choosing one end at the start](../../../patches/root/coordinates/).
+The double formula rounds 2x − 1 to −1. A better inverse starts from v = asin(√x). Taking sin²v puts the small angle directly into a small result. For a lower limit a and width W, use (x − a)/W in place of x. Mirror at the upper end. A solver also needs a rule for crossing the interval. See the [limitations of choosing one end at the start](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/coordinates).
 
-The draft keeps the usual angle u = 2v − π/2 and uses a stable expression for the small distance. Its approximation to π/2 uses double arithmetic. Then the angle is stored in a double. Near π/2 the distance between adjacent doubles is about 2.22 × 10⁻¹⁶ radians. For x = 10⁻³² the **entire** angular distance to the limit is about 2 × 10⁻¹⁶. Expect order-one relative error in x. More accurate trigonometry cannot recreate the missing input. The [Intel test of huge angles](../../../patches/root/two-sided/ci.md) concerns a different effect.
+The draft keeps the usual angle u = 2v − π/2 and uses a stable expression for the small distance. Its approximation to π/2 uses double arithmetic. Then the angle is stored in a double. Near π/2 the distance between adjacent doubles is about 2.22 × 10⁻¹⁶ radians. For x = 10⁻³² the **entire** angular distance to the limit is about 2 × 10⁻¹⁶. Expect order-one relative error in x. More accurate trigonometry cannot recreate the missing input. The [Intel test of huge angles](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/two-sided/ci.md) concerns a different effect.
 
 ## The same problem at a HEALPix pole
 

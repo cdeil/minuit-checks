@@ -32,7 +32,7 @@ The classic residual warm start used 268,521 FCN and 1,263 Grad against 287,518 
 
 ## Which limits fail?
 
-We rebuilt the same iminuit commit `27c13b6` on ROOT `5a24534344` three times. Only `MnParameterTransformation.cxx` varies. The older file at `bd7641b6a8` matches the source vendored in iminuit 2.34.0 byte for byte. The intermediate file has [the one-sided change](https://github.com/root-project/root/commit/79810f9b58a8896db60f2444bfd589007c14714d). The current file includes [the two-sided change](https://github.com/root-project/root/commit/3218bb19295fd1f7e69f74ebb49a3ab519280105). The official wheel was also replayed separately. [Build](../../patches/root/profile-precision/build.sh) · [Strict scorer](../check_bounds.py)
+We rebuilt the same iminuit commit `27c13b6` on ROOT `5a24534344` three times. Only `MnParameterTransformation.cxx` varies. The older file at `bd7641b6a8` matches the source vendored in iminuit 2.34.0 byte for byte. The intermediate file has [the one-sided change](https://github.com/root-project/root/commit/79810f9b58a8896db60f2444bfd589007c14714d). The current file includes [the two-sided change](https://github.com/root-project/root/commit/3218bb19295fd1f7e69f74ebb49a3ab519280105). The official wheel was also replayed separately. [Build](https://github.com/cdeil/minuit-checks/blob/8275e11/patches/root/profile-precision/build.sh) · [Strict scorer](../check_bounds.py)
 
 | macOS, 3,105 bounded trials each | Calls outside | Trials with such calls | Results outside | Passes | Gained / lost vs old file |
 |---|---:|---:|---:|---:|---:|

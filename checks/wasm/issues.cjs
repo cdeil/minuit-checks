@@ -14,19 +14,18 @@ async function verify(page) {
       return top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight
     })
   }
-  const topics = page.locator('.topics a[href^="#"]')
-  const headings = await page.locator('h2 .permalink').allTextContents()
-  assert.deepEqual([...(await topics.allTextContents()), 'Merged fixes'], headings)
-  for (const link of await topics.all()) {
+  const examples = page.locator('#examples span a')
+  assert.equal(await examples.count(), 5)
+  for (const link of await examples.all()) {
     const id = await link.getAttribute('href')
-    const heading = page.locator(id + ' h2 a')
-    assert.equal(await heading.getAttribute('href'), id)
+    assert.equal(await page.locator(id + ' h2 a').getAttribute('href'), id)
     await link.click()
     assert.equal(new URL(page.url()).hash, id)
     await checkTarget()
     await page.locator(id + ' .back').click()
-    assert.equal(new URL(page.url()).hash, '#topics')
+    assert.equal(new URL(page.url()).hash, '#examples')
   }
+  assert.ok((await page.locator('.log li').count()) > 100)
   const outside = () => page.locator('#levels tbody td:nth-child(2)').allTextContents()
   assert.deepEqual(await outside(), ['4 / 8', '0 / 8', '0 / 8'])
   await page.getByText('64 points', { exact: true }).click()
@@ -38,7 +37,7 @@ async function verify(page) {
   assert.match(await page.locator('#orbit-note').innerText(), /\+43\.86/)
   await page.locator('#samples').press('End')
   assert.match(await page.locator('#orbit-note').innerText(), /-48\.72/)
-  await page.locator('a[href="../limits/#hesse"]').click()
+  await page.goto(new URL('limits/#hesse', base).href)
   await page.locator('#hrows button').first().waitFor()
   await checkTarget()
   assert.equal(await page.locator('#hesse h2').innerText(), 'HESSE probes')

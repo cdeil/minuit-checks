@@ -2,7 +2,7 @@
 
 [Trial protocol](TRIAL.md) · [Task given to each session](TASK.md) · [Proposed edits](skill.patch) · [Measurements](../dimensions/README.md)
 
-The [first trial](../diagnosis/TRIAL.md) showed no benefit from the [skill](../../skills/iminuit/SKILL.md). The [measurements on 122 further fits](../dimensions/README.md) say which of its advice can matter. They compare fixed sequences of calls, without any agent. **They do not show that the skill improves fitting.** The patch has not been applied or tested with agents.
+The [first trial](https://github.com/cdeil/minuit-checks/blob/8275e11/fit-cases/diagnosis/TRIAL.md) showed no benefit from the [skill](../../skills/iminuit/SKILL.md). The [measurements on 122 further fits](../dimensions/README.md) say which of its advice can matter. They compare fixed sequences of calls, without any agent. **They do not show that the skill improves fitting.** The patch has not been applied or tested with agents.
 
 | Current advice | Measurement | Proposed edit |
 |---|---|---|

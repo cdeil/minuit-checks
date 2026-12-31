@@ -20,6 +20,6 @@ package=$("$python" -B -c 'from pathlib import Path; import iminuit; print(Path(
 mkdir -p "$scratch/candidate/src"
 cp -R "$package" "$scratch/candidate/src/iminuit"
 git -C "$scratch/candidate" apply --include=src/iminuit/cost.py \
-    "$here/../../patches/iminuit/dec31/poisson-deviance-scale.patch"
+    "$here/poisson-deviance-scale.patch"
 PYTHONPATH="$scratch/candidate/src${PYTHONPATH:+:$PYTHONPATH}" \
     "$python" -B "$here/precision.py" --candidate

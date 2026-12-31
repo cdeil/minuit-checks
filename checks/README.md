@@ -1,6 +1,77 @@
-# MINUIT follow-ups
+# Programs behind the website
 
-Each example uses a public source revision and a small calculation with a known answer. The links below are the places to continue the corresponding work. [Run the interactive examples](https://christophdeil.com/minuit-checks/) or see the [build instructions](../README.md).
+Run all commands from the top of the repository.
+
+## Test the website
+
+Start the site with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. In another terminal, with Node 24 or newer, run
+
+```sh
+node --test checks/minuit2-limits/math.test.mjs checks/profiles/illustrations.test.mjs checks/fit-cases.test.mjs checks/rounding.test.mjs
+node checks/wasm/goofit/check.mjs
+checks/minuit2-limits/replay.sh --check
+```
+
+The replay downloads the publisher’s ACWH archive and pinned upstream files. It requires Bash, curl, unzip, gzip, shasum, patch, gfortran, a C++17 compiler and rustc with edition 2024 support. Use `--write` to regenerate the historical table. The ACWH archive remains subject to the publisher’s licence.
+
+For the end-to-end checks with the Python downloads enabled, run
+
+```sh
+cache="${MINUIT_CHECKS_DATA:-$HOME/data/minuit-checks}/tasks/browser"
+npm install --prefix "$cache" playwright-core@1.65.0
+export NODE_PATH="$cache/node_modules"
+node "$NODE_PATH/playwright-core/cli.js" install chromium
+node checks/wasm/browser.cjs chromium
+node checks/wasm/issues.cjs chromium
+node checks/wasm/audit.cjs chromium
+node checks/wasm/fit-cases.cjs chromium
+node checks/wasm/rounding.cjs chromium
+```
+
+Substitute `webkit` or `firefox` in the install and test commands to run those engines. Set `BASE=https://christophdeil.com/minuit-checks/` to test the published site.
+
+`python3 checks/links.py` checks all links between the files.
+
+## What runs where
+
+- **Live WebAssembly.** [ROOT C++](wasm/goofit), [minuit2-rs](wasm/rust) and [Fortran MINUIT](wasm/fortran) run locally in the browser. The Fortran build uses version 96.03 from CERNLIB via f2c. See [ROOT C++ source verification](https://christophdeil.com/minuit-checks/checks/#root-source). JavaScript plots each objective evaluation, including rejected trials. HESSE and MINOS exclude the initial MIGRAD calls.
+- **Optional Python.** [iminuit 2.33.0](../docs/wasm/fit.py) runs from its PyPI wheel, including the code shown on the Limits page. [SciPy 1.18.0](../docs/wasm/bounds.py) shares the Pyodide runtime. Loading them contacts jsDelivr and PyPI. The separate [Basin](wasm/basin) comparison uses compiled Rust.
+- **Illustrations.** The [flux plots](../docs/transforms/example.mjs) and [round-trip plots](../docs/limits/math.mjs) evaluate JavaScript formulas. The tables identify live conversions, live fits and [recorded native conversions](../docs/limits/native.json) separately. These include the [1975 ACWH deck](https://data.mendeley.com/datasets/9xhf4zk3vr/1), a precision experiment and a proposed C++ patch.
+- **Verification.** At the default start the [checks](../docs/checks/compare.js) compare call counts and validity exactly, fitted quantities within 1e−10 absolute and limit conversions within 1e−10 relative. They recompute the objective at every call. Agreement can reproduce a bug. The bounded fits also show the error against the exact constrained solution. Solver stopping rules differ.
+
+## Examples of single issues
+
+[Recorded fits with ROOT](root/) · [History sources](history/) · [Architecture measurements](architecture/)
+
+| Question | How to reproduce |
+|---|---|
+| Derivatives away from the minimum | [Run the Rust reference suite and one additional check against two C++ versions](parity/) |
+| Bounded MINOS, covariance and contour levels | [Compare three Rust Python wheels and iminuit](bindings/) |
+| Python calls, logging and contour algorithms | [Run the pybind11 probe](architecture/probe.md) |
+| Wide limits and HESSE | [Build the ROOT baseline, narrow conversion and diagnostic step variants](minuit2-limits/hesse/) |
+| Smoothing a bounded contour | [Reproduce the overshoot in iminuit](profiles/#can-smoothing-take-a-contour-outside-the-box) |
+| Contours with a nuisance parameter | [Compare two ROOT C++ snapshots, minuit2-rs and the astronomy proposal](profiles/) |
+| Sampling a radial velocity curve | [JavaScript with the 51 Peg b parameters](../docs/issues/numeric.mjs) and [input sources](https://christophdeil.com/minuit-checks/issues/#astronomy) |
+
+## Rebuild the modules and reference data
+
+Use Emscripten 6.0.0 on PATH, CMake, Ninja, Make, Rust 1.100.1 and wasm-bindgen-cli 0.2.130. Build scratch goes under `$MINUIT_CHECKS_DATA/tasks` (default `~/data/minuit-checks/tasks`). See the linked build directories for individual requirements and [licence notices](../docs/wasm/licenses).
+
+```sh
+rustup target add wasm32-unknown-unknown
+checks/wasm/goofit/source.sh  # compare the standalone sources with ROOT tags
+checks/wasm/goofit/build.sh
+checks/wasm/goofit/check.sh --write
+WRITE_FIXTURES=1 checks/wasm/rust/build.sh
+WRITE_FIXTURES=1 checks/wasm/fortran/build.sh
+checks/wasm/basin/build.sh
+uv run --python 3.14 --with iminuit==2.33.0 --with numpy==2.4.6 python checks/trace.py
+python3 checks/inventory.py
+```
+
+The inventory reads the pinned Git objects from `~/code/oss` when available. It needs Git with `clone --revision` to fetch missing snapshots. It counts the iminuit development snapshot separately from the released browser wheel.
+
+## Where the work continues
 
 | Question | Evidence and next step |
 |---|---|
