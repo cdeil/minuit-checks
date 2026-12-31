@@ -14,7 +14,10 @@ With single-precision costs and `precision = 1e-7`, [three likelihoods](patches/
 | Current ROOT | 9,905 | 9,915 |
 | Retry with conditional curvature checks | 17,956 | 17,951 |
 | Covariance-scaled continuation | 17,978 | 17,992 |
+| Refine center, continue and check contour | 17,992 | 17,996 |
 | Current ROOT with better-conditioned likelihoods | 18,000 | 18,000 |
+
+The [combined experiment](patches/root/profile-precision/scaled-path/parent/README.md) reaches every eligible interval and eight-point contour on both the original and a second set of 6,000 fits. Every signed error is within 3% of the double and independent solutions. The 12,000 default-precision records per platform match. It constructs a different initial minimum at about twice the overall cost. A smooth two-parameter example defeats that step, with valid errors off by 6.52% and 8.88%. Keep the experiment separate from release changes.
 
 The [retry](patches/root/profile-precision/curvature/README.md) meets the count target on this panel. It also triples the evaluation cost and gives ±1 for a profile whose correct endpoints are ±2. A [pair of smooth examples](patches/root/profile-precision/hidden/README.md) has identical sampled values and different exact upper endpoints. The [numerical workaround](patches/root/profile-precision/stable/README.md) is useful now. Form the differences per observation before summation. Subtracting a constant from an already rounded sum can lose accurate intervals.
 

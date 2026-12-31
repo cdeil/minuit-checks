@@ -2,6 +2,8 @@
 
 **Keep this as an experiment.** On three likelihoods a derivative-free continuation recovers most missing intervals, and the [contour extension](contours/README.md) can recover every contour whose parent fit succeeds. Two tests rule out adopting the method as a general fallback. A shifted fit center can spoil the reported errors even when the endpoint coordinates are excellent. A second nuisance minimum can make an apparently accurate endpoint wrong by almost a factor of two.
 
+[Refining the initial fit](parent/README.md) fixes the signed errors on both the original and a second block of seeds. It introduces a separate decision about adopting a new minimum.
+
 For an immediate remedy where the model is under the caller’s control, [form small contributions before rounding the sum](../stable/README.md). For comparisons with changes to precision, EDM or curvature see the [main study](../README.md).
 
 ## One side at a time
