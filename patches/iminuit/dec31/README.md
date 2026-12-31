@@ -8,6 +8,8 @@ The base is iminuit `origin/develop` at `27c13b6c`. Apply these patches in order
 - `constraint-scale.patch`, then `constraint-dense-scale.patch`.
 - `poisson-deviance-scale.patch`, then `multinomial-deviance-scale.patch`, then `cost-mixed-dtypes.patch`.
 
+To reproduce the later single-topic `poisson-deviance-fit` alternative, start at `27c13b6c` and apply `poisson-deviance-scale.patch` followed by the [one-bin regression](../../../ports/cost-fits/poisson-fit-test.patch). The [grid](../../../ports/cost-fits/README.md#regression-on-iminuit-develop) tests both NumPy and Numba. The original batch below is unchanged.
+
 Use `hesse-wide-limit-test.patch` with a Minuit2 build that includes the upstream two-sided transformation fix. All branches are local. The [audit](../../../iminuit-audit.md) records the measurements and validation.
 
 To run the regression tests, use a checkout or an archive of the appropriate commit with the Minuit2 submodule populated. Build a fresh wheel with `uv build --wheel --python 3.14` and install the wheel and the `test` dependency group in a clean environment. A branch that only changes Python can reuse the same compiled extension. Run `pytest -n 3 -q -p no:cacheprovider -o addopts="" tests` and `uvx prek run -a`. On headless Linux, set `QT_QPA_PLATFORM=offscreen`.

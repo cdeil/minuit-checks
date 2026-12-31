@@ -1,0 +1,30 @@
+diff --git a/tests/test_cost.py b/tests/test_cost.py
+index 983dbd3f..d5ecbcf4 100644
+--- a/tests/test_cost.py
++++ b/tests/test_cost.py
+@@ -2545,4 +2545,25 @@ def test_poisson_chi2_numba_matches_numpy():
+
+
++@pytest.mark.parametrize("use_grad", (False, True))
++def test_ExtendedBinnedNLL_large_count_hesse(use_grad):
++    n = 10**14
++    scale = np.sqrt(n)
++
++    def cdf(x, q):
++        return (n + scale * q) * x
++
++    def grad(x, q):
++        return (scale * x)[None, :]
++
++    cost = ExtendedBinnedNLL([n], [0, 1], cdf, grad=grad)
++    m = Minuit(cost, q=3.2, grad=use_grad).migrad().hesse()
++
++    # The deviance has curvature 2 at q = 0, so its HESSE error is 1.
++    assert m.errors["q"] == pytest.approx(1, rel=1e-3)
++    assert m.valid
++    assert m.accurate
++    assert m.values["q"] == pytest.approx(0, abs=1e-3)
++
++
+ @pytest.mark.parametrize("mu_dtype", [None, np.float64])
+ @pytest.mark.parametrize("dtype, count", [(np.uint8, 250), (np.int16, 32722)])

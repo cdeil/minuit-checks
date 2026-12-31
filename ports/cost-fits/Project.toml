@@ -1,0 +1,11 @@
+[deps]
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+NativeMinuit = "5523a57a-07f4-4aae-a9fd-d526bcb5d194"
+
+[sources]
+NativeMinuit = {path = "native"}
+
+[compat]
+ForwardDiff = "=1.5.1"
+NativeMinuit = "=0.8.1"
+julia = "1.13"

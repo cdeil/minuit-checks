@@ -8,6 +8,8 @@ The [extended trial](generalization/README.md) adds [141 standard nonlinear prob
 
 The [policy experiment](experiments/README.md) pairs 150 cases with [89 independent examples](holdout/README.md) at three budgets. On a sinusoid, a successful least-squares warm start puts MIGRAD in the wrong basin. The analysis reports the originally successful fits lost by each policy.
 
+For least squares, the [comparison across six solver settings](../ports/residuals/README.md) reuses both NIST starts and separately checks fitted parameters, covariance errors and a subset of MINOS intervals. The [Julia and Python comparison](../ports/cost-fits/README.md) checks model normalization and counts native model, FCN and gradient calls.
+
 ## Start small
 
 From this directory, the following commands run two fits with and without restarts, then compare local methods on the two published starts of one nonlinear regression. All numerical data needed for these runs are included.

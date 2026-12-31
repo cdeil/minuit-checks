@@ -68,6 +68,8 @@ The two remaining seed-7 exceptions exceeded the limits by `0.0007739576` and `0
 | [`empty-cost-sum`](patches/iminuit/dec31/empty-cost-sum.patch) | An empty cost sum, including `CostSum(0)`, raised while trying to find the largest verbosity. It now represents a constant zero with no parameters or data. |
 | [`mask-input-copy`](patches/iminuit/dec31/mask-input-copy.patch) | A later write to a caller’s mask array could desynchronize the mask from the data cached at assignment. Assigning the mask now copies it. |
 
+The [one-bin HESSE check](ports/cost-fits/README.md#regression-on-iminuit-develop) extends the Poisson fix with an end-to-end regression. The single-commit branch `poisson-deviance-fit` contains the same production change and adds the [fit test](ports/cost-fits/poisson-fit-test.patch). On both platforms 72 of 216 fits passed the independent target before the change and all 216 passed afterward. The separate 24-patch batch retains its original commit IDs and test counts.
+
 ### Confirmed and held
 
 - **Positive counts at exactly zero binned model probability.** With 7 observed events and zero predicted rate, `ExtendedBinnedNLL` returns 13.2427420868 instead of infinity. Returning infinity for every occupied bin with zero predicted probability breaks the existing multinomial zero convention and the analytical-gradient negative-weight fit in the test suite. Revisit the model-domain rule and the way fits move from a zero prediction before changing it.
