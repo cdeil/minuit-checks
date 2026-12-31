@@ -16,7 +16,7 @@ index d4c9971019..a1c13f853b 100644
     // diagonal Elements first
  
 diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
-index 48f1a1ec3d..585493f83d 100644
+index 48f1a1ec3d..19411519b2 100644
 --- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
 +++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
 @@ -23,6 +23,7 @@
@@ -33,8 +33,8 @@ index 48f1a1ec3d..585493f83d 100644
  
 -   double dfmin = 8. * eps2 * (std::fabs(fcnmin) + fFcn.Up());
 +   // The steps are chosen to change the function by dfmin. Limit it for large function values, as in MnHesse.
-+   double dfmin = std::min(8. * eps2 * (std::fabs(fcnmin) + fFcn.Up()),
-+                           std::max(0.5 * fFcn.Up(), 1000. * eps * std::fabs(fcnmin)));
++   double dfmin =
++      std::min(8. * eps2 * (std::fabs(fcnmin) + fFcn.Up()), std::max(0.5 * fFcn.Up(), 1000. * eps * std::fabs(fcnmin)));
     double vrysml = 8. * eps * eps;
     //   double vrysml = std::max(1.e-4, eps2);
     //    std::cout<<"dfmin= "<<dfmin<<std::endl;
