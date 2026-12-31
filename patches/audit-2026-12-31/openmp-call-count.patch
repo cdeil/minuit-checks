@@ -1,0 +1,116 @@
+diff --git a/math/minuit2/src/CMakeLists.txt b/math/minuit2/src/CMakeLists.txt
+index 142fc99034..85988275b2 100644
+--- a/math/minuit2/src/CMakeLists.txt
++++ b/math/minuit2/src/CMakeLists.txt
+@@ -104,6 +104,7 @@ set(MINUIT2_SOURCES
+     FumiliMinimizer.cxx
+     FumiliStandardChi2FCN.cxx
+     FumiliStandardMaximumLikelihoodFCN.cxx
++    GradientCalculator.cxx
+     HessianGradientCalculator.cxx
+     InitialGradientCalculator.cxx
+     MPIProcess.cxx
+diff --git a/math/minuit2/src/MnFcn.cxx b/math/minuit2/src/MnFcn.cxx
+index 6defaf55a2..cb59961d17 100644
+--- a/math/minuit2/src/MnFcn.cxx
++++ b/math/minuit2/src/MnFcn.cxx
+@@ -17,6 +17,9 @@ namespace Minuit2 {
+ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ {
+    // evaluate FCN converting from from MnAlgebraicVector to std::vector
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+    return fFCN(std::vector<double>{v.Data(), v.Data() + v.size()});
+ }
+@@ -26,6 +29,9 @@ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ double MnFcn::CallWithTransformedParams(std::vector<double> const &vpar) const
+ {
+    // call Fcn function transforming from a MnAlgebraicVector of internal values to a std::vector of external ones
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+
+    return Fcn()(vpar);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..71314a82b7 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -32,6 +32,12 @@
+ #include <gtest/gtest.h>
+
+ #include <algorithm>
++
++#ifdef _OPENMP
++#include <Minuit2/GradientCalculator.h>
++#include <omp.h>
++#include <atomic>
++#endif
+ #include <cmath>
+ #include <limits>
+ #include <random>
+@@ -1111,6 +1117,62 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
+ }
+
++#ifdef _OPENMP
++TEST(Minuit2, OpenMPGradientCountsFunctionCalls)
++{
++   using namespace ROOT::Minuit2;
++
++   class CountedQuadratic : public FCNBase {
++   public:
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++fCalls;
++         if (omp_in_parallel())
++            ++fParallelCalls;
++         double value = 0.;
++         for (double p : x)
++            value += p * p;
++         return value;
++      }
++
++      double Up() const override { return 1.; }
++
++      mutable std::atomic<int> fCalls{0};
++      mutable std::atomic<int> fParallelCalls{0};
++   };
++
++   if (omp_get_thread_limit() < 2)
++      GTEST_SKIP() << "The OpenMP runtime only permits one thread";
++
++   MnUserParameters parameters;
++   for (int i = 0; i < 32; ++i)
++      parameters.Add("p" + std::to_string(i), 1. + 0.1 * i, 0.5);
++
++   const int oldMaxThreads = omp_get_max_threads();
++   const int oldDynamic = omp_get_dynamic();
++   omp_set_dynamic(0);
++   omp_set_num_threads(4);
++   const bool enabled = GradientCalculator::SetParallelOMP();
++   int mismatches = 0;
++   int parallelCalls = 0;
++   if (enabled) {
++      for (int i = 0; i < 10; ++i) {
++         CountedQuadratic fcn;
++         const FunctionMinimum result = MnMigrad(fcn, parameters, MnStrategy(0))();
++         mismatches += result.NFcn() != fcn.fCalls.load();
++         parallelCalls += fcn.fParallelCalls.load();
++      }
++   }
++   GradientCalculator::SetParallelOMP(false);
++   omp_set_num_threads(oldMaxThreads);
++   omp_set_dynamic(oldDynamic);
++
++   ASSERT_TRUE(enabled);
++   ASSERT_GT(parallelCalls, 0);
++   EXPECT_EQ(mismatches, 0);
++}
++#endif
++
+ TEST(Minuit2, ScanCountsFunctionCalls)
+ {
+    using namespace ROOT::Minuit2;

@@ -1,0 +1,175 @@
+diff --git a/math/minuit2/inc/Minuit2/MnFcn.h b/math/minuit2/inc/Minuit2/MnFcn.h
+index 1688e303a2..9917de00b7 100644
+--- a/math/minuit2/inc/Minuit2/MnFcn.h
++++ b/math/minuit2/inc/Minuit2/MnFcn.h
+@@ -63,4 +63,6 @@ public:
+
+ private:
++   friend class MPIProcess;
++
+    const FCNBase &fFCN;
+    mutable int fNumCall;
+diff --git a/math/minuit2/src/HessianGradientCalculator.cxx b/math/minuit2/src/HessianGradientCalculator.cxx
+index 675d09bbf6..46d75f3db6 100644
+--- a/math/minuit2/src/HessianGradientCalculator.cxx
++++ b/math/minuit2/src/HessianGradientCalculator.cxx
+@@ -80,4 +80,5 @@ HessianGradientCalculator::DeltaGradient(const MinimumParameters &par, const Fun
+
+    MPIProcess mpiproc(n, 0);
++   const unsigned int callsBefore = fFcn.NumOfCalls();
+    // initial starting values
+    unsigned int startElementIndex = mpiproc.StartElementIndex();
+@@ -140,4 +141,5 @@ HessianGradientCalculator::DeltaGradient(const MinimumParameters &par, const Fun
+    mpiproc.SyncVector(gstep);
+    mpiproc.SyncVector(dgrd);
++   mpiproc.SyncFunctionCalls(fFcn, callsBefore);
+
+    return std::pair<FunctionGradient, MnAlgebraicVector>(FunctionGradient(grd, g2, gstep), dgrd);
+diff --git a/math/minuit2/src/MPIProcess.cxx b/math/minuit2/src/MPIProcess.cxx
+index ccc6d223cb..57cfa7e296 100644
+--- a/math/minuit2/src/MPIProcess.cxx
++++ b/math/minuit2/src/MPIProcess.cxx
+@@ -10,4 +10,5 @@
+
+ #include "./MPIProcess.h"
++#include "Minuit2/MnFcn.h"
+
+ #include <iostream>
+@@ -234,4 +235,17 @@ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &m
+
+ #ifdef MPIPROC
++void MPIProcess::SyncFunctionCalls(const MnFcn &fcn, unsigned int callsBefore) const
++{
++   if (fSize < 2 || fNelements == 0)
++      return;
++
++   // Sum only the evaluations that were split across ranks. All ranks
++   // already counted the evaluations made before this batch.
++   const unsigned int localCalls = fcn.NumOfCalls() - callsBefore;
++   unsigned int totalCalls = 0;
++   fgCommunicator->Allreduce(&localCalls, &totalCalls, 1, MPI::UNSIGNED, MPI::SUM);
++   fcn.fNumCall = callsBefore + totalCalls;
++}
++
+ void MPIProcess::MPISyncVector(double *vector)
+ {
+diff --git a/math/minuit2/src/MPIProcess.h b/math/minuit2/src/MPIProcess.h
+index 80707fd0a2..f30aa9c35f 100644
+--- a/math/minuit2/src/MPIProcess.h
++++ b/math/minuit2/src/MPIProcess.h
+@@ -26,4 +26,6 @@ namespace ROOT {
+ namespace Minuit2 {
+
++class MnFcn;
++
+ class MPITerminate {
+ public:
+@@ -67,4 +69,10 @@ public:
+    bool SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &mnmatrix);
+
++#ifdef MPIPROC
++   void SyncFunctionCalls(const MnFcn &fcn, unsigned int callsBefore) const;
++#else
++   void SyncFunctionCalls(const MnFcn &, unsigned int) const {}
++#endif
++
+    static unsigned int GetMPIGlobalRank()
+    {
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..fa60f4074e 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -336,4 +336,5 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    if (n > 0) {
+       MPIProcess mpiprocOffDiagonal(n * (n - 1) / 2, 0);
++      const unsigned int callsBefore = mfcn.NumOfCalls();
+       unsigned int startParIndexOffDiagonal = mpiprocOffDiagonal.StartElementIndex();
+       unsigned int endParIndexOffDiagonal = mpiprocOffDiagonal.EndElementIndex();
+@@ -388,4 +389,5 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+
+       mpiprocOffDiagonal.SyncSymMatrixOffDiagonal(vhmat);
++      mpiprocOffDiagonal.SyncFunctionCalls(mfcn, callsBefore);
+    }
+
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index 48f1a1ec3d..dd40e725b6 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -83,4 +83,5 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+
+    MPIProcess mpiproc(n, 0);
++   const unsigned int callsBefore = fFcn.NumOfCalls();
+
+    // for serial execution this can be outside the loop
+@@ -201,4 +202,5 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+    mpiproc.SyncVector(g2);
+    mpiproc.SyncVector(gstep);
++   mpiproc.SyncFunctionCalls(fFcn, callsBefore);
+ #endif
+
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index adddb96c78..dd724ac8c6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -32,4 +32,8 @@
+ #include <gtest/gtest.h>
+
++#ifdef MPIPROC
++#include <mpi.h>
++#endif
++
+ #include <algorithm>
+ #include <cmath>
+@@ -1088,4 +1092,28 @@ public:
+ };
+
++TEST(Minuit2, MigradCountsDistributedSeedEvaluations)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         return p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   for (auto name : {"x", "y", "z"})
++      state.Add(name, 1., 0.1);
++   MnStrategy strategy{0};
++   strategy.SetGradientNCycles(1);
++   MnMigrad migrad(fcn, state, strategy);
++   const auto min = migrad(1);
++   EXPECT_TRUE(min.HasReachedCallLimit());
++   EXPECT_EQ(min.NFcn(), 7); // One central evaluation plus a two-point derivative for each parameter.
++   EXPECT_EQ(migrad.NumOfCalls(), 7u);
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+@@ -1108,6 +1136,11 @@ TEST(Minuit2, MigradCountsLastLineSearch)
+    MnMigrad migrad(fcn, state, MnStrategy{0});
+    const auto min = migrad();
+-   EXPECT_EQ(static_cast<unsigned int>(min.NFcn()), fcn.calls);
+-   EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
++   unsigned int expectedCalls = fcn.calls;
++#ifdef MPIPROC
++   // Only one rank evaluates derivatives for the single free parameter.
++   MPI_Allreduce(MPI_IN_PLACE, &expectedCalls, 1, MPI_UNSIGNED, MPI_MAX, MPI_COMM_WORLD);
++#endif
++   EXPECT_EQ(static_cast<unsigned int>(min.NFcn()), expectedCalls);
++   EXPECT_EQ(migrad.NumOfCalls(), expectedCalls);
+ }
+
+@@ -1155,4 +1188,9 @@ ROOT::Minuit2::FunctionMinimum RunMigradAndHesse(const FCN &fcn, int &nHesseCall
+    hesse(fcn, min);
+    nHesseCalls = fcn.fNCalls;
++#ifdef MPIPROC
++   // Compare the physical number of evaluations across all ranks: only
++   // the rank assigned a vanishing mixed derivative skips its evaluation.
++   MPI_Allreduce(MPI_IN_PLACE, &nHesseCalls, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
++#endif
+    return min;
+ }

@@ -17,6 +17,13 @@ if [[ ! -e gt/lib/libgtest_main.a ]]; then
    cmake -G Ninja -S gtest -B gt -DCMAKE_BUILD_TYPE=Release -DBUILD_GMOCK=OFF > "$log/gt.log"
    cmake --build gt -j "$jobs" >> "$log/gt.log"
 fi
+# GoogleTest and the test binary instantiate some of the same STL templates.
+# A mixture of ASan and ordinary libc++ annotations can fail at registration.
+if [[ ! -e gt-asan/lib/libgtest_main.a ]]; then
+   cmake -G Ninja -S gtest -B gt-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_GMOCK=OFF \
+       -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer" > "$log/gt-asan.log"
+   cmake --build gt-asan -j "$jobs" >> "$log/gt-asan.log"
+fi
 # Only update changed files. rsync -t would restore old git timestamps.
 rsync -rc --delete base/ work/
 if [[ $name != base ]]; then
@@ -24,10 +31,12 @@ if [[ $name != base ]]; then
 fi
 compile() {
     local src=$1 b=$2 inc=$3 out=$4; shift 4
+    local tests=gt
+    if [[ $b == Debug ]]; then tests=gt-asan; fi
     c++ -std=c++17 -DMATHCORE_STANDALONE -DROOT_Math_VecTypes \
         -I"$inc/math/minuit2/inc" -I"$inc/math/mathcore/inc" -I"$inc/core/foundation/inc" \
         -Igtest/googletest/include -Wall -Wextra -Werror=dangling-else "$@" "$src" \
-        "$b"/lib/libMinuit2{,Math}.a gt/lib/libgtest{_main,}.a -pthread -o "$out"
+        "$b"/lib/libMinuit2{,Math}.a "$tests"/lib/libgtest{_main,}.a -pthread -o "$out"
 }
 testsrc=$w/math/minuit2/test/testMinuit2.cxx
 if [[ $name != base ]]; then

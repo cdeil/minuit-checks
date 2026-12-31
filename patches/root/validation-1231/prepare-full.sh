@@ -29,6 +29,8 @@ for folder in ("patches","full-patches"):
                 raise ValueError(name)
             src=Path("src")/name
             dest=pristine/name
+            if not src.is_symlink() and not src.exists() and src.parent.is_dir():
+                continue  # New file. full.py tracks it when the patch is applied.
             if src.is_symlink() or not src.is_file():
                 raise ValueError(f"{patch}: expected a modified regular file {name}")
             dest.parent.mkdir(parents=True,exist_ok=True)

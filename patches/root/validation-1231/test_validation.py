@@ -77,6 +77,27 @@ class Reporting(unittest.TestCase):
         with self.assertRaises(ValueError):
             sample("../base", next(shards(True)), True)
 
+    def test_integrated_archive_restore(self):
+        for folder in ("src", "full-reference", "patches"):
+            Path(folder).mkdir()
+        for d in ("src", "full-reference"):
+            (Path(d) / "old.h").write_text("baseline\n")
+        Path("patches/update.patch").write_text(
+            "--- a/old.h\n+++ b/old.h\n@@ -1 +1 @@\n-baseline\n+variant\n"
+            "diff --git a/new.h b/new.h\nnew file mode 100644\n--- /dev/null\n+++ b/new.h\n@@ -0,0 +1 @@\n+added\n"
+        )
+        full.sync("update")
+        self.assertEqual(Path("src/old.h").read_text(), "variant\n")
+        self.assertEqual(Path("src/new.h").read_text(), "added\n")
+        full.sync("base")
+        self.assertEqual(Path("src/old.h").read_text(), "baseline\n")
+        self.assertFalse(Path("src/new.h").exists())
+        full.sync("update")
+        Path("src/new.h").write_text("edited\n")
+        with self.assertRaises(ValueError):
+            full.sync("base")
+        self.assertEqual(Path("src/new.h").read_text(), "edited\n")
+
     def test_swapped_tests(self):
         Path("base.xml").write_text(
             '<testsuite><testcase name="a"/><testcase name="b"><failure/></testcase></testsuite>'

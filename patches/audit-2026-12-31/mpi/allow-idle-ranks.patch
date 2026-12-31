@@ -1,0 +1,157 @@
+--- a/math/minuit2/src/MPIProcess.h
++++ b/math/minuit2/src/MPIProcess.h
+@@ -122,7 +122,7 @@
+
+ private:
+ #ifdef MPIPROC
+-   void MPISyncVector(double *ivector, int svector, double *ovector);
++   void MPISyncVector(double *vector);
+ #endif
+
+ private:
+--- a/math/minuit2/src/MPIProcess.cxx
++++ b/math/minuit2/src/MPIProcess.cxx
+@@ -11,6 +11,7 @@
+ #include "./MPIProcess.h"
+
+ #include <iostream>
++#include <vector>
+
+ namespace ROOT {
+
+@@ -127,11 +128,6 @@
+       fRank = 0;
+    }
+
+-   if (fSize > fNelements) {
+-      std::cerr << "Error --> MPIProcess::MPIProcess: more processors than elements!" << std::endl;
+-      MPI::COMM_WORLD.Abort(-1);
+-   }
+-
+ #endif
+
+    fNumElements4JobIn = fNelements / fSize;
+@@ -153,8 +149,8 @@
+ bool MPIProcess::SyncVector(ROOT::Minuit2::MnAlgebraicVector &mnvector)
+ {
+
+-   // In case of just one job, don't need sync, just go
+-   if (fSize < 2)
++   // There is nothing to gather if there is one rank or no work.
++   if (fSize < 2 || fNelements == 0)
+       return false;
+
+    if (mnvector.size() != fNelements) {
+@@ -165,20 +161,7 @@
+    }
+
+ #ifdef MPIPROC
+-   unsigned int numElements4ThisJob = NumElements4Job(fRank);
+-   unsigned int startElementIndex = StartElementIndex();
+-   unsigned int endElementIndex = EndElementIndex();
+-
+-   double dvectorJob[numElements4ThisJob];
+-   for (unsigned int i = startElementIndex; i < endElementIndex; i++)
+-      dvectorJob[i - startElementIndex] = mnvector(i);
+-
+-   double dvector[fNelements];
+-   MPISyncVector(dvectorJob, numElements4ThisJob, dvector);
+-
+-   for (unsigned int i = 0; i < fNelements; i++) {
+-      mnvector(i) = dvector[i];
+-   }
++   MPISyncVector(mnvector.Data());
+
+    return true;
+
+@@ -193,8 +176,8 @@
+ bool MPIProcess::SyncSymMatrixOffDiagonal(ROOT::Minuit2::MnAlgebraicSymMatrix &mnmatrix)
+ {
+
+-   // In case of just one job, don't need sync, just go
+-   if (fSize < 2)
++   // There is nothing to gather if there is one rank or no work.
++   if (fSize < 2 || fNelements == 0)
+       return false;
+
+    if (mnmatrix.size() - mnmatrix.Nrow() != fNelements) {
+@@ -206,7 +189,6 @@
+    }
+
+ #ifdef MPIPROC
+-   unsigned int numElements4ThisJob = NumElements4Job(fRank);
+    unsigned int startElementIndex = StartElementIndex();
+    unsigned int endElementIndex = EndElementIndex();
+    unsigned int nrow = mnmatrix.Nrow();
+@@ -216,7 +198,7 @@
+       if ((i + offsetVect) % (nrow - 1) == 0)
+          offsetVect += (i + offsetVect) / (nrow - 1);
+
+-   double dvectorJob[numElements4ThisJob];
++   std::vector<double> dvector(fNelements);
+    for (unsigned int i = startElementIndex; i < endElementIndex; i++) {
+
+       int x = (i + offsetVect) / (nrow - 1);
+@@ -224,11 +206,10 @@
+          offsetVect += x;
+       int y = (i + offsetVect) % (nrow - 1) + 1;
+
+-      dvectorJob[i - startElementIndex] = mnmatrix(x, y);
++      dvector[i] = mnmatrix(x, y);
+    }
+
+-   double dvector[fNelements];
+-   MPISyncVector(dvectorJob, numElements4ThisJob, dvector);
++   MPISyncVector(dvector.data());
+
+    offsetVect = 0;
+    for (unsigned int i = 0; i < fNelements; i++) {
+@@ -252,10 +233,10 @@
+ }
+
+ #ifdef MPIPROC
+-void MPIProcess::MPISyncVector(double *ivector, int svector, double *ovector)
++void MPIProcess::MPISyncVector(double *vector)
+ {
+-   int offsets[fSize];
+-   int nconts[fSize];
++   std::vector<int> offsets(fSize);
++   std::vector<int> nconts(fSize);
+    nconts[0] = NumElements4Job(0);
+    offsets[0] = 0;
+    for (unsigned int i = 1; i < fSize; i++) {
+@@ -263,7 +244,8 @@
+       offsets[i] = nconts[i - 1] + offsets[i - 1];
+    }
+
+-   fgCommunicator->Allgatherv(ivector, svector, MPI::DOUBLE, ovector, nconts, offsets, MPI::DOUBLE);
++   // Every rank participates, including those with no assigned elements.
++   fgCommunicator->Allgatherv(MPI_IN_PLACE, 0, MPI::DOUBLE, vector, nconts.data(), offsets.data(), MPI::DOUBLE);
+ }
+
+ bool MPIProcess::SetCartDimension(unsigned int dimX, unsigned int dimY)
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1220,6 +1220,22 @@
+       EXPECT_EQ(result.CovarianceStatus(), 3);
+       EXPECT_NEAR(result.Error("x"), 1.e5, 10.);
+    }
++}
++
++TEST(Minuit2, HessianWithOneFreeParameter)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Bowl : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return 4. * p[0] * p[0]; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   const auto result = MnHesse{}(fcn, state);
++   ASSERT_EQ(result.CovarianceStatus(), 3);
++   EXPECT_NEAR(result.Error("x"), 0.5, 1.e-12);
+ }
+
+ // With all parameters fixed, HESSE has nothing to compute. It used to read

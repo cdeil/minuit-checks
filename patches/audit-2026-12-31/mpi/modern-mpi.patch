@@ -1,0 +1,288 @@
+--- a/math/minuit2/CMakeLists.txt
++++ b/math/minuit2/CMakeLists.txt
+@@ -205,16 +205,9 @@
+ endif()
+
+ if(minuit2_mpi)
+-  find_package(MPI REQUIRED)
++  # Minuit2 is written in C++ and calls the C MPI API.
++  find_package(MPI REQUIRED COMPONENTS CXX)
+
+-  if(NOT TARGET MPI::MPI_CXX)
+-    add_library(MPI::MPI_CXX IMPORTED INTERFACE)
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_COMPILE_DEFINITIONS ${MPI_CXX_COMPILE_DEFINITIONS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_COMPILE_OPTIONS ${MPI_CXX_COMPILE_FLAGS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${MPI_CXX_INCLUDE_DIRS})
+-    set_property(TARGET MPI::MPI_CXX PROPERTY INTERFACE_LINK_LIBRARIES ${MPI_CXX_LINK_FLAGS} ${MPI_CXX_LIBRARIES})
+-  endif()
+-
+   if(CMAKE_PROJECT_NAME STREQUAL ROOT)
+     target_compile_definitions(Minuit2 PUBLIC MPIPROC)
+     target_link_libraries(Minuit2 PUBLIC MPI::MPI_CXX)
+--- a/math/minuit2/Minuit2Config.cmake.in
++++ b/math/minuit2/Minuit2Config.cmake.in
+@@ -8,7 +8,7 @@
+ endif()
+
+ if(minuit2_mpi)
+-    find_dependency(MPI REQUIRED)
++    find_dependency(MPI REQUIRED COMPONENTS CXX)
+ endif()
+
+ include("${CMAKE_CURRENT_LIST_DIR}/Minuit2Targets.cmake")
+--- a/math/minuit2/StandAlone.cmake
++++ b/math/minuit2/StandAlone.cmake
+@@ -94,7 +94,6 @@
+ endif()
+
+ # MPI support
+-# Uses the old CXX bindings (deprecated), probably do not activate
+ if(minuit2_mpi)
+     if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+         message(STATUS "Building Minuit2 with MPI support")
+--- a/math/minuit2/README.md
++++ b/math/minuit2/README.md
+@@ -30,7 +30,7 @@
+
+ The standard [CMake] variables, such as `CMAKE_BUILD_TYPE` and `CMAKE_INSTALL_PREFIX`, work with Minuit2.  There are two other options:
+
+-* `minuit2_mpi` activates the (outdated C++) MPI bindings.
++* `minuit2_mpi` enables MPI for numerical derivatives. Run the same fit with identical inputs and a deterministic FCN on every participating rank of `MPI_COMM_WORLD`.
+ * `minuit2_omp` activates OpenMP (make sure all FCNs are threadsafe).
+
+ ## Testing
+--- a/math/minuit2/src/MPIProcess.h
++++ b/math/minuit2/src/MPIProcess.h
+@@ -32,10 +32,15 @@
+    ~MPITerminate()
+    {
+ #ifdef MPIPROC
+-      if (MPI::Is_initialized() && !(MPI::Is_finalized())) {
+-         std::cout << "Info --> MPITerminate:: End MPI on #" << MPI::COMM_WORLD.Get_rank() << " processor" << std::endl;
+-
+-         MPI::Finalize();
++      int initialized = 0;
++      int finalized = 0;
++      MPI_Initialized(&initialized);
++      MPI_Finalized(&finalized);
++      if (initialized && !finalized) {
++         int rank = 0;
++         MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++         std::cout << "Info --> MPITerminate:: End MPI on #" << rank << " processor" << std::endl;
++         MPI_Finalize();
+       }
+ #endif
+    }
+@@ -87,25 +92,28 @@
+    static inline void StartMPI()
+    {
+ #ifdef MPIPROC
+-      if (!(MPI::Is_initialized())) {
+-         MPI::Init();
+-         std::cout << "Info --> MPIProcess::StartMPI: Start MPI on #" << MPI::COMM_WORLD.Get_rank() << " processor"
+-                   << std::endl;
+-      }
+-      fgGlobalSize = MPI::COMM_WORLD.Get_size();
+-      fgGlobalRank = MPI::COMM_WORLD.Get_rank();
++      int initialized = 0;
++      MPI_Initialized(&initialized);
++      if (!initialized)
++         MPI_Init(nullptr, nullptr);
++      int size = 0;
++      int rank = 0;
++      MPI_Comm_size(MPI_COMM_WORLD, &size);
++      MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++      fgGlobalSize = size;
++      fgGlobalRank = rank;
++      if (!initialized)
++         std::cout << "Info --> MPIProcess::StartMPI: Start MPI on #" << rank << " processor" << std::endl;
+ #endif
+    }
+
+    static void TerminateMPI()
+    {
+ #ifdef MPIPROC
+-      if (fgCommunicators[0] != 0 && fgCommunicators[1] != 0) {
+-         delete fgCommunicators[0];
+-         fgCommunicators[0] = 0;
++      if (fgCommunicators[0] != MPI_COMM_NULL && fgCommunicators[1] != MPI_COMM_NULL) {
++         MPI_Comm_free(&fgCommunicators[0]);
+          fgIndicesComm[0] = 0;
+-         delete fgCommunicators[1];
+-         fgCommunicators[1] = 0;
++         MPI_Comm_free(&fgCommunicators[1]);
+          fgIndicesComm[1] = 0;
+       }
+
+@@ -123,7 +131,7 @@
+
+ #ifdef MPIPROC
+       if (fSize > 1) {
+-         fgCommunicator->Allreduce(&sub, &total, 1, MPI::DOUBLE, MPI::SUM);
++         MPI_Allreduce(&sub, &total, 1, MPI_DOUBLE, MPI_SUM, fgCommunicator);
+       }
+ #endif
+    }
+@@ -150,9 +158,9 @@
+    unsigned int fNumElements4JobOut;
+
+ #ifdef MPIPROC
+-   static MPI::Intracomm *fgCommunicator;
++   static MPI_Comm fgCommunicator;
+    static int fgIndexComm;                    // maximum 2 communicators, so index can be 0 and 1
+-   static MPI::Intracomm *fgCommunicators[2]; // maximum 2 communicators
++   static MPI_Comm fgCommunicators[2]; // maximum 2 communicators
+    static unsigned int fgIndicesComm[2];
+ #endif
+ };
+--- a/math/minuit2/src/MPIProcess.cxx
++++ b/math/minuit2/src/MPIProcess.cxx
+@@ -28,9 +28,9 @@
+ bool MPIProcess::fgNewCart = true;
+
+ #ifdef MPIPROC
+-MPI::Intracomm *MPIProcess::fgCommunicator = 0;
++MPI_Comm MPIProcess::fgCommunicator = MPI_COMM_NULL;
+ int MPIProcess::fgIndexComm = -1; // -1 for no-initialization
+-MPI::Intracomm *MPIProcess::fgCommunicators[2] = {0};
++MPI_Comm MPIProcess::fgCommunicators[2] = {MPI_COMM_NULL, MPI_COMM_NULL};
+ unsigned int MPIProcess::fgIndicesComm[2] = {0};
+ #endif
+
+@@ -47,7 +47,7 @@
+    if (fgGlobalSize == fgCartDimension && fgCartSizeX != fgCartDimension && fgCartSizeY != fgCartDimension) {
+       // declare the cartesian topology
+
+-      if (fgCommunicator == 0 && fgIndexComm < 0 && fgNewCart) {
++      if (fgCommunicator == MPI_COMM_NULL && fgIndexComm < 0 && fgNewCart) {
+          // first call, declare the topology
+          std::cout << "Info --> MPIProcess::MPIProcess: Declare cartesian Topology (" << fgCartSizeX << "x"
+                    << fgCartSizeY << ")" << std::endl;
+@@ -55,8 +55,8 @@
+          int color = fgGlobalRank / fgCartSizeY;
+          int key = fgGlobalRank % fgCartSizeY;
+
+-         fgCommunicators[0] = new MPI::Intracomm(MPI::COMM_WORLD.Split(key, color)); // rows for Minuit
+-         fgCommunicators[1] = new MPI::Intracomm(MPI::COMM_WORLD.Split(color, key)); // columns for NLL
++         MPI_Comm_split(MPI_COMM_WORLD, key, color, &fgCommunicators[0]); // rows for Minuit
++         MPI_Comm_split(MPI_COMM_WORLD, color, key, &fgCommunicators[1]); // columns for NLL
+
+          fgNewCart = false;
+       }
+@@ -64,15 +64,15 @@
+       fgIndexComm++;
+
+       if (fgIndexComm > 1 ||
+-          fgCommunicator == (&(MPI::COMM_WORLD))) { // Remember, no more than 2 dimensions in the topology!
++          fgCommunicator == MPI_COMM_WORLD) { // Remember, no more than 2 dimensions in the topology!
+          std::cerr << "Error --> MPIProcess::MPIProcess: Requiring more than 2 dimensions in the topology!"
+                    << std::endl;
+-         MPI::COMM_WORLD.Abort(-1);
++         MPI_Abort(MPI_COMM_WORLD, -1);
+       }
+
+       // requiring columns as first call. In this case use all nodes
+       if (((unsigned int)fgIndexComm) < indexComm)
+-         fgCommunicator = &(MPI::COMM_WORLD);
++         fgCommunicator = MPI_COMM_WORLD;
+       else {
+          fgIndicesComm[fgIndexComm] = indexComm;
+          fgCommunicator = fgCommunicators[fgIndicesComm[fgIndexComm]];
+@@ -92,11 +92,11 @@
+
+       if (fgIndexComm < 0) {
+          if (fgCartSizeX == fgCartDimension) {
+-            fgCommunicators[0] = &(MPI::COMM_WORLD);
+-            fgCommunicators[1] = 0;
++            fgCommunicators[0] = MPI_COMM_WORLD;
++            fgCommunicators[1] = MPI_COMM_NULL;
+          } else {
+-            fgCommunicators[0] = 0;
+-            fgCommunicators[1] = &(MPI::COMM_WORLD);
++            fgCommunicators[0] = MPI_COMM_NULL;
++            fgCommunicators[1] = MPI_COMM_WORLD;
+          }
+       }
+
+@@ -104,13 +104,13 @@
+
+       if (fgIndexComm > 1) { // Remember, no more than 2 nested MPI calls!
+          std::cerr << "Error --> MPIProcess::MPIProcess: More than 2 nested MPI calls!" << std::endl;
+-         MPI::COMM_WORLD.Abort(-1);
++         MPI_Abort(MPI_COMM_WORLD, -1);
+       }
+
+       fgIndicesComm[fgIndexComm] = indexComm;
+
+       // require 2 nested communicators
+-      if (fgCommunicator != 0 && fgCommunicators[indexComm] != 0) {
++      if (fgCommunicator != MPI_COMM_NULL && fgCommunicators[indexComm] != MPI_COMM_NULL) {
+          std::cout << "Warning --> MPIProcess::MPIProcess: Requiring 2 nested MPI calls!" << std::endl;
+          std::cout << "Warning --> MPIProcess::MPIProcess: Ignoring second call." << std::endl;
+          fgIndicesComm[fgIndexComm] = (indexComm == 0) ? 1 : 0;
+@@ -120,9 +120,13 @@
+    }
+
+    // set size and rank
+-   if (fgCommunicator != 0) {
+-      fSize = fgCommunicator->Get_size();
+-      fRank = fgCommunicator->Get_rank();
++   if (fgCommunicator != MPI_COMM_NULL) {
++      int size = 0;
++      int rank = 0;
++      MPI_Comm_size(fgCommunicator, &size);
++      MPI_Comm_rank(fgCommunicator, &rank);
++      fSize = size;
++      fRank = rank;
+    } else {
+       // no MPI calls
+       fSize = 1;
+@@ -139,7 +143,7 @@
+ {
+    // destructor
+ #ifdef MPIPROC
+-   fgCommunicator = 0;
++   fgCommunicator = MPI_COMM_NULL;
+    fgIndexComm--;
+    if (fgIndexComm == 0)
+       fgCommunicator = fgCommunicators[fgIndicesComm[fgIndexComm]];
+@@ -243,7 +247,7 @@
+    // already counted the evaluations made before this batch.
+    const unsigned int localCalls = fcn.NumOfCalls() - callsBefore;
+    unsigned int totalCalls = 0;
+-   fgCommunicator->Allreduce(&localCalls, &totalCalls, 1, MPI::UNSIGNED, MPI::SUM);
++   MPI_Allreduce(&localCalls, &totalCalls, 1, MPI_UNSIGNED, MPI_SUM, fgCommunicator);
+    fcn.fNumCall = callsBefore + totalCalls;
+ }
+
+@@ -259,12 +263,12 @@
+    }
+
+    // Every rank participates, including those with no assigned elements.
+-   fgCommunicator->Allgatherv(MPI_IN_PLACE, 0, MPI::DOUBLE, vector, nconts.data(), offsets.data(), MPI::DOUBLE);
++   MPI_Allgatherv(MPI_IN_PLACE, 0, MPI_DOUBLE, vector, nconts.data(), offsets.data(), MPI_DOUBLE, fgCommunicator);
+ }
+
+ bool MPIProcess::SetCartDimension(unsigned int dimX, unsigned int dimY)
+ {
+-   if (fgCommunicator != 0 || fgIndexComm >= 0) {
++   if (fgCommunicator != MPI_COMM_NULL || fgIndexComm >= 0) {
+       std::cout << "Warning --> MPIProcess::SetCartDimension: MPIProcess already declared! Ignoring command..."
+                 << std::endl;
+       return false;
+@@ -289,12 +293,10 @@
+       fgCartDimension = fgCartSizeX * fgCartSizeY;
+       fgNewCart = true;
+
+-      if (fgCommunicators[0] != 0 && fgCommunicators[1] != 0) {
+-         delete fgCommunicators[0];
+-         fgCommunicators[0] = 0;
++      if (fgCommunicators[0] != MPI_COMM_NULL && fgCommunicators[1] != MPI_COMM_NULL) {
++         MPI_Comm_free(&fgCommunicators[0]);
+          fgIndicesComm[0] = 0;
+-         delete fgCommunicators[1];
+-         fgCommunicators[1] = 0;
++         MPI_Comm_free(&fgCommunicators[1]);
+          fgIndicesComm[1] = 0;
+       }
+    }

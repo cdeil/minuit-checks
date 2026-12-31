@@ -10,7 +10,7 @@ cd "$scratch"
 bash "$scripts/check.sh" base
 ```
 
-The first command to build a variant must be `check.sh base`. The output under `bin/base` is used by subsequent comparisons. The baseline uses 30 gtests from `testMinuit2.cxx` in Release, the same tests with assertions and AddressSanitizer, and 14 standalone CTests in Release. The full ROOT build is separate. The [skill example runner](../../../skills/check_examples.py) can use this directory with `--standalone "$scratch"`.
+The first command to build a variant must be `check.sh base`. The output under `bin/base` is used by subsequent comparisons. The baseline uses 30 gtests from `testMinuit2.cxx` in Release, the same tests with assertions and AddressSanitizer, and 14 standalone CTests in Release. The full ROOT build is separate. Build GoogleTest twice, using the same sanitizer settings as each test executable. On macOS, linking the Debug test to a Release GoogleTest library led to an AddressSanitizer report during test registration, before any Minuit2 code ran. The [skill example runner](../../../skills/check_examples.py) can use this directory with `--standalone "$scratch"`.
 
 On Linux, the baseline has a leak in move assignment of the matrix types. To separate invalid accesses from the known leak, run `ASAN_OPTIONS=detect_leaks=0 bash "$scripts/check.sh" base` and also run `env -u ASAN_OPTIONS bin/base/Debug --gtest_brief=1`. Record the leak result separately on each variant, including the repair. Keep leak detection enabled when testing the repair.
 
@@ -48,7 +48,7 @@ python3 "$scripts/hesse-grid.py" topic
 
 ## Building ROOT with RooFit
 
-Place all patches in the scratch `patches/` directory before setup. A corresponding file in `full-patches/` takes precedence for the integrated build, for example when a patch includes changes to tests outside Minuit2. Supply cumulative diffs from the pinned revision, with edits to existing regular files. Keep this scratch directory separate from the ROOT checkout.
+Place all patches in the scratch `patches/` directory before setup. A corresponding file in `full-patches/` takes precedence for the integrated build, for example when a patch includes changes to tests outside Minuit2. Supply cumulative diffs from the pinned revision, with edits to regular files. New files can be added under existing directories. The runner records their contents and refuses to discard edits when restoring the previous build. Keep this scratch directory separate from the ROOT checkout.
 
 ```sh
 JOBS=6 bash "$scripts/prepare-full.sh" "$HOME/code/oss/root"

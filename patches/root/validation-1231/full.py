@@ -74,15 +74,46 @@ def sync(name):
         def files(root):
             return {f.relative_to(root) for f in root.rglob("*") if f.is_file()}
 
-        if not files(stage) or files(stage) != files(pristine):
-            raise ValueError("Patches may only edit existing files in full-reference")
-        for path in sorted(files(stage)):
-            file = stage / path
+        original, candidate = files(pristine), files(stage)
+        if not original or not original.issubset(candidate):
+            raise ValueError("Patches may not remove or rename files")
+        # Save the contents of files created by the last patch. Only remove them
+        # while restoring that scratch archive, and only if nobody has edited them.
+        owned = Path("full-generated")
+        previous = files(owned)
+        added = candidate - original
+        if original & previous:
+            raise ValueError("A generated file overlaps the original archive")
+        for path in sorted(candidate | previous):
             dest = source / path
-            if dest.is_symlink() or not dest.is_file():
+            if (
+                not dest.resolve().is_relative_to(source.resolve())
+                or dest.is_symlink()
+                or (stage / path).is_symlink()
+                or not dest.parent.is_dir()
+            ):
                 raise ValueError(dest)
-            if not filecmp.cmp(file, dest, shallow=False):
+            if path in previous:
+                if not dest.is_file() or not filecmp.cmp(
+                    dest, owned / path, shallow=False
+                ):
+                    raise ValueError(
+                        f"Refusing to overwrite an edited generated file: {path}"
+                    )
+            elif (path in added and dest.exists()) or (
+                path in original and not dest.is_file()
+            ):
+                raise ValueError(f"Unexpected archive contents: {path}")
+        for path in sorted(previous - added):
+            (source / path).unlink()
+            (owned / path).unlink()
+        for path in sorted(candidate):
+            file, dest = stage / path, source / path
+            if not dest.exists() or not filecmp.cmp(file, dest, shallow=False):
                 shutil.copyfile(file, dest)
+            if path in added:
+                (owned / path).parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(file, owned / path)
 
 
 def build(name, jobs):
