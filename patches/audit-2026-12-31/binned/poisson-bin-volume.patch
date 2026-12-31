@@ -1,0 +1,87 @@
+diff --git a/math/mathcore/src/FitUtil.cxx b/math/mathcore/src/FitUtil.cxx
+index a3f38ae640..37aec3f61a 100644
+--- a/math/mathcore/src/FitUtil.cxx
++++ b/math/mathcore/src/FitUtil.cxx
+@@ -1350,7 +1350,8 @@ double FitUtil::EvaluatePoissonBinPdf(const IModelFunction & func, const BinData
+          xc[j] = 0.5*(x2j+ x1[j]);
+       }
+       // normalize the bin volume using a reference value
+-      binVolume /= data.RefVolume();
++      if (fitOpt.fNormBinVolume)
++         binVolume /= data.RefVolume();
+    }
+
+    const double * x = (useBinVolume) ? &xc.front() : x1;
+@@ -1437,11 +1438,8 @@ double FitUtil::EvaluatePoissonBinPdf(const IModelFunction & func, const BinData
+             h[idx] += coeffHess * g[k]*g[l];  // g are model function derivatives
+          }
+       }
+-      // compute gradient of NLL element
+-      // and apply bin volume correction if needed
++      // coeffGrad already includes the bin volume from the chain rule.
+       g[k] *= coeffGrad;
+-      if (useBinVolume)
+-         g[k] *= binVolume;
+    }
+
+ #ifdef DEBUG
+diff --git a/math/mathcore/test/testFitter.cxx b/math/mathcore/test/testFitter.cxx
+index 58971b501c..6524d64e39 100644
+--- a/math/mathcore/test/testFitter.cxx
++++ b/math/mathcore/test/testFitter.cxx
+@@ -1,8 +1,10 @@
+ // Tests for the ROOT::Fit::Fitter
+
+ #include <Fit/Fitter.h>
++#include <Fit/PoissonLikelihoodFCN.h>
+ #include <Math/Functor.h>
+ #include <Math/MinimizerOptions.h>
++#include <Math/WrappedMultiTF1.h>
+
+ #include <TGraphErrors.h>
+ #include <TGraphAsymmErrors.h>
+@@ -87,6 +89,44 @@ void checkEffectiveChi2ExecPolicy(Graph &g)
+
+ } // namespace
+
++TEST(Fitter, FumiliPoissonBinVolumes)
++{
++   for (bool normalize : {false, true}) {
++      SCOPED_TRACE(normalize);
++      ROOT::Fit::BinData data(2, 1, ROOT::Fit::BinData::kValueError);
++      double upper = 2.;
++      data.Add(0., 20., std::sqrt(20.));
++      data.AddBinUpEdge(&upper);
++      data.Add(upper, 1., 1.);
++      upper = 10.;
++      data.AddBinUpEdge(&upper);
++      data.Opt().fBinVolume = true;
++      data.Opt().fNormBinVolume = normalize;
++
++      const double p = 24. / 17.;
++      TF1 modelFunction("constant", "[0]", 0., 10.);
++      modelFunction.SetParameter(0, p);
++      ROOT::Math::WrappedMultiTF1 model(modelFunction, 1);
++      const ROOT::Fit::PoissonLLGradFunction objective(data, model);
++      const double divisor = normalize ? data.RefVolume() : 1.;
++      for (unsigned int i = 0; i < data.Size(); ++i) {
++         const double observed = data.Value(i);
++         const double volume = (i == 0 ? 2. : 8.) / divisor;
++         double g, h;
++         objective.DataElement(&p, i, &g, &h, false);
++         EXPECT_NEAR(g, volume - observed / p, 1.e-7);
++         EXPECT_NEAR(h, observed / (p * p), 1.e-7);
++      }
++
++      ROOT::Fit::Fitter fitter;
++      fitter.SetFunction(model, true);
++      fitter.Config().SetMinimizer("Minuit2", "Fumili");
++      fitter.Config().ParSettings(0).SetLowerLimit(0.01);
++      ASSERT_TRUE(fitter.LikelihoodFit(data));
++      EXPECT_NEAR(fitter.Result().Parameter(0), 21. * divisor / 10., 0.01);
++   }
++}
++
+ /// Check if we can fix and release parameters, and that this will be correctly
+ /// reflected in the FitResult.
+ /// Covers https://github.com/root-project/root/issues/20703

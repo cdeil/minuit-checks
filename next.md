@@ -29,6 +29,8 @@ Keep the [float32 regression test](patches/iminuit/dec31/minos-float32-test.patc
 4. Review the [matrix storage repair](patches/audit-2026-12-31/matrix-move-storage.patch) separately. It eliminates the baseline Linux standalone leak and allows a second sanitizer check with leak detection enabled.
 5. The [exact linear crossing](patches/audit-2026-12-31/parabola/README.md) and [parallel evaluation counts](patches/audit-2026-12-31/parallel.md) have focused workloads beyond the standard test run.
 
+The [two-bin examples](patches/audit-2026-12-31/binned/README.md) isolate wrong derivatives in MathCore. Two Poisson corrections stand apart from three interacting least-squares changes. The [covariance and plot checks](patches/audit-2026-12-31/scale-check/README.md) cover three operations on fit results.
+
 **Hold search changes with counterexamples.** Both [machine-limit designs](patches/root/migrad-machine-limit/outer/README.md) accept new fits with large objective gaps. The original `minos-machine-limit` can accept a wrong endpoint. The [2D contour restart](patches/audit-2026-12-31/independent/contour-check/README.md) fixes the saddle but can send the next fit to the wrong basin. [A scalar metric change](patches/root/scaling/units/README.md) loses well-calibrated fits on convex objectives. The [initial negative-EDM guard](patches/root/edm/README.md) alone loses nine accurate contours on each machine. The earlier inward, retry, HESSE spacing and coordinate experiments also remain on hold.
 
 ## iminuit
