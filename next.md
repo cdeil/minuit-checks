@@ -4,6 +4,31 @@
 
 The references are ROOT `5a24534344` and iminuit `27c13b6c`. The changes below are local experiments and review candidates. The [patch catalog](patches/root/validation-1231/catalog.tsv) contains successful **and failed** experiments. The [test and fit records](patches/root/validation-1231/results.md) distinguish completed comparisons, controls and missing runs. The [replay instructions](patches/root/validation-1231/README.md) explain how to reconstruct the exact source for each one. The [overview](overview.md) also has the history of the 17 merged ROOT changes.
 
+## Status on 31 December, evening
+
+- [Learn page](https://christophdeil.com/minuit-checks/learn/): the Minuit2 vocabulary (G2, seed, variable metric builder, EDM, state objects, FUMILI) with formulas, figures and pseudocode, checked against the pinned source.
+- [Second review of the first contributions](patches/review-1231/README.md), with user-level examples. [Review of the held ROOT patches](patches/audit-2027-01-01/held-review/README.md) and [of the iminuit cost patches](patches/iminuit/jan01-review/README.md).
+- [The second MINOS discovery](patches/audit-2026-12-31/repeat-minimum/README.md) is validated in full ROOT and RooFit on both systems. The preferred fix refits from the new minimum.
+
+### Leads from checking the learn page against the source
+
+Reproduced with iminuit 2.34.0:
+
+- A failed HESSE sets every error to zero, including well-measured parameters. F = (x − 1)² with an unused second parameter gives `errors == [0, 0]`.
+- A second `migrad()` at strategy 0 can report an accurate covariance without HESSE, because the seed inherits the old matrix with a zero change estimate.
+- For a bounded parameter `errors` and the square root of the covariance diagonal use different formulas: 0.588 and 0.499 for F = ((x − 0.2)/0.5)² on [0, 1].
+- An invalid MINOS side returns plus or minus the HESSE error.
+- After changing a value, `valid`, `fmin` and `covariance` still describe the previous minimum.
+- Changing `errordef` does not update `FMin.edm_goal`.
+
+From reading the source, not reproduced yet:
+
+- The final check in `VariableMetricBuilder::Minimum` can reset a failure flag that the inner loop has set, when HESSE does not run.
+- The gradient check in `MnSeedGenerator.cxx` is disabled with `#if 0`. The iminuit `strategy` docstring still describes it.
+- `MnStrategy::StorageLevel` is not read by any Minuit2 code.
+- `ModularFunctionMinimizer` uses the default machine precision for its tolerance floor, iminuit's EDM goal uses the user precision.
+- Several comments and messages no longer match the code, for example "edm < tolerance * 10**-3" in `MnApplication.h`.
+
 ## MINOS with a user precision
 
 **Keep the precision through a fit. The conditional minimizations still need a fix.** The problem affects the ROOT development version after [#24774](https://github.com/root-project/root/pull/24774). The bundled Minuit2 in iminuit 2.34.0 predates it.
