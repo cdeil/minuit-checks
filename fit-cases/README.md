@@ -56,6 +56,8 @@ The points below are useful for testing selection rules.
 
 [Coupled convex fits](../patches/audit-2026-12-31/mutations/synthetic.cxx) have a known minimum and 1, 2, 5, 12, 30 or 100 parameters. Each coordinate has a different scale. The [48 reference results](../patches/audit-2026-12-31/mutations/fits.tsv) include four starts with both analytical and numerical derivatives. To see why the objective check matters, compare `n30_s2_numeric` to the [deliberately perturbed gradient](../patches/audit-2026-12-31/mutations/). Both runs reported a valid minimum. The perturbed build used 4,028 calls instead of 682 and missed the minimum by 160 objective units.
 
+[Two competing nuisance minima](../patches/root/profile-precision/curvature/README.md#a-short-counterexample) give an exact interval of [−2, 2] with two parameters and no input data. A local fit can give the wrong lower end even in double precision. For a convex control, try the [three-parameter calibration example](../patches/root/profile-precision/smooth/README.md).
+
 [HESSE after SIMPLEX](../patches/root/hesse-missing-gradient/) starts at the known solution of a one-parameter quadratic. A constant offset makes the covariance calculation fail. A second family combines two smooth scales to check for a plausible but inaccurate recovery. The tests score errors and actual evaluations separately from the location of the minimum.
 
 ## Cases and targets

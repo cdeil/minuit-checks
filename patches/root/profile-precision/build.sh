@@ -35,6 +35,7 @@ for name in "$@"; do
             continue ;;
         pre) ref=$pre ;;
         base|wrapper|old-limits|one-sided) ;;
+        quartic) patches=("$src/curvature/quartic.patch") ;;
         early|guarded) patches=("$src/experiments/$name.patch") ;;
         axis-only|two-starts) patches=("$src/experiments/guarded.patch" "$src/experiments/$name.patch") ;;
         stencil) patches=("$src/continuation/stencil.patch") ;;
