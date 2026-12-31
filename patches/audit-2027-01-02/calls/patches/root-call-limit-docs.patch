@@ -1,0 +1,77 @@
+diff --git a/math/minuit2/inc/Minuit2/FunctionMinimum.h b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+index e58c17d3bb..3f44e94a2d 100644
+--- a/math/minuit2/inc/Minuit2/FunctionMinimum.h
++++ b/math/minuit2/inc/Minuit2/FunctionMinimum.h
+@@ -97,6 +97,8 @@ public:
+    const FunctionGradient &Grad() const { return States().back().Gradient(); }
+    double Fval() const { return States().back().Fval(); }
+    double Edm() const { return States().back().Edm(); }
++   /// number of function calls up to the last state, without gradient, G2 and Hessian calls. It includes the calls of a
++   /// HESSE that was applied to this minimum, but not those of MINOS or a contour.
+    int NFcn() const { return States().back().NFcn(); }
+ 
+    double Up() const { return fPtr->fErrorDef; }
+diff --git a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+index c188f6038d..e5c5e11672 100644
+--- a/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
++++ b/math/minuit2/inc/Minuit2/Minuit2Minimizer.h
+@@ -158,7 +158,8 @@ public:
+    /// return pointer to gradient values at the minimum
+    const double *MinGradient() const override { return nullptr; } // not available in Minuit2
+ 
+-   /// number of function calls to reach the minimum
++   /// number of function calls of the last minimization and of the HESSE calculations since then. The calls of
++   /// GetMinosError(), Contour() and Scan(), and all gradient and Hessian calls, are not included.
+    unsigned int NCalls() const override { return fState.NFcn(); }
+ 
+    /// this is <= Function().NDim() which is the total
+diff --git a/math/minuit2/inc/Minuit2/MnApplication.h b/math/minuit2/inc/Minuit2/MnApplication.h
+index 7ff9cfa060..2fdb4ffc1e 100644
+--- a/math/minuit2/inc/Minuit2/MnApplication.h
++++ b/math/minuit2/inc/Minuit2/MnApplication.h
+@@ -45,6 +45,9 @@ public:
+       Minimize the function
+       @param maxfcn : max number of function calls (if = 0) default is used which is set to
+                      200 + 100 * npar + 5 * npar**2
++             The limit is only checked between iterations, so it can be exceeded. MIGRAD can use up to 30% more calls
++             after a first pass that did not converge. SCAN ignores the limit. Calls of the user-provided gradient, G2
++             or Hessian do not count.
+       @param tolerance : value used for terminating iteration procedure.
+              For example, MIGRAD will stop iterating when edm (expected distance from minimum) will be:
+              edm < tolerance * 10**-3
+@@ -62,6 +65,7 @@ public:
+    const MnUserCovariance &Covariance() const { return fState.Covariance(); }
+    virtual const FCNBase &Fcnbase() const { return fFCN; }
+    const MnStrategy &Strategy() const { return fStrategy; }
++   /// total number of function calls of all minimizations with this object, without gradient, G2 and Hessian calls
+    unsigned int NumOfCalls() const { return fNumCall; }
+ 
+ protected:
+diff --git a/math/minuit2/inc/Minuit2/MnContours.h b/math/minuit2/inc/Minuit2/MnContours.h
+index e665bcdf36..ac184fe786 100644
+--- a/math/minuit2/inc/Minuit2/MnContours.h
++++ b/math/minuit2/inc/Minuit2/MnContours.h
+@@ -30,6 +30,9 @@ class ContoursError;
+    minimization has to be done before and Minimum must be valid;
+    possibility to ask only for the points or the points and associated Minos
+    errors;
++
++   The user cannot set a limit on the number of function calls. The search stops if it has used more than
++   100 * (npoints + 5) * (nvar + 1) calls before a new point, where nvar is the number of variable parameters.
+  */
+ 
+ class MnContours {
+diff --git a/math/minuit2/inc/Minuit2/MnMinos.h b/math/minuit2/inc/Minuit2/MnMinos.h
+index 3bc67d9331..284a708bee 100644
+--- a/math/minuit2/inc/Minuit2/MnMinos.h
++++ b/math/minuit2/inc/Minuit2/MnMinos.h
+@@ -28,6 +28,9 @@ class MnCross;
+     API class for Minos Error analysis (asymmetric errors);
+     minimization has to be done before and Minimum must be valid;
+     possibility to ask only for one side of the Minos Error;
++
++    The argument maxcalls limits each of the MIGRAD fits that search for one side, not their sum. One side can
++    need several of them. MinosError::NFcn() and MnCross::NFcn() return the calls of all these fits.
+  */
+ 
+ class MnMinos {

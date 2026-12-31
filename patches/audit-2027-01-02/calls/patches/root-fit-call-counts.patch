@@ -1,0 +1,181 @@
+diff --git a/math/minuit2/src/CombinedMinimumBuilder.cxx b/math/minuit2/src/CombinedMinimumBuilder.cxx
+index dfefa459eb..e5a8e776d8 100644
+--- a/math/minuit2/src/CombinedMinimumBuilder.cxx
++++ b/math/minuit2/src/CombinedMinimumBuilder.cxx
+@@ -10,6 +10,7 @@
+ #include "Minuit2/CombinedMinimumBuilder.h"
+ #include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/MnStrategy.h"
++#include "Minuit2/MnFcn.h"
+ #include "Minuit2/MnPrint.h"
+ 
+ namespace ROOT {
+@@ -42,6 +43,10 @@ FunctionMinimum CombinedMinimumBuilder::Minimum(const MnFcn &fcn, const Gradient
+       if (!min2.IsValid()) {
+ 
+          print.Warn("Both migrad and method failed also at 2nd attempt; return simplex Minimum");
++         // keep the point and the status of SIMPLEX, but count the calls of the second MIGRAD
++         const MinimumState &simplex = min1.State();
++         min1.AddKeepingStatus(MinimumState(simplex.Parameters(), simplex.Error(), simplex.Gradient(), simplex.Edm(),
++                                            fcn.NumOfCalls()));
+          return min1;
+       }
+ 
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+index 196e8f6c11..1caedde2e5 100644
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -468,7 +468,9 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+          s0 = psdf(s0, prec);
+          edm = Estimator().Estimate(g, s0.Error());
+          if (edm < 0.) {
+-            result.push_back(s0);
++            // keep the last accepted point, but count the calls since it was found
++            result.push_back(
++               MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+             if (TraceIter())
+                TraceIteration(result.size() - 1, result.back());
+             return FunctionMinimum(seed, result, fcn.Up());
+@@ -504,6 +506,13 @@ FunctionMinimum FumiliBuilder::Minimum(const MnFcn &fcn, const GradientCalculato
+ 
+    } while (edm > edmval && fcn.NumOfCalls() < maxfcn);
+ 
++   // The last trial points can be rejected. Keep the last accepted point, but count the calls since it was found.
++   if (fcn.NumOfCalls() > static_cast<unsigned int>(result.back().NFcn())) {
++      const MinimumState &latest = result.back();
++      result.back() =
++         MinimumState(latest.Parameters(), latest.Error(), latest.Gradient(), latest.Edm(), fcn.NumOfCalls());
++   }
++
+    if (fcn.NumOfCalls() >= maxfcn) {
+       print.Warn("Call limit exceeded",fcn.NumOfCalls(), maxfcn);
+ 
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..66489074e6 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -310,7 +310,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          if (edm < 0.) {
+             print.Warn("Matrix still not pos.def.; stop iterations");
+ 
+-            AddResult(result, s0);
++            // keep the last accepted point, but count the calls since it was found
++            AddResult(result, MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls()));
+ 
+             return FunctionMinimum(seed, result, fcn.Up());
+          }
+@@ -340,8 +341,9 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    // when the result is filled above (reduced storage) the resulting state will not be valid
+    // since they will not have parameter values and error
+    // the line above will fill as last element a valid state
++   // an accepted point can also have an invalid error matrix, so count the calls since it was found
+    if (!result.back().IsValid())
+-      result.back() = s0;
++      result.back() = MinimumState(s0.Parameters(), s0.Error(), s0.Gradient(), s0.Edm(), fcn.NumOfCalls());
+ 
+    if (fcn.NumOfCalls() >= maxfcn) {
+       print.Warn("Call limit exceeded");
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..2f8af833c6 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -7,6 +7,7 @@
+ #include <Minuit2/FumiliMinimizer.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
++#include <Minuit2/MnMinimize.h>
+ #include <Minuit2/MnParameterTransformation.h>
+ #include <Minuit2/MnScan.h>
+ #include <Minuit2/MnSimplex.h>
+@@ -1287,6 +1288,91 @@ TEST(Minuit2, HessianWithoutFreeParameters)
+    }
+ }
+ 
++// A minimizer can end with trial points that it does not accept. It keeps the last accepted point, but these calls
++// have to be counted.
++TEST(Minuit2, MigradCountsCallsWithInvalidCovariance)
++{
++   using namespace ROOT::Minuit2;
++   struct BowlWithoutDerivatives : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0];
++      }
++      bool HasGradient() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &) const override
++      {
++         return {std::numeric_limits<double>::quiet_NaN()};
++      }
++      std::vector<double> Hessian(const std::vector<double> &) const override { return {2.}; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1, -5., 5.);
++   MnMigrad migrad(fcn, state, MnStrategy{2});
++   const auto min = migrad();
++   EXPECT_FALSE(min.IsValid());
++   EXPECT_GT(fcn.calls, 1);
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++   EXPECT_EQ(migrad.NumOfCalls(), static_cast<unsigned int>(fcn.calls));
++}
++
++TEST(Minuit2, FumiliCountsRejectedTrialPoints)
++{
++   using namespace ROOT::Minuit2;
++   struct Square : FumiliFCNBase {
++      Square() : FumiliFCNBase(1) {}
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return p[0] * p[0];
++      }
++      void EvaluateAll(const std::vector<double> &p) override
++      {
++         SetFCNValue(p[0] * p[0]);
++         Gradient()[0] = 2. * p[0];
++         Hessian()[0] = 2.;
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   FumiliMinimizer minimizer;
++   minimizer.SetMethod("ls");
++   const auto min = minimizer.Minimize(fcn, state, MnStrategy{0}, 200, 0.1);
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_EQ(min.Fval(), 0.);
++   EXPECT_GT(fcn.calls, 1);
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++}
++
++// If MIGRAD fails before and after SIMPLEX, the result is the one of SIMPLEX.
++TEST(Minuit2, CombinedCountsSecondMigrad)
++{
++   using namespace ROOT::Minuit2;
++   struct Cusp : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         return std::abs(p[0] - 1.) + std::abs(p[1] - 2.);
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", -2., 0.1);
++   state.Add("y", -2., 0.1);
++   MnMinimize minimize(fcn, state, MnStrategy{0});
++   const auto min = minimize(400, 0.01);
++   EXPECT_TRUE(min.IsValid());
++   EXPECT_FALSE(min.HasCovariance());
++   EXPECT_EQ(min.NFcn(), fcn.calls);
++   EXPECT_EQ(minimize.NumOfCalls(), static_cast<unsigned int>(fcn.calls));
++}
++
+ // With parameter "a" fixed, Minuit's internal parameter indices no longer
+ // coincide with the external ones that the FCN advertises the vanishing
+ // second derivative in. If MnHesse did not translate the indices via

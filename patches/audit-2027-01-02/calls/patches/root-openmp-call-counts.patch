@@ -1,0 +1,104 @@
+diff --git a/math/minuit2/src/CMakeLists.txt b/math/minuit2/src/CMakeLists.txt
+index 142fc99034..85988275b2 100644
+--- a/math/minuit2/src/CMakeLists.txt
++++ b/math/minuit2/src/CMakeLists.txt
+@@ -104,6 +104,7 @@ set(MINUIT2_SOURCES
+     FumiliMinimizer.cxx
+     FumiliStandardChi2FCN.cxx
+     FumiliStandardMaximumLikelihoodFCN.cxx
++    GradientCalculator.cxx
+     HessianGradientCalculator.cxx
+     InitialGradientCalculator.cxx
+     MPIProcess.cxx
+diff --git a/math/minuit2/src/MnFcn.cxx b/math/minuit2/src/MnFcn.cxx
+index 6defaf55a2..477bd43451 100644
+--- a/math/minuit2/src/MnFcn.cxx
++++ b/math/minuit2/src/MnFcn.cxx
+@@ -17,6 +17,10 @@ namespace Minuit2 {
+ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ {
+    // evaluate FCN converting from from MnAlgebraicVector to std::vector
++   // The numerical gradient can call this from several threads.
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+    return fFCN(std::vector<double>{v.Data(), v.Data() + v.size()});
+ }
+@@ -26,6 +30,10 @@ double MnFcn::CallWithoutDoingTrafo(const MnAlgebraicVector &v) const
+ double MnFcn::CallWithTransformedParams(std::vector<double> const &vpar) const
+ {
+    // call Fcn function transforming from a MnAlgebraicVector of internal values to a std::vector of external ones
++   // The numerical gradient can call this from several threads.
++#ifdef _OPENMP
++#pragma omp atomic update
++#endif
+    fNumCall++;
+ 
+    return Fcn()(vpar);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..bb23acc5be 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -20,6 +20,7 @@
+ #include <Minuit2/AnalyticalGradientCalculator.h>
+ #include <Minuit2/MinimumParameters.h>
+ #include <Minuit2/FunctionGradient.h>
++#include <Minuit2/GradientCalculator.h>
+ #include <Minuit2/MnMatrix.h>
+ #include <Minuit2/FunctionMinimum.h>
+ #include <Minuit2/MnPrint.h>
+@@ -31,7 +32,12 @@
+ 
+ #include <gtest/gtest.h>
+ 
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++
+ #include <algorithm>
++#include <atomic>
+ #include <cmath>
+ #include <limits>
+ #include <random>
+@@ -912,6 +918,40 @@ TEST(Minuit2, MigradNearOneSidedLimit)
+    }
+ }
+ 
++#ifdef _OPENMP
++// The calls have to be counted correctly if several threads compute the numerical gradient.
++TEST(Minuit2, OpenMPGradientCountsCalls)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable std::atomic<int> calls{0};
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         ++calls;
++         double value = 0.;
++         for (double p : x)
++            value += p * p;
++         return value;
++      }
++   };
++   MnUserParameters parameters;
++   for (int i = 0; i < 32; ++i)
++      parameters.Add("p" + std::to_string(i), 1. + 0.1 * i, 0.5);
++
++   const int threads = omp_get_max_threads();
++   omp_set_num_threads(4);
++   ASSERT_TRUE(GradientCalculator::SetParallelOMP());
++   for (int i = 0; i < 20; ++i) {
++      Bowl fcn;
++      const auto min = MnMigrad(fcn, parameters, MnStrategy(0))();
++      EXPECT_EQ(min.NFcn(), fcn.calls);
++   }
++   GradientCalculator::SetParallelOMP(false);
++   omp_set_num_threads(threads);
++}
++#endif
++
+ TEST(Minuit2, TwoSidedTransformationNearLimit)
+ {
+    using namespace ROOT::Minuit2;

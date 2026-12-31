@@ -1,0 +1,66 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..446e30c8c2 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -112,6 +112,11 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+ 
+       min = Minimum(fcn, gc, seed, result, maxfcn_eff, edmval);
+ 
++      // An early exit, for example with an EDM of NaN, does not check the call limit. HESSE can then ask for another
++      // pass from the same point again and again.
++      if (fcn.NumOfCalls() >= static_cast<unsigned int>(maxfcn_eff) && !min.HasReachedCallLimit())
++         min = FunctionMinimum(seed, result, fcn.Up(), FunctionMinimum::MnReachedCallLimit);
++
+       // if max function call reached exits
+       if (min.HasReachedCallLimit()) {
+          print.Warn("FunctionMinimum is invalid, reached function call limit");
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..e22a4f7e47 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -35,6 +35,7 @@
+ #include <cmath>
+ #include <limits>
+ #include <random>
++#include <stdexcept>
+ #include <vector>
+ 
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+@@ -993,6 +994,37 @@ private:
+ 
+ } // namespace
+ 
++// If the gradient is NaN next to the current point, each pass of MIGRAD ends at the same point again, and an accurate
++// Hessian asks for another one. This went on forever, because the call limit was not checked.
++TEST(Minuit2, MigradStopsAtCallLimitWithNaNGradient)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl : FCNBase {
++      mutable int calls = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         if (++calls > 1000)
++            throw std::runtime_error("MIGRAD does not stop");
++         return (p[0] - 1.) * (p[0] - 1.);
++      }
++      bool HasGradient() const override { return true; }
++      bool HasHessian() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         return {p[0] > 0.4 ? std::numeric_limits<double>::quiet_NaN() : 2. * (p[0] - 1.)};
++      }
++      std::vector<double> Hessian(const std::vector<double> &) const override { return {2.}; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   const auto min = MnMigrad(fcn, state, MnStrategy{2})(100);
++   EXPECT_FALSE(min.IsValid());
++   EXPECT_TRUE(min.HasReachedCallLimit());
++   EXPECT_LT(fcn.calls, 150);
++   EXPECT_EQ(min.UserState().Value("x"), 0.);
++}
++
+ TEST(Minuit2, HesseNearTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

@@ -1,0 +1,366 @@
+diff --git a/src/fcn.cpp b/src/fcn.cpp
+index cef59139..77fdd9ca 100644
+--- a/src/fcn.cpp
++++ b/src/fcn.cpp
+@@ -154,6 +154,7 @@ std::string result_has_wrong_size_message(const std::vector<double>& x, unsigned
+ 
+ double FCN::check_value(double r, const std::vector<double>& x) const {
+   if (std::isnan(r)) {
++    ++nnan_;
+     if (throw_nan_)
+       throw std::runtime_error(result_contains_nan_message(x));
+     else {
+@@ -172,6 +173,7 @@ std::vector<double> FCN::check_vector(std::vector<double> r,
+   bool has_nan = false;
+   for (auto&& ri : r) has_nan |= std::isnan(ri);
+   if (has_nan) {
++    ++nnan_;
+     if (throw_nan_)
+       throw std::runtime_error(result_contains_nan_message(x));
+     else {
+@@ -203,6 +205,7 @@ void bind_fcn(py::module_& m) {
+       .def_readwrite("_ngrad", &FCN::ngrad_)
+       .def_readwrite("_ng2", &FCN::ng2_)
+       .def_readwrite("_nhessian", &FCN::nhessian_)
++      .def_readwrite("_nnan", &FCN::nnan_)
+       .def_readwrite("_throw_nan", &FCN::throw_nan_)
+       .def_property("_errordef", &FCN::Up, &set_errordef)
+       .def_readonly("_array_call", &FCN::array_call_)
+@@ -218,10 +221,13 @@ void bind_fcn(py::module_& m) {
+           [](const FCN& self) {
+             return py::make_tuple(self.fcn_, self.grad_, self.g2_, self.hessian_,
+                                   self.array_call_, self.errordef_, self.throw_nan_,
+-                                  self.nfcn_, self.ngrad_, self.ng2_, self.nhessian_);
++                                  self.nfcn_, self.ngrad_, self.ng2_, self.nhessian_,
++                                  self.nnan_);
+           },
+           [](py::tuple tp) {
+-            if (tp.size() != 11) throw std::runtime_error("FCN invalid state");
++            // the last entry is missing in pickles from iminuit <= 2.34
++            if (tp.size() != 11 && tp.size() != 12)
++              throw std::runtime_error("FCN invalid state");
+             FCN fcn{
+                 tp[0], tp[1], tp[2], tp[3], tp[4].cast<bool>(), tp[5].cast<double>()};
+             fcn.throw_nan_ = tp[6].cast<bool>();
+@@ -229,6 +235,7 @@ void bind_fcn(py::module_& m) {
+             fcn.ngrad_ = tp[8].cast<unsigned>();
+             fcn.ng2_ = tp[9].cast<unsigned>();
+             fcn.nhessian_ = tp[10].cast<unsigned>();
++            if (tp.size() == 12) fcn.nnan_ = tp[11].cast<unsigned>();
+             return fcn;
+           }))
+ 
+diff --git a/src/fcn.hpp b/src/fcn.hpp
+index c7764ed2..9fda3143 100644
+--- a/src/fcn.hpp
++++ b/src/fcn.hpp
+@@ -44,7 +44,7 @@ struct FCN : ROOT::Minuit2::FCNBase {
+   using cfcn_t = double (*)(std::uint32_t, const double*);
+   cfcn_t cfcn_ = nullptr;
+   bool throw_nan_ = false;
+-  mutable unsigned nfcn_ = 0, ngrad_ = 0, ng2_ = 0, nhessian_ = 0;
++  mutable unsigned nfcn_ = 0, ngrad_ = 0, ng2_ = 0, nhessian_ = 0, nnan_ = 0;
+ };
+ 
+ #endif
+diff --git a/src/iminuit/_core.pyi b/src/iminuit/_core.pyi
+index dd368e2d..55d858ea 100644
+--- a/src/iminuit/_core.pyi
++++ b/src/iminuit/_core.pyi
+@@ -147,6 +147,7 @@ class FCN(FCNBase):
+         int,
+         int,
+         int,
++        int,
+     ]: ...
+     def __init__(
+         self,
+@@ -195,6 +196,10 @@ class FCN(FCNBase):
+     def _nhessian(self) -> int: ...
+     @_nhessian.setter
+     def _nhessian(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None: ...
++    @property
++    def _nnan(self) -> int: ...
++    @_nnan.setter
++    def _nnan(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None: ...
+ 
+ class MinuitParameter:
+     __hash__: typing.ClassVar[None] = None
+diff --git a/src/iminuit/_repr_text.py b/src/iminuit/_repr_text.py
+index bdf71491..23b9c407 100644
+--- a/src/iminuit/_repr_text.py
++++ b/src/iminuit/_repr_text.py
+@@ -65,6 +65,9 @@ def fmin_fields(fm):
+         s_ncall += f", Ng2 = {fm.ng2}"
+     if fm.nhessian > 0:
+         s_ncall += f", Nhessian = {fm.nhessian}"
++    # NaN is common in valid fits without limits, but a likely reason for an invalid one
++    if fm.nnan > 0 and not fm.is_valid:
++        s_ncall += f", NaN = {fm.nnan}"
+ 
+     if fm.hesse_failed:
+         covariance_msg1 = "Hesse FAILED"
+diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
+index e538fe49..a57a4d18 100644
+--- a/src/iminuit/minuit.py
++++ b/src/iminuit/minuit.py
+@@ -542,6 +542,20 @@ class Minuit:
+         """Get total number of Hessian calls."""
+         return self._fcn._nhessian
+ 
++    @property
++    def nnan(self) -> int:
++        """
++        Get total number of calls that returned NaN.
++
++        This includes calls of the function, its gradient, G2, and Hessian. A valid fit
++        can have such calls, because the minimizer recovers from single trial points where
++        the function is not defined. If the fit is not valid, they are a likely reason.
++        Then set :attr:`limits` that exclude the parameter values where the function is
++        not defined, for example for a width or a rate. To find these values, set
++        :attr:`throw_nan` to True.
++        """
++        return self._fcn._nnan
++
+     def __init__(
+         self,
+         fcn: Cost,
+@@ -796,6 +810,7 @@ class Minuit:
+         self._fcn._ngrad = 0
+         self._fcn._ng2 = 0
+         self._fcn._nhessian = 0
++        self._fcn._nnan = 0
+         self._merrors = mutil.MErrors()
+         self._covariance = None
+         return self  # return self for method chaining and to autodisplay current state
+@@ -866,6 +881,7 @@ class Minuit:
+             self.ndof,
+             self._edm_goal(migrad_factor=True),
+             t.value,
++            self.nnan,
+         )
+         self._make_covariance()
+         self._merrors = mutil.MErrors()
+@@ -925,6 +941,7 @@ class Minuit:
+             self.ndof,
+             self._edm_goal(),
+             t.value,
++            self.nnan,
+         )
+         self._covariance = None
+         self._merrors = mutil.MErrors()
+@@ -1019,6 +1036,7 @@ class Minuit:
+             self.ndof,
+             edm_goal,
+             t.value,
++            self.nnan,
+         )
+         self._covariance = None
+         self._merrors = mutil.MErrors()
+@@ -1120,7 +1138,11 @@ class Minuit:
+             def counted(*args):
+                 with lock:
+                     setattr(self._fcn, name, getattr(self._fcn, name) + 1)
+-                return fcn(*args)
++                r = fcn(*args)
++                if np.any(np.isnan(r)):
++                    with lock:
++                        self._fcn._nnan += 1
++                return r
+ 
+             return counted
+ 
+@@ -1386,6 +1408,7 @@ class Minuit:
+             self.ndof,
+             edm_goal,
+             t.value,
++            self.nnan,
+         )
+ 
+         self._merrors = mutil.MErrors()
+@@ -1509,6 +1532,7 @@ class Minuit:
+                 self.ndof,
+                 edm_goal,
+                 0,
++                self.nnan,
+             )
+             self._merrors = mutil.MErrors()
+ 
+@@ -1542,6 +1566,7 @@ class Minuit:
+             self.ndof,
+             edm_goal,
+             t.value,
++            self.nnan,
+         )
+ 
+         self._make_covariance()
+@@ -1670,6 +1695,7 @@ class Minuit:
+             self._fmin._ngrad = self.ngrad
+             self._fmin._ng2 = self.ng2
+             self._fmin._nhessian = self.nhessian
++            self._fmin._nnan = self.nnan
+             self._fmin._time = t.value
+ 
+         return self  # return self for method chaining and to autodisplay current state
+diff --git a/src/iminuit/util.py b/src/iminuit/util.py
+index acb8bbf0..f369bf18 100644
+--- a/src/iminuit/util.py
++++ b/src/iminuit/util.py
+@@ -479,6 +479,7 @@ class FMin:
+         "_ng2",
+         "_ngrad",
+         "_nhessian",
++        "_nnan",
+         "_src",
+         "_time",
+     )
+@@ -494,6 +495,7 @@ class FMin:
+         ndof: float,
+         edm_goal: float,
+         time: float,
++        nnan: int = 0,
+     ):
+         # Users should not call this __init__, instances are created by the library
+         self._src = fmin
+@@ -515,6 +517,7 @@ class FMin:
+         self._ndof = ndof
+         self._edm_goal = edm_goal
+         self._time = time
++        self._nnan = nnan
+ 
+     @property
+     def algorithm(self) -> str:
+@@ -590,6 +593,11 @@ class FMin:
+         """Get number of hessian calls so far."""
+         return self._nhessian
+ 
++    @property
++    def nnan(self) -> int:
++        """Get number of calls so far that returned NaN, see :attr:`iminuit.Minuit.nnan`."""
++        return self._nnan
++
+     @property
+     def is_valid(self) -> bool:
+         """
+@@ -719,6 +727,12 @@ class FMin:
+         """Runtime of the last algorithm."""
+         return self._time
+ 
++    def __setstate__(self, state: tuple[None, dict[str, Any]]) -> None:
++        """Restore a pickled or copied instance."""
++        self._nnan = 0  # missing in pickles from iminuit <= 2.34
++        for k, v in state[1].items():
++            setattr(self, k, v)
++
+     def __eq__(self, other: object) -> bool:
+         """Return True if all attributes are equal."""
+         if not isinstance(other, FMin):
+diff --git a/tests/test_minuit.py b/tests/test_minuit.py
+index e7dbec3c..5d4f126e 100644
+--- a/tests/test_minuit.py
++++ b/tests/test_minuit.py
+@@ -1,4 +1,5 @@
+ # type:ignore
++import copy
+ import sys
+ import warnings
+ from argparse import Namespace
+@@ -1927,6 +1928,77 @@ def test_bad_functions(func, expected):
+     assert str(expected) in str(excinfo.value)
+ 
+ 
++def test_nnan():
++    def fcn(x):
++        return np.nan if x < 0 else np.inf if x > 9 else x
++
++    def nan(x):
++        return [np.nan]
++
++    m = Minuit(fcn, 1, grad=nan, g2=nan, hessian=lambda x: [[np.nan]])
++    assert m.nnan == 0
++    for x in (-1, 1, 10):  # infinity can be intended to exclude a region
++        m.fcn([x])
++    assert m.nnan == 1
++    m.grad([1])
++    assert m.nnan == 2
++
++    m.throw_nan = True
++    with pytest.raises(RuntimeError, match="NaN"):
++        m.fcn([-1])
++    assert m.nnan == 3
++
++    assert copy.deepcopy(m).nnan == 3
++    # pickles from iminuit <= 2.34 do not have this counter
++    old = type(m.fcn).__new__(type(m.fcn))
++    old.__setstate__(m.fcn.__getstate__()[:-1])
++    assert old._nfcn == m.nfcn
++    assert old._nnan == 0
++
++    m.reset()
++    assert m.nnan == 0
++
++
++@pytest.mark.parametrize("minimizer", ("migrad", "scipy"))
++def test_fmin_nnan(minimizer):
++    if minimizer == "scipy":
++        pytest.importorskip("scipy.optimize")
++    data = np.array([0.4, 0.9, 1.1, 1.7])
++    n = 0
++
++    # negative log-likelihood of a normal distribution, a negative width gives NaN
++    def nll(mu, sigma):
++        nonlocal n
++        with np.errstate(invalid="ignore"):
++            r = np.sum(((data - mu) / sigma) ** 2 + 2 * np.log(sigma))
++        n += np.isnan(r)
++        return r
++
++    m = Minuit(nll, mu=1, sigma=0.02)
++    m.errordef = 1
++    m.errors["sigma"] = 1
++    getattr(m, minimizer)()
++    assert n > 0
++    assert m.nnan == m.fmin.nnan == n
++
++
++def test_fmin_nnan_repr():
++    # NaN is only shown if the minimum is not valid
++    m = Minuit(lambda x: (x - 1) ** 2, 0, grad=lambda x: [2 * (x - 1)])
++    m.fcn._nnan = 5
++    m.migrad()
++    assert m.valid
++    assert m.fmin.nnan == 5
++    assert "NaN" not in str(m.fmin)
++
++    m = Minuit(lambda x: (x - 1) ** 2, 0, grad=lambda x: [np.nan])
++    m.migrad(iterate=1)
++    assert not m.valid
++    assert m.nnan == m.ngrad > 0
++    assert f"NaN = {m.nnan}" in str(m.fmin)
++    assert f"NaN = {m.nnan}" in m.fmin._repr_html_()
++
++
+ def test_throw_nan():
+     m = Minuit(returning_nan, x=1)
+     assert not m.throw_nan
+diff --git a/tests/test_util.py b/tests/test_util.py
+index 1d18f07b..b3b95e18 100644
+--- a/tests/test_util.py
++++ b/tests/test_util.py
+@@ -537,6 +537,7 @@ def test_FMin(errordef):
+         "ngrad",
+         "ng2",
+         "nhessian",
++        "nnan",
+         "is_valid",
+         "has_accurate_covar",
+         "has_valid_parameters",
+@@ -578,7 +579,7 @@ def test_FMin(errordef):
+         " has_parameters_at_limit=False has_posdef_covar=True"
+         " has_reached_call_limit=False has_valid_parameters=True"
+         " hesse_failed=False is_above_max_edm=False is_valid=True"
+-        f" nfcn=1 ng2=0 ngrad=2 nhessian=0 reduced_chi2={reduced_chi2} time=1.2>"
++        f" nfcn=1 ng2=0 ngrad=2 nhessian=0 nnan=0 reduced_chi2={reduced_chi2} time=1.2>"
+     )
+ 
+ 
