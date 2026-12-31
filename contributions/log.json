@@ -1703,10 +1703,10 @@
   {
    "id": "I100",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
-   "what": "Minuit.scipy with all parameters fixed returns a function value of 0, raises, or ends Python on macOS.",
+   "what": "Minuit.scipy with all parameters fixed returned a function value of 0, raised, or ended Python on macOS.",
    "pr": 1404,
    "evidence": [
     {

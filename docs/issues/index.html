@@ -37,12 +37,11 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>25 · Filed upstream, waiting for review.</span>
+  <span>24 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R28"><p>MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives.</p><span><a href="https://github.com/root-project/root/pull/24888">ROOT #24888</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/function-calls/endless-loop.py">reproducer</a> <small>R28</small></span></li>
   <li id="R20"><p>SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.</p><span><a href="https://github.com/root-project/root/pull/24879">ROOT #24879</a> <small>R20</small></span></li>
-  <li id="I100"><p>Minuit.scipy with all parameters fixed returns a function value of 0, raises, or ends Python on macOS.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1404">iminuit #1404</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/scipy-all-fixed">evidence</a> <small>I100</small></span></li>
   <li id="I99"><p>has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse().</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1403">iminuit #1403</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/jan02-leads">evidence</a> <small>I99</small></span></li>
   <li id="I98"><p>mncontour returns 5 of 17 requested points without a message.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1402">iminuit #1402</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/jan02-finish">evidence</a> <small>I98</small></span></li>
   <li id="I96"><p>Template fits with method=&quot;asy&quot; and very many entries are invalid or have wrong errors.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1400">iminuit #1400</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/jan02-finish">evidence</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/speed-1231">speed</a> <small>I96</small></span></li>
@@ -76,7 +75,7 @@
 </details>
 <div class="heading" id="merged">
   <h2><a class="permalink" href="#merged">Fixed and merged</a></h2>
-  <span>117 · Newest first in each project.</span>
+  <span>118 · Newest first in each project.</span>
 </div>
 <ul class="log">
   <li id="R17"><p>HESSE turned a minimum that had not converged into a valid one.</p><span><a href="https://github.com/root-project/root/pull/24791">ROOT #24791</a> <small>R17</small></span></li>
@@ -85,6 +84,7 @@
   <li id="R5"><p>After a change of units, MINOS returned the full allowed range [0, 4] as a valid interval for [1.4, 1.6].</p><span><a href="https://github.com/root-project/root/pull/24753">ROOT #24753</a> · <a href="../scaling/photons.html">try it</a> <small>R5</small></span></li>
   <li id="R4"><p>With limits (0, 1e9) a start value of 1.5 became 953.67. Reported for iminuit in #1106.</p><span><a href="https://github.com/root-project/root/pull/24707">ROOT #24707</a> · <a href="../limits/">try it</a> <small>R4</small></span></li>
   <li id="R2"><p>A small amplitude next to a one-sided limit was rounded away, and some fits ended valid at a wrong value.</p><span><a href="https://github.com/root-project/root/pull/24613">ROOT #24613</a> · <a href="../transforms/precision.html">try it</a> <small>R2</small></span></li>
+  <li id="I100"><p>Minuit.scipy with all parameters fixed returned a function value of 0, raised, or ended Python on macOS.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1404">iminuit #1404</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/scipy-all-fixed">evidence</a> <small>I100</small></span></li>
   <li id="I83"><p>copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1387">iminuit #1387</a> <small>I83</small></span></li>
   <li id="I82"><p>An interpolated contour that touches a limit raised an error because of rounding.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1385">iminuit #1385</a> <small>I82</small></span></li>
   <li id="I75"><p>minos() right after simplex() called the function with NaN. It now runs hesse() first.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1350">iminuit #1350</a> <small>I75</small></span></li>

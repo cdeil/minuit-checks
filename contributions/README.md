@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 16 | 9 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 13 | 2 |  |
+| [Open pull requests](#open-pull-requests) | 10 | 12 | 2 |  |
 | [Prepared](#prepared) | 5 | 1 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 18 | 88 | 11 |  |
+| [Fixed and merged](#fixed-and-merged) | 18 | 89 | 11 |  |
 | [Not pursued](#not-pursued) | 6 | 9 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -62,7 +62,6 @@ Filed upstream, waiting for review.
 |---|---|---|---|
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
-| I100 | iminuit | Minuit.scipy with all parameters fixed returns a function value of 0, raises, or ends Python on macOS. | [#1404](https://github.com/scikit-hep/iminuit/pull/1404) · [evidence](../patches/iminuit/scipy-all-fixed) |
 | I99 | iminuit | has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse(). | [#1403](https://github.com/scikit-hep/iminuit/pull/1403) · [evidence](../patches/iminuit/jan02-leads) |
 | I98 | iminuit | mncontour returns 5 of 17 requested points without a message. | [#1402](https://github.com/scikit-hep/iminuit/pull/1402) · [evidence](../patches/iminuit/jan02-finish) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
@@ -117,6 +116,7 @@ Newest first in each project.
 | R5 | ROOT | After a change of units, MINOS returned the full allowed range [0, 4] as a valid interval for [1.4, 1.6]. | [#24753](https://github.com/root-project/root/pull/24753) · [try it](../docs/scaling/photons.html) |
 | R4 | ROOT | With limits (0, 1e9) a start value of 1.5 became 953.67. Reported for iminuit in #1106. | [#24707](https://github.com/root-project/root/pull/24707) · [try it](../docs/limits/index.html) |
 | R2 | ROOT | A small amplitude next to a one-sided limit was rounded away, and some fits ended valid at a wrong value. | [#24613](https://github.com/root-project/root/pull/24613) · [try it](../docs/transforms/precision.html) |
+| I100 | iminuit | Minuit.scipy with all parameters fixed returned a function value of 0, raised, or ended Python on macOS. | [#1404](https://github.com/scikit-hep/iminuit/pull/1404) · [evidence](../patches/iminuit/scipy-all-fixed) |
 | I83 | iminuit | copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers. | [#1387](https://github.com/scikit-hep/iminuit/pull/1387) |
 | I82 | iminuit | An interpolated contour that touches a limit raised an error because of rounding. | [#1385](https://github.com/scikit-hep/iminuit/pull/1385) |
 | I75 | iminuit | minos() right after simplex() called the function with NaN. It now runs hesse() first. | [#1350](https://github.com/scikit-hep/iminuit/pull/1350) |
