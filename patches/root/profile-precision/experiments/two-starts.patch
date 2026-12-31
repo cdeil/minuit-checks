@@ -1,0 +1,55 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index ecaf7258bf..583a6fefd9 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -35,6 +35,9 @@ FunctionMinimum MnFunctionCross::Minimize(MnMigrad &migrad, bool &refined, unsig
+       return migrad(maxcalls, tolerance);
+
+    const auto start = migrad.State();
++   auto other = start;
++   bool compare = !refined;
++   double found = std::numeric_limits<double>::infinity();
+    if (!refined) {
+       auto first = migrad(maxcalls, tolerance);
+       // The resolution of the FCN must be well below the crossing tolerance (0.01 Up).
+@@ -42,6 +45,14 @@ FunctionMinimum MnFunctionCross::Minimize(MnMigrad &migrad, bool &refined, unsig
+           eps * (std::abs(first.Fval()) + fFCN.Up()) >= 0.001 * fFCN.Up() ||
+           (maxcalls && (nfcn >= maxcalls || static_cast<unsigned>(first.NFcn()) >= maxcalls - nfcn)))
+          return first;
++      found = first.Fval();
++      for (unsigned j = 0; j < start.VariableParameters(); ++j) {
++         const auto index = start.ExtOfInt(j);
++         const double value = first.UserState().Value(index);
++         if (!std::isfinite(value))
++            return first;
++         other.SetValue(index, value);
++      }
+       nfcn += first.NFcn();
+
+       refined = true;
+@@ -54,6 +65,25 @@ FunctionMinimum MnFunctionCross::Minimize(MnMigrad &migrad, bool &refined, unsig
+    auto result = retry(remaining, tolerance);
+    if (maxcalls && (nfcn >= maxcalls || static_cast<unsigned>(result.NFcn()) > maxcalls - nfcn))
+       return FunctionMinimum(result.Seed(), result.States(), result.Up(), FunctionMinimum::MnReachedCallLimit);
++   if (compare && !result.HasReachedCallLimit()) {
++      auto count = nfcn + result.NFcn();
++      if (maxcalls && count >= maxcalls)
++         return FunctionMinimum(result.Seed(), result.States(), result.Up(), FunctionMinimum::MnReachedCallLimit);
++      MnMigrad fresh(fFCN, other, strategy);
++      auto second = fresh(maxcalls ? maxcalls - count : 0u, tolerance);
++      if (second.HasReachedCallLimit() || (maxcalls && second.NFcn() > maxcalls - count)) {
++         nfcn += result.NFcn();
++         return FunctionMinimum(second.Seed(), second.States(), second.Up(), FunctionMinimum::MnReachedCallLimit);
++      }
++      if (second.IsValid() && (!result.IsValid() || second.Fval() < result.Fval())) {
++         nfcn += result.NFcn();
++         result = second;
++      } else {
++         nfcn += second.NFcn();
++      }
++      if (!(result.Fval() <= std::min(found, second.Fval()) + 0.01 * fFCN.Up()))
++         return FunctionMinimum(result.Seed(), result.States(), result.Up(), FunctionMinimum::MnAboveMaxEdm);
++   }
+    migrad.State() = result.UserState();
+    return result;
+ }

@@ -1,0 +1,498 @@
+diff --git a/math/minuit2/inc/Minuit2/MinosError.h b/math/minuit2/inc/Minuit2/MinosError.h
+index 68bb018a27..3a8f55f4ac 100644
+--- a/math/minuit2/inc/Minuit2/MinosError.h
++++ b/math/minuit2/inc/Minuit2/MinosError.h
+@@ -81,6 +81,9 @@ public:
+    const MnUserParameterState &LowerState() const { return fLower.State(); }
+    const MnUserParameterState &UpperState() const { return fUpper.State(); }
+    bool IsValid() const { return fLower.IsValid() && fUpper.IsValid(); }
++   /// True for a crossing recovered with smaller numerical gradient steps.
++   bool LowerRefined() const { return fLower.IsRefined(); }
++   bool UpperRefined() const { return fUpper.IsRefined(); }
+    bool LowerValid() const { return fLower.IsValid(); }
+    bool UpperValid() const { return fUpper.IsValid(); }
+    bool AtLowerLimit() const { return fLower.AtLimit(); }
+diff --git a/math/minuit2/inc/Minuit2/MnCross.h b/math/minuit2/inc/Minuit2/MnCross.h
+index 8340eb6d94..e075cf7d44 100644
+--- a/math/minuit2/inc/Minuit2/MnCross.h
++++ b/math/minuit2/inc/Minuit2/MnCross.h
+@@ -44,8 +44,9 @@ public:
+    {
+    }
+
+-   MnCross(double value, const MnUserParameterState &state, unsigned int nfcn)
+-      : fValue(value), fState(state), fNFcn(nfcn), fValid(true), fLimset(false), fMaxFcn(false), fNewMin(false)
++   MnCross(double value, const MnUserParameterState &state, unsigned int nfcn, bool refined = false)
++      : fValue(value), fState(state), fNFcn(nfcn), fValid(true), fLimset(false), fMaxFcn(false), fNewMin(false),
++        fRefined(refined)
+    {
+    }
+
+@@ -77,6 +78,7 @@ public:
+       fLimset = cross.fLimset;
+       fMaxFcn = cross.fMaxFcn;
+       fNewMin = cross.fNewMin;
++      fRefined = cross.fRefined;
+       return *this;
+    }
+
+@@ -86,6 +88,7 @@ public:
+    bool AtLimit() const { return fLimset; }
+    bool AtMaxFcn() const { return fMaxFcn; }
+    bool NewMinimum() const { return fNewMin; }
++   bool IsRefined() const { return fRefined; }
+    unsigned int NFcn() const { return fNFcn; }
+
+ private:
+@@ -96,6 +99,7 @@ private:
+    bool fLimset;
+    bool fMaxFcn;
+    bool fNewMin;
++   bool fRefined = false;
+ };
+
+ } // namespace Minuit2
+diff --git a/math/minuit2/inc/Minuit2/MnFunctionCross.h b/math/minuit2/inc/Minuit2/MnFunctionCross.h
+index e4abe79e32..2e1f44c5bc 100644
+--- a/math/minuit2/inc/Minuit2/MnFunctionCross.h
++++ b/math/minuit2/inc/Minuit2/MnFunctionCross.h
+@@ -24,6 +24,8 @@ class FCNBase;
+ class MnUserParameterState;
+ class MnStrategy;
+ class MnCross;
++class MnMigrad;
++class FunctionMinimum;
+
+ /**
+    MnFunctionCross
+@@ -41,6 +43,10 @@ public:
+                       double, unsigned int) const;
+
+ private:
++   friend class MnContours;
++   FunctionMinimum Minimize(MnMigrad &, bool &refined, unsigned int &nfcn, unsigned int maxcalls = 0,
++                            double tolerance = 0.1) const;
++
+    const FCNBase &fFCN;
+    const MnUserParameterState &fState;
+    double fFval;
+diff --git a/math/minuit2/inc/Minuit2/MnStrategy.h b/math/minuit2/inc/Minuit2/MnStrategy.h
+index dafa4d108e..e65c087f9f 100644
+--- a/math/minuit2/inc/Minuit2/MnStrategy.h
++++ b/math/minuit2/inc/Minuit2/MnStrategy.h
+@@ -304,6 +304,7 @@ public:
+ private:
+    friend class MnFunctionCross;
+    friend class MnContours;
++   friend class Numerical2PGradientCalculator;
+    MnStrategy NextLower() const;
+
+    void SetLowStrategy();
+@@ -317,6 +318,8 @@ private:
+    double fGradTlrStp;
+    double fGradTlr;
+    unsigned int fHessNCyc;
++   bool fRefineProfile = false;
++   bool fAllowProfileRetry = true;
+    double fHessTlrStp;
+    double fHessTlrG2;
+    unsigned int fHessGradNCyc;
+diff --git a/math/minuit2/src/MnContours.cxx b/math/minuit2/src/MnContours.cxx
+index 2fde939a3d..104fc8236e 100644
+--- a/math/minuit2/src/MnContours.cxx
++++ b/math/minuit2/src/MnContours.cxx
+@@ -146,11 +146,12 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       return yvalues;
+    };
+
++   bool refined = false;
+    // start from minimizing in p1 and fixing p0 to lower Minos value
+    std::vector<double> yvalues_xlo(1);
+    migrad0.State().Fix(px);
+    migrad0.State().SetValue(px, valx + ex.first);
+-   FunctionMinimum exy_lo = migrad0();
++   FunctionMinimum exy_lo = cross1.Minimize(migrad0, refined, nfcn);
+    nfcn += exy_lo.NFcn();
+    if (!exy_lo.IsValid()) {
+       print.Error("unable to find Lower y Value for x Parameter", px);
+@@ -171,7 +172,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    std::vector<double> yvalues_xup(1);
+    migrad0.State().SetValue(px, valx + ex.second);
+    migrad0.State().Fix(px);
+-   FunctionMinimum exy_up = migrad0();
++   FunctionMinimum exy_up = cross1.Minimize(migrad0, refined, nfcn);
+    nfcn += exy_up.NFcn();
+    if (!exy_up.IsValid()) {
+       print.Error("unable to find Upper y Value for x Parameter", px);
+@@ -194,7 +195,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    migrad1.State().Fix(py);
+    std::vector<double> xvalues_ylo(1);
+    migrad1.State().SetValue(py, valy + ey.first);
+-   FunctionMinimum eyx_lo = migrad1();
++   FunctionMinimum eyx_lo = cross1.Minimize(migrad1, refined, nfcn);
+    nfcn += eyx_lo.NFcn();
+    if (!eyx_lo.IsValid()) {
+       print.Error("unable to find Lower x Value for y Parameter", py);
+@@ -214,7 +215,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    std::vector<double> xvalues_yup(1);
+    migrad1.State().Fix(py);
+    migrad1.State().SetValue(py, valy + ey.second);
+-   FunctionMinimum eyx_up = migrad1();
++   FunctionMinimum eyx_up = cross1.Minimize(migrad1, refined, nfcn);
+    nfcn += eyx_up.NFcn();
+    if (!eyx_up.IsValid()) {
+       print.Error("unable to find Upper x Value for y Parameter", py);
+@@ -263,7 +264,18 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+    std::vector<unsigned int> par(2);
+    par[0] = px;
+    par[1] = py;
+-   MnFunctionCross cross(fFCN, upar, fMinimum.Fval(), fStrategy);
++   // Only retry intermediate points when a failed endpoint already required a retry.
++   // A failed interpolation normally tries two other directions first.
++   refined = refined || mnex.LowerRefined() || mnex.UpperRefined() || mney.LowerRefined() || mney.UpperRefined();
++   auto strategy = fStrategy;
++   strategy.fAllowProfileRetry = refined;
++   MnFunctionCross cross(fFCN, upar, fMinimum.Fval(), strategy);
++
++   auto unfinished = [&] {
++      if (refined)
++         result.clear();
++      return ContoursError(px, py, result, mnex, mney, nfcn);
++   };
+
+    // find the remaining points of the contour
+    unsigned int np0 = result.size();
+@@ -305,7 +317,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+
+          if (nfcn > maxcalls) {
+             print.Error("maximum number of function calls exhausted");
+-            return ContoursError(px, py, result, mnex, mney, nfcn);
++            return unfinished();
+          }
+
+          print.Debug("Find new contour point between points with max sep:  (",idist1->first,", ",idist1->second,") and (",
+@@ -337,7 +349,7 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+             if (a1 < 0.3) {
+                // here when having tried with a1=0.5, a1 = 0.75 and a1=0.25
+                print.Info("Unable to find point on Contour", i + 1, '\n', "found only", i, "points");
+-               return ContoursError(px, py, result, mnex, mney, nfcn);
++               return unfinished();
+             } else if (a1 > 0.5) {
+                a1 = 0.25;
+                a2 = 0.75;
+@@ -368,6 +380,28 @@ ContoursError MnContours::Contour(unsigned int px, unsigned int py, unsigned int
+       } while (!validPoint);
+    }  // end loop on points
+
++   // Independently refit all nuisance parameters at each proposed point.
++   // Check the actual contour coordinates, including interpolated points.
++   if (refined) {
++      auto verify = fStrategy.NextLower();
++      verify.fRefineProfile = true;
++      MnUserParameterState check(fMinimum.UserState().Parameters());
++      check.SetPrecision(fMinimum.UserState().Precision().Eps());
++      check.Fix(px);
++      check.Fix(py);
++      const auto target = fMinimum.Fval() + fFCN.Up();
++      for (auto [x, y] : result) {
++         if (nfcn >= maxcalls)
++            return unfinished();
++         check.SetValue(px, x);
++         check.SetValue(py, y);
++         auto fit = MnMigrad(fFCN, check, verify)(maxcalls - nfcn);
++         nfcn += fit.NFcn();
++         if (!fit.IsValid() || nfcn > maxcalls || !(std::abs(fit.Fval() - target) < 0.01 * fFCN.Up()))
++            return unfinished();
++      }
++   }
++
+    print.Info("Number of contour points =", result.size());
+
+    return ContoursError(px, py, result, mnex, mney, nfcn);
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..ecaf7258bf 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -17,11 +17,47 @@
+ #include "Minuit2/MnPrint.h"
+
+ #include <array>
++#include <cmath>
++#include <limits>
+
+ namespace ROOT {
+
+ namespace Minuit2 {
+
++// With a coarse FCN precision, the numerical gradient can sample a range much larger than Up.
++// Retry a failed profile fit once with smaller steps. Keep the requested precision and EDM test.
++FunctionMinimum MnFunctionCross::Minimize(MnMigrad &migrad, bool &refined, unsigned int &nfcn, unsigned int maxcalls,
++                                          double tolerance) const
++{
++   const double eps = fState.Precision().Eps();
++   if (!fStrategy.fAllowProfileRetry ||
++       (!refined && (eps <= MnMachinePrecision().Eps() || fState.CovarianceStatus() != 3)))
++      return migrad(maxcalls, tolerance);
++
++   const auto start = migrad.State();
++   if (!refined) {
++      auto first = migrad(maxcalls, tolerance);
++      // The resolution of the FCN must be well below the crossing tolerance (0.01 Up).
++      if (!first.IsAboveMaxEdm() || !std::isfinite(first.Edm()) || first.HasReachedCallLimit() ||
++          eps * (std::abs(first.Fval()) + fFCN.Up()) >= 0.001 * fFCN.Up() ||
++          (maxcalls && (nfcn >= maxcalls || static_cast<unsigned>(first.NFcn()) >= maxcalls - nfcn)))
++         return first;
++      nfcn += first.NFcn();
++
++      refined = true;
++   }
++   auto strategy = migrad.Strategy();
++   // Work on a copy so that the original strategy remains unchanged.
++   strategy.fRefineProfile = true;
++   MnMigrad retry(fFCN, start, strategy);
++   const auto remaining = maxcalls ? (maxcalls > nfcn ? maxcalls - nfcn : 1u) : 0u;
++   auto result = retry(remaining, tolerance);
++   if (maxcalls && (nfcn >= maxcalls || static_cast<unsigned>(result.NFcn()) > maxcalls - nfcn))
++      return FunctionMinimum(result.Seed(), result.States(), result.Up(), FunctionMinimum::MnReachedCallLimit);
++   migrad.State() = result.UserState();
++   return result;
++}
++
+ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span<const double> pmid,
+                                     std::span<const double> pdir, double tlr, unsigned int maxcalls) const
+ {
+@@ -100,9 +136,94 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    for (unsigned int i = 0; i < npar; i++)
+       migrad.State().SetValue(par[i], pmid[i]);
+
++   bool refined = false;
++   auto crossing = [&](double a, const MnUserParameterState &end) {
++      if (!refined || npar != 1)
++         return MnCross(a, end, nfcn);
++
++      // Verify a recovered MINOS endpoint at its predicted coordinate, without reusing the curvature.
++      MnUserParameterState check(end.Parameters());
++      check.SetPrecision(prec.Eps());
++      check.SetValue(par[0], pmid[0] + a * pdir[0]);
++      MnMigrad verify(fFCN, check, fStrategy.NextLower());
++      auto final = Minimize(verify, refined, nfcn, maxcalls, mgr_tlr);
++      nfcn += final.NFcn();
++      if (final.HasReachedCallLimit())
++         return MnCross(final.UserState(), nfcn, MnCross::CrossFcnLimit());
++      if (!final.IsValid() || !(std::abs(final.Fval() - aim) < tlf))
++         return MnCross(fState, nfcn);
++      // Check the local quadratic model of the nuisance fit along its covariance directions.
++      // For a quadratic, shifting by column i divided by sqrt(Cii) raises the FCN by Up.
++      const auto &cov = fState.Covariance();
++      const auto &state = final.UserState();
++      if (!fState.HasCovariance() || cov.Nrow() != state.VariableParameters())
++         return MnCross(fState, nfcn);
++      auto values = state.Params();
++      for (unsigned i = 0; i < cov.Nrow(); ++i) {
++         if (!(cov(i, i) > 0.) || !state.HasCovariance() ||
++             !(state.Covariance()(i, i) <= 9.0 * cov(i, i)))
++            return MnCross(fState, nfcn);
++         for (unsigned k = 0; k <= 2 * i; ++k) {
++            const unsigned h = k / 2;
++            const double sign = k % 2 ? -1. : 1.;
++            const double projection = cov(i,h) / std::sqrt(cov(i,i) * cov(h,h));
++            const double scale = std::sqrt(2. * (1. + sign * projection));
++            std::vector<double> step(cov.Nrow());
++            for (unsigned j = 0; j < cov.Nrow(); ++j)
++               step[j] = (cov(i,j) / std::sqrt(cov(i,i)) + sign * cov(h,j) / std::sqrt(cov(h,h))) / scale;
++            double minimum = std::numeric_limits<double>::infinity(), maximum = 0.;
++            for (double z : {-1.0, 1.0, -2.0, 2.0}) {
++               for (unsigned j = 0; j < cov.Nrow(); ++j) {
++                  const auto index = state.ExtOfInt(j);
++                  const auto &p = state.Parameter(index);
++                  const auto value = p.Value() + z * step[j];
++                  if (!std::isfinite(value) || (p.HasLowerLimit() && value < p.LowerLimit()) ||
++                      (p.HasUpperLimit() && value > p.UpperLimit()))
++                     return MnCross(fState, nfcn);
++                  values[index] = value;
++               }
++               if (maxcalls && nfcn >= maxcalls)
++                  return MnCross(state, nfcn, MnCross::CrossFcnLimit());
++               const double rise = (fFCN(values) - final.Fval()) / (z * z * up);
++               ++nfcn;
++               if (!(rise > 0.1 && rise < 4.0))
++                  return MnCross(fState, nfcn);
++               minimum = std::min(minimum, rise);
++               maximum = std::max(maximum, rise);
++               if (maximum > 1.6 * minimum)
++                  return MnCross(fState, nfcn);
++            }
++         }
++      }
++      // An FCN close to the target does not locate a crossing on a flat profile.
++      // Require a resolved crossing on either side of the predicted endpoint.
++      for (double sign : {-1., 1.}) {
++         const auto value = pmid[0] + (a + sign * 2. * tlr * (1. + a)) * pdir[0];
++         check.SetValue(par[0], value);
++         MnMigrad nearby(fFCN, check, fStrategy.NextLower());
++         auto fit = Minimize(nearby, refined, nfcn, maxcalls, 0.5);
++         nfcn += fit.NFcn();
++         if (fit.HasReachedCallLimit())
++            return MnCross(fit.UserState(), nfcn, MnCross::CrossFcnLimit());
++         if (!fit.IsValid() || !(sign * (fit.Fval() - aim) > tlf + std::abs(fit.Edm())))
++            return MnCross(fState, nfcn);
++      }
++      // Confirm that following the profile did not reveal a lower minimum.
++      check = final.UserState();
++      check.Release(par[0]);
++      MnMigrad free(fFCN, check, fStrategy.NextLower());
++      auto minimum = Minimize(free, refined, nfcn, maxcalls, mgr_tlr);
++      nfcn += minimum.NFcn();
++      if (minimum.HasReachedCallLimit())
++         return MnCross(minimum.UserState(), nfcn, MnCross::CrossFcnLimit());
++      if (minimum.Fval() < fFval - tlf)
++         return MnCross(minimum.UserState(), nfcn, MnCross::CrossNewMin());
++      return MnCross(a, final.UserState(), nfcn, true);
++   };
++
+    // find minimum with respect all the other parameters (n- npar) (npar are the fixed ones)
+
+-   FunctionMinimum min0 = migrad(maxcalls, mgr_tlr);
++   FunctionMinimum min0 = Minimize(migrad, refined, nfcn, maxcalls, mgr_tlr);
+    nfcn += min0.NFcn();
+
+    print.Info("Result after Migrad", MnPrint::Oneline(min0), min0.UserState().Parameters());
+@@ -127,7 +248,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    flsb[0] = std::max(flsb[0], aminsv + 0.1 * up);
+    aopt = std::sqrt(up / (flsb[0] - aminsv)) - 1.;
+    if (std::fabs(flsb[0] - aim) < tlf)
+-      return MnCross(aopt, min0.UserState(), nfcn);
++      return crossing(aopt, min0.UserState());
+
+    if (aopt > 1.)
+       aopt = 1.;
+@@ -150,7 +271,7 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+    for (unsigned int i = 0; i < npar; i++)
+       migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-   FunctionMinimum min1 = migrad(maxcalls, mgr_tlr);
++   FunctionMinimum min1 = Minimize(migrad, refined, nfcn, maxcalls, mgr_tlr);
+    nfcn += min1.NFcn();
+
+    print.Info("Result after 2nd Migrad", MnPrint::Oneline(min1), min1.UserState().Parameters());
+@@ -208,7 +329,7 @@ L300:
+          for (unsigned int i = 0; i < npar; i++)
+             migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-         min1 = migrad(maxcalls, mgr_tlr);
++         min1 = Minimize(migrad, refined, nfcn, maxcalls, mgr_tlr);
+          nfcn += min1.NFcn();
+
+          print.Info("Result after Migrad", MnPrint::Oneline(min1), '\n', min1.UserState().Parameters());
+@@ -259,7 +380,7 @@ L460:
+       tla = tlr * std::fabs(aopt);
+    if (adist < tla && fdist < tlf) {
+       print.Info("Return: Found good value for aopt = ",aopt);
+-      return MnCross(aopt, min1.UserState(), nfcn);
++      return crossing(aopt, min1.UserState());
+    }
+    if (ipt > maxitr) {
+       print.Info("Number of iterations",ipt,"larger than max",maxitr,": return");
+@@ -287,7 +408,7 @@ L460:
+    for (unsigned int i = 0; i < npar; i++)
+       migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-   FunctionMinimum min2 = migrad(maxcalls, mgr_tlr);
++   FunctionMinimum min2 = Minimize(migrad, refined, nfcn, maxcalls, mgr_tlr);
+    nfcn += min2.NFcn();
+
+    print.Info("Result after Migrad (3rd):", MnPrint::Oneline(min2), min2.UserState().Parameters());
+@@ -419,7 +540,7 @@ L500:
+
+       if (std::fabs(aopt - alsb[ibest]) < tla && std::fabs(flsb[ibest] - aim) < tlf) {
+          print.Debug("Return: Found best value is within tolerance, aopt",aopt,"F=",flsb[ibest]);
+-         return MnCross(aopt, min2.UserState(), nfcn);
++         return crossing(aopt, min2.UserState());
+       }
+
+       //     if(ipt > maxitr) return MnCross();
+@@ -499,7 +620,7 @@ L500:
+       for (unsigned int i = 0; i < npar; i++)
+          migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-      min2 = migrad(maxcalls, mgr_tlr);
++      min2 = Minimize(migrad, refined, nfcn, maxcalls, mgr_tlr);
+       nfcn += min2.NFcn();
+
+       print.Info("Result after new Migrad:", MnPrint::Oneline(min2), min2.UserState().Parameters());
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index 48f1a1ec3d..646caf5ffd 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -64,6 +64,9 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+    //print.Trace("Assumed precision eps", eps, "eps2", eps2);
+
+    double dfmin = 8. * eps2 * (std::fabs(fcnmin) + fFcn.Up());
++   // On a profile retry, resolve the crossing to 1% of Up while staying above FCN roundoff.
++   if (fStrategy.fRefineProfile)
++      dfmin = std::min(dfmin, std::max(0.01 * fFcn.Up(), 8. * eps * (std::abs(fcnmin) + fFcn.Up())));
+    double vrysml = 8. * eps * eps;
+    //   double vrysml = std::max(1.e-4, eps2);
+    //    std::cout<<"dfmin= "<<dfmin<<std::endl;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..f4495cfb75 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -13,6 +13,8 @@
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
++#include <Minuit2/ContoursError.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MnMinos.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+@@ -832,6 +834,48 @@ TEST(Minuit2, KeepPrecisionAfterFit)
+    EXPECT_DOUBLE_EQ(MnSimplex(fcn, state)().UserState().Precision().Eps(), eps);
+ }
+
++// Gaussian negative log likelihood with 200 observations, mean 1 and variance 4.
++TEST(Minuit2, ProfileSinglePrecisionLikelihood)
++{
++   using namespace ROOT::Minuit2;
++   struct Normal : FCNBase {
++      mutable unsigned int calls = 0;
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const float d = p[0] - 1., s = p[1];
++         return 200.f * (std::log(s) + 0.5f * (4.f + d * d) / (s * s));
++      }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("mean", 1., 0.1);
++   state.Add("sigma", 2., 0.1);
++   state.SetLowerLimit(1, 0.1);
++   state.SetPrecision(1.e-7);
++   auto min = MnMigrad(fcn, state)();
++   ASSERT_TRUE(min.IsValid());
++   auto before = fcn.calls;
++   const auto error = MnMinos(fcn, min).Minos(0);
++   EXPECT_EQ(error.NFcn(), fcn.calls - before);
++   EXPECT_TRUE(error.IsValid());
++   EXPECT_TRUE(error.UpperRefined() || error.LowerRefined());
++   EXPECT_DOUBLE_EQ(error.UpperState().Precision().Eps(), 1.e-7);
++   const double width = 2. * std::sqrt(std::expm1(1. / 200.));
++   EXPECT_NEAR(min.UserState().Value(0) + error.Lower(), 1. - width, 0.001);
++   EXPECT_NEAR(min.UserState().Value(0) + error.Upper(), 1. + width, 0.001);
++
++   before = fcn.calls;
++   const auto contour = MnContours(fcn, min).Contour(0, 1, 8);
++   EXPECT_EQ(contour.NFcn(), fcn.calls - before);
++   ASSERT_EQ(contour().size(), 8u);
++   for (auto [x, y] : contour()) {
++      const double d = x - 1.;
++      const double delta = 200. * (std::log(y / 2.) + 0.5 * ((4. + d * d) / (y * y) - 1.));
++      EXPECT_NEAR(delta, fcn.Up(), 0.01 * fcn.Up());
++   }
++}
++
+ // The state of a fit stores the point where the fit ended, also at a two-sided
+ // limit and with a coarse precision. HESSE on that state is computed there.
+ TEST(Minuit2, KeepPointAtLimitWithCoarsePrecision)

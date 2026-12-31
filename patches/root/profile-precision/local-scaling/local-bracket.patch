@@ -1,0 +1,154 @@
+--- a/math/minuit2/inc/Minuit2/MnFunctionCross.h
++++ b/math/minuit2/inc/Minuit2/MnFunctionCross.h
+@@ -45,7 +45,7 @@
+ private:
+    friend class MnContours;
+    FunctionMinimum Minimize(MnMigrad &migrad, unsigned int &nfcn, unsigned int maxcalls = 0,
+-                            double tolerance = 0.1) const;
++                            double tolerance = 0.1, bool *recovered = nullptr) const;
+
+    const FCNBase &fFCN;
+    const MnUserParameterState &fState;
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -25,7 +25,7 @@
+ namespace Minuit2 {
+
+ FunctionMinimum MnFunctionCross::Minimize(MnMigrad &migrad, unsigned int &nfcn, unsigned int maxcalls,
+-                                          double tolerance) const
++                                          double tolerance, bool *recovered) const
+ {
+    const double eps = fState.Precision().Eps();
+    const double up = fFCN.Up();
+@@ -55,6 +55,8 @@
+       second.Add(second.State(), FunctionMinimum::MnReachedCallLimit);
+    if (second.HasReachedCallLimit() ||
+        (second.IsValid() && second.Fval() <= first.Fval() + eps * (std::abs(first.Fval()) + up))) {
++      if (recovered && second.IsValid())
++         *recovered = true;
+       nfcn += used;
+       migrad.State() = second.UserState();
+       return second;
+@@ -131,6 +133,50 @@
+       limset = true;
+
+    MnMigrad migrad(fFCN, fState, fStrategy.NextLower());
++   bool recovered = false;
++   auto crossing = [&](double a, const MnUserParameterState &end) {
++      if (!recovered)
++         return MnCross(a, end, nfcn);
++
++      // Verify a local crossing by asking for resolvable values on either side.
++      const double width = 0.02 * (npar == 1 ? 1. + a : std::max(1., std::abs(a)));
++      if (!(width > 0) || a + width > aulim)
++         return MnCross(fState, nfcn);
++      const MnProfileFcn profile(fFCN, end.Fval());
++      std::vector<double> curvature;
++      for (double sign : {-1., 1.}) {
++         if (maxcalls && nfcn >= maxcalls)
++            return MnCross(end, nfcn, MnCross::CrossFcnLimit());
++         MnMigrad check(profile, end, migrad.Strategy());
++         for (unsigned int i = 0; i < npar; ++i) {
++            const double value = pmid[i] + (a + sign * width) * pdir[i];
++            const auto &param = end.Parameter(par[i]);
++            if ((param.HasLowerLimit() && value < param.LowerLimit()) ||
++                (param.HasUpperLimit() && value > param.UpperLimit()))
++               return MnCross(fState, nfcn);
++            check.State().SetValue(par[i], value);
++         }
++         const auto sample = check(maxcalls ? maxcalls - nfcn : 0, mgr_tlr);
++         nfcn += sample.NFcn();
++         if (sample.HasReachedCallLimit() || (maxcalls && nfcn > maxcalls))
++            return MnCross(sample.UserState(), nfcn, MnCross::CrossFcnLimit());
++         if (sample.Fval() < fFval - tlf)
++            return MnCross(sample.UserState(), nfcn, MnCross::CrossNewMin());
++         const double noise = prec.Eps() * (std::abs(sample.Fval()) + up);
++         if (!sample.IsValid() || !(sign * (sample.Fval() - aim) > noise + std::max(0., sample.Edm())))
++            return MnCross(fState, nfcn);
++         const auto &g2 = sample.Grad().G2();
++         for (unsigned int i = 0; i < g2.size(); ++i) {
++            if (!(g2(i) > 0.) || !std::isfinite(g2(i)))
++               return MnCross(fState, nfcn);
++            if (sign < 0.)
++               curvature.push_back(g2(i));
++            else if (g2(i) > 2. * curvature[i] || curvature[i] > 2. * g2(i))
++               return MnCross(fState, nfcn);
++         }
++      }
++      return MnCross(a, end, nfcn);
++   };
+
+    print.Info([&](std::ostream &os) {
+       os << "Run Migrad with fixed parameters:";
+@@ -143,7 +189,7 @@
+
+    // find minimum with respect all the other parameters (n- npar) (npar are the fixed ones)
+
+-   FunctionMinimum min0 = Minimize(migrad, nfcn, maxcalls, mgr_tlr);
++   FunctionMinimum min0 = Minimize(migrad, nfcn, maxcalls, mgr_tlr, &recovered);
+    nfcn += min0.NFcn();
+
+    print.Info("Result after Migrad", MnPrint::Oneline(min0), min0.UserState().Parameters());
+@@ -168,7 +214,7 @@
+    flsb[0] = std::max(flsb[0], aminsv + 0.1 * up);
+    aopt = std::sqrt(up / (flsb[0] - aminsv)) - 1.;
+    if (std::fabs(flsb[0] - aim) < tlf)
+-      return MnCross(aopt, min0.UserState(), nfcn);
++      return crossing(aopt, min0.UserState());
+
+    if (aopt > 1.)
+       aopt = 1.;
+@@ -191,7 +237,7 @@
+    for (unsigned int i = 0; i < npar; i++)
+       migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-   FunctionMinimum min1 = Minimize(migrad, nfcn, maxcalls, mgr_tlr);
++   FunctionMinimum min1 = Minimize(migrad, nfcn, maxcalls, mgr_tlr, &recovered);
+    nfcn += min1.NFcn();
+
+    print.Info("Result after 2nd Migrad", MnPrint::Oneline(min1), min1.UserState().Parameters());
+@@ -249,7 +295,7 @@
+          for (unsigned int i = 0; i < npar; i++)
+             migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-         min1 = Minimize(migrad, nfcn, maxcalls, mgr_tlr);
++         min1 = Minimize(migrad, nfcn, maxcalls, mgr_tlr, &recovered);
+          nfcn += min1.NFcn();
+
+          print.Info("Result after Migrad", MnPrint::Oneline(min1), '\n', min1.UserState().Parameters());
+@@ -300,7 +346,7 @@
+       tla = tlr * std::fabs(aopt);
+    if (adist < tla && fdist < tlf) {
+       print.Info("Return: Found good value for aopt = ",aopt);
+-      return MnCross(aopt, min1.UserState(), nfcn);
++      return crossing(aopt, min1.UserState());
+    }
+    if (ipt > maxitr) {
+       print.Info("Number of iterations",ipt,"larger than max",maxitr,": return");
+@@ -328,7 +374,7 @@
+    for (unsigned int i = 0; i < npar; i++)
+       migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-   FunctionMinimum min2 = Minimize(migrad, nfcn, maxcalls, mgr_tlr);
++   FunctionMinimum min2 = Minimize(migrad, nfcn, maxcalls, mgr_tlr, &recovered);
+    nfcn += min2.NFcn();
+
+    print.Info("Result after Migrad (3rd):", MnPrint::Oneline(min2), min2.UserState().Parameters());
+@@ -460,7 +506,7 @@
+
+       if (std::fabs(aopt - alsb[ibest]) < tla && std::fabs(flsb[ibest] - aim) < tlf) {
+          print.Debug("Return: Found best value is within tolerance, aopt",aopt,"F=",flsb[ibest]);
+-         return MnCross(aopt, min2.UserState(), nfcn);
++         return crossing(aopt, min2.UserState());
+       }
+
+       //     if(ipt > maxitr) return MnCross();
+@@ -540,7 +586,7 @@
+       for (unsigned int i = 0; i < npar; i++)
+          migrad.State().SetValue(par[i], pmid[i] + (aopt)*pdir[i]);
+
+-      min2 = Minimize(migrad, nfcn, maxcalls, mgr_tlr);
++      min2 = Minimize(migrad, nfcn, maxcalls, mgr_tlr, &recovered);
+       nfcn += min2.NFcn();
+
+       print.Info("Result after new Migrad:", MnPrint::Oneline(min2), min2.UserState().Parameters());

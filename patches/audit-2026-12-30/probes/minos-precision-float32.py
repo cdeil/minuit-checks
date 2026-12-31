@@ -3,14 +3,11 @@
 Three kinds of fits, 100 random data sets each. The reference intervals come from the same fit
 in double precision with the default precision (run in the same build).
 """
-import sys
 import warnings
 
 import numpy as np
 
 from iminuit import Minuit
-
-warnings.simplefilter("ignore")
 
 
 def make(kind, seed, dtype):
@@ -58,21 +55,23 @@ def fit(kind, seed, dtype, prec):
     return m
 
 
-for kind in ("gauss", "expdecay", "poisson"):
-    st = dict(n=0, migrad_valid=0, minos_n=0, minos_valid=0, within_10pct_of_double=0, nfcn=0)
-    for seed in range(100):
-        ref = fit(kind, seed, np.float64, None)
-        m = fit(kind, seed, np.float32, 1e-7)
-        st["n"] += 1
-        st["migrad_valid"] += m.valid
-        st["nfcn"] += m.nfcn
-        if not m.valid:
-            continue
-        for name, me in m.merrors.items():
-            st["minos_n"] += 1
-            st["minos_valid"] += me.is_valid
-            if me.is_valid and ref.valid and name in ref.merrors and ref.merrors[name].is_valid:
-                r = ref.merrors[name]
-                d = max(abs(me.lower / r.lower - 1), abs(me.upper / r.upper - 1))
-                st["within_10pct_of_double"] += d < 0.1
-    print(f"{kind:9s} float32, precision 1e-7:", {k: int(v) for k, v in st.items()})
+if __name__ == "__main__":
+    warnings.simplefilter("ignore")
+    for kind in ("gauss", "expdecay", "poisson"):
+        st = dict(n=0, migrad_valid=0, minos_n=0, minos_valid=0, within_10pct_of_double=0, nfcn=0)
+        for seed in range(100):
+            ref = fit(kind, seed, np.float64, None)
+            m = fit(kind, seed, np.float32, 1e-7)
+            st["n"] += 1
+            st["migrad_valid"] += m.valid
+            st["nfcn"] += m.nfcn
+            if not m.valid:
+                continue
+            for name, me in m.merrors.items():
+                st["minos_n"] += 1
+                st["minos_valid"] += me.is_valid
+                if me.is_valid and ref.valid and name in ref.merrors and ref.merrors[name].is_valid:
+                    r = ref.merrors[name]
+                    d = max(abs(me.lower / r.lower - 1), abs(me.upper / r.upper - 1))
+                    st["within_10pct_of_double"] += d < 0.1
+        print(f"{kind:9s} float32, precision 1e-7:", {k: int(v) for k, v in st.items()})

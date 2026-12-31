@@ -1,0 +1,60 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index ecaf7258bf..c3b767c390 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -163,36 +163,27 @@ MnCross MnFunctionCross::operator()(std::span<const unsigned int> par, std::span
+          if (!(cov(i, i) > 0.) || !state.HasCovariance() ||
+              !(state.Covariance()(i, i) <= 9.0 * cov(i, i)))
+             return MnCross(fState, nfcn);
+-         for (unsigned k = 0; k <= 2 * i; ++k) {
+-            const unsigned h = k / 2;
+-            const double sign = k % 2 ? -1. : 1.;
+-            const double projection = cov(i,h) / std::sqrt(cov(i,i) * cov(h,h));
+-            const double scale = std::sqrt(2. * (1. + sign * projection));
+-            std::vector<double> step(cov.Nrow());
+-            for (unsigned j = 0; j < cov.Nrow(); ++j)
+-               step[j] = (cov(i,j) / std::sqrt(cov(i,i)) + sign * cov(h,j) / std::sqrt(cov(h,h))) / scale;
+-            double minimum = std::numeric_limits<double>::infinity(), maximum = 0.;
+-            for (double z : {-1.0, 1.0, -2.0, 2.0}) {
+-               for (unsigned j = 0; j < cov.Nrow(); ++j) {
+-                  const auto index = state.ExtOfInt(j);
+-                  const auto &p = state.Parameter(index);
+-                  const auto value = p.Value() + z * step[j];
+-                  if (!std::isfinite(value) || (p.HasLowerLimit() && value < p.LowerLimit()) ||
+-                      (p.HasUpperLimit() && value > p.UpperLimit()))
+-                     return MnCross(fState, nfcn);
+-                  values[index] = value;
+-               }
+-               if (maxcalls && nfcn >= maxcalls)
+-                  return MnCross(state, nfcn, MnCross::CrossFcnLimit());
+-               const double rise = (fFCN(values) - final.Fval()) / (z * z * up);
+-               ++nfcn;
+-               if (!(rise > 0.1 && rise < 4.0))
+-                  return MnCross(fState, nfcn);
+-               minimum = std::min(minimum, rise);
+-               maximum = std::max(maximum, rise);
+-               if (maximum > 1.6 * minimum)
++         double minimum = std::numeric_limits<double>::infinity(), maximum = 0.;
++         for (double z : {-1.0, 1.0, -2.0, 2.0}) {
++            for (unsigned j = 0; j < cov.Nrow(); ++j) {
++               const auto index = state.ExtOfInt(j);
++               const auto &p = state.Parameter(index);
++               const auto value = p.Value() + z * cov(i, j) / std::sqrt(cov(i, i));
++               if (!std::isfinite(value) || (p.HasLowerLimit() && value < p.LowerLimit()) ||
++                   (p.HasUpperLimit() && value > p.UpperLimit()))
+                   return MnCross(fState, nfcn);
++               values[index] = value;
+             }
++            if (maxcalls && nfcn >= maxcalls)
++               return MnCross(state, nfcn, MnCross::CrossFcnLimit());
++            const double rise = (fFCN(values) - final.Fval()) / (z * z * up);
++            ++nfcn;
++            if (!(rise > 0.1 && rise < 4.0))
++               return MnCross(fState, nfcn);
++            minimum = std::min(minimum, rise);
++            maximum = std::max(maximum, rise);
++            if (maximum > 1.6 * minimum)
++               return MnCross(fState, nfcn);
+          }
+       }
+       // An FCN close to the target does not locate a crossing on a flat profile.
