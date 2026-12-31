@@ -8,7 +8,7 @@ Second review of five small iminuit changes on develop `27c13b6c` with Minuit2 `
 
 **A string annotation loses its limit if it uses a name from the user's module**, for example `Positive = Annotated[float, Gt(0)]` with `from __future__ import annotations`. `Annotated[float, Gt(0)]` and `Annotated[float, 0:]` written out already work. [`string-annotations-small.patch`](string-annotations-small.patch) looks the name up in the module of the callable. The first patch, [`string-annotations.patch`](../dec31/string-annotations.patch), also searches the class body.
 
-[`annot_matrix.py`](annot_matrix.py) compares 27 kinds of callables. Both patches agree except for an alias defined in the body of a class, which only the longer patch resolves. `inspect.signature(eval_str=True)` does not resolve it either. The latter also drops all limits if one name is undefined, and `typing.get_type_hints` finds nothing for callable objects and partials ([`std_tools.py`](std_tools.py)). `describe` takes about 18 µs with annotations before and after.
+[`annot_matrix.py`](annot_matrix.py) compares 28 kinds of callables. Both patches agree except for an alias defined in the body of a class, which only the longer patch resolves. `inspect.signature(eval_str=True)` does not resolve it either. The latter also drops all limits if one name is undefined, and `typing.get_type_hints` finds nothing for callable objects and partials ([`std_tools.py`](std_tools.py)). `describe` takes about 18 µs with annotations before and after.
 
 With both patches the full suite passes with Python 3.11 and 3.13 (1045 passed each), 3.14 on macOS (1047) and 3.14 on Linux (1048).
 
