@@ -15,3 +15,45 @@ The first command to build a variant must be `check.sh base`. The output under `
 On Linux, the baseline has a leak in move assignment of the matrix types. To separate invalid accesses from the known leak, run `ASAN_OPTIONS=detect_leaks=0 bash "$scripts/check.sh" base` and also run `env -u ASAN_OPTIONS bin/base/Debug --gtest_brief=1`. Record the leak result separately on each variant, including the repair. Keep leak detection enabled when testing the repair.
 
 Copy a patch against that revision to `patches/topic.patch` in the scratch directory and run `bash "$scripts/check.sh" topic`. Use a short name containing lower-case letters, digits or hyphens. The scratch copy is restored from the reference, so each patch should include its dependencies. The script runs the new test file against the original headers and library first. Review `logs/topic/link-before` and `logs/topic/before` for the expected missing API or failing assertion. A compilation failure for any other reason is inconclusive. The Release and Debug builds use the new source and tests. The default parallelism is four and can be changed with `JOBS`.
+
+## Measuring changes to a fit
+
+Use Python 3.11 or later. These commands assume that the baseline and a build named `topic` are already present in the scratch directory. All generated tables stay there. Reuse the reference tables for multiple variants from the same seed, compiler and source revision.
+
+```sh
+python3 "$scripts/measure.py" base topic
+python3 "$scripts/deltas.py" base topic
+python3 "$scripts/measure.py" --follow base topic
+python3 "$scripts/after.py" topic
+python3 "$scripts/precise.py" topic
+```
+
+[The generator](../migrad-machine-limit/probes/machine_limit.cxx) has quadratic, quartic and curved valleys. It uses two to four free parameters, a known solution, and a deterministic seed. [The grid](sample_grid.py) has three strategies and six precision and offset settings. They cover float arithmetic, deterministic perturbations, understated float noise, and three ranges of large additive constants in double precision. Each setting reuses the same 12,000 draws. Thus the 216,000 runs are repeated conditions on 12,000 objectives. The follow-up sample includes three zero-offset controls, giving 252,000 runs. Random distributions in the C++ standard library can differ across platforms. Pair only files from the same build environment.
+
+- [deltas.py](deltas.py) compares valid flags, reported and observed counts, FCN, EDM, covariance status, call-limit flag, external coordinates, errors and covariance elements. The floating-point values in the `.states` files use hexadecimal notation. Any differing byte counts, including the sign of zero. The TSV `calls` column is the call-limit **flag**. Use `nfcn` or the explicit counters for evaluations.
+- [after.py](after.py) compares rounded table entries. It checks endpoints for parameter 0 against the corresponding offset-free double-precision fit. It also checks the level of each complete two-parameter contour using the offset-free function. These are screening statistics. The zero-offset fit is itself a local minimization. A missing reference is counted separately.
+- [precise.py](precise.py) independently recompiles the [instrumented generator](../../audit-2026-12-31/independent/precise-followups.py). It compares MIGRAD and, for fits valid on both sides, MINOS, an eight-point contour, HESSE on a user state and HESSE on the original minimum. Status, actual evaluations, reported counts, both MINOS errors and inner states are kept separate. The script discards the large hexadecimal logs after comparison. An empty change dictionary means every recorded row matched.
+
+All three comparisons reject a missing or shortened sample. For a smoke test set `--fits 4` on all five commands. The first four also accept `--quick` to omit the three large-offset conditions. To test the reporting code separately, run `(cd "$scripts" && python3 -m unittest -q test_validation)`.
+
+A smaller [Rosenbrock chain](hesse-grid.cxx) isolates explicit HESSE. It compares default, very large and very small call budgets on 180 fits per budget. The instrumented increment counts only the HESSE calls.
+
+```sh
+for build in base topic; do
+    bash "$scripts/probe.sh" "$build" "$scripts/hesse-grid.cxx" "grid-$build"
+    "./grid-$build" > "grid-$build.tsv"
+done
+python3 "$scripts/hesse-grid.py" topic
+```
+
+## Building ROOT with RooFit
+
+Place all patches in the scratch `patches/` directory before setup. A corresponding file in `full-patches/` takes precedence for the integrated build, for example when a patch includes changes to tests outside Minuit2. Supply cumulative diffs from the pinned revision, with edits to existing regular files. Keep this scratch directory separate from the ROOT checkout.
+
+```sh
+JOBS=6 bash "$scripts/prepare-full.sh" "$HOME/code/oss/root"
+python3 "$scripts/full.py" --jobs 6 topic
+python3 "$scripts/full.py" --report topic
+```
+
+The first command expands a fresh full archive, saves the union of affected files, configures a minimal RelWithDebInfo build with RooFit and testing enabled, builds ROOT and records baseline CTest XML. Subsequent runs reset the affected files from that archive and apply one patch at a time. The comparison keys on test **names** and reports new, missing, skipped and failed tests. An existing failure on both builds is printed. A changed outcome makes the command exit nonzero. Read the corresponding `.ctest`, `.xml` and `.build` logs before attributing a difference. A fresh setup is required to add patches that touch additional files.
