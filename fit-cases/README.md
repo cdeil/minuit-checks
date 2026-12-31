@@ -12,6 +12,8 @@ For least squares, the [comparison across six solver settings](../ports/residual
 
 [Fitting fewer parameters with variable projection](projection/README.md) compares a direct fit, a better linear starting point and a fresh linear solve at each step. With a 300-unit budget it improves six NIST problems from three to seven passing starts out of twelve. Try MGH17 and Gauss3 together. The former shows how to rescue a fit. The latter shows how projection can strand a valid fit in the wrong basin.
 
+[Uncertainty after projection](uncertainty/README.md) follows two small decay fits through HESSE and MINOS. With just two observations, fixing the amplitude gives a retention error of 0.100. Profiling it gives 0.127. The examples compare the full and reduced fits with independent equations for the covariance and endpoints.
+
 ## Start small
 
 From this directory, the following commands run two fits with and without restarts, then compare local methods on the two published starts of one nonlinear regression. All numerical data needed for these runs are included.
