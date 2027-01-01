@@ -1982,26 +1982,17 @@
   {
    "id": "I118",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
    "what": "iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.",
    "evidence": [
     {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#global-correlation"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-global-correlation.patch"
-    },
-    {
      "text": "background",
      "to": "notes/iminuit-and-minuit2/README.md"
     }
    ],
-   "branch": "global-correlation",
-   "need": "Add covariance.global_correlation()?"
+   "pr": 1414
   },
   {
    "id": "I119",
@@ -2124,7 +2115,7 @@
   {
    "id": "S11",
    "repo": "machine-made/minuit2-rs",
-   "state": "open",
+   "state": "merged",
    "kind": "maintenance",
    "rank": 3,
    "what": "Allow the comparison reports with ROOT in another folder.",
@@ -2215,8 +2206,8 @@
    "kind": "fix",
    "rank": 2,
    "branch": "fit-history",
-   "what": "You cannot see the steps of a fit. m.fmin.iterations gives calls, function value, EDM and parameters of each step, at no cost during the fit.",
-   "need": "Is \"iterations\" the right name?",
+   "what": "You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps.",
+   "need": "Both tables or only one? Are the names and structured arrays right? This cannot be changed after a release.",
    "evidence": [
     {
      "text": "note",
@@ -2235,26 +2226,17 @@
   {
    "id": "I123",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "start-covariance",
    "what": "A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls.",
-   "need": "The errors are then off by 2 to 6 %, and by up to 16 % for 1 fit in 20, unless hesse() follows. Offer it, or always call hesse()?",
    "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#start-covariance"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-start-covariance.patch"
-    },
     {
      "text": "background",
      "to": "notes/iminuit-and-minuit2/README.md"
     }
-   ]
+   ],
+   "pr": 1415
   },
   {
    "id": "I124",
@@ -2538,18 +2520,17 @@
   {
    "id": "I133",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 1,
-   "branch": "fumili-minimizer",
    "what": "iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step.",
-   "need": "Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release? The branch has to be moved onto the new first step I132.",
    "evidence": [
     {
      "text": "note",
      "to": "notes/fumili.md"
     }
-   ]
+   ],
+   "pr": 1416
   },
   {
    "id": "I134",

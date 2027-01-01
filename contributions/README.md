@@ -8,10 +8,10 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 20 | 17 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 9 | 2 |  |
+| [Waiting for a decision](#waiting-for-a-decision) | 20 | 14 |  | 3 |
+| [Open pull requests](#open-pull-requests) | 10 | 12 | 1 |  |
 | [Prepared](#prepared) | 23 | 1 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 20 | 97 | 11 |  |
+| [Fixed and merged](#fixed-and-merged) | 20 | 97 | 12 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -25,7 +25,6 @@ A person has to decide before this can go on.
 | R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. **Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.** | `derivative-steps-large-fcn` · [note](root-queue.md#derivative-steps-large-fcn) · [patch](patches/root-derivative-steps-large-fcn.patch) |
 | R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
 | I108 | iminuit | After a failed HESSE all errors are 0, also those of parameters that are well measured. **NaN in iminuit, an estimate in Minuit2, or both?** | `nan-error-without-covariance` · [note](iminuit-prepared.md#nan-error-without-covariance) |
-| I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. **Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release? The branch has to be moved onto the new first step I132.** | `fumili-minimizer` · [note](../notes/fumili.md) |
 | R34 | ROOT | HESSE fails if MIGRAD has used most of the call limit, because both share it. **A minimization can then use up to twice the call limit. Accept?** | `hesse-own-budget` · [note](root-queue.md#hesse-own-budget) · [patch](patches/root-hesse-own-budget.patch) |
 | R36 | ROOT | The RooFit status is −1 or 0 for failed fits and does not say why they failed. **The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?** | `roofit-fit-status` · [note](root-queue.md#roofit-fit-status) · [patch](patches/root-roofit-fit-status.patch) |
 | R38 | ROOT | Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data. **It adds to the interface of Minuit2. File it at all?** | `search-status` · [note](root-queue.md#search-status) · [patch](patches/root-search-status.patch) |
@@ -36,9 +35,7 @@ A person has to decide before this can go on.
 | I107 | iminuit | With two templates and a start at 0, events in bins without prediction are ignored. **A yield fixed at 0 makes some fits invalid (184 of 300). Accept?** | `template-impossible-bins` · [note](iminuit-prepared.md#template-impossible-bins) · [patch](patches/iminuit-template-impossible-bins.patch) |
 | I110 | iminuit | migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit. **Make it a total (21 of 792 valid fits become invalid), or document "per attempt"?** | `migrad-call-limit` · [note](iminuit-prepared.md#migrad-call-limit) · [patch](patches/iminuit-migrad-call-limit.patch) |
 | I112 | iminuit | minos() does not warn if one side fails. **Should it warn by default?** | `minos-warnings` · [note](iminuit-prepared.md#minos-warnings) · [patch](patches/iminuit-minos-warnings.patch) |
-| I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. **Add covariance.global_correlation()?** | `global-correlation` · [note](iminuit-prepared.md#global-correlation) · [patch](patches/iminuit-global-correlation.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
-| I122 | iminuit | You cannot see the steps of a fit. m.fmin.iterations gives calls, function value, EDM and parameters of each step, at no cost during the fit. **Is "iterations" the right name?** | `fit-history` · [note](iminuit-prepared.md#fit-history) · [patch](patches/iminuit-fit-history.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
-| I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. **The errors are then off by 2 to 6 %, and by up to 16 % for 1 fit in 20, unless hesse() follows. Offer it, or always call hesse()?** | `start-covariance` · [note](iminuit-prepared.md#start-covariance) · [patch](patches/iminuit-start-covariance.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I122 | iminuit | You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps. **Both tables or only one? Are the names and structured arrays right? This cannot be changed after a release.** | `fit-history` · [note](iminuit-prepared.md#fit-history) · [patch](patches/iminuit-fit-history.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I125 | iminuit | After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. **Change the meaning in iminuit 3? Prototype only.** | `nfcn-per-minimum` · [note](iminuit-prepared.md#nfcn-per-minimum) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I134 | iminuit | FUMILI for cost functions that are not from iminuit, for example those of Gammapy: half the calls and half the time. Fourth step. **The methods predict and derivatives become public names.** | `fumili-user-costs` · [note](../notes/fumili.md#does-it-need-the-cost-functions-of-iminuit) |
 | I136 | iminuit | If the prediction is negative in a bin with counts, the cost of a binned fit is too low. 5 of 160 fits ended there. ROOT, Sherpa and Gammapy use a tiny positive number. **An idea without a branch. It changes documented behavior.** | [note](../notes/fumili.md#are-the-cost-functions-robust-enough) |
@@ -75,6 +72,7 @@ Filed upstream, waiting for review.
 | R62 | ROOT | MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found. | [#24892](https://github.com/root-project/root/pull/24892) · [note](root-queue.md#minos-exact-hit) · [background](../notes/memory-sweep/README.md) |
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
+| I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. | [#1416](https://github.com/scikit-hep/iminuit/pull/1416) · [note](../notes/fumili.md) |
 | I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | [#1410](https://github.com/scikit-hep/iminuit/pull/1410) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
 | I85 | iminuit | A bin with 1e12 events: the fit stays at its start value and is valid. | [#1389](https://github.com/scikit-hep/iminuit/pull/1389) · [evidence](../patches/review-1231) · [speed](../patches/iminuit/speed-1231) |
@@ -85,6 +83,8 @@ Filed upstream, waiting for review.
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
 | I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
+| I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. | [#1415](https://github.com/scikit-hep/iminuit/pull/1415) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. | [#1414](https://github.com/scikit-hep/iminuit/pull/1414) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
 | S13 | minuit2-rs | The exact check of the released version reports 0 of 15 equal. | [#67](https://github.com/machine-made/minuit2-rs/issues/67) · [patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline) |
@@ -95,7 +95,6 @@ Filed upstream, waiting for review.
 | R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | [#24890](https://github.com/root-project/root/pull/24890) |
 | I78 | iminuit | Stop uploading the coverage to Coveralls. | [#1380](https://github.com/scikit-hep/iminuit/pull/1380) |
 | I63 | iminuit | Compare iminuit and RooFit on the same data and refresh benchmarks. **Draft. One timing has to be measured again on an idle machine.** | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) · [numbers](../notes/benchmarks.md) |
-| S11 | minuit2-rs | Allow the comparison reports with ROOT in another folder. | [#69](https://github.com/machine-made/minuit2-rs/pull/69) |
 
 ## Prepared
 
@@ -216,7 +215,7 @@ Newest first in each project.
 | R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
 | I103 | iminuit | pdg_format ignored the chosen uncertainty after a lower error of zero. A pull request by a contributor, reviewed here with a follow-up commit. | [#1386](https://github.com/scikit-hep/iminuit/pull/1386) |
 
-<details><summary>Maintenance: tests, documentation, types and tools (50)</summary>
+<details><summary>Maintenance: tests, documentation, types and tools (51)</summary>
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
@@ -268,6 +267,7 @@ Newest first in each project.
 | I4 | iminuit | Drop Python 3.10, require 3.11+. | [#1261](https://github.com/scikit-hep/iminuit/pull/1261) |
 | I3 | iminuit | Use the same likelihood for the JAX fit and derivatives. | [#1254](https://github.com/scikit-hep/iminuit/pull/1254) |
 | I2 | iminuit | Include the Minuit2 license files in wheels. | [#1253](https://github.com/scikit-hep/iminuit/pull/1253) |
+| S11 | minuit2-rs | Allow the comparison reports with ROOT in another folder. | [#69](https://github.com/machine-made/minuit2-rs/pull/69) |
 | S10 | minuit2-rs | Update PyO3 and rust-numpy to 0.30. | [#68](https://github.com/machine-made/minuit2-rs/pull/68) |
 | S3 | minuit2-rs | Say what the tolerance of MnMinos covers. | [#52](https://github.com/machine-made/minuit2-rs/pull/52) |
 

@@ -54,33 +54,17 @@ If MINOS fails on one side, `merrors` has the flag, but nothing warns. The retur
 
 **Decision:** warn by default?
 
-## global-correlation
-
-With ten parameters and a correlation of −0.105 between each pair, one parameter can still be replaced by the others: its global correlation is 0.79, and its error is 1.6 times larger than with the others fixed. `m.covariance.global_correlation()` shows this. It takes 26 µs per call and nothing during a fit.
-
-iminuit had this number until version 2.0. It was removed ([#551](https://github.com/scikit-hep/iminuit/pull/551)) because limits were thought to make it misleading. They do not: a limit rescales rows and columns, and the number stays the same.
-
-**Decision:** bring it back?
-
 ## fit-history
 
-`m.fmin.iterations` lists the accepted steps of a fit, over all retries: calls, function value, EDM and parameters. Minuit2 stores them already, so a fit does not get slower. Reading 26 steps takes 9 µs. Its tests conflict with those of `start-covariance`.
+Two tables show what a fit did. `m.fmin.iterations` lists the points that the minimizer accepted, over all retries: algorithm, call count, function value, EDM and parameters. Minuit2 stores them already, so a fit does not get slower. With `m.record_calls = True`, `m.calls` lists every call of the function, also the trial points that were not accepted and the steps for numerical derivatives, and the calls of HESSE, MINOS, profiles and contours. Both are structured arrays, and `nfcn` counts like `m.nfcn` in both.
 
-**Decision:** is `iterations` the right name?
+A fit of a peak on an exponential background with five parameters makes 197 calls: 13 accepted points, 22 trial points that were not accepted, and 162 steps for derivatives.
 
-## start-covariance
+The time of a fit does not change with recording on or off (within 3 %, 5 and 50 parameters). The record needs 8 bytes for each parameter plus 16 bytes, for each call: 0.76 MB for 50 parameters and 1,828 calls.
 
-`m.covariance = nominal.covariance` before `m.migrad()`. For studies that fit many similar data sets. Mean calls of 300 fits each:
+Not covered: calls of a user gradient, and a label that says why a call was made, which would need a hook in Minuit2. Calls of `Minuit.scipy` are recorded after [#1407](https://github.com/scikit-hep/iminuit/pull/1407).
 
-| | Now | With a start covariance | And `hesse()` |
-|---|---:|---:|---:|
-| Least squares, 6 parameters | 156 | 84 | 124 |
-| Unbinned, 5 parameters | 92 | 50 | 83 |
-| Binned, 5 parameters | 90 | 50 | 81 |
-
-All fits find the same minimum. But MIGRAD trusts the matrix, so without `hesse()` the errors are off by 2 to 6 % (median) and by up to 16 % for one fit in 20, and are called accurate.
-
-**Decision:** offer it with this warning, or always run `hesse()`?
+**Decision:** both tables or only one? Are the names `iterations`, `record_calls` and `calls` and the structured arrays right? This cannot be changed after a release.
 
 ## annotations-eval-str
 

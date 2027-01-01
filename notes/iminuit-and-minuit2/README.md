@@ -67,9 +67,9 @@ Numbers and open decisions are in the notes for [iminuit](../../contributions/im
 
 | | What | Who sees it |
 |---|---|---|
-| iminuit | [Start from a given covariance](../../contributions/iminuit-prepared.md#start-covariance) | Studies with many similar fits |
-| iminuit | [Global correlation](../../contributions/iminuit-prepared.md#global-correlation) | Any fit with correlated parameters |
-| iminuit | [Steps of a fit](../../contributions/iminuit-prepared.md#fit-history) | Fits that are slow or fail |
+| iminuit | [Start from a given covariance](https://github.com/scikit-hep/iminuit/pull/1415) | Studies with many similar fits |
+| iminuit | [Global correlation](https://github.com/scikit-hep/iminuit/pull/1414) | Any fit with correlated parameters |
+| iminuit | [Steps and calls of a fit](../../contributions/iminuit-prepared.md#fit-history) | Fits that are slow or fail |
 | iminuit 3 | [Calls per minimum](../../contributions/iminuit-prepared.md#nfcn-per-minimum) | 4 of 245 repositories read this number |
 | Minuit2 | [Storage level](../../contributions/root-queue.md#strategy-storage-level) | Rare: hundreds of parameters |
 | Minuit2 | [Strategy for MINOS](../../contributions/root-queue.md#minos-user-strategy) | Rare: ROOT users with strategy 2 |
