@@ -69,7 +69,7 @@ The open Linux passes ran in the afternoon, on the reference, with the open and 
 - **No uninitialised number in ordinary fits.** MemorySanitizer with an instrumented libc++ reports nothing in the unit tests, CTests, the call matrix and fits of all three trees.
 - **Independent fits in threads are clean:** the corpus in 8 threads of one process, 12,000 fits per tree, under ThreadSanitizer. The race of finding 9 is gone with its fix: 30 of 30 runs are clean, 26 of 30 aborted or reported a race before.
 - **AddressSanitizer on all 12,000 functions** (252,000 fits) with the fixes: no report. No division by zero and no float cast out of range in the corpus.
-- **One fix was incomplete.** After a refused fit with too few variables, `Errors()`, `CovMatrix`, `GetCovMatrix`, `GetHessianMatrix` and `GlobalCC` of `Minuit2Minimizer` still read past the end, and ROOT's fitter calls `Errors()` at that point. The fix is being extended.
+- **One fix was incomplete.** After a refused fit with too few variables, `Errors()`, `CovMatrix`, `GetCovMatrix`, `GetHessianMatrix` and `GlobalCC` of `Minuit2Minimizer` still read past the end, and ROOT's fitter calls `Errors()` at that point. The fix now covers these accessors, too.
 - **Finding 14 is reached by the fit panel of ROOT:** its contour tab also offers fixed parameters. RooFit and RooStats do not reach it.
 
 Two numerical problems turned up, not memory errors, in all three trees and both rare: MIGRAD with a start covariance and a value exactly on its limit returns a NaN EDM and an invalid fit, and `Invert` of a matrix with a zero on the diagonal returns NaN and reports success (`src/MnMatrix.cxx:34`).

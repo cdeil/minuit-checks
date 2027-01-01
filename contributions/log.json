@@ -2880,7 +2880,7 @@
    "kind": "fix",
    "rank": 3,
    "branch": "missing-variables",
-   "what": "With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid.",
+   "what": "With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid. Afterwards Errors() and the covariance accessors read past the end, and ROOT's fitter calls them.",
    "evidence": [
     {
      "text": "note",
@@ -3028,6 +3028,25 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-expression-operand-references.patch"
+    }
+   ]
+  },
+  {
+   "id": "R79",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "ports-invert-zero-diagonal",
+   "what": "Invert of a matrix with a zero on the diagonal returns NaN and reports success.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#ports-invert-zero-diagonal"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-ports-invert-zero-diagonal.patch"
     }
    ]
   }

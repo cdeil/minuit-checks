@@ -10,7 +10,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 20 | 17 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 10 | 9 | 2 |  |
-| [Prepared](#prepared) | 22 | 1 |  |  |
+| [Prepared](#prepared) | 23 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 97 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
@@ -121,10 +121,11 @@ Tested here and not filed yet.
 | R69 | ROOT | GetMinosError and Contour read out of bounds for a parameter that was not free in the last fit, and can return errors as valid. | `minos-parameter-check` · [note](root-queue.md#minos-parameter-check) · [patch](patches/root-minos-parameter-check.patch) · [background](../notes/memory-sweep/README.md) |
 | R70 | ROOT | Minuit2Minimizer::Scan accepts the index after the last one, and with 0 points starts about 4 billion function calls. | `scan-arguments` · [note](root-queue.md#scan-arguments) · [patch](patches/root-scan-arguments.patch) · [background](../notes/memory-sweep/README.md) |
 | R71 | ROOT | DefaultMinimizerAlgo() called first returns an empty name and removes the default Migrad for the whole program. The getters also wrote global strings without a lock. | `minimizer-options-getters` · [note](root-queue.md#minimizer-options-getters) · [patch](patches/root-minimizer-options-getters.patch) · [background](../notes/memory-sweep/README.md) |
-| R72 | ROOT | With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid. | `missing-variables` · [note](root-queue.md#missing-variables) · [patch](patches/root-missing-variables.patch) · [background](../notes/memory-sweep/README.md) |
+| R72 | ROOT | With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid. Afterwards Errors() and the covariance accessors read past the end, and ROOT's fitter calls them. | `missing-variables` · [note](root-queue.md#missing-variables) · [patch](patches/root-missing-variables.patch) · [background](../notes/memory-sweep/README.md) |
 | R73 | ROOT | SetCovariance and SetCovarianceDiag read past an input that is too small. | `covariance-size-check` · [note](root-queue.md#covariance-size-check) · [patch](patches/root-covariance-size-check.patch) · [background](../notes/memory-sweep/README.md) |
 | R74 | ROOT | SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked. | `checked-fcn-cast` · [note](root-queue.md#checked-fcn-cast) · [patch](patches/root-checked-fcn-cast.patch) · [background](../notes/memory-sweep/README.md) |
 | R75 | ROOT | FUMILI with an FCN of the wrong type says "try to use default minimizer" and then crashes. | `fumili-wrong-fcn` · [note](root-queue.md#fumili-wrong-fcn) · [patch](patches/root-fumili-wrong-fcn.patch) · [background](../notes/memory-sweep/README.md) |
+| R79 | ROOT | Invert of a matrix with a zero on the diagonal returns NaN and reports success. | `ports-invert-zero-diagonal` · [note](root-queue.md#ports-invert-zero-diagonal) · [patch](patches/root-ports-invert-zero-diagonal.patch) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|

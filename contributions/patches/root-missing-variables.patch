@@ -1,26 +1,30 @@
 diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
-index 582cb58633..0a7cdb59ee 100644
+index 582cb58633..9a9a7c8c57 100644
 --- a/math/minuit2/src/Minuit2Minimizer.cxx
 +++ b/math/minuit2/src/Minuit2Minimizer.cxx
-@@ -472,6 +472,17 @@ ROOT::Minuit2::MnStrategy customizedStrategy(unsigned int strategyLevel, ROOT::M
+@@ -472,6 +472,21 @@ ROOT::Minuit2::MnStrategy customizedStrategy(unsigned int strategyLevel, ROOT::M
     return st;
  }
  
 +// The function reads one value for each of its dimensions. Variables can be missing, for example if two were set with
 +// the same name.
++bool HasAllVariables(const MnUserParameterState &state, unsigned int ndim)
++{
++   return state.MinuitParameters().size() >= ndim;
++}
++
 +bool HasAllVariables(const MnUserParameterState &state, unsigned int ndim, MnPrint &print)
 +{
-+   const std::size_t nvar = state.MinuitParameters().size();
-+   if (nvar >= ndim)
++   if (HasAllVariables(state, ndim))
 +      return true;
-+   print.Error("The function has", ndim, "dimensions, but only", nvar, "variables are set");
++   print.Error("The function has", ndim, "dimensions, but only", state.MinuitParameters().size(), "variables are set");
 +   return false;
 +}
 +
  } // namespace
  
  /// Perform the minimization and store a copy of FunctionMinimum.
-@@ -492,6 +503,9 @@ bool Minuit2Minimizer::Minimize()
+@@ -492,6 +507,9 @@ bool Minuit2Minimizer::Minimize()
        return false;
     }
  
@@ -30,7 +34,61 @@ index 582cb58633..0a7cdb59ee 100644
     assert(GetMinimizer() != nullptr);
  
     // delete result of previous minimization
-@@ -1130,6 +1144,9 @@ bool Minuit2Minimizer::Scan(unsigned int ipar, unsigned int &nstep, double *x, d
+@@ -744,7 +762,7 @@ const double *Minuit2Minimizer::Errors() const
+ {
+    // return error at minimum (set to zero for fixed and constant params)
+    std::span<const MinuitParameter> paramsObj = fState.MinuitParameters();
+-   if (paramsObj.empty())
++   if (paramsObj.empty() || !HasAllVariables(fState, fDim))
+       return nullptr;
+    assert(fDim == paramsObj.size());
+    // be careful for multiple calls of this function. I will redo an allocation here
+@@ -767,7 +785,7 @@ double Minuit2Minimizer::CovMatrix(unsigned int i, unsigned int j) const
+    // get value of covariance matrices (transform from external to internal indices)
+    if (i >= fDim || j >= fDim)
+       return 0;
+-   if (!fState.HasCovariance())
++   if (!fState.HasCovariance() || !HasAllVariables(fState, fDim))
+       return 0; // no info available when minimization has failed
+    if (fState.Parameter(i).IsFixed() || fState.Parameter(i).IsConst())
+       return 0;
+@@ -781,7 +799,7 @@ double Minuit2Minimizer::CovMatrix(unsigned int i, unsigned int j) const
+ bool Minuit2Minimizer::GetCovMatrix(double *cov) const
+ {
+    // get value of covariance matrices
+-   if (!fState.HasCovariance())
++   if (!fState.HasCovariance() || !HasAllVariables(fState, fDim))
+       return false; // no info available when minimization has failed
+    for (unsigned int i = 0; i < fDim; ++i) {
+       if (fState.Parameter(i).IsFixed() || fState.Parameter(i).IsConst()) {
+@@ -817,7 +835,7 @@ bool Minuit2Minimizer::GetHessianMatrix(double *hess) const
+    // int<->ext transformation only (see MnUserTransformation::Int2extCovariance). This is correct only
+    // at the minimum, where the external gradient vanishes. Away from the minimum the transformation
+    // would need an additional second-derivative term and the result would be inaccurate.
+-   if (!fState.HasCovariance())
++   if (!fState.HasCovariance() || !HasAllVariables(fState, fDim))
+       return false; // no info available when minimization has failed
+    for (unsigned int i = 0; i < fDim; ++i) {
+       if (fState.Parameter(i).IsFixed() || fState.Parameter(i).IsConst()) {
+@@ -849,7 +867,7 @@ double Minuit2Minimizer::Correlation(unsigned int i, unsigned int j) const
+    // get correlation between parameter i and j
+    if (i >= fDim || j >= fDim)
+       return 0;
+-   if (!fState.HasCovariance())
++   if (!fState.HasCovariance() || !HasAllVariables(fState, fDim))
+       return 0; // no info available when minimization has failed
+    if (fState.Parameter(i).IsFixed() || fState.Parameter(i).IsConst())
+       return 0;
+@@ -871,6 +889,8 @@ std::vector<double> Minuit2Minimizer::GlobalCC() const
+    // is most strongly correlated with i.
+ 
+    std::vector<double> out;
++   if (!HasAllVariables(fState, fDim))
++      return out;
+    MnGlobalCorrelationCoeff globalCC = fState.GlobalCC();
+    // no info available when minimization has failed or has some problems
+    if (!globalCC.IsValid())
+@@ -1130,6 +1150,9 @@ bool Minuit2Minimizer::Scan(unsigned int ipar, unsigned int &nstep, double *x, d
     // if the errors  are also zero then scan from min and max of parameter range
  
     MnPrint print("Minuit2Minimizer::Scan", PrintLevel());
@@ -40,7 +98,7 @@ index 582cb58633..0a7cdb59ee 100644
     if (!fMinuitFCN) {
        print.Error("Function must be set before using Scan");
        return false;
-@@ -1255,6 +1272,9 @@ bool Minuit2Minimizer::Hesse()
+@@ -1255,6 +1278,9 @@ bool Minuit2Minimizer::Hesse()
        return false;
     }
  
@@ -51,10 +109,10 @@ index 582cb58633..0a7cdb59ee 100644
     fMinuitFCN->SetErrorDef(ErrorDef());
     if (fMinimum && ErrorDef() != fMinimum->Up())
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 4e1a72f5fd..7538d6de00 100644
+index 4e1a72f5fd..d6d2eaded5 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -210,6 +210,36 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+@@ -210,6 +210,71 @@ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
     EXPECT_NEAR(fresh.Errors()[1], 4., 1.e-3);
  }
  
@@ -81,11 +139,46 @@ index 4e1a72f5fd..7538d6de00 100644
 +   EXPECT_FALSE(minimizer.Scan(0, nstep, x.data(), y.data()));
 +   EXPECT_FALSE(minimizer.Hesse());
 +   EXPECT_FALSE(minimizer.Minimize());
++   EXPECT_EQ(minimizer.Errors(), nullptr);
 +   ASSERT_EQ(calls, 0);
 +
 +   ASSERT_TRUE(minimizer.SetVariable(1, "y", 1., 0.1));
 +   EXPECT_TRUE(minimizer.Minimize());
 +   EXPECT_GT(calls, 0);
++   ASSERT_NE(minimizer.Errors(), nullptr);
++   EXPECT_NEAR(minimizer.Errors()[1], 2., 1.e-3);
++}
++
++// The results of a fit must not be read for more variables than it had.
++TEST(Minuit2, MinimizerResultsNeedAllVariables)
++{
++   ROOT::Math::Functor two([](const double *x) { return x[0] * x[0] + 0.25 * x[1] * x[1]; }, 2);
++   ROOT::Math::Functor three([](const double *x) { return x[0] * x[0] + 0.25 * x[1] * x[1] + x[2] * x[2]; }, 3);
++
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetPrintLevel(-1);
++   minimizer.SetFunction(two);
++   ASSERT_TRUE(minimizer.SetVariable(0, "x", 1., 0.1));
++   ASSERT_TRUE(minimizer.SetVariable(1, "y", 1., 0.1));
++   ASSERT_TRUE(minimizer.Minimize());
++
++   std::vector<double> matrix(9);
++   EXPECT_NEAR(minimizer.CovMatrix(1, 1), 4., 1.e-3);
++   EXPECT_TRUE(minimizer.GetCovMatrix(matrix.data()));
++   EXPECT_TRUE(minimizer.GetHessianMatrix(matrix.data()));
++   EXPECT_EQ(minimizer.GlobalCC().size(), 2u);
++
++   minimizer.SetFunction(three);
++   EXPECT_EQ(minimizer.Errors(), nullptr);
++   EXPECT_EQ(minimizer.CovMatrix(2, 2), 0.);
++   EXPECT_EQ(minimizer.Correlation(2, 2), 0.);
++   EXPECT_FALSE(minimizer.GetCovMatrix(matrix.data()));
++   EXPECT_FALSE(minimizer.GetHessianMatrix(matrix.data()));
++   EXPECT_TRUE(minimizer.GlobalCC().empty());
++
++   ASSERT_TRUE(minimizer.SetVariable(2, "z", 1., 0.1));
++   EXPECT_TRUE(minimizer.Minimize());
++   EXPECT_EQ(minimizer.GlobalCC().size(), 3u);
 +}
 +
  class RosenbrockFCNWithoutG2 : public ROOT::Minuit2::FCNBase {

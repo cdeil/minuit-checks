@@ -184,7 +184,7 @@ Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) th
 | [minos-parameter-check](#minos-parameter-check) | 14, 15 | rare: after `ReleaseVariable` without a new fit, or a fixed parameter in `Contour` | +25 −2 |
 | [scan-arguments](#scan-arguments) | 13 | rare: a mistake of the caller | +6 −1 |
 | [minimizer-options-getters](#minimizer-options-getters) | 9 | rare. The race only in the standalone build, ROOT takes a lock | +11 −8 |
-| [missing-variables](#missing-variables) | 18, 19 | rare: a mistake of the caller | +20 |
+| [missing-variables](#missing-variables) | 18, 19 | rare: a mistake of the caller | +31 −5 |
 | [covariance-size-check](#covariance-size-check) | 15, 19 | exotic: a mistake of the caller | +14 |
 | [checked-fcn-cast](#checked-fcn-cast) | 12 | exotic: nothing in ROOT calls it this way | +18 −2 |
 | [fumili-wrong-fcn](#fumili-wrong-fcn) | 16 | exotic | +9 −2 |
@@ -233,7 +233,7 @@ Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) th
 
 ## missing-variables
 
-**Fewer variables than dimensions.** `Minimize` refuses to start and says how many are missing. Before, the function of the user read behind the vector and the fit could come back valid.
+**Fewer variables than dimensions.** `Minimize` refuses to start and says how many are missing. Before, the function of the user read behind the vector and the fit could come back valid. `Errors`, `CovMatrix`, `GetCovMatrix`, `GetHessianMatrix`, `Correlation` and `GlobalCC` return "no result" in that state and no longer read past the end. With `ROOT::Fit::Fitter` and two parameters of one name, AddressSanitizer reports an overflow before and nothing after, and the fit is invalid without errors.
 
 ## covariance-size-check
 
@@ -280,3 +280,6 @@ The better answer is to allocate less: see [expression-operand-references](#expr
 
 Allocations in 200 MIGRAD fits with 10 parameters: 140,802 before, 68,602 after. All 216,000 fits of the corpus are identical in every bit on both systems, and the unit tests pass with AddressSanitizer, which would report an expression that outlives its operand. No file of Minuit2 outside of `MnMatrix.h` names an expression type. A fit whose function costs much more than a few microseconds does not notice the change.
 
+## ports-invert-zero-diagonal
+
+**`Invert` accepts a zero on the diagonal.** The check is `si < 0`, so a matrix with a zero variance gives NaN and the function reports success. The patch makes it `si <= 0`: one line and a test. Found again by the second Linux run of the [memory sweep](../notes/memory-sweep/README.md). Tested on macOS arm64.
