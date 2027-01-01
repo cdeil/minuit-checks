@@ -1,0 +1,49 @@
+diff --git a/scipy/optimize/_differentiable_functions.py b/scipy/optimize/_differentiable_functions.py
+index 2af98149e..0f9fe5ea0 100644
+--- a/scipy/optimize/_differentiable_functions.py
++++ b/scipy/optimize/_differentiable_functions.py
+@@ -35,8 +35,9 @@ class _ScalarGradWrapper:
+     def __call__(self, x, f0=None, **kwds):
+         # Send a copy because the user may overwrite it.
+         # The user of this class might want `x` to remain unchanged.
++        # Copy the result as well, the user may return the same array each time.
+         if callable(self.grad):
+-            g = np.atleast_1d(self.grad(np.copy(x), *self.args))
++            g = np.array(self.grad(np.copy(x), *self.args), copy=True, ndmin=1)
+         elif self.grad in FD_METHODS:
+             g, dct = approx_derivative(
+                 self.fun,
+diff --git a/scipy/optimize/tests/test_differentiable_functions.py b/scipy/optimize/tests/test_differentiable_functions.py
+index e46aedfb9..b9ff0e8d7 100644
+--- a/scipy/optimize/tests/test_differentiable_functions.py
++++ b/scipy/optimize/tests/test_differentiable_functions.py
+@@ -13,7 +13,7 @@ from scipy.optimize._differentiable_functions import (ScalarFunction,
+                                                       VectorFunction,
+                                                       LinearVectorFunction,
+                                                       IdentityVectorFunction)
+-from scipy.optimize import rosen, rosen_der, rosen_hess
++from scipy.optimize import minimize, rosen, rosen_der, rosen_hess
+ from scipy.optimize._hessian_update_strategy import BFGS
+ 
+ 
+@@ -1024,3 +1024,20 @@ def test_LinearVectorFunctionNoReferenceCycle():
+     A_sparse = csr_array(A_dense)
+     with assert_deallocated(lambda: LinearVectorFunction(A_sparse, x0, None)):
+         pass
++
++
++@pytest.mark.parametrize("method", ["BFGS", "CG", "L-BFGS-B", "TNC", "SLSQP",
++                                    "trust-constr"])
++def test_gradient_in_reused_buffer(method):
++    # A gradient function can write into one array and return it every time
++    buffer = np.empty(2)
++
++    def grad(x):
++        buffer[:] = rosen_der(x)
++        return buffer
++
++    ref = minimize(rosen, [-1.2, 1.0], jac=rosen_der, method=method)
++    res = minimize(rosen, [-1.2, 1.0], jac=grad, method=method)
++    assert res.success
++    assert_allclose(res.x, ref.x)
++    assert res.nfev == ref.nfev

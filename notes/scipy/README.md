@@ -1,0 +1,25 @@
+# scipy.optimize and lmfit, compared with MINUIT
+
+iminuit wraps `scipy.optimize.minimize` as `Minuit.scipy`. This is an audit of SciPy's local minimizers and least-squares fitters, of lmfit, and of that wrapper, with MINUIT's MIGRAD as the reference. It started on 2027-01-01 and is in progress.
+
+Nothing here has been sent to SciPy, lmfit or iminuit. SciPy does not accept descriptions, issues or comments written by AI, so these pages hold facts only: reproducers, causes, measurements and patches.
+
+SciPy versions: 1.18.1 (stable) and 2.0.0rc1. SciPy 2.0 is at its second release candidate, so every proposal is a bug fix, a deprecation that could start in 2.1, or a breaking change for a later major version.
+
+## Parts
+
+| Part | State | Main result so far |
+|---|---|---|
+| [The minimizers of `minimize`: robustness, scaling, results](minimize/README.md) | done, checked | 11 bugs with patches and tests. L-BFGS-B can report success far from the minimum if the function returns infinity outside its domain. Stopping rules depend on the units of function and parameters. `hess_inv` is not a covariance matrix |
+| [The wrapper `Minuit.scipy`](wrapper/README.md) | done, checked in part | Counters and the valid flag are right. The errors after a fit are off by 0.5 %, in bad cases by 20 to 40 %, and are called accurate. A reached call limit is not reported. Six fixes are prepared |
+| [Call counts `nfev`, `njev`, `nhev`](../scipy-calls/README.md) | done earlier | `njev` is missing for TNC, `nhev` is wrong for five methods. Three patches |
+| Are the core algorithms implemented correctly? | running | |
+| Sanitizers and fuzzing of the compiled code | running | |
+| `least_squares`, `curve_fit`, `leastsq`, and lmfit | running | |
+| Benchmark: SciPy methods, lmfit and MIGRAD on many problems, and "which minimizer when" | running | |
+| Existing benchmark collections | running | |
+| SciPy's open issues and pull requests for `optimize`: which are fixed, which are still there | running | |
+
+## What was checked independently
+
+The 11 reproducers in `minimize/reproducers.py` were run again on SciPy 1.18.1 and 2.0.0rc1, with identical output. Of the wrapper findings, the wrong errors after a fit (1.386 for a true 1.000 on the Rosenbrock function with Nelder-Mead, marked accurate) and the unreported call limit were reproduced. The other wrapper findings rest on the audit's own tests.
