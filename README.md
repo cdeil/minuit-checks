@@ -13,6 +13,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 | see what was contributed, what is in review and what waits for a decision | **[Contribution log](contributions/README.md)**, or the [Issues page](https://christophdeil.com/minuit-checks/issues/) |
 | learn how MINUIT works | [How it works](https://christophdeil.com/minuit-checks/learn/) |
 | know which code has what | [Implementations](https://christophdeil.com/minuit-checks/implementations/) |
+| see what lmfit and Sherpa do differently, and what to learn from them | [lmfit and Sherpa](notes/lmfit-sherpa.md) |
 | know what was tried and did not work | [Experiments](notes/experiments.md) |
 | test a change to Minuit2 | [Validation](validation/README.md) |
 | get a difficult fit to work | [Fit cases](fit-cases/README.md) and the [skill for agents](skills/README.md) |
