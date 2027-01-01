@@ -2976,8 +2976,8 @@
    "kind": "fix",
    "rank": 3,
    "branch": "matrix-vector-storage",
-   "what": "The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits, same speed.",
-   "need": "Propose it? It is the first larger modernisation step and comes after #24879.",
+   "what": "The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 1 to 7 % of the time on Linux.",
+   "need": "Propose it? It is the first larger modernisation step, comes after #24879, and is not free on Linux.",
    "evidence": [
     {
      "text": "note",

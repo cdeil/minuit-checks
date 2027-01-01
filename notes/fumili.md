@@ -94,7 +94,7 @@ Residuals exclude unbinned likelihoods. A Hessian from the user leaves the hard 
 
 ## The changes for iminuit
 
-Four pull requests on top of each other. The first is filed, the others are local. All tests pass with and without Numba on macOS; the three new branches were not run on Linux yet.
+Four pull requests on top of each other. The first is filed, the others are local. All tests pass with and without Numba on macOS and Linux.
 
 | | Branch | Commit | Lines in `src` | What |
 |---|---|---|---|---|
