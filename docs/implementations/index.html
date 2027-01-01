@@ -460,6 +460,109 @@
 </table>
 </div>
 <!-- end others -->
+      <div class="heading" id="related">
+        <h2>Related fitting packages (not MINUIT implementations)</h2>
+        <span>They solve the same problems in other ways. Read on 1 January 2027</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/notes/lmfit-sherpa.md">What MINUIT can learn ↗</a>
+      </div>
+      <!-- begin related -->
+<div class="scroll matrix open">
+<table>
+<thead><tr><th>Part</th>
+<th><a href="#lmfit">lmfit</a><small>Python</small></th>
+<th><a href="#sherpa">Sherpa</a><small>Python, C++</small></th>
+</tr></thead>
+<tbody>
+<tr><th>MIGRAD</th>
+<td class="no">–</td>
+<td class="no">–</td>
+</tr>
+<tr><th>SIMPLEX</th>
+<td class="via" title="Nelder-Mead from SciPy"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L84">via</a><small>Nelder-Mead from SciPy</small></td>
+<td class="yes" title="Own Nelder-Mead, for likelihoods"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/optfcts.py#L876">yes</a><small>Own Nelder-Mead, for likelihoods</small></td>
+</tr>
+<tr><th>MIGRAD with SIMPLEX fallback</th>
+<td class="no">–</td>
+<td class="partial" title="Levenberg-Marquardt is followed by Nelder-Mead if a parameter ends at a limit"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/optfcts.py#L1415">partly</a><small>Levenberg-Marquardt is followed by Nelder-Mead if a parameter ends at a limit</small></td>
+</tr>
+<tr><th>FUMILI</th>
+<td class="no">–</td>
+<td class="no">–</td>
+</tr>
+<tr><th>Other least-squares method</th>
+<td class="via" title="The default: leastsq from SciPy. least_squares is offered too"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L1629">via</a><small>The default: leastsq from SciPy. least_squares is offered too</small></td>
+<td class="yes" title="The default: MINPACK, translated to C++"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/optfcts.py#L1298">yes</a><small>The default: MINPACK, translated to C++</small></td>
+</tr>
+<tr><th>SCAN</th>
+<td class="via" title="Grid over all free parameters, keeps the 50 best points"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L1815">via</a><small>Grid over all free parameters, keeps the 50 best points</small></td>
+<td class="yes" title="Grid over all free parameters"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/optfcts.py#L443">yes</a><small>Grid over all free parameters</small></td>
+</tr>
+<tr><th>HESSE</th>
+<td class="partial" title="Approximate for least squares. Otherwise with the optional package numdifftools"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L722">partly</a><small>Approximate for least squares. Otherwise with the optional package numdifftools</small></td>
+<td class="yes" title="covar"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/estmethods/__init__.py#L469">yes</a><small>covar</small></td>
+</tr>
+<tr><th>MINOS</th>
+<td class="yes" title="Same idea, other search. By default the level comes from an F test"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/confidence.py#L57">yes</a><small>Same idea, other search. By default the level comes from an F test</small></td>
+<td class="yes" title="Two searches: conf and proj"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/estmethods/__init__.py#L1408">yes</a><small>Two searches: conf and proj</small></td>
+</tr>
+<tr><th>Contours</th>
+<td class="partial" title="Values on a grid, 10 x 10 by default, each with a fit"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/confidence.py#L394">partly</a><small>Values on a grid, 10 x 10 by default, each with a fit</small></td>
+<td class="partial" title="Values on a grid, 10 x 10 by default, each with a fit"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/plot/__init__.py#L3680">partly</a><small>Values on a grid, 10 x 10 by default, each with a fit</small></td>
+</tr>
+<tr><th>Parameter limits</th>
+<td class="yes" title="The formulas of MINUIT, except for least_squares and the grid"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/parameter.py#L936">yes</a><small>The formulas of MINUIT, except for least_squares and the grid</small></td>
+<td class="yes" title="Without a transformation: steps are cut at the limit"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/src/minpack/LevMar.hh#L2023">yes</a><small>Without a transformation: steps are cut at the limit</small></td>
+</tr>
+<tr><th>User gradient</th>
+<td class="yes" title="As the Jacobian of the residuals"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L543">yes</a><small>As the Jacobian of the residuals</small></td>
+<td class="no" title="Always numerical"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/optmethods/optoptimagic.py#L69">–</a><small>Always numerical</small></td>
+</tr>
+<tr><th>User second derivatives</th>
+<td class="via" title="Only for some SciPy methods, without the conversion for limits"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L934">via</a><small>Only for some SciPy methods, without the conversion for limits</small></td>
+<td class="no">–</td>
+</tr>
+<tr><th>Call counters</th>
+<td class="yes" title="Counts its own calls, and can stop at a limit"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L518">yes</a><small>Counts its own calls, and can stop at a limit</small></td>
+<td class="yes" title="Calls of the fit. For intervals the number of fits"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/fit.py#L303">yes</a><small>Calls of the fit. For intervals the number of fits</small></td>
+</tr>
+<tr><th>Iteration history</th>
+<td class="partial" title="A callback at each call, which can also stop the fit"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L530">partly</a><small>A callback at each call, which can also stop the fit</small></td>
+<td class="yes" title="On request: parameters and statistic at each call"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/fit.py#L310">yes</a><small>On request: parameters and statistic at each call</small></td>
+</tr>
+<tr><th>Global correlations</th>
+<td class="no">–</td>
+<td class="no">–</td>
+</tr>
+<tr><th>Messages</th>
+<td class="yes" title="A text on the result. Warnings in the interval search"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L1720">yes</a><small>A text on the result. Warnings in the interval search</small></td>
+<td class="yes" title="A text on the result, and Python logging"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/fit.py#L48">yes</a><small>A text on the result, and Python logging</small></td>
+</tr>
+<tr><th>Threads</th>
+<td class="via" title="Processes for the grid, differential evolution and sampling"><a href="https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/lmfit/minimizer.py#L1371">via</a><small>Processes for the grid, differential evolution and sampling</small></td>
+<td class="partial" title="Processes: one parameter each in the interval search, on by default"><a href="https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/sherpa/estmethods/__init__.py#L1549">partly</a><small>Processes: one parameter each in the interval search, on by default</small></td>
+</tr>
+<tr><th>Strategy levels</th>
+<td class="no">–</td>
+<td class="no">–</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section class="code" id="lmfit">
+  <h3><a href="https://github.com/lmfit/lmfit-py">lmfit</a></h3>
+  <p class="note">Fitting package · Python · BSD-3-Clause · read at 96bffeb (after 1.3.4)</p>
+  <p>Curve fitting on top of the SciPy minimizers, with named parameters, limits and constraints between parameters. Made for least squares.</p>
+  <p><b>Worth learning from.</b> A parameter can be a formula of others, and its error follows from the covariance. The report names the parameters at a limit.</p>
+  <p><b>Checked here.</b> Right results from 51 of 54 NIST starting points with the default method and from all 54 with least_squares. The interval search fails for parameters at or near zero. <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/lmfit-sherpa.md">Comparison with MINUIT</a></p>
+</section>
+<section class="code" id="sherpa">
+  <h3><a href="https://github.com/sherpa/sherpa">Sherpa</a></h3>
+  <p class="note">Fitting package · Python, C++ · GPL-3.0-or-later · read at b98a9e3 (after 4.19.0)</p>
+  <p>Modeling and fitting for X-ray astronomy, with its own minimizers, statistics for counts and interval searches. Models, data and statistics are part of the package.</p>
+  <p><b>Worth learning from.</b> The result can contain every step of the fit. Constraints between parameters are written as formulas.</p>
+  <p><b>Checked here.</b> Right results from 46 of 54 NIST starting points with the default method. The other 8 were reported as successful, and so is a fit that ends at the call limit. <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/lmfit-sherpa.md">Comparison with MINUIT</a></p>
+</section>
+<!-- end related -->
 
       <div class="heading" id="sources">
         <h2>How large are they?</h2>

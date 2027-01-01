@@ -155,13 +155,11 @@ def issues():
 words = {"yes": "yes", "partial": "partly", "via": "via", "no": "–", "unchecked": "not checked"}
 
 
-def implementations():
-    data = json.loads((top / "docs/implementations/codes.json").read_text())
-    codes = data["codes"]
-    out = ['<label class="switch"><input type="checkbox" id="notes" /> Show the notes in each cell</label>', '<div class="scroll matrix">', "<table>", "<thead><tr><th>Part</th>"]
+def matrix(features, codes, more=""):
+    out = [f'<div class="scroll matrix{more}">', "<table>", "<thead><tr><th>Part</th>"]
     out += [f'<th><a href="#{c["id"]}">{escape(c["name"])}</a><small>{escape(c["language"])}</small></th>' for c in codes]
     out += ["</tr></thead>", "<tbody>"]
-    for f in data["features"]:
+    for f in features:
         out.append(f'<tr><th>{escape(f["label"])}</th>')
         for c in codes:
             v = c["cells"][f["id"]]
@@ -172,7 +170,15 @@ def implementations():
             hint = f' title="{escape(v["note"])}"' if v["note"] else ""
             out.append(f'<td class="{v["v"]}"{hint}>{text}{note}</td>')
         out.append("</tr>")
-    out += ["</tbody>", "</table>", "</div>", "<details>", "<summary>What do the rows mean?</summary>", '<dl class="terms">']
+    return out + ["</tbody>", "</table>", "</div>"]
+
+
+def implementations():
+    data = json.loads((top / "docs/implementations/codes.json").read_text())
+    codes = data["codes"]
+    out = ['<label class="switch"><input type="checkbox" id="notes" /> Show the notes in each cell</label>']
+    out += matrix(data["features"], codes)
+    out += ["<details>", "<summary>What do the rows mean?</summary>", '<dl class="terms">']
     out += [f'<dt>{escape(f["label"])}</dt><dd>{escape(f["about"])}</dd>' for f in data["features"]]
     out += ["</dl>", "</details>"]
     kinds = {
@@ -180,11 +186,12 @@ def implementations():
         "rewrite": "Rewrite",
         "port": "Independent port",
         "wrapper": "Wrapper",
+        "related": "Fitting package",
     }
-    cards = []
-    for c in codes:
+
+    def card(c):
         links = " · ".join(f'<a href="{site_link(v["path"])}">{escape(v["text"])}</a>' for v in c["links"])
-        cards += [
+        return [
             f'<section class="code" id="{c["id"]}">',
             f'  <h3><a href="{c["url"]}">{escape(c["name"])}</a></h3>',
             f'  <p class="note">{kinds[c["kind"]]} · {escape(c["language"])} · {escape(c["licence"])} · read at {escape(c["read_at"])}</p>',
@@ -193,6 +200,7 @@ def implementations():
             f'  <p><b>Checked here.</b> {escape(c["checked"])} {links}</p>',
             "</section>",
         ]
+
     others = ['<div class="scroll">', "<table>", "<tbody>"]
     others += [
         f'<tr><th><a href="{escape(o["url"])}">{escape(o["name"])}</a></th><td>{escape(o["language"])}</td><td>{escape(o["what"])}</td></tr>'
@@ -214,7 +222,7 @@ def implementations():
         ]
         extra += [f"<tr><th>{escape(r[0])}</th>" + "".join(f"<td>{escape(c)}</td>" for c in r[1:]) + "</tr>" for r in t["rows"]]
         extra += ["</tbody>", "</table>", "</div>"]
-    return {"table": out, "tables": extra, "codes": cards, "others": others}
+    return {"table": out, "tables": extra, "codes": sum(map(card, codes), []), "related": matrix(data["features"], data["related"], " open") + sum(map(card, data["related"]), []), "others": others}
 
 
 def insert(page, parts):

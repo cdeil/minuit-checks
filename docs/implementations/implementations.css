@@ -17,10 +17,10 @@
 .matrix thead th {
   white-space: normal;
 }
-main:not(:has(#notes:checked)) .matrix td small {
+main:not(:has(#notes:checked)) .matrix:not(.open) td small {
   display: none;
 }
-main:has(#notes:checked) .matrix table {
+main:has(#notes:checked) .matrix:not(.open) table {
   min-width: 1500px;
 }
 .matrix :is(th, td) {

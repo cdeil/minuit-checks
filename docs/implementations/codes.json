@@ -1585,5 +1585,231 @@
     ]
    ]
   }
+ ],
+ "related": [
+  {
+   "id": "lmfit",
+   "name": "lmfit",
+   "language": "Python",
+   "kind": "related",
+   "url": "https://github.com/lmfit/lmfit-py",
+   "repo_blob": "https://github.com/lmfit/lmfit-py/blob/96bffeb1c207f171257f520cca6f90e9938b5cf4/",
+   "read_at": "96bffeb (after 1.3.4)",
+   "licence": "BSD-3-Clause",
+   "what": "Curve fitting on top of the SciPy minimizers, with named parameters, limits and constraints between parameters.",
+   "complete": "Made for least squares.",
+   "good": "A parameter can be a formula of others, and its error follows from the covariance. The report names the parameters at a limit.",
+   "checked": "Right results from 51 of 54 NIST starting points with the default method and from all 54 with least_squares. The interval search fails for parameters at or near zero.",
+   "links": [
+    {
+     "text": "Comparison with MINUIT",
+     "path": "notes/lmfit-sherpa.md"
+    }
+   ],
+   "cells": {
+    "migrad": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "simplex": {
+     "v": "via",
+     "note": "Nelder-Mead from SciPy",
+     "src": "lmfit/minimizer.py#L84"
+    },
+    "combined": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "fumili": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "via",
+     "note": "The default: leastsq from SciPy. least_squares is offered too",
+     "src": "lmfit/minimizer.py#L1629"
+    },
+    "scan": {
+     "v": "via",
+     "note": "Grid over all free parameters, keeps the 50 best points",
+     "src": "lmfit/minimizer.py#L1815"
+    },
+    "hesse": {
+     "v": "partial",
+     "note": "Approximate for least squares. Otherwise with the optional package numdifftools",
+     "src": "lmfit/minimizer.py#L722"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "Same idea, other search. By default the level comes from an F test",
+     "src": "lmfit/confidence.py#L57"
+    },
+    "contours": {
+     "v": "partial",
+     "note": "Values on a grid, 10 x 10 by default, each with a fit",
+     "src": "lmfit/confidence.py#L394"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "The formulas of MINUIT, except for least_squares and the grid",
+     "src": "lmfit/parameter.py#L936"
+    },
+    "gradient": {
+     "v": "yes",
+     "note": "As the Jacobian of the residuals",
+     "src": "lmfit/minimizer.py#L543"
+    },
+    "hessian": {
+     "v": "via",
+     "note": "Only for some SciPy methods, without the conversion for limits",
+     "src": "lmfit/minimizer.py#L934"
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Counts its own calls, and can stop at a limit",
+     "src": "lmfit/minimizer.py#L518"
+    },
+    "history": {
+     "v": "partial",
+     "note": "A callback at each call, which can also stop the fit",
+     "src": "lmfit/minimizer.py#L530"
+    },
+    "correlations": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "messages": {
+     "v": "yes",
+     "note": "A text on the result. Warnings in the interval search",
+     "src": "lmfit/minimizer.py#L1720"
+    },
+    "threads": {
+     "v": "via",
+     "note": "Processes for the grid, differential evolution and sampling",
+     "src": "lmfit/minimizer.py#L1371"
+    },
+    "strategy": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    }
+   }
+  },
+  {
+   "id": "sherpa",
+   "name": "Sherpa",
+   "language": "Python, C++",
+   "kind": "related",
+   "url": "https://github.com/sherpa/sherpa",
+   "repo_blob": "https://github.com/sherpa/sherpa/blob/b98a9e3e637d9ce9d1859b7d0dd8d6c4e2de3ef2/",
+   "read_at": "b98a9e3 (after 4.19.0)",
+   "licence": "GPL-3.0-or-later",
+   "what": "Modeling and fitting for X-ray astronomy, with its own minimizers, statistics for counts and interval searches.",
+   "complete": "Models, data and statistics are part of the package.",
+   "good": "The result can contain every step of the fit. Constraints between parameters are written as formulas.",
+   "checked": "Right results from 46 of 54 NIST starting points with the default method. The other 8 were reported as successful, and so is a fit that ends at the call limit.",
+   "links": [
+    {
+     "text": "Comparison with MINUIT",
+     "path": "notes/lmfit-sherpa.md"
+    }
+   ],
+   "cells": {
+    "migrad": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "simplex": {
+     "v": "yes",
+     "note": "Own Nelder-Mead, for likelihoods",
+     "src": "sherpa/optmethods/optfcts.py#L876"
+    },
+    "combined": {
+     "v": "partial",
+     "note": "Levenberg-Marquardt is followed by Nelder-Mead if a parameter ends at a limit",
+     "src": "sherpa/optmethods/optfcts.py#L1415"
+    },
+    "fumili": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "leastsq": {
+     "v": "yes",
+     "note": "The default: MINPACK, translated to C++",
+     "src": "sherpa/optmethods/optfcts.py#L1298"
+    },
+    "scan": {
+     "v": "yes",
+     "note": "Grid over all free parameters",
+     "src": "sherpa/optmethods/optfcts.py#L443"
+    },
+    "hesse": {
+     "v": "yes",
+     "note": "covar",
+     "src": "sherpa/estmethods/__init__.py#L469"
+    },
+    "minos": {
+     "v": "yes",
+     "note": "Two searches: conf and proj",
+     "src": "sherpa/estmethods/__init__.py#L1408"
+    },
+    "contours": {
+     "v": "partial",
+     "note": "Values on a grid, 10 x 10 by default, each with a fit",
+     "src": "sherpa/plot/__init__.py#L3680"
+    },
+    "limits": {
+     "v": "yes",
+     "note": "Without a transformation: steps are cut at the limit",
+     "src": "sherpa/optmethods/src/minpack/LevMar.hh#L2023"
+    },
+    "gradient": {
+     "v": "no",
+     "note": "Always numerical",
+     "src": "sherpa/optmethods/optoptimagic.py#L69"
+    },
+    "hessian": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "calls": {
+     "v": "yes",
+     "note": "Calls of the fit. For intervals the number of fits",
+     "src": "sherpa/fit.py#L303"
+    },
+    "history": {
+     "v": "yes",
+     "note": "On request: parameters and statistic at each call",
+     "src": "sherpa/fit.py#L310"
+    },
+    "correlations": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    },
+    "messages": {
+     "v": "yes",
+     "note": "A text on the result, and Python logging",
+     "src": "sherpa/fit.py#L48"
+    },
+    "threads": {
+     "v": "partial",
+     "note": "Processes: one parameter each in the interval search, on by default",
+     "src": "sherpa/estmethods/__init__.py#L1549"
+    },
+    "strategy": {
+     "v": "no",
+     "note": "",
+     "src": ""
+    }
+   }
+  }
  ]
 }
