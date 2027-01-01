@@ -1,0 +1,58 @@
+diff --git a/scipy/optimize/_minimize.py b/scipy/optimize/_minimize.py
+index 8dbff0d6d..0c0e8861a 100644
+--- a/scipy/optimize/_minimize.py
++++ b/scipy/optimize/_minimize.py
+@@ -1015,7 +1015,7 @@ def minimize_scalar(fun, bracket=None, bounds=None, args=(),
+     # replace boolean "disp" option, if specified, by an integer value.
+     disp = options.get('disp')
+     if isinstance(disp, bool):
+-        options['disp'] = 2 * int(disp)
++        options = {**options, 'disp': 2 * int(disp)}
+ 
+     if meth == '_custom':
+         res = method(fun, args=args, bracket=bracket, bounds=bounds, **options)
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..b436731d9 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -2734,7 +2734,7 @@ def _minimize_scalar_brent(func, brack=None, args=(), xtol=1.48e-8,
+         if np.isnan(x) or np.isnan(fval):
+             message = f"{_status_message['nan']}"
+ 
+-    if disp:
++    if disp > 1 or (disp and not success):
+         _print_success_message_or_warn(not success, message)
+ 
+     return OptimizeResult(fun=fval, x=x, nit=nit, nfev=nfev,
+@@ -2932,7 +2932,7 @@ def _minimize_scalar_golden(func, brack=None, args=(),
+         if np.isnan(xmin) or np.isnan(fval):
+             message = f"{_status_message['nan']}"
+ 
+-    if disp:
++    if disp > 1 or (disp and not success):
+         _print_success_message_or_warn(not success, message)
+ 
+     return OptimizeResult(fun=fval, nfev=funcalls, x=xmin, nit=nit,
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..a08cd13d1 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -2032,6 +2032,18 @@ class TestOptimizeScalar:
+                                        options=dict(stepsize=0.05))
+         assert_allclose(res.x, self.solution, atol=1e-6)
+ 
++    @pytest.mark.parametrize('method', ['brent', 'golden', 'bounded'])
++    def test_minimize_scalar_disp(self, method, capsys):
++        # disp=1 prints only if there is no convergence
++        kwargs = {'bounds': (1, 2)} if method == 'bounded' else {}
++        for disp, printed in [(0, False), (1, False), (2, True), (True, True)]:
++            options = {'disp': disp}
++            res = optimize.minimize_scalar(self.fun, method=method,
++                                           options=options, **kwargs)
++            assert res.success
++            assert bool(capsys.readouterr().out) == printed
++            assert options['disp'] is disp  # not changed for the caller
++
+     def test_minimize_scalar_coerce_args_param(self):
+         # Regression test for gh-3503
+         optimize.minimize_scalar(self.fun, args=1.5)

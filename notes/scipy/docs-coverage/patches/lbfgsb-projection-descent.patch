@@ -1,0 +1,63 @@
+diff --git a/scipy/optimize/src/lbfgsb.c b/scipy/optimize/src/lbfgsb.c
+index 84ce9c2e6..9c9d6ba16 100644
+--- a/scipy/optimize/src/lbfgsb.c
++++ b/scipy/optimize/src/lbfgsb.c
+@@ -2988,7 +2988,7 @@ void subsm(CBLAS_INT n, CBLAS_INT m, CBLAS_INT nsub, CBLAS_INT* ind,
+     //
+     //     ************
+     CBLAS_INT pointr, m2, col2, ibd, jy, js, i, j, k, one_int = 1;
+-    double alpha, xk, dk, temp, temp1, temp2, dd_p;
++    double alpha, xk, dk, temp, temp1, temp2, dd_p, dd_c;
+     char *uplo = "U", *trans = "T", *diag = "N";
+ 
+     // n, m, col, nsub are size variables.
+@@ -3086,12 +3086,21 @@ void subsm(CBLAS_INT n, CBLAS_INT m, CBLAS_INT nsub, CBLAS_INT* ind,
+ 
+     if (*iword == 0) { return; }
+ 
+-    // Check sign of the directional derivative
++    // Directional derivatives to the projected point (dd_p) and to the Cauchy
++    // point (dd_c), which is always negative.
+     dd_p = 0.0;
+-    for (i = 0; i < n; i++) { dd_p = dd_p + (x[i] - xx[i])*gg[i]; }
++    dd_c = 0.0;
++    for (i = 0; i < n; i++)
++    {
++        dd_p = dd_p + (x[i] - xx[i])*gg[i];
++        dd_c = dd_c + (xp[i] - xx[i])*gg[i];
++    }
+     // 55
+ 
+-    if (dd_p > 0.0)
++    // The original code tests dd_p > 0.0. But if the projected direction is almost
++    // orthogonal to the gradient, the line search makes no progress, and this was
++    // taken for convergence.
++    if (dd_p > 0.1*dd_c)
+     {
+         // for (i = 0; i < n; i++) { x[i] = xp[i]; }
+         BLAS_FUNC(dcopy)(&n, xp, &one_int, x, &one_int);
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..8fa5df1a6 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -1820,6 +1820,20 @@ class TestLBFGSBBounds:
+         assert res['success'], res['message']
+         assert_allclose(res.x, self.solution, atol=1e-6)
+ 
++    @pytest.mark.parametrize('A, c, x0, solution', [
++        ([[8, -3], [-3, 2]], [1, -1], [2, 1], [1.375, 0]),
++        ([[2, 3], [3, 5]], [-1, 3], [2, 1], [0, 2.4]),
++    ])
++    def test_projected_direction_orthogonal_to_gradient(self, A, c, x0, solution):
++        # The direction to the projected Newton point can be orthogonal to the
++        # gradient. The solver then stopped with success at a point inside of the
++        # bounds where the gradient is not zero.
++        A, c = np.array(A), np.array(c)
++        res = optimize.minimize(lambda x: 0.5 * (x - c) @ A @ (x - c), x0,
++                                jac=lambda x: A @ (x - c), method='L-BFGS-B',
++                                bounds=[(0, None), (0, None)])
++        assert res.success, res.message
++        assert_allclose(res.x, solution, atol=1e-5)
+ 
+     def test_bounds_x0_different_len(self):
+         # Minimize with method='L-BFGS-B' with bounds

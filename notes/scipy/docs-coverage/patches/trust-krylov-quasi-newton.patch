@@ -1,0 +1,65 @@
+diff --git a/scipy/optimize/_trustregion.py b/scipy/optimize/_trustregion.py
+index 4386903b5..fde017891 100644
+--- a/scipy/optimize/_trustregion.py
++++ b/scipy/optimize/_trustregion.py
+@@ -195,6 +195,7 @@ def _minimize_trust_region(fun, x0, args=(), jac=None, hess=None, hessp=None,
+     )
+     fun = sf.fun
+     jac = sf.grad
++    quasi_newton = False
+     if callable(hess):
+         hess = sf.hess
+     elif callable(hessp):
+@@ -207,6 +208,7 @@ def _minimize_trust_region(fun, x0, args=(), jac=None, hess=None, hessp=None,
+         # LinearOperator or a HessianUpdateStrategy. This enables the
+         # calculation/creation of a hessp. BUT you only want to do this
+         # if the user *hasn't* provided a callable(hessp) function.
++        quasi_newton = isinstance(hess, HessianUpdateStrategy)
+         hess = None
+ 
+         def hessp(x, p, *args):
+@@ -279,6 +281,13 @@ def _minimize_trust_region(fun, x0, args=(), jac=None, hess=None, hessp=None,
+         if rho > eta:
+             x = x_proposed
+             m = subproblem(x, fun, jac, hess, hessp, **subproblem_init_kw)
++        elif quasi_newton:
++            # The trial point has changed the Hessian approximation. A subproblem
++            # that continues from its previous solution, as in trust-krylov, must
++            # start again.
++            fun_x = m.fun
++            m = subproblem(x, fun, jac, hess, hessp, **subproblem_init_kw)
++            m._f = fun_x
+ 
+         # append the best guess, call back, increment the iteration count
+         if return_all:
+diff --git a/scipy/optimize/tests/test_trustregion.py b/scipy/optimize/tests/test_trustregion.py
+index 758a642df..66020073d 100644
+--- a/scipy/optimize/tests/test_trustregion.py
++++ b/scipy/optimize/tests/test_trustregion.py
+@@ -5,7 +5,7 @@ Unit tests for trust-region optimization routines.
+ import pytest
+ import numpy as np
+ from numpy.testing import assert_, assert_equal, assert_allclose
+-from scipy.optimize import (minimize, rosen, rosen_der, rosen_hess,
++from scipy.optimize import (BFGS, SR1, minimize, rosen, rosen_der, rosen_hess,
+                             rosen_hess_prod)
+ 
+ 
+@@ -93,6 +93,17 @@ class TestTrustRegionSolvers:
+                          tol=1e-8, method='trust-ncg')
+             assert_allclose(self.x_opt, r['x'])
+ 
++    @pytest.mark.parametrize('method', ['trust-ncg', 'trust-krylov'])
++    @pytest.mark.parametrize('hess', [BFGS, SR1])
++    def test_quasi_newton_hessian(self, method, hess):
++        # A rejected step changes the approximation of the Hessian. trust-krylov
++        # went on with its old Krylov space and stopped with status 2.
++        for x0 in [-1.2, 1], [-1.2, 1, -1.2, 1]:
++            res = minimize(rosen, x0, jac=rosen_der, hess=hess(), method=method,
++                           options={'maxiter': 1000})
++            assert res.success, res.message
++            assert_allclose(rosen_der(res.x), 0, atol=1e-3)
++
+     def test_trust_ncg_start_in_optimum(self):
+         r = minimize(rosen, x0=self.x_opt, jac=rosen_der, hess=rosen_hess,
+                      tol=1e-8, method='trust-ncg')

@@ -1,0 +1,49 @@
+diff --git a/scipy/optimize/_tnc.py b/scipy/optimize/_tnc.py
+index cccd45e1f..f3f818ba3 100644
+--- a/scipy/optimize/_tnc.py
++++ b/scipy/optimize/_tnc.py
+@@ -109,9 +109,6 @@ def fmin_tnc(func, x0, fprime=None, args=(), approx_grad=0,
+            separately as `fprime`.
+ 
+         3. Return the function value and set ``approx_grad=True``.
+-
+-        If the function returns None, the minimization
+-        is aborted.
+     x0 : array_like
+         Initial estimate of minimum.
+     fprime : callable ``fprime(x, *args)``, optional
+@@ -167,7 +164,8 @@ def fmin_tnc(func, x0, fprime=None, args=(), approx_grad=0,
+         Minimum function value estimate. Defaults to 0.
+     ftol : float, optional
+         Precision goal for the value of f in the stopping criterion.
+-        If ftol < 0.0, ftol is set to 0.0 defaults to -1.
++        This is an absolute change of f. If ftol < 0.0, ftol is set to
++        `accuracy`. Defaults to -1.
+     xtol : float, optional
+         Precision goal for the value of x in the stopping
+         criterion (after applying x scaling factors). If xtol <
+@@ -299,11 +297,11 @@ def _minimize_tnc(fun, x0, args=(), jac=None, bounds=None,
+     eps : float or ndarray
+         If `jac is None` the absolute step size used for numerical
+         approximation of the jacobian via forward differences.
+-    scale : list of floats
++    scale : ndarray of float
+         Scaling factors to apply to each variable. If None, the
+         factors are up-low for interval bounded variables and
+-        1+|x] for the others. Defaults to None.
+-    offset : float
++        1+|x| for the others. Defaults to None.
++    offset : ndarray of float
+         Value to subtract from each variable. If None, the
+         offsets are (up+low)/2 for interval bounded variables
+         and x for the others.
+@@ -328,7 +326,8 @@ def _minimize_tnc(fun, x0, args=(), jac=None, bounds=None,
+         Minimum function value estimate. Defaults to 0.
+     ftol : float
+         Precision goal for the value of f in the stopping criterion.
+-        If ftol < 0.0, ftol is set to 0.0 defaults to -1.
++        This is an absolute change of f. If ftol < 0.0, ftol is set to
++        `accuracy`. Defaults to -1.
+     xtol : float
+         Precision goal for the value of x in the stopping
+         criterion (after applying x scaling factors). If xtol <

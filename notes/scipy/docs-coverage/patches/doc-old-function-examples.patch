@@ -1,0 +1,47 @@
+diff --git a/scipy/optimize/_cobyla_py.py b/scipy/optimize/_cobyla_py.py
+index 3f99e27f4..d4fcda29d 100644
+--- a/scipy/optimize/_cobyla_py.py
++++ b/scipy/optimize/_cobyla_py.py
+@@ -138,9 +138,14 @@ def fmin_cobyla(func, x0, cons, args=(), consargs=None, rhobeg=1.0,
+         ...
+         >>> from scipy.optimize import fmin_cobyla
+         >>> fmin_cobyla(objective, [0.0, 0.1], [constr1, constr2], rhoend=1e-7)
+-        array([-0.70710685,  0.70710671])
++        array([-0.70714445,  0.70713978])
+ 
+-    The exact solution is (-sqrt(2)/2, sqrt(2)/2).
++    The exact solution is (-sqrt(2)/2, sqrt(2)/2). The result violates the first
++    constraint by 1e-4, which is allowed by the default value of `catol`::
++
++        >>> fmin_cobyla(objective, [0.0, 0.1], [constr1, constr2], rhoend=1e-7,
++        ...             catol=1e-10)
++        array([-0.70710557,  0.70710799])
+ 
+ 
+ 
+diff --git a/scipy/optimize/_lbfgsb_py.py b/scipy/optimize/_lbfgsb_py.py
+index 3e4fd6e42..20f6a1772 100644
+--- a/scipy/optimize/_lbfgsb_py.py
++++ b/scipy/optimize/_lbfgsb_py.py
+@@ -231,7 +231,7 @@ def fmin_l_bfgs_b(func, x0, fprime=None, args=(), approx_grad=0, bounds=None, m=
+     the `bounds` parameter.
+ 
+     >>> bounds = [(0, 5), (5, 10)]
+-    >>> x_opt, f_op, info = fmin_l_bfgs_b(func, x0=initial_values, args=(X, Y),
++    >>> x_opt, f_opt, info = fmin_l_bfgs_b(func, x0=initial_values, args=(X, Y),
+     ...                                   approx_grad=True, bounds=bounds)
+     >>> x_opt, f_opt
+     array([1.65990508, 5.31649385]), 15.721334516453945  # may vary
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..c22af9fd3 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -3373,7 +3373,7 @@ def fmin_powell(func, x0, args=(), xtol=1e-4, ftol=1e-4, maxiter=None,
+              Iterations: 2
+              Function evaluations: 16
+     >>> minimum
+-    array(0.0)
++    array([0.])
+ 
+     """
+     opts = {'xtol': xtol,
