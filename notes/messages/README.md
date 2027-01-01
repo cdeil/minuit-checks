@@ -126,8 +126,8 @@ What goes wrong:
 | Python ended without `KeyboardInterrupt` | macOS | Linux |
 |---|---:|---:|
 | iminuit `develop`, `print_level=2` | 43 | 40 |
-| with [print-never-raises](../../contributions/iminuit-prepared.md#print-never-raises), 3 setups | 0 | 0 |
-| with [logging](../../contributions/iminuit-prepared.md#minuit2-logging-single) too, 10 setups with PyPy and free-threaded Python | 0 | 0 |
+| with [#1410](https://github.com/scikit-hep/iminuit/pull/1410), 3 setups | 0 | 0 |
+| with [logging](https://github.com/scikit-hep/iminuit/pull/1412) too, 10 setups with PyPy and free-threaded Python | 0 | 0 |
 | with a list or a callback for the messages, Python and compiled functions | 0 | 0 |
 | with [timing-messages](../../contributions/root-queue.md#timing-messages) in Minuit2 and no protection in iminuit, 4 setups | 0 | 0 |
 
@@ -152,7 +152,7 @@ with capture_messages("INFO") as messages:       # the messages of this fit as a
     m.migrad()
 ```
 
-Part 2 is [minuit2-logging-single](../../contributions/iminuit-prepared.md#minuit2-logging-single) and part 3 is [minuit2-message-capture](../../contributions/iminuit-prepared.md#minuit2-message-capture). Both are built and tested.
+Part 2 is [#1412](https://github.com/scikit-hep/iminuit/pull/1412) and part 3 is [minuit2-message-capture](../../contributions/iminuit-prepared.md#minuit2-message-capture). Both are built and tested.
 
 **Five designs compared**
 
@@ -245,7 +245,7 @@ None of them reports through messages only. What does not fit Minuit2: one resul
 
 The levels keep their meaning: error at 0, warning at 1. Nothing is renamed or removed, and all new data is additional.
 
-These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [minuit2-logging-single](../../contributions/iminuit-prepared.md#minuit2-logging-single) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
+These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [#1412](https://github.com/scikit-hep/iminuit/pull/1412) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
 
 ## What needs a redesign
 

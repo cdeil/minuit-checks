@@ -256,7 +256,7 @@
   {
    "id": "R25",
    "repo": "root-project/root",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 3,
    "what": "The MINOS status of an earlier call is returned if a later call stops early.",
@@ -494,11 +494,11 @@
   {
    "id": "R39",
    "repo": "root-project/root",
-   "state": "prepared",
+   "state": "open",
    "kind": "maintenance",
    "rank": 3,
    "what": "A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind.",
-   "branch": "pch-leftovers"
+   "pr": 24890
   },
   {
    "id": "R40",
@@ -2431,25 +2431,17 @@
   {
    "id": "I129",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 1,
-   "branch": "print-never-raises",
    "what": "Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix.",
    "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#print-never-raises"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-print-never-raises.patch"
-    },
     {
      "text": "background",
      "to": "notes/messages/README.md#from-minuit2-to-python"
     }
-   ]
+   ],
+   "pr": 1410
   },
   {
    "id": "I130",
@@ -2531,17 +2523,17 @@
   {
    "id": "I132",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "maintenance",
    "rank": 2,
-   "branch": "cost-predictions",
    "what": "Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389.",
    "evidence": [
     {
      "text": "note",
      "to": "notes/fumili.md#the-changes-for-iminuit"
     }
-   ]
+   ],
+   "pr": 1411
   },
   {
    "id": "I133",
@@ -2608,21 +2600,17 @@
   {
    "id": "I137",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "minuit2-logging-single",
    "what": "The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger \"iminuit\", and print_level shows the same as before.",
    "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#minuit2-logging-single"
-    },
     {
      "text": "background",
      "to": "notes/messages/README.md#proposal-for-iminuit"
     }
-   ]
+   ],
+   "pr": 1412
   },
   {
    "id": "I138",

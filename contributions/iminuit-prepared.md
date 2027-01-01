@@ -96,18 +96,6 @@ A second `migrad` with 18 calls reports `FMin.nfcn` as 234, the total of the obj
 
 **Decision:** is this the meaning for iminuit 3?
 
-## print-never-raises
-
-Ctrl-C while Minuit2 prints can end Python. Of 300 interrupted runs at `print_level=2`, 43 ended this way on macOS and 40 on Linux. With the fix none did, at print levels 2 and 3, with Python and compiled functions. An error while printing no longer reaches Minuit2, and Ctrl-C is raised as usual afterwards. A broken output no longer stops the fit. With a compiled function, Ctrl-C is raised only when Minuit2 returns. [The cause](../notes/messages/README.md#from-minuit2-to-python).
-
-It replaces [print-errors-raise](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch), which needed more code.
-
-## minuit2-logging-single
-
-Every message of Minuit2 becomes a record of the logger `"iminuit"`. iminuit itself never prints. A handler of this logger shows what `print_level` asks for on stdout: 7,375 lines at six print levels are the same as before. It can be removed or filtered. [Design, alternatives and measurements](../notes/messages/README.md#proposal-for-iminuit). Local branch `minuit2-logging-single` (`7b862fb5`), on top of `print-never-raises` and a [first variant](../notes/messages/README.md#proposal-for-iminuit) that printed and logged. 117 new lines in `src`, no patch here.
-
-**Decision:** is `ERROR` the right default level? Good fits send warnings too, so a lower level would give many programs new output after an update.
-
 ## minuit2-message-capture
 
 ```python

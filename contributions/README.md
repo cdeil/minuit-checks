@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 19 | 17 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 9 | 8 | 2 |  |
-| [Prepared](#prepared) | 8 | 4 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 19 | 95 | 11 |  |
+| [Open pull requests](#open-pull-requests) | 9 | 11 | 2 |  |
+| [Prepared](#prepared) | 7 | 1 |  |  |
+| [Fixed and merged](#fixed-and-merged) | 20 | 95 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -73,6 +73,7 @@ Filed upstream, waiting for review.
 |---|---|---|---|
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
+| I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | [#1410](https://github.com/scikit-hep/iminuit/pull/1410) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
 | I87 | iminuit | One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails. | [#1391](https://github.com/scikit-hep/iminuit/pull/1391) · [evidence](../patches/iminuit/jan01-review) |
 | I85 | iminuit | A bin with 1e12 events: the fit stays at its start value and is valid. | [#1389](https://github.com/scikit-hep/iminuit/pull/1389) · [evidence](../patches/review-1231) · [speed](../patches/iminuit/speed-1231) |
@@ -81,15 +82,17 @@ Filed upstream, waiting for review.
 | R21 | ROOT | Five places in Minuit2 leave function calls out of the reported number. | [#24880](https://github.com/root-project/root/pull/24880) · [call matrix](../notes/function-calls/README.md) |
 | R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
+| I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
 | I94 | iminuit | pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side. | [#1398](https://github.com/scikit-hep/iminuit/pull/1398) · [specification](../patches/iminuit/pdg-format) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
-| R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
 | S13 | minuit2-rs | The exact check of the released version reports 0 of 15 equal. | [#67](https://github.com/machine-made/minuit2-rs/issues/67) · [patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389. | [#1411](https://github.com/scikit-hep/iminuit/pull/1411) · [note](../notes/fumili.md#the-changes-for-iminuit) |
+| R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | [#24890](https://github.com/root-project/root/pull/24890) |
 | I78 | iminuit | Stop uploading the coverage to Coveralls. | [#1380](https://github.com/scikit-hep/iminuit/pull/1380) |
 | I63 | iminuit | Compare iminuit and RooFit on the same data and refresh benchmarks. **Draft. One timing has to be measured again on an idle machine.** | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) · [numbers](../notes/benchmarks.md) |
 | S11 | minuit2-rs | Allow the comparison reports with ROOT in another folder. | [#69](https://github.com/machine-made/minuit2-rs/pull/69) |
@@ -101,20 +104,13 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
-| I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | `print-never-raises` · [note](iminuit-prepared.md#print-never-raises) · [patch](patches/iminuit-print-never-raises.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
-| I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | `minuit2-logging-single` · [note](iminuit-prepared.md#minuit2-logging-single) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
-
-| ID | Project | What goes wrong for a user, or what changes | Link |
-|---|---|---|---|
-| I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389. | `cost-predictions` · [note](../notes/fumili.md#the-changes-for-iminuit) |
-| R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | `pch-leftovers` |
 
 ## Fixed and merged
 
@@ -196,6 +192,7 @@ Newest first in each project.
 | S6 | minuit2-rs | A small start value at a one-sided limit was lost. | [#58](https://github.com/machine-made/minuit2-rs/pull/58) |
 | S5 | minuit2-rs | Gradients in internal coordinates were accepted and used wrongly. | [#54](https://github.com/machine-made/minuit2-rs/pull/54) |
 | S2 | minuit2-rs | The numerical gradient used steps below its own minimum. | [#51](https://github.com/machine-made/minuit2-rs/pull/51) |
+| R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
 | I103 | iminuit | pdg_format ignored the chosen uncertainty after a lower error of zero. A pull request by a contributor, reviewed here with a follow-up commit. | [#1386](https://github.com/scikit-hep/iminuit/pull/1386) |
 
 <details><summary>Maintenance: tests, documentation, types and tools (50)</summary>
