@@ -14,6 +14,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 | learn how MINUIT works | [How it works](https://christophdeil.com/minuit-checks/learn/) |
 | know which code has what | [Implementations](https://christophdeil.com/minuit-checks/implementations/) |
 | see what lmfit and Sherpa do differently, and what to learn from them | [lmfit and Sherpa](notes/lmfit-sherpa.md) |
+| see which memory errors the sanitizers and a code audit found in Minuit2 | [Memory errors](notes/memory-sweep/README.md) |
 | know what was tried and did not work | [Experiments](notes/experiments.md) |
 | test a change to Minuit2 | [Validation](validation/README.md) |
 | get a difficult fit to work | [Fit cases](fit-cases/README.md) and the [skill for agents](skills/README.md) |
@@ -24,7 +25,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 |---|---|
 | [contributions](contributions/) | The log, the changes that are not filed yet, and their patches |
 | [docs](docs/) | The website. GitHub Pages serves it from `main` |
-| [notes](notes/) | One page per topic: [iminuit and Minuit2 compared](notes/iminuit-and-minuit2/README.md), [FUMILI](notes/fumili.md), [function calls](notes/function-calls/README.md), [call counts of SciPy](notes/scipy-calls/README.md), [messages](notes/messages/README.md), [precision](notes/precision.md), [experiments](notes/experiments.md), [benchmarks](notes/benchmarks.md), [sums in cost functions](notes/summation.md), [limits](notes/minuit2-limits.md), [iminuit for maintainers](notes/maintainer-intro.md), [questions about its code](notes/code-notes.md) |
+| [notes](notes/) | One page per topic: [iminuit and Minuit2 compared](notes/iminuit-and-minuit2/README.md), [FUMILI](notes/fumili.md), [memory errors](notes/memory-sweep/README.md), [function calls](notes/function-calls/README.md), [call counts of SciPy](notes/scipy-calls/README.md), [messages](notes/messages/README.md), [precision](notes/precision.md), [experiments](notes/experiments.md), [benchmarks](notes/benchmarks.md), [sums in cost functions](notes/summation.md), [limits](notes/minuit2-limits.md), [iminuit for maintainers](notes/maintainer-intro.md), [questions about its code](notes/code-notes.md) |
 | [validation](validation/) | Scripts that compare a patched Minuit2 with the original |
 | [checks](checks/) | Programs behind the website, including the WebAssembly builds |
 | [fit-cases](fit-cases/) | Fits with known answers, and programs to run them |
