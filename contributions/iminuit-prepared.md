@@ -54,18 +54,6 @@ If MINOS fails on one side, `merrors` has the flag, but nothing warns. The retur
 
 **Decision:** warn by default?
 
-## fit-history
-
-Two tables show what a fit did. `m.fmin.iterations` lists the points that the minimizer accepted, over all retries: algorithm, call count, function value, EDM and parameters. Minuit2 stores them already, so a fit does not get slower. With `m.record_calls = True`, `m.calls` lists every call of the function, also the trial points that were not accepted and the steps for numerical derivatives, and the calls of HESSE, MINOS, profiles and contours. Both are structured arrays, and `nfcn` counts like `m.nfcn` in both.
-
-A fit of a peak on an exponential background with five parameters makes 197 calls: 13 accepted points, 22 trial points that were not accepted, and 162 steps for derivatives.
-
-The time of a fit does not change with recording on or off (within 3 %, 5 and 50 parameters). The record needs 8 bytes for each parameter plus 16 bytes, for each call: 0.76 MB for 50 parameters and 1,828 calls.
-
-Not covered: calls of a user gradient, and a label that says why a call was made, which would need a hook in Minuit2. Calls of `Minuit.scipy` are recorded after [#1407](https://github.com/scikit-hep/iminuit/pull/1407).
-
-**Decision:** both tables or only one? Are the names `iterations`, `record_calls` and `calls` and the structured arrays right? This cannot be changed after a release.
-
 ## annotations-eval-str
 
 `Positive = Annotated[float, Gt(0)]` together with `from __future__ import annotations`: the limit is ignored without a message. `inspect.signature(..., eval_str=True)` finds it. If one annotation cannot be evaluated, everything stays as today. This replaces a [longer change](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-string-annotations-namespace.patch) with its own lookup of names.

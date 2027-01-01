@@ -8,8 +8,8 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 20 | 14 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 12 | 1 |  |
+| [Waiting for a decision](#waiting-for-a-decision) | 20 | 13 |  | 3 |
+| [Open pull requests](#open-pull-requests) | 10 | 13 | 1 |  |
 | [Prepared](#prepared) | 23 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 97 | 12 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
@@ -35,7 +35,6 @@ A person has to decide before this can go on.
 | I107 | iminuit | With two templates and a start at 0, events in bins without prediction are ignored. **A yield fixed at 0 makes some fits invalid (184 of 300). Accept?** | `template-impossible-bins` · [note](iminuit-prepared.md#template-impossible-bins) · [patch](patches/iminuit-template-impossible-bins.patch) |
 | I110 | iminuit | migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit. **Make it a total (21 of 792 valid fits become invalid), or document "per attempt"?** | `migrad-call-limit` · [note](iminuit-prepared.md#migrad-call-limit) · [patch](patches/iminuit-migrad-call-limit.patch) |
 | I112 | iminuit | minos() does not warn if one side fails. **Should it warn by default?** | `minos-warnings` · [note](iminuit-prepared.md#minos-warnings) · [patch](patches/iminuit-minos-warnings.patch) |
-| I122 | iminuit | You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps. **Both tables or only one? Are the names and structured arrays right? This cannot be changed after a release.** | `fit-history` · [note](iminuit-prepared.md#fit-history) · [patch](patches/iminuit-fit-history.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I125 | iminuit | After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. **Change the meaning in iminuit 3? Prototype only.** | `nfcn-per-minimum` · [note](iminuit-prepared.md#nfcn-per-minimum) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I134 | iminuit | FUMILI for cost functions that are not from iminuit, for example those of Gammapy: half the calls and half the time. Fourth step. **The methods predict and derivatives become public names.** | `fumili-user-costs` · [note](../notes/fumili.md#does-it-need-the-cost-functions-of-iminuit) |
 | I136 | iminuit | If the prediction is negative in a bin with counts, the cost of a binned fit is too low. 5 of 160 fits ended there. ROOT, Sherpa and Gammapy use a tiny positive number. **An idea without a branch. It changes documented behavior.** | [note](../notes/fumili.md#are-the-cost-functions-robust-enough) |
@@ -84,6 +83,7 @@ Filed upstream, waiting for review.
 | I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
 | I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. | [#1415](https://github.com/scikit-hep/iminuit/pull/1415) · [background](../notes/iminuit-and-minuit2/README.md) |
+| I122 | iminuit | You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps. | [#1417](https://github.com/scikit-hep/iminuit/pull/1417) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. | [#1414](https://github.com/scikit-hep/iminuit/pull/1414) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |

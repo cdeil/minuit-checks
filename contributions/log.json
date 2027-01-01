@@ -2202,26 +2202,17 @@
   {
    "id": "I122",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "fit-history",
    "what": "You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps.",
-   "need": "Both tables or only one? Are the names and structured arrays right? This cannot be changed after a release.",
    "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#fit-history"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-fit-history.patch"
-    },
     {
      "text": "background",
      "to": "notes/iminuit-and-minuit2/README.md"
     }
-   ]
+   ],
+   "pr": 1417
   },
   {
    "id": "I123",
