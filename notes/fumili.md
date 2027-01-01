@@ -94,16 +94,17 @@ Residuals exclude unbinned likelihoods. A Hessian from the user leaves the hard 
 
 ## The changes for iminuit
 
-Five pull requests on top of each other, not filed. All tests pass with and without Numba on macOS and Linux.
+Four pull requests on top of each other, not filed. All tests pass with and without Numba on macOS and Linux.
+
+The first step was rebuilt on 2027-01-01 so that it does not need `poisson-kernel`: the accuracy for large counts is the subject of #1389, and the kernel made a call up to three times slower. Steps 2 to 4 still have to be moved onto it.
 
 | | Branch | Commit | Lines in `src` | What |
 |---|---|---|---|---|
 | 0 | Minuit2: [fumili-limit-curvature](../contributions/root-queue.md#fumili-limit-curvature) | `bbb2110c98` | +8 | The fix that is needed first |
-| 1 | `poisson-kernel` | `203a1548` | +50 −36 | One accurate function for all Poisson costs. An alternative to [#1389](https://github.com/scikit-hep/iminuit/pull/1389). Not free: 2.4 in place of 0.8 µs for 20 bins with Numba |
-| 2 | `cost-predictions` | `f0272b6f` | +75 −69 | Separate the prediction from the cost. No change for users |
-| 3 | `fumili-minimizer` | `ed055be5` | +408 | `Minuit.fumili()` |
-| 4 | `fumili-user-costs` | `8a653316` | +89 −5 | Cost functions that are not from iminuit |
-| 5 | `docs-minimizers` | `4c44ac20` | docs | Which minimizer to use |
+| 1 | `cost-predictions` | `959c1101` | +74 −58 | Separate the prediction from the cost. No change for users: the cost is identical in every bit, the speed the same within 5 %. Independent of [#1389](https://github.com/scikit-hep/iminuit/pull/1389) |
+| 2 | `fumili-minimizer` | `ed055be5` | +408 | `Minuit.fumili()`. Still on the old first step, to be moved |
+| 3 | `fumili-user-costs` | `8a653316` | +89 −5 | Cost functions that are not from iminuit |
+| 4 | `docs-minimizers` | `4c44ac20` | docs | Which minimizer to use |
 
 Until Minuit2 has the fix, a fit that ends at a limit is invalid, and the documentation says to run `migrad()`.
 
@@ -112,7 +113,7 @@ Until Minuit2 has the fix, a fit that ends at a limit is invalid, and the docume
 **Decisions**
 
 1. Carry the fix in the copy of Minuit2 that iminuit uses, or wait for a ROOT release?
-2. `poisson-kernel`, or #1389?
+2. ~~`poisson-kernel`, or #1389?~~ Decided: #1389. The steps to FUMILI do not need the kernel.
 3. The public names `predict`, `derivatives` and `predict_grad`.
 4. A floor for negative predictions, as its own change?
 

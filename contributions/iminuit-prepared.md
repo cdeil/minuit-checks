@@ -121,4 +121,4 @@ The messages of one fit as a list, for a bug report or a test. It works like `wa
 
 ## FUMILI
 
-Five steps, from `poisson-kernel` to `docs-minimizers`, are described in [notes/fumili.md](../notes/fumili.md#the-changes-for-iminuit).
+Four steps, from `cost-predictions` to `docs-minimizers`, are described in [notes/fumili.md](../notes/fumili.md#the-changes-for-iminuit).

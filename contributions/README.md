@@ -8,11 +8,11 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 19 | 20 |  | 3 |
+| [Waiting for a decision](#waiting-for-a-decision) | 19 | 17 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 10 | 14 | 2 |  |
-| [Prepared](#prepared) | 8 | 2 |  |  |
+| [Prepared](#prepared) | 8 | 4 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 18 | 89 | 11 |  |
-| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 14 |  |  |
+| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
 
@@ -25,7 +25,7 @@ A person has to decide before this can go on.
 | R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. **Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.** | `derivative-steps-large-fcn` · [note](root-queue.md#derivative-steps-large-fcn) · [patch](patches/root-derivative-steps-large-fcn.patch) |
 | R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
 | I108 | iminuit | After a failed HESSE all errors are 0, also those of parameters that are well measured. **NaN in iminuit, an estimate in Minuit2, or both?** | `nan-error-without-covariance` · [note](iminuit-prepared.md#nan-error-without-covariance) |
-| I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. **Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release?** | `fumili-minimizer` · [note](../notes/fumili.md) |
+| I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. **Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release? The branch has to be moved onto the new first step I132.** | `fumili-minimizer` · [note](../notes/fumili.md) |
 | R34 | ROOT | HESSE fails if MIGRAD has used most of the call limit, because both share it. **A minimization can then use up to twice the call limit. Accept?** | `hesse-own-budget` · [note](root-queue.md#hesse-own-budget) · [patch](patches/root-hesse-own-budget.patch) |
 | R36 | ROOT | The RooFit status is −1 or 0 for failed fits and does not say why they failed. **The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?** | `roofit-fit-status` · [note](root-queue.md#roofit-fit-status) · [patch](patches/root-roofit-fit-status.patch) |
 | R38 | ROOT | Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data. **It adds to the interface of Minuit2. File it at all?** | `search-status` · [note](root-queue.md#search-status) · [patch](patches/root-search-status.patch) |
@@ -42,7 +42,6 @@ A person has to decide before this can go on.
 | I125 | iminuit | After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. **Change the meaning in iminuit 3? Prototype only.** | `nfcn-per-minimum` · [note](iminuit-prepared.md#nfcn-per-minimum) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I134 | iminuit | FUMILI for cost functions that are not from iminuit, for example those of Gammapy: half the calls and half the time. Fourth step. **The methods predict and derivatives become public names.** | `fumili-user-costs` · [note](../notes/fumili.md#does-it-need-the-cost-functions-of-iminuit) |
 | I136 | iminuit | If the prediction is negative in a bin with counts, the cost of a binned fit is too low. 5 of 160 fits ended there. ROOT, Sherpa and Gammapy use a tiny positive number. **An idea without a branch. It changes documented behavior.** | [note](../notes/fumili.md#are-the-cost-functions-robust-enough) |
-| I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. **Recommended variant. Is ERROR the right default level?** | `minuit2-logging-single` · [note](iminuit-prepared.md#minuit2-logging-single) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | G1 | Gammapy | With a log or square-root scale, profile errors and contours are returned in transformed units. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
 | G2 | Gammapy | A negative scale swaps the limits, and a log scale can start with a step that is far too large. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md) |
 | R37 | ROOT | A fit in one thread can hide the messages of another one, and lines of threads mix. **Messages of the user function become visible at level 0. Accept?** | `message-output` · [note](root-queue.md#message-output) · [patch](patches/root-message-output.patch) |
@@ -58,14 +57,12 @@ A person has to decide before this can go on.
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. **File it after I127, or drop it?** | `fcn-count-threads` · [numbers](../notes/scipy-calls/README.md) |
-| I131 | iminuit | All Poisson costs use one accurate function, tested against 60 digits. An alternative to #1389, to stop fixing such cases one by one. **This or #1389? The cost takes up to three times longer with Numba for few bins. First of five steps to FUMILI.** | `poisson-kernel` · [note](../notes/fumili.md#are-the-cost-functions-robust-enough) |
 | I138 | iminuit | Get the messages of one fit as a list, for a bug report or a test: with capture_messages("INFO") as messages. **Now, or only when somebody asks?** | `minuit2-message-capture` · [note](iminuit-prepared.md#minuit2-message-capture) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | G3 | Gammapy | A constant function gives a covariance of NaN that is called successful. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | I113 | iminuit | Run the hooks with prek instead of pre-commit. **Change the tool or keep it?** | `prek` |
-| I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users. Second step to FUMILI. | `cost-predictions` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | I135 | iminuit | A page in the documentation: which minimizer to use. Fifth step. | `docs-minimizers` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 
 ## Open pull requests
@@ -116,12 +113,14 @@ Tested here and not filed yet.
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
+| I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | `minuit2-logging-single` · [note](iminuit-prepared.md#minuit2-logging-single) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389. | `cost-predictions` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | `pch-leftovers` |
 
 ## Fixed and merged
@@ -279,6 +278,7 @@ Dropped or waiting, for the reason given.
 | I120 | iminuit | Six more changes of cost functions for extreme scales and empty input. | [why](../notes/experiments.md#cost-functions) |
 | I126 | iminuit | First prototype of FUMILI for iminuit. Replaced by the five steps I131 to I135. | `fumili` · [note](../notes/fumili.md) |
 | I130 | iminuit | Print the messages and also send them to the logger. Replaced by I137, which has one path for both. | `minuit2-logging` · [background](../notes/messages/README.md#proposal-for-iminuit) |
+| I131 | iminuit | All Poisson costs use one accurate function, tested against 60 digits. Not pursued: #1389 fixes the accuracy at a third of the cost, and the steps to FUMILI no longer need it. | `poisson-kernel` · [note](../notes/fumili.md#are-the-cost-functions-robust-enough) |
 | I139 | iminuit | A callback for messages on the Minuit object. A lambda makes the object impossible to pickle, and a copy calls the callback of the original. | `minuit2-message-callback` · [background](../notes/messages/README.md#proposal-for-iminuit) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |

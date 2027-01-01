@@ -209,7 +209,7 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>10 · Tested here and not filed yet.</span>
+  <span>12 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
@@ -218,6 +218,7 @@
   <li id="R31"><p>For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#negative-seed-edm">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-negative-seed-edm.patch">patch</a> <small>R31</small></span></li>
   <li id="R60"><p>Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#timing-messages">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-timing-messages.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#from-minuit2-to-python">background</a> <small>R60</small></span></li>
   <li id="I105"><p>BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#multinomial-deviance-small">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/iminuit-multinomial-deviance-small.patch">patch</a> <small>I105</small></span></li>
+  <li id="I137"><p>The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger &quot;iminuit&quot;, and print_level shows the same as before.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#minuit2-logging-single">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I137</small></span></li>
 </ul>
 <details><summary>Smaller ones · 3</summary>
 <ul class="log">
@@ -226,20 +227,21 @@
   <li id="R57"><p>FUMILI repeats the same step until the call limit if the function is NaN there.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-nan-step">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-nan-step.patch">patch</a> <small>R57</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 1</summary>
+<details><summary>Tests, documentation, types and tools · 2</summary>
 <ul class="log">
+  <li id="I132"><p>Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I132</small></span></li>
   <li id="R39"><p>A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind.</p><span><b>ROOT</b> ·  <small>R39</small></span></li>
 </ul>
 </details>
 <div class="heading" id="decision">
   <h2><a class="permalink" href="#decision">Waiting for a decision</a></h2>
-  <span>42 · A person has to decide before this can go on.</span>
+  <span>39 · A person has to decide before this can go on.</span>
 </div>
 <ul class="log">
   <li id="R29"><p>If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. <em>Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#derivative-steps-large-fcn">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-derivative-steps-large-fcn.patch">patch</a> <small>R29</small></span></li>
   <li id="R32"><p>MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. <em>192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#migrad-nan-guard">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-migrad-nan-guard.patch">patch</a> <small>R32</small></span></li>
   <li id="I108"><p>After a failed HESSE all errors are 0, also those of parameters that are well measured. <em>NaN in iminuit, an estimate in Minuit2, or both?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#nan-error-without-covariance">note</a> <small>I108</small></span></li>
-  <li id="I133"><p>iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. <em>Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">note</a> <small>I133</small></span></li>
+  <li id="I133"><p>iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. <em>Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release? The branch has to be moved onto the new first step I132.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">note</a> <small>I133</small></span></li>
   <li id="R34"><p>HESSE fails if MIGRAD has used most of the call limit, because both share it. <em>A minimization can then use up to twice the call limit. Accept?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#hesse-own-budget">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-hesse-own-budget.patch">patch</a> <small>R34</small></span></li>
   <li id="R36"><p>The RooFit status is −1 or 0 for failed fits and does not say why they failed. <em>The status changes from −1 to 2, 3 or 4, and from 0 to −1 if no value was valid. Accept?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#roofit-fit-status">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-roofit-fit-status.patch">patch</a> <small>R36</small></span></li>
   <li id="R38"><p>Why MIGRAD, MINOS or a contour stopped is only printed. The change returns it as data. <em>It adds to the interface of Minuit2. File it at all?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#search-status">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-search-status.patch">patch</a> <small>R38</small></span></li>
@@ -256,11 +258,10 @@
   <li id="I125"><p>After a second migrad() with 18 calls, FMin.nfcn says 234, because it counts all calls of the object. Minuit2 counts the calls for one minimum. <em>Change the meaning in iminuit 3? Prototype only.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#nfcn-per-minimum">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I125</small></span></li>
   <li id="I134"><p>FUMILI for cost functions that are not from iminuit, for example those of Gammapy: half the calls and half the time. Fourth step. <em>The methods predict and derivatives become public names.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#does-it-need-the-cost-functions-of-iminuit">note</a> <small>I134</small></span></li>
   <li id="I136"><p>If the prediction is negative in a bin with counts, the cost of a binned fit is too low. 5 of 160 fits ended there. ROOT, Sherpa and Gammapy use a tiny positive number. <em>An idea without a branch. It changes documented behavior.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#are-the-cost-functions-robust-enough">note</a> <small>I136</small></span></li>
-  <li id="I137"><p>The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger &quot;iminuit&quot;, and print_level shows the same as before. <em>Recommended variant. Is ERROR the right default level?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#minuit2-logging-single">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I137</small></span></li>
   <li id="G1"><p>With a log or square-root scale, profile errors and contours are returned in transformed units. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy">evidence and patch</a> <small>G1</small></span></li>
   <li id="G2"><p>A negative scale swaps the limits, and a log scale can start with a step that is far too large. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md">evidence and patch</a> <small>G2</small></span></li>
 </ul>
-<details><summary>Smaller ones · 16</summary>
+<details><summary>Smaller ones · 15</summary>
 <ul class="log">
   <li id="R37"><p>A fit in one thread can hide the messages of another one, and lines of threads mix. <em>Messages of the user function become visible at level 0. Accept?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#message-output">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-message-output.patch">patch</a> <small>R37</small></span></li>
   <li id="R40"><p>FUMILI with the option &quot;trs&quot; mixes scaled and unscaled lengths. It fails in most fits and can diverge on 200 x². <em>Worth it? The default option is nearly as good.</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-scaled-region">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-scaled-region.patch">patch</a> <small>R40</small></span></li>
@@ -275,27 +276,25 @@
   <li id="I111"><p>You cannot see how often the function returned NaN. <em>Add a counter, and under which name? The prototype has to be adapted to I127 first.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#count-nan-evaluations">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch">patch</a> <small>I111</small></span></li>
   <li id="I124"><p>A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. <em>File it, or leave the feature as it is?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#annotations-eval-str">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/iminuit-annotations-eval-str.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I124</small></span></li>
   <li id="I128"><p>In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. <em>File it after I127, or drop it?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">numbers</a> <small>I128</small></span></li>
-  <li id="I131"><p>All Poisson costs use one accurate function, tested against 60 digits. An alternative to #1389, to stop fixing such cases one by one. <em>This or #1389? The cost takes up to three times longer with Numba for few bins. First of five steps to FUMILI.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#are-the-cost-functions-robust-enough">note</a> <small>I131</small></span></li>
   <li id="I138"><p>Get the messages of one fit as a list, for a bug report or a test: with capture_messages(&quot;INFO&quot;) as messages. <em>Now, or only when somebody asks?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#minuit2-message-capture">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I138</small></span></li>
   <li id="G3"><p>A constant function gives a covariance of NaN that is called successful. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy">evidence and patch</a> <small>G3</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 3</summary>
+<details><summary>Tests, documentation, types and tools · 2</summary>
 <ul class="log">
   <li id="I113"><p>Run the hooks with prek instead of pre-commit. <em>Change the tool or keep it?</em></p><span><b>iminuit</b> ·  <small>I113</small></span></li>
-  <li id="I132"><p>Separate the prediction from the cost in the cost functions. No change for users. Second step to FUMILI.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I132</small></span></li>
   <li id="I135"><p>A page in the documentation: which minimizer to use. Fifth step.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I135</small></span></li>
 </ul>
 </details>
 <div class="heading" id="declined">
   <h2><a class="permalink" href="#declined">Not pursued, replaced or on hold</a></h2>
-  <span>20 · Dropped or waiting, for the reason given.</span>
+  <span>21 · Dropped or waiting, for the reason given.</span>
 </div>
 <ul class="log">
   <li id="I114"><p>Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/experiments.md#nan">why</a> <small>I114</small></span></li>
   <li id="I116"><p>Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/experiments.md#scipy">why</a> <small>I116</small></span></li>
 </ul>
-<details><summary>Smaller ones · 16</summary>
+<details><summary>Smaller ones · 17</summary>
 <ul class="log">
   <li id="R50"><p>Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/experiments.md#machine-limit">why</a> <small>R50</small></span></li>
   <li id="R51"><p>Check inwards or retry when a fit stops at a limit. It rescues some fits and loses others.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/experiments.md#limits">why</a> <small>R51</small></span></li>
@@ -312,6 +311,7 @@
   <li id="I120"><p>Six more changes of cost functions for extreme scales and empty input.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/experiments.md#cost-functions">why</a> <small>I120</small></span></li>
   <li id="I126"><p>First prototype of FUMILI for iminuit. Replaced by the five steps I131 to I135.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">note</a> <small>I126</small></span></li>
   <li id="I130"><p>Print the messages and also send them to the logger. Replaced by I137, which has one path for both.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I130</small></span></li>
+  <li id="I131"><p>All Poisson costs use one accurate function, tested against 60 digits. Not pursued: #1389 fixes the accuracy at a third of the cost, and the steps to FUMILI no longer need it.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#are-the-cost-functions-robust-enough">note</a> <small>I131</small></span></li>
   <li id="I139"><p>A callback for messages on the Minuit object. A lambda makes the object impossible to pickle, and a copy calls the callback of the original.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I139</small></span></li>
 </ul>
 </details>

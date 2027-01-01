@@ -2516,12 +2516,11 @@
   {
    "id": "I131",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
    "rank": 3,
    "branch": "poisson-kernel",
-   "what": "All Poisson costs use one accurate function, tested against 60 digits. An alternative to #1389, to stop fixing such cases one by one.",
-   "need": "This or #1389? The cost takes up to three times longer with Numba for few bins. First of five steps to FUMILI.",
+   "what": "All Poisson costs use one accurate function, tested against 60 digits. Not pursued: #1389 fixes the accuracy at a third of the cost, and the steps to FUMILI no longer need it.",
    "evidence": [
     {
      "text": "note",
@@ -2532,11 +2531,11 @@
   {
    "id": "I132",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "prepared",
    "kind": "maintenance",
-   "rank": 3,
+   "rank": 2,
    "branch": "cost-predictions",
-   "what": "Separate the prediction from the cost in the cost functions. No change for users. Second step to FUMILI.",
+   "what": "Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389.",
    "evidence": [
     {
      "text": "note",
@@ -2552,7 +2551,7 @@
    "rank": 1,
    "branch": "fumili-minimizer",
    "what": "iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step.",
-   "need": "Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release?",
+   "need": "Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release? The branch has to be moved onto the new first step I132.",
    "evidence": [
     {
      "text": "note",
@@ -2609,12 +2608,11 @@
   {
    "id": "I137",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "prepared",
    "kind": "fix",
    "rank": 2,
    "branch": "minuit2-logging-single",
    "what": "The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger \"iminuit\", and print_level shows the same as before.",
-   "need": "Recommended variant. Is ERROR the right default level?",
    "evidence": [
     {
      "text": "note",
