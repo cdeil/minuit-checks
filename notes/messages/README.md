@@ -127,26 +127,65 @@ What goes wrong:
 |---|---:|---:|
 | iminuit `develop`, `print_level=2` | 43 | 40 |
 | with [print-never-raises](../../contributions/iminuit-prepared.md#print-never-raises), 3 setups | 0 | 0 |
-| with [minuit2-logging](../../contributions/iminuit-prepared.md#minuit2-logging) too, 10 setups with PyPy and free-threaded Python | 0 | 0 |
+| with [logging](../../contributions/iminuit-prepared.md#minuit2-logging-single) too, 10 setups with PyPy and free-threaded Python | 0 | 0 |
+| with a list or a callback for the messages, Python and compiled functions | 0 | 0 |
 | with [timing-messages](../../contributions/root-queue.md#timing-messages) in Minuit2 and no protection in iminuit, 4 setups | 0 | 0 |
 
 The first is the quick fix. The last removes the cause.
 
 ### Proposal for iminuit
 
-Every message goes to one logger, `"iminuit"`, and `print_level` prints as before:
+1. **Facts are data.** Whether a fit worked, and why not, is on the result: `m.valid`, `m.fmin`, `m.merrors`. A program never has to read a message.
+2. **Messages are for people.** They go to the Python logger `"iminuit"`. `print_level` works as today and is one handler of this logger. iminuit itself does not print.
+3. **The messages of one fit as a list**, if you need them: `capture_messages`.
 
 ```python
-import logging
-logging.basicConfig(filename="fit.log", format="%(levelname)s %(threadName)s %(message)s")
-logging.getLogger("iminuit").setLevel("INFO")
+m.migrad()                                       # nothing is shown
+
+m.print_level = 1                                # show warnings, also in a notebook
+m.migrad()
+
+logging.getLogger("iminuit").setLevel("INFO")    # everything into the log of the program,
+                                                 # also from fits inside of other packages
+
+with capture_messages("INFO") as messages:       # the messages of this fit as a list
+    m.migrad()
 ```
+
+Part 2 is [minuit2-logging-single](../../contributions/iminuit-prepared.md#minuit2-logging-single) and part 3 is [minuit2-message-capture](../../contributions/iminuit-prepared.md#minuit2-message-capture). Both are built and tested.
+
+**Five designs compared**
+
+| | `logging` | Callback on the fit | Always a list on the result | List from a `with` block | Python warnings |
+|---|---|---|---|---|---|
+| Nothing shown by default | yes | yes | yes | yes | no, good fits would warn |
+| Everything of one fit | a handler class, 8 lines | one line | one line | `with` block | `catch_warnings` |
+| Into the log of a program | one line | one line per fit object | a loop | a loop | one line |
+| Fits in threads | records have the thread name | one callback per object | one list per object | one list per thread | not safe by default |
+| Fits inside of other packages | **yes** | no | only if they return the object | **yes** | yes |
+| Tells which fit sent it | thread only | yes | yes | the `with` block | no |
+| Cost if not used | 0.2 µs per algorithm call | the same | **9 times slower for a fit with many NaN** | the same | like a list |
+| Verdict | **recommended** | not pursued: a lambda cannot be pickled, and copies share it | not pursued | **small addition** | not pursued: 5 % of good MIGRAD and 6 to 18 % of good MINOS calls would warn |
+
+**How many messages still carry a fact that is not on a result?** Of the 117 warnings and errors:
+
+| | Today | With the [ROOT queue](../../contributions/root-queue.md) |
+|---|---:|---:|
+| Also available as data | 48 | 66 |
+| Noise | 22 | 22 |
+| Good to know, not or only partly as data | 24 | 23 |
+| **Important, not or only partly as data** | **23** | **6** |
+
+Of the 6, three concern iminuit: which parameter made HESSE fail, and two for second derivatives from the user that fail. So messages do not need an elaborate interface. The right column is from reading the changes, not from a run.
+
+**Details of the logger**
 
 | Question | Choice | Reason |
 |---|---|---|
 | How many loggers? | one | one level to set, and to check before a fit |
 | Select a part of Minuit2 | `funcName` of the record, for example `MnHesse` | a standard field for filters |
 | Default level | `ERROR` | good fits send warnings, see the next table |
+| `print_level` and a lower logger level together | a message appears twice, on stdout and in your handler | two outputs were asked for |
 | Error in a filter or handler | reported by Python, the fit goes on | it must not reach the destructor |
 
 At least one message at level warning, of 300 good fits each ([noise.py](noise.py)):
@@ -158,16 +197,17 @@ At least one message at level warning, of 300 good fits each ([noise.py](noise.p
 | Gaussian, unbinned | 33 | 0 | 26 |
 | Rosenbrock function | 0 | 0 | 0 |
 
-Time on Linux, for a trivial function of two parameters:
+One `migrad()` with a trivial function on Linux. The second fit calls the function at many points where it is NaN:
 
-| | MIGRAD, per function call | `hesse()` |
+| | Good fit, 59 calls | Many NaN, 430 calls |
 |---|---:|---:|
-| `develop` | 484 ns | 11.7 µs |
-| with logging, default level | 486 ns | 11.9 µs |
-| level `INFO`, to a file | 1.7 µs | 20 µs |
-| level `DEBUG`, to a file | 7.7 µs | 82 µs |
+| today | 29 µs | 113 µs |
+| list or callback, not used | 29 µs | 113 µs |
+| level `WARNING`, list / callback | 30 / 29 µs | 1,049 / 1,118 µs |
+| level `INFO` | 78 / 80 µs | 1,222 / 1,325 µs |
+| level `DEBUG` | 334 / 358 µs | 2,175 / 2,355 µs |
 
-Eight threads wrote 42,240 records without a broken line or a deadlock, with and without the global lock. A second variant, in which `print_level` goes through logging too, is being built. **One rule for the package:** what a program has to act on is data on the result, a Python warning means that something requested is missing, and what the algorithm does is a log record.
+With logging at its default level, a call of the function takes 486 ns in place of 484 ns. `print_level=2` gets slower: 53 in place of 25 µs for a small fit. Eight threads wrote 42,240 records without a broken line or a deadlock, with and without the global lock.
 
 ## Other packages
 
@@ -205,7 +245,7 @@ None of them reports through messages only. What does not fit Minuit2: one resul
 
 The levels keep their meaning: error at 0, warning at 1. Nothing is renamed or removed, and all new data is additional.
 
-These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [minuit2-logging](../../contributions/iminuit-prepared.md#minuit2-logging) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
+These changes are prepared as [covariance-accuracy](../../contributions/root-queue.md#covariance-accuracy), [negative-seed-edm](../../contributions/root-queue.md#negative-seed-edm), [roofit-fit-status](../../contributions/root-queue.md#roofit-fit-status), [message-output](../../contributions/root-queue.md#message-output) and [search-status](../../contributions/root-queue.md#search-status) for ROOT, and as [minos-warnings](../../contributions/iminuit-prepared.md#minos-warnings) and [minuit2-logging-single](../../contributions/iminuit-prepared.md#minuit2-logging-single) for iminuit. Their tests and the verdicts on older variants are in the [Git history](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2027-01-02/messages).
 
 ## What needs a redesign
 

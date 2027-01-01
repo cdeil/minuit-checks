@@ -2372,11 +2372,11 @@ return min2 if valid, else min1</pre>
               linear in its parameters and small when the residuals are small.
             </p>
             <p>
-              <b>iminuit does not offer FUMILI yet.</b> You can use it in ROOT. A prototype for iminuit needs 336 calls of
-              the model in place of 912 for a fit with 20 parameters. With 3 to 5 parameters and HESSE at the end, the gain
-              is small. Before iminuit can offer it, Minuit2 needs a fix: FUMILI does not converge if a parameter ends at
-              its limit.
-              <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">Measurements and open questions ↗</a>
+              <b>iminuit does not offer FUMILI yet.</b> You can use it in ROOT. A version for iminuit is built and tested. In
+              620 fits it needs 0.58 times the model calls of MIGRAD, with HESSE at the end, and 0.33 times without. It
+              pays off for slow models and for 7 or more parameters. Before iminuit can offer it, Minuit2 needs a fix:
+              FUMILI does not converge if a parameter ends at its limit.
+              <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">When to use it, and measurements ↗</a>
             </p>
             <h3>When it works and when it does not</h3>
             <p>

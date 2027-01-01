@@ -1759,7 +1759,7 @@
    "state": "declined",
    "kind": "fix",
    "rank": 3,
-   "what": "Count the calls of Minuit.scipy in wrappers with a lock. Replaced by the simpler I127, if that is accepted.",
+   "what": "Count the calls of Minuit.scipy in wrappers with a lock. Replaced by the simpler I127.",
    "branch": "scipy-call-counts",
    "evidence": [
     {
@@ -2202,21 +2202,11 @@
   {
    "id": "I121",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "matrix-diagonal-slice",
    "what": "np.diag(m.covariance)[:2] raises an IndexError.",
-   "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#matrix-diagonal-slice"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-matrix-diagonal-slice.patch"
-    }
-   ]
+   "pr": 1408
   },
   {
    "id": "I122",
@@ -2313,12 +2303,11 @@
   {
    "id": "I126",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
-   "rank": 1,
+   "rank": 3,
    "branch": "fumili",
-   "what": "iminuit does not offer FUMILI, a faster minimizer for least squares and likelihoods. A prototype needs 336 instead of 912 calls for 20 parameters.",
-   "need": "Add a second gradient-based minimizer? It needs the fix R56 in Minuit2 first.",
+   "what": "First prototype of FUMILI for iminuit. Replaced by the five steps I131 to I135.",
    "evidence": [
     {
      "text": "note",
@@ -2329,21 +2318,12 @@
   {
    "id": "I127",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "scipy-counts-simple",
    "what": "After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted.",
-   "need": "Use this in place of I104? The function then gets Python floats, as in migrad().",
+   "pr": 1407,
    "evidence": [
-    {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#scipy-counts-simple"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-scipy-counts-simple.patch"
-    },
     {
      "text": "SciPy counts",
      "to": "notes/scipy-calls/README.md"
@@ -2474,20 +2454,15 @@
   {
    "id": "I130",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "declined",
    "kind": "fix",
-   "rank": 2,
+   "rank": 3,
    "branch": "minuit2-logging",
-   "what": "The messages of Minuit2 can only be printed. With the change they also go to the Python logger \"iminuit\", where a program can filter and store them.",
-   "need": "Is ERROR the right default level? And should print_level go through logging too? That variant is being built.",
+   "what": "Print the messages and also send them to the logger. Replaced by I137, which has one path for both.",
    "evidence": [
     {
-     "text": "note",
-     "to": "contributions/iminuit-prepared.md#minuit2-logging"
-    },
-    {
      "text": "background",
-     "to": "notes/messages/README.md#from-minuit2-to-python"
+     "to": "notes/messages/README.md#proposal-for-iminuit"
     }
    ]
   },
@@ -2535,6 +2510,154 @@
     {
      "text": "background",
      "to": "notes/messages/README.md#from-minuit2-to-python"
+    }
+   ]
+  },
+  {
+   "id": "I131",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "poisson-kernel",
+   "what": "All Poisson costs use one accurate function, tested against 60 digits. An alternative to #1389, to stop fixing such cases one by one.",
+   "need": "This or #1389? The cost takes up to three times longer with Numba for few bins. First of five steps to FUMILI.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md#are-the-cost-functions-robust-enough"
+    }
+   ]
+  },
+  {
+   "id": "I132",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 3,
+   "branch": "cost-predictions",
+   "what": "Separate the prediction from the cost in the cost functions. No change for users. Second step to FUMILI.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md#the-changes-for-iminuit"
+    }
+   ]
+  },
+  {
+   "id": "I133",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "fumili-minimizer",
+   "what": "iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step.",
+   "need": "Add a second minimizer? It needs the fix R56 in Minuit2 first: carry it, or wait for a ROOT release?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md"
+    }
+   ]
+  },
+  {
+   "id": "I134",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "fumili-user-costs",
+   "what": "FUMILI for cost functions that are not from iminuit, for example those of Gammapy: half the calls and half the time. Fourth step.",
+   "need": "The methods predict and derivatives become public names.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md#does-it-need-the-cost-functions-of-iminuit"
+    }
+   ]
+  },
+  {
+   "id": "I135",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 3,
+   "branch": "docs-minimizers",
+   "what": "A page in the documentation: which minimizer to use. Fifth step.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md#the-changes-for-iminuit"
+    }
+   ]
+  },
+  {
+   "id": "I136",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "If the prediction is negative in a bin with counts, the cost of a binned fit is too low. 5 of 160 fits ended there. ROOT, Sherpa and Gammapy use a tiny positive number.",
+   "need": "An idea without a branch. It changes documented behavior.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili.md#are-the-cost-functions-robust-enough"
+    }
+   ]
+  },
+  {
+   "id": "I137",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "minuit2-logging-single",
+   "what": "The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger \"iminuit\", and print_level shows the same as before.",
+   "need": "Recommended variant. Is ERROR the right default level?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#minuit2-logging-single"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#proposal-for-iminuit"
+    }
+   ]
+  },
+  {
+   "id": "I138",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "minuit2-message-capture",
+   "what": "Get the messages of one fit as a list, for a bug report or a test: with capture_messages(\"INFO\") as messages.",
+   "need": "Now, or only when somebody asks?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/iminuit-prepared.md#minuit2-message-capture"
+    },
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#proposal-for-iminuit"
+    }
+   ]
+  },
+  {
+   "id": "I139",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "minuit2-message-callback",
+   "what": "A callback for messages on the Minuit object. A lambda makes the object impossible to pickle, and a copy calls the callback of the original.",
+   "evidence": [
+    {
+     "text": "background",
+     "to": "notes/messages/README.md#proposal-for-iminuit"
     }
    ]
   }

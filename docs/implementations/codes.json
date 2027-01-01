@@ -211,7 +211,7 @@
      "path": "ports/residuals/README.md"
     },
     {
-     "text": "FUMILI measurements",
+     "text": "FUMILI: when to use it",
      "path": "notes/fumili.md"
     }
    ]
@@ -243,7 +243,7 @@
     },
     "fumili": {
      "v": "no",
-     "note": "Compiled with Minuit2 but not offered. A prototype exists",
+     "note": "Compiled with Minuit2 but not offered. Minuit.fumili() is prepared",
      "src": ""
     },
     "leastsq": {
@@ -303,7 +303,7 @@
     },
     "messages": {
      "v": "via",
-     "note": "Minuit2 messages through Python's print, by print_level; no logging yet",
+     "note": "Minuit2 messages through Python's print, by print_level. Logging is prepared",
      "src": "src/iminuit/minuit.py#L2841"
     },
     "threads": {

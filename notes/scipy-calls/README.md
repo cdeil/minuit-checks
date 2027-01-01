@@ -44,7 +44,7 @@ SciPy calls the function from several threads only with the option `workers`, an
 | `ngrad` | 8 of 280 | 152 of 280 | 0 |
 | `nhessian` | 80 of 280 | 80 of 280 | 0 |
 
-**Solution: SciPy calls the `FCN` object of iminuit, which already counts** ([scipy-counts-simple](../../contributions/iminuit-prepared.md#scipy-counts-simple)). The derivatives get one line each. No lock is needed.
+**Solution: SciPy calls the `FCN` object of iminuit, which already counts** ([iminuit #1407](https://github.com/scikit-hep/iminuit/pull/1407)). The derivatives get one line each. No lock is needed.
 
 | | counts from the SciPy result | wrappers with a lock | `FCN` object |
 |---|---|---|---|

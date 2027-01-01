@@ -94,7 +94,7 @@
 </tr>
 <tr><th>FUMILI</th>
 <td class="yes" title="Three step methods. Needs a function that provides its own terms"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/src/FumiliBuilder.cxx#L30">yes</a><small>Three step methods. Needs a function that provides its own terms</small></td>
-<td class="no" title="Compiled with Minuit2 but not offered. A prototype exists">–<small>Compiled with Minuit2 but not offered. A prototype exists</small></td>
+<td class="no" title="Compiled with Minuit2 but not offered. Minuit.fumili() is prepared">–<small>Compiled with Minuit2 but not offered. Minuit.fumili() is prepared</small></td>
 <td class="no" title="No least-squares method in these sources">–<small>No least-squares method in these sources</small></td>
 <td class="no" title="Listed there as a possible later addition">–<small>Listed there as a possible later addition</small></td>
 <td class="no" title="Left out until a user asks for it">–<small>Left out until a user asks for it</small></td>
@@ -250,7 +250,7 @@
 </tr>
 <tr><th>Messages</th>
 <td class="yes" title="Five levels per thread; to stderr, or to the message system of ROOT"><a href="https://github.com/root-project/root/blob/5a24534344ecfc010308504c07caa97495aa58d6/math/minuit2/inc/Minuit2/MnPrint.h#L72">yes</a><small>Five levels per thread; to stderr, or to the message system of ROOT</small></td>
-<td class="via" title="Minuit2 messages through Python&#x27;s print, by print_level; no logging yet"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2841">via</a><small>Minuit2 messages through Python&#x27;s print, by print_level; no logging yet</small></td>
+<td class="via" title="Minuit2 messages through Python&#x27;s print, by print_level. Logging is prepared"><a href="https://github.com/scikit-hep/iminuit/blob/19c95f37842b66b40d04c20e3553454538f4532e/src/iminuit/minuit.py#L2841">via</a><small>Minuit2 messages through Python&#x27;s print, by print_level. Logging is prepared</small></td>
 <td class="yes" title="Print levels; hidden warnings are kept in a small buffer"><a href="https://github.com/apc-llc/cernlib/blob/ef83476ab09eed4972aff95685fcb27c24e6a18c/2006/src/packlib/minuit/code/mnwarn.F#L16">yes</a><small>Print levels; hidden warnings are kept in a small buffer</small></td>
 <td class="partial" title="Prints nothing; optional build writes iterations to a file"><a href="https://github.com/machine-made/minuit2-rs/blob/11d1690c4210f0a418589e015da9298914adcc77/src/migrad/builder.rs#L80">partly</a><small>Prints nothing; optional build writes iterations to a file</small></td>
 <td class="yes" title="print_level 0 to 3, through Julia&#x27;s standard logging"><a href="https://github.com/fkguo/NativeMinuit.jl/blob/af707a511454d7b9b5161fc8c7aa7c207cdbd9aa/src/trace.jl#L45">yes</a><small>print_level 0 to 3, through Julia&#x27;s standard logging</small></td>
@@ -365,7 +365,7 @@
   <p class="note">Rewrite · C++ · LGPL-2.1-or-later · read at 5a24534344</p>
   <p>The object-oriented C++ rewrite of MINUIT, part of the ROOT framework and also available as a stand-alone library. Several other packages in this table wrap it or were ported from it. It covers every row of this table. The Fortran commands SEEK, IMPROVE and SAVE have no counterpart here.</p>
   <p><b>Worth learning from.</b> Each step of a fit is an unchangeable object, so MINOS and contours cannot damage the minimum. HESSE, MINOS and contours all take a finished minimum as input, which keeps the parts separate.</p>
-  <p><b>Checked here.</b> It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/report.md">Review of the interface</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Shared fit traces</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">FUMILI measurements</a></p>
+  <p><b>Checked here.</b> It is the reference in most of our comparisons. FUMILI reached the certified sum of squares from 44 of 54 starting points of the NIST regression problems. <a href="https://github.com/cdeil/minuit-checks/blob/main/minuit2-review/report.md">Review of the interface</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/survey.md">Shared fit traces</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/ports/residuals/README.md">Least-squares comparison</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">FUMILI: when to use it</a></p>
 </section>
 <section class="code" id="iminuit">
   <h3><a href="https://github.com/scikit-hep/iminuit">iminuit</a></h3>

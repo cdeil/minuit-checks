@@ -44,7 +44,7 @@ F = (x − 1)² with a second parameter that has no effect: HESSE fails and `m.e
 
 ## count-nan-evaluations
 
-A counter for calls that returned NaN, similar to NativeMinuit.jl. The [prototype](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) has to be adapted to [scipy-counts-simple](#scipy-counts-simple) first. In 300 fits of a peak with a free width, 297 have a count above 0 and 271 of these are valid. So it helps to explain a failed fit and says little about a good one.
+A counter for calls that returned NaN, similar to NativeMinuit.jl. The [prototype](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) has to be adapted to [#1407](https://github.com/scikit-hep/iminuit/pull/1407) first. In 300 fits of a peak with a free width, 297 have a count above 0 and 271 of these are valid. So it helps to explain a failed fit and says little about a good one.
 
 **Decision:** add it, and under which name (`nnan`)?
 
@@ -53,10 +53,6 @@ A counter for calls that returned NaN, similar to NativeMinuit.jl. The [prototyp
 If MINOS fails on one side, `merrors` has the flag, but nothing warns. The returned number is then the HESSE error.
 
 **Decision:** warn by default?
-
-## matrix-diagonal-slice
-
-`np.sqrt(np.diag(m.covariance))[:2]` raises an `IndexError`, because a slice is applied to two dimensions although one is left. Everyday code, and the fix is a few lines.
 
 ## global-correlation
 
@@ -94,14 +90,6 @@ Few people meet this: one of 245 repositories reads limits from annotations.
 
 **Decision:** file it, or do nothing?
 
-## scipy-counts-simple
-
-After `m.scipy(method="TNC")` with a gradient, `m.ngrad` is 0. With a Hessian, `m.nhessian` is 0. If the function raises, nothing is counted. [SciPy does not report all calls](../notes/scipy-calls/README.md), so iminuit has to count.
-
-The patch gives SciPy the object that `migrad` uses, which counts already. No lock is needed. It also makes `throw_nan`, compiled functions and `workers` with fixed parameters work. A fit of a trivial function takes −6 to +10 % more time.
-
-**Decision:** use it in place of the [first version](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-scipy-call-counts.patch) with wrappers and a lock? The function then gets Python floats, as in `migrad`. These raise an error for `1 / x` at 0, where NumPy gives infinity.
-
 ## nfcn-per-minimum
 
 A second `migrad` with 18 calls reports `FMin.nfcn` as 234, the total of the object. In Minuit2 it is the number for one minimum. The prototype agrees with Minuit2 in 500 of 500 fits, `develop` in 250. The name stays and the meaning changes, so this needs a major version. Local branch `nfcn-per-minimum` (`a92d4dc9`), no patch here.
@@ -114,12 +102,23 @@ Ctrl-C while Minuit2 prints can end Python. Of 300 interrupted runs at `print_le
 
 It replaces [print-errors-raise](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-print-errors-raise.patch), which needed more code.
 
-## minuit2-logging
+## minuit2-logging-single
 
-Every message of Minuit2 also goes to the logger `"iminuit"`, with its level and the part of Minuit2 that sent it. `print_level` still prints. [Design and measurements](../notes/messages/README.md#proposal-for-iminuit). Local branch `minuit2-logging` (`aa633df4`), on top of `print-never-raises`. The patch is not here yet, because a second variant is being built in which `print_level` goes through logging too.
+Every message of Minuit2 becomes a record of the logger `"iminuit"`. iminuit itself never prints. A handler of this logger shows what `print_level` asks for on stdout: 7,375 lines at six print levels are the same as before. It can be removed or filtered. [Design, alternatives and measurements](../notes/messages/README.md#proposal-for-iminuit). Local branch `minuit2-logging-single` (`7b862fb5`), on top of `print-never-raises` and a [first variant](../notes/messages/README.md#proposal-for-iminuit) that printed and logged. 117 new lines in `src`, no patch here.
 
-**Decisions**
+**Decision:** is `ERROR` the right default level? Good fits send warnings too, so a lower level would give many programs new output after an update.
 
-- Default level `ERROR`, or the level of the program? Good fits send warnings too.
-- Errors at `print_level=0` go to the logger and no longer to stdout. Fine?
-- Which variant?
+## minuit2-message-capture
+
+```python
+with capture_messages("INFO") as messages:
+    m.migrad()
+```
+
+The messages of one fit as a list, for a bug report or a test. It works like `warnings.catch_warnings(record=True)`, collects only the messages of its own thread, and includes fits made inside of other packages. It costs nothing if it is not used. Local branch `minuit2-message-capture` (`a22d08d0`), 50 new lines in `src`, on top of `minuit2-logging-single`.
+
+**Decision:** now, or only when somebody asks?
+
+## FUMILI
+
+Five steps, from `poisson-kernel` to `docs-minimizers`, are described in [notes/fumili.md](../notes/fumili.md#the-changes-for-iminuit).
