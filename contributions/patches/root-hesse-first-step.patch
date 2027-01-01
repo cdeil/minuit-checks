@@ -1,0 +1,108 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..135e70fe99 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -192,7 +192,9 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+    const MnMachinePrecision &prec = trafo.Precision();
+    // make sure starting at the right place
+    double amin = mfcnCaller(st.Vec());
+-   double aimsag = std::sqrt(prec.Eps2()) * (std::fabs(amin) + mfcn.Up());
++   // The steps are chosen to change the function by aimsag. The mixed derivatives below use a one-sided formula, and
++   // its error is proportional to the step. So use small steps, two times those of Numerical2PGradientCalculator.
++   double aimsag = 16. * prec.Eps2() * (std::fabs(amin) + mfcn.Up());
+ 
+    // diagonal Elements first
+ 
+@@ -301,7 +303,9 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+          if (std::fabs((g2(i) - g2bfor) / g2(i)) < strat.HessianG2Tolerance())
+             break;
+          d = std::min(d, 10. * dlast);
+-         d = std::max(d, 0.1 * dlast);
++         // The first step can be far too large if it does not come from MIGRAD. Reduce it quickly, before the second
++         // derivative appears to be converged. The limit is for functions that rise very steeply, like an exponential.
++         d = std::max(d, 0.001 * dlast);
+       }
+       vhmat(i, i) = g2(i);
+       if (mfcn.NumOfCalls() > maxcalls) {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8989ba902d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -35,6 +35,7 @@
+ #include <cmath>
+ #include <limits>
+ #include <random>
++#include <string>
+ #include <vector>
+ 
+ class QuadraticFCNBase : public ROOT::Minuit2::FCNBase {
+@@ -1194,6 +1195,69 @@ TEST(Minuit2, SecondDerivativeAlwaysVanishes)
+    EXPECT_LT(nCallsSparse, nCallsDense);
+ }
+ 
++// HESSE must find good steps by itself. If the minimum does not come from MIGRAD, the first step is only a guess, like
++// the size of the errors. HESSE used steps that are too large, and called the wrong errors accurate.
++TEST(Minuit2, HesseFirstStep)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Rosenbrock : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double a = p[1] - p[0] * p[0];
++         const double b = 1. - p[0];
++         return 100. * a * a + b * b;
++      }
++   } rosenbrock;
++   // Two times the negative log-likelihood of 25 and 100 counts, where the second contains the first
++   struct Counts : FCNBase {
++      double constant = 0.;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         const double a = std::exp(p[0]);
++         const double b = a + std::exp(p[1]);
++         return constant + 2. * (a - 25. * std::log(a / 25.) + b - 100. * std::log(b / 100.) - 125.);
++      }
++   } counts;
++
++   const auto check = [](const FCNBase &fcn, const std::vector<double> &minimum, const std::vector<double> &errors) {
++      const unsigned int n = minimum.size();
++      for (unsigned int strategy : {1u, 2u}) {
++         for (double scale : {0.001, 0.01, 0.1, 1., 10., 100.}) {
++            SCOPED_TRACE(testing::Message() << "strategy " << strategy << " first step " << scale << " errors");
++            MnUserParameterState state;
++            MnAlgebraicVector x(n);
++            MnAlgebraicVector step(n);
++            for (unsigned int i = 0; i < n; ++i) {
++               state.Add("p" + std::to_string(i), minimum[i], errors[i]);
++               x(i) = minimum[i];
++               step(i) = scale * errors[i];
++            }
++            const FunctionGradient gradient{MnAlgebraicVector(n), MnAlgebraicVector(n), step};
++            const MinimumState start{MinimumParameters{x, fcn(minimum)}, MinimumError{n}, gradient, 0., 1};
++            FunctionMinimum min{MinimumSeed{start, state.Trafo()}, fcn.Up()};
++            min.Add(start);
++            MnHesse{strategy}(fcn, min);
++            EXPECT_TRUE(min.HasAccurateCovar());
++            for (unsigned int i = 0; i < n; ++i)
++               EXPECT_NEAR(min.UserState().Error(i) / errors[i], 1., 0.03) << "parameter " << i;
++         }
++      }
++   };
++
++   {
++      SCOPED_TRACE("Rosenbrock function");
++      check(rosenbrock, {1., 1.}, {1., std::sqrt(4.01)});
++   }
++   for (double constant : {0., 1.e4}) {
++      SCOPED_TRACE(testing::Message() << "counts with constant " << constant);
++      counts.constant = constant;
++      check(counts, {std::log(25.), std::log(75.)}, {std::sqrt(1. / 25.), std::sqrt(125. / (75. * 75.))});
++   }
++}
++
+ TEST(Minuit2, HessianStepWithFixedLimitedParameter)
+ {
+    using namespace ROOT::Minuit2;

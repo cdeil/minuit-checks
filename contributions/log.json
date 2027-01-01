@@ -3019,6 +3019,30 @@
      "to": "contributions/patches/root-ports-invert-zero-diagonal.patch"
     }
    ]
+  },
+  {
+   "id": "R80",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "hesse-first-step",
+   "what": "HESSE uses steps that are too large if it does not follow MIGRAD, for example after Minuit.scipy or SIMPLEX: errors off by up to 39 % and called accurate. Two changed lines fix it, and no MIGRAD fit changes.",
+   "need": "Functions with undeclared single-precision noise get worse. Factor 16 or 64? Carry the patch in iminuit before a ROOT release?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#hesse-first-step"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-hesse-first-step.patch"
+    },
+    {
+     "text": "numbers",
+     "to": "notes/hesse-first-step/README.md"
+    }
+   ]
   }
  ]
 }

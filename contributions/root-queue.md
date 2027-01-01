@@ -283,3 +283,13 @@ Allocations in 200 MIGRAD fits with 10 parameters: 140,802 before, 68,602 after.
 ## ports-invert-zero-diagonal
 
 **`Invert` accepts a zero on the diagonal.** The check is `si < 0`, so a matrix with a zero variance gives NaN and the function reports success. The patch makes it `si <= 0`: one line and a test. Found again by the second Linux run of the [memory sweep](../notes/memory-sweep/README.md). Tested on macOS arm64.
+
+## hesse-first-step
+
+**HESSE uses steps that are too large if it does not follow MIGRAD.** Found through `Minuit.scipy`: after a Nelder-Mead fit of the Rosenbrock function the error is 1.386 for an exact 1.000, and the covariance is called accurate. HESSE aims at steps 32 times those of MIGRAD's gradient, and for a function with a large constant at about one standard deviation. The one-sided formula for the mixed derivatives is not accurate there. After MIGRAD this stays hidden, because HESSE starts with the small step of the gradient and stops at once.
+
+The patch changes two lines: the step is two times that of the gradient, and a first step that is too large shrinks by up to 1000 per cycle. 0 of 216,000 MIGRAD fits change. Of 87,544 fits through SciPy, 16,862 more have right errors and 40 fewer, with one call less per fit. A second `hesse()` after MIGRAD changes in 8 % of cases: 1,088 more are right within 2 % and 1 fewer.
+
+**The price:** a function with single-precision noise, where the precision is not declared, gets wrong errors: right within 2 % in 39 of 200 fits in place of 199. With the precision declared nothing is lost. [Numbers, the choice of the factor, and the central formula as an alternative](../notes/hesse-first-step/README.md).
+
+**Decision:** the factor (16, or 64 to protect undeclared single precision), and whether iminuit should carry the patch before a ROOT release. Conflicts in one line with `derivative-steps-large-fcn`.
