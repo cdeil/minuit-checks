@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 20 | 11 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 15 | 1 |  |
+| [Open pull requests](#open-pull-requests) | 10 | 14 | 1 |  |
 | [Prepared](#prepared) | 23 | 1 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 20 | 97 | 12 |  |
+| [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -79,7 +79,6 @@ Filed upstream, waiting for review.
 | R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
 | I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
-| I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
 | I123 | iminuit | A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls. | [#1415](https://github.com/scikit-hep/iminuit/pull/1415) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I122 | iminuit | You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps. | [#1417](https://github.com/scikit-hep/iminuit/pull/1417) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. | [#1414](https://github.com/scikit-hep/iminuit/pull/1414) · [background](../notes/iminuit-and-minuit2/README.md) |
@@ -171,6 +170,7 @@ Newest first in each project.
 | R8 | ROOT | A precision set by the user was lost after the fit, so MINOS and HESSE did not use it. | [#24774](https://github.com/root-project/root/pull/24774) · [side effect on MINOS](../notes/precision.md) |
 | R6 | ROOT | The HESSE error of a free parameter depended on a fixed parameter before it in the list. | [#24754](https://github.com/root-project/root/pull/24754) |
 | R1 | ROOT | MnScan made 83 function calls and reported one. | [#24612](https://github.com/root-project/root/pull/24612) |
+| I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
 | I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | [#1408](https://github.com/scikit-hep/iminuit/pull/1408) |
 | I101 | iminuit | The documentation does not say what the call counters and the call limit of minos() include. | [#1405](https://github.com/scikit-hep/iminuit/pull/1405) · [numbers](../notes/function-calls/README.md) |
 | I97 | iminuit | The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value. | [#1401](https://github.com/scikit-hep/iminuit/pull/1401) · [evidence](../patches/iminuit/jan02-leads) |

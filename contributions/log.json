@@ -2290,7 +2290,7 @@
   {
    "id": "I127",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted.",

@@ -37,7 +37,7 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>26 · Filed upstream, waiting for review.</span>
+  <span>25 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><a href="https://github.com/root-project/root/pull/24892">ROOT #24892</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
@@ -53,7 +53,6 @@
   <li id="R19"><p>A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside.</p><span><a href="https://github.com/root-project/root/pull/24878">ROOT #24878</a> <small>R19</small></span></li>
   <li id="R18"><p>With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0.</p><span><a href="https://github.com/root-project/root/pull/24877">ROOT #24877</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/edm">evidence</a> <small>R18</small></span></li>
   <li id="I137"><p>The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger &quot;iminuit&quot;, and print_level shows the same as before.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1412">iminuit #1412</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I137</small></span></li>
-  <li id="I127"><p>After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1407">iminuit #1407</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">SciPy counts</a> <small>I127</small></span></li>
   <li id="I123"><p>A new fit cannot start from the covariance of a similar one. With it, studies with simulated data need 45 to 47 % fewer calls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1415">iminuit #1415</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I123</small></span></li>
   <li id="I122"><p>You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1417">iminuit #1417</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I122</small></span></li>
   <li id="I118"><p>iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1414">iminuit #1414</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I118</small></span></li>
@@ -77,7 +76,7 @@
 </details>
 <div class="heading" id="merged">
   <h2><a class="permalink" href="#merged">Fixed and merged</a></h2>
-  <span>129 · Newest first in each project.</span>
+  <span>130 · Newest first in each project.</span>
 </div>
 <ul class="log">
   <li id="R17"><p>HESSE turned a minimum that had not converged into a valid one.</p><span><a href="https://github.com/root-project/root/pull/24791">ROOT #24791</a> <small>R17</small></span></li>
@@ -105,7 +104,7 @@
   <li id="S4"><p>Second derivatives of parameters with limits left out one term.</p><span><a href="https://github.com/machine-made/minuit2-rs/pull/53">minuit2-rs #53</a> <small>S4</small></span></li>
   <li id="S1"><p>A start value near a two-sided limit was moved.</p><span><a href="https://github.com/machine-made/minuit2-rs/pull/50">minuit2-rs #50</a> <small>S1</small></span></li>
 </ul>
-<details><summary>Smaller ones · 54</summary>
+<details><summary>Smaller ones · 55</summary>
 <ul class="log">
   <li id="R27"><p>RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones.</p><span><a href="https://github.com/root-project/root/pull/24886">ROOT #24886</a> <small>R27</small></span></li>
   <li id="R26"><p>Weighted one-dimensional unbinned data aborted in programs compiled with assertions.</p><span><a href="https://github.com/root-project/root/pull/24885">ROOT #24885</a> <small>R26</small></span></li>
@@ -118,6 +117,7 @@
   <li id="R8"><p>A precision set by the user was lost after the fit, so MINOS and HESSE did not use it.</p><span><a href="https://github.com/root-project/root/pull/24774">ROOT #24774</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/precision.md">side effect on MINOS</a> <small>R8</small></span></li>
   <li id="R6"><p>The HESSE error of a free parameter depended on a fixed parameter before it in the list.</p><span><a href="https://github.com/root-project/root/pull/24754">ROOT #24754</a> <small>R6</small></span></li>
   <li id="R1"><p>MnScan made 83 function calls and reported one.</p><span><a href="https://github.com/root-project/root/pull/24612">ROOT #24612</a> <small>R1</small></span></li>
+  <li id="I127"><p>After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1407">iminuit #1407</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">SciPy counts</a> <small>I127</small></span></li>
   <li id="I121"><p>np.diag(m.covariance)[:2] raises an IndexError.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1408">iminuit #1408</a> <small>I121</small></span></li>
   <li id="I101"><p>The documentation does not say what the call counters and the call limit of minos() include.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1405">iminuit #1405</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/function-calls/README.md">numbers</a> <small>I101</small></span></li>
   <li id="I97"><p>The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1401">iminuit #1401</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/jan02-leads">evidence</a> <small>I97</small></span></li>
