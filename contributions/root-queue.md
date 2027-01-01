@@ -246,3 +246,8 @@ Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) th
 ## fumili-wrong-fcn
 
 **FUMILI with an FCN of the wrong type** returns an invalid minimum with the start values in place of a state without parameters.
+
+## matrix-vector-storage
+
+**The matrix classes on `std::vector`.** The second step of the [modernisation study](../notes/modernisation/README.md), as a branch on top of [#24879](https://github.com/root-project/root/pull/24879). `LAVector` and `LASymMatrix` keep their elements in a `std::vector<double>`, and the unused `StackAllocator` is removed: 137 lines added, 429 removed. All 216,000 fits of the corpus are identical in every bit. MIGRAD with 2 to 100 parameters and MINOS with 2 to 10 take 0.94 to 1.09 times the time, which is the noise of the measurement, and 0.99 to 1.05 times the instructions. Tested on macOS arm64 only: 32 unit tests in Release and in Debug with AddressSanitizer, 14 CTests. It changes the size of two public classes and removes three unused ones. Waits for a decision, and for #24879.
+

@@ -2968,6 +2968,30 @@
      "to": "notes/memory-sweep/README.md"
     }
    ]
+  },
+  {
+   "id": "R76",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "matrix-vector-storage",
+   "what": "The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits, same speed.",
+   "need": "Propose it? It is the first larger modernisation step and comes after #24879.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#matrix-vector-storage"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-matrix-vector-storage.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/modernisation/README.md"
+    }
+   ]
   }
  ]
 }

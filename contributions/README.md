@@ -8,7 +8,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 19 | 17 |  | 3 |
+| [Waiting for a decision](#waiting-for-a-decision) | 20 | 17 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 9 | 11 | 2 |  |
 | [Prepared](#prepared) | 21 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 95 | 11 |  |
@@ -54,6 +54,7 @@ A person has to decide before this can go on.
 | R58 | ROOT | The storage level of the strategy has no effect. With the fix, a fit with 1,000 parameters needs 31 instead of 250 MB. **Make it work, or remove the setting?** | `strategy-storage-level` · [note](root-queue.md#strategy-storage-level) · [patch](patches/root-strategy-storage-level.patch) |
 | R59 | ROOT | MINOS in the ROOT interface always uses strategy 1, whatever the user has set. **Numbers change slightly at strategy 2, for 6 % more calls. Accept?** | `minos-user-strategy` · [note](root-queue.md#minos-user-strategy) · [patch](patches/root-minos-user-strategy.patch) |
 | R61 | ROOT | A program that uses a finished build of Minuit2 cannot receive its messages. MnPrint::SetHandler would allow it. **iminuit does not need it. File it at all?** | `message-handler` · [note](root-queue.md#message-handler) · [patch](patches/root-message-handler.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
+| R76 | ROOT | The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits, same speed. **Propose it? It is the first larger modernisation step and comes after #24879.** | `matrix-vector-storage` · [note](root-queue.md#matrix-vector-storage) · [patch](patches/root-matrix-vector-storage.patch) · [background](../notes/modernisation/README.md) |
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. **File it after I127, or drop it?** | `fcn-count-threads` · [numbers](../notes/scipy-calls/README.md) |
