@@ -254,7 +254,7 @@ index dd368e2d..04032512 100644
      def __init__(self, arg0: _MnStrategyBase) -> None: ...
  
 diff --git a/src/iminuit/minuit.py b/src/iminuit/minuit.py
-index 99d73d39..0a7ab51d 100644
+index 99d73d39..f4928450 100644
 --- a/src/iminuit/minuit.py
 +++ b/src/iminuit/minuit.py
 @@ -33,7 +33,7 @@ from typing import (
@@ -266,7 +266,7 @@ index 99d73d39..0a7ab51d 100644
  
  from iminuit import util as mutil
  from iminuit._core import (
-@@ -297,6 +297,67 @@ class Minuit:
+@@ -297,6 +297,70 @@ class Minuit:
      def throw_nan(self, value: bool) -> None:
          self._fcn._throw_nan = value
  
@@ -317,6 +317,9 @@ index 99d73d39..0a7ab51d 100644
 +        A call is also recorded if the result is NaN. It is not recorded if the function
 +        raises an exception. Calls of the gradient are not recorded.
 +
++        Each access returns a new array with all recorded calls. Assign it to a variable
++        if you use it more than once.
++
 +        See Also
 +        --------
 +        record_calls, util.FMin.iterations
@@ -334,7 +337,7 @@ index 99d73d39..0a7ab51d 100644
      @property
      def values(self) -> mutil.ValueView:
          """
-@@ -816,7 +877,7 @@ class Minuit:
+@@ -816,7 +880,7 @@ class Minuit:
          Reset minimization state to initial state.
  
          Leaves :attr:`strategy`, :attr:`precision`, :attr:`tol`, :attr:`errordef`,
@@ -343,7 +346,7 @@ index 99d73d39..0a7ab51d 100644
          """
          self._last_state = self._init_state
          self._fmin = None
-@@ -824,6 +885,7 @@ class Minuit:
+@@ -824,6 +888,7 @@ class Minuit:
          self._fcn._ngrad = 0
          self._fcn._ng2 = 0
          self._fcn._nhessian = 0
@@ -351,7 +354,7 @@ index 99d73d39..0a7ab51d 100644
          self._merrors = mutil.MErrors()
          self._covariance = None
          return self  # return self for method chaining and to autodisplay current state
-@@ -870,9 +932,10 @@ class Minuit:
+@@ -870,9 +935,10 @@ class Minuit:
          if iterate < 1:
              raise ValueError("iterate must be at least 1")
  
@@ -363,7 +366,7 @@ index 99d73d39..0a7ab51d 100644
                  self._fcn,
                  self._last_state,
                  replace_none(ncall, 0),
-@@ -894,6 +957,8 @@ class Minuit:
+@@ -894,6 +960,8 @@ class Minuit:
              self.ndof,
              self._edm_goal(migrad_factor=True),
              t.value,
@@ -372,7 +375,7 @@ index 99d73d39..0a7ab51d 100644
          )
          self._make_covariance()
          self._merrors = mutil.MErrors()
-@@ -934,6 +999,7 @@ class Minuit:
+@@ -934,6 +1002,7 @@ class Minuit:
          minimization. Early stopping can be avoided by setting Minuit.tol to an
          accordingly smaller value, however.
          """
@@ -380,7 +383,7 @@ index 99d73d39..0a7ab51d 100644
          t = mutil._Timer(self._fmin)
          with t, _TemporaryPrintLevel(self._print_level):
              simplex = MnSimplex(self._fcn, self._last_state, self.strategy)
-@@ -953,6 +1019,7 @@ class Minuit:
+@@ -953,6 +1022,7 @@ class Minuit:
              self.ndof,
              self._edm_goal(),
              t.value,
@@ -388,7 +391,7 @@ index 99d73d39..0a7ab51d 100644
          )
          self._covariance = None
          self._merrors = mutil.MErrors()
-@@ -1307,6 +1374,7 @@ class Minuit:
+@@ -1307,6 +1377,7 @@ class Minuit:
          if self.print_level > 0:
              print(r)
  
@@ -396,7 +399,7 @@ index 99d73d39..0a7ab51d 100644
          self._fcn._nfcn += r["nfev"]
          if grad:
              self._fcn._ngrad += r.get("njev", 0)
-@@ -1403,6 +1471,7 @@ class Minuit:
+@@ -1403,6 +1474,7 @@ class Minuit:
              self.ndof,
              edm_goal,
              t.value,
@@ -404,7 +407,7 @@ index 99d73d39..0a7ab51d 100644
          )
  
          self._merrors = mutil.MErrors()
-@@ -1546,7 +1615,10 @@ class Minuit:
+@@ -1546,7 +1618,10 @@ class Minuit:
          t = mutil._Timer(self._fmin)
          with t:
              # ncall = 0 tells C++ Minuit to use its internal heuristic
@@ -416,7 +419,7 @@ index 99d73d39..0a7ab51d 100644
  
          self._last_state = fm.state
          self._fmin = mutil.FMin(
-@@ -1559,6 +1631,8 @@ class Minuit:
+@@ -1559,6 +1634,8 @@ class Minuit:
              self.ndof,
              edm_goal,
              t.value,
@@ -425,7 +428,7 @@ index 99d73d39..0a7ab51d 100644
          )
  
          self._make_covariance()
-@@ -1776,7 +1850,7 @@ class Minuit:
+@@ -1776,7 +1853,7 @@ class Minuit:
          for i, v in enumerate(x):
              state.set_value(ipar, v)
              with _TemporaryPrintLevel(self._print_level):
@@ -434,7 +437,7 @@ index 99d73d39..0a7ab51d 100644
                      self._fcn,
                      state,
                      ncall,
-@@ -1785,7 +1859,7 @@ class Minuit:
+@@ -1785,7 +1862,7 @@ class Minuit:
                      self._precision,
                      iterate,
                      use_simplex,
@@ -443,7 +446,7 @@ index 99d73d39..0a7ab51d 100644
              if not fm.is_valid:
                  warnings.warn(
                      f"MIGRAD fails to converge for {pname}={v}",
-@@ -2759,7 +2833,7 @@ class Minuit:
+@@ -2759,7 +2836,7 @@ class Minuit:
                  xy = args(z)
                  state.set_value(ix, xy[0])
                  state.set_value(iy, xy[1])
@@ -452,7 +455,7 @@ index 99d73d39..0a7ab51d 100644
                      self._fcn,
                      state,
                      ncall,
-@@ -2768,7 +2842,7 @@ class Minuit:
+@@ -2768,7 +2845,7 @@ class Minuit:
                      self._precision,
                      iterate,
                      use_simplex,
@@ -461,7 +464,7 @@ index 99d73d39..0a7ab51d 100644
                  return fm.fval - fval - factor * self._fcn._errordef
  
              # find bracket
-@@ -2972,7 +3046,10 @@ def _robust_low_level_fit(
+@@ -2972,7 +3049,10 @@ def _robust_low_level_fit(
      precision: float | None,
      iterate: int,
      use_simplex: bool,
@@ -473,7 +476,7 @@ index 99d73d39..0a7ab51d 100644
      # Automatically call Migrad up to `iterate` times if minimum is not valid.
      # This simple heuristic makes Migrad converge more often. Optionally,
      # one can interleave calls to Simplex and Migrad, which may also help.
-@@ -2980,6 +3057,7 @@ def _robust_low_level_fit(
+@@ -2980,6 +3060,7 @@ def _robust_low_level_fit(
      if precision is not None:
          migrad.precision = precision
      fm = migrad(ncall, tolerance)
@@ -481,7 +484,7 @@ index 99d73d39..0a7ab51d 100644
      # If we have to iterate, we have a pathological case. Increasing the
      # strategy to 2 in this case was found to be beneficial.
      if not fm.is_valid and not fm.has_reached_call_limit and iterate > 1:
-@@ -2991,11 +3069,13 @@ def _robust_low_level_fit(
+@@ -2991,11 +3072,13 @@ def _robust_low_level_fit(
              if precision is not None:
                  simplex.precision = precision
              fm = simplex(ncall, tolerance)
