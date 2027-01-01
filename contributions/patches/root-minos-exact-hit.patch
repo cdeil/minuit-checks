@@ -1,0 +1,61 @@
+diff --git a/math/minuit2/src/MnFunctionCross.cxx b/math/minuit2/src/MnFunctionCross.cxx
+index 1cd55f2f96..fbca04c422 100644
+--- a/math/minuit2/src/MnFunctionCross.cxx
++++ b/math/minuit2/src/MnFunctionCross.cxx
+@@ -462,6 +462,10 @@ L500:
+ 
+       print.Debug("ileft", ileft, "iright", iright, "iout", iout, "ibest", ibest);
+ 
++      // No point is above AIM if the third point is exactly on it: this point is the crossing
++      if (iright == 3)
++         return flsb[2] == aim ? MnCross(alsb[2], min2.UserState(), nfcn) : MnCross(fState, nfcn);
++
+       // avoid keeping a bad point nest time around
+ 
+       if (ecarmx > 10. * std::fabs(flsb[iout] - aim))
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..f5bbe05ebc 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -13,6 +13,8 @@
+ #include <Minuit2/MnUserParameters.h>
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
++#include <Minuit2/MnCross.h>
++#include <Minuit2/MnFunctionCross.h>
+ #include <Minuit2/MnMinos.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+@@ -755,6 +757,32 @@ TEST(Minuit2, MinosInSmallUnits)
+    }
+ }
+ 
++// If the third point of the crossing search is exactly at minimum + up, none of the three points is above it.
++TEST(Minuit2, MinosCrossingExactlyOnTarget)
++{
++   using namespace ROOT::Minuit2;
++   // All values of the search are exact in binary floating point: 0.25, 0.75 and 1 at |x| = 1, 2 and 2.5.
++   struct FlatBottom final : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         return std::max(0., 0.5 * (std::abs(p[0]) - 0.5));
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 1.);
++   state.Fix(0u);
++   const unsigned int par[] = {0};
++   for (double direction : {-1., 1.}) {
++      SCOPED_TRACE(direction);
++      const double start[] = {direction};
++      const auto cross = MnFunctionCross(fcn, state, 0., MnStrategy{1})(par, start, start, 0.1, 0);
++      ASSERT_TRUE(cross.IsValid());
++      EXPECT_DOUBLE_EQ(1. + cross.Value(), 2.5);
++   }
++}
++
+ TEST(Minuit2, MinosAtExactLimit)
+ {
+    using namespace ROOT::Minuit2;

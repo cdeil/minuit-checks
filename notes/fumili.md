@@ -94,17 +94,17 @@ Residuals exclude unbinned likelihoods. A Hessian from the user leaves the hard 
 
 ## The changes for iminuit
 
-Four pull requests on top of each other, not filed. All tests pass with and without Numba on macOS and Linux.
-
-The first step was rebuilt on 2027-01-01 so that it does not need `poisson-kernel`: the accuracy for large counts is the subject of #1389, and the kernel made a call up to three times slower. Steps 2 to 4 still have to be moved onto it.
+Four pull requests on top of each other. The first is filed, the others are local. All tests pass with and without Numba on macOS; the three new branches were not run on Linux yet.
 
 | | Branch | Commit | Lines in `src` | What |
 |---|---|---|---|---|
 | 0 | Minuit2: [fumili-limit-curvature](../contributions/root-queue.md#fumili-limit-curvature) | `bbb2110c98` | +8 | The fix that is needed first |
-| 1 | `cost-predictions` | `959c1101` | +74 −58 | Separate the prediction from the cost. No change for users: the cost is identical in every bit, the speed the same within 5 %. Independent of [#1389](https://github.com/scikit-hep/iminuit/pull/1389) |
-| 2 | `fumili-minimizer` | `ed055be5` | +408 | `Minuit.fumili()`. Still on the old first step, to be moved |
-| 3 | `fumili-user-costs` | `8a653316` | +89 −5 | Cost functions that are not from iminuit |
-| 4 | `docs-minimizers` | `4c44ac20` | docs | Which minimizer to use |
+| 1 | [#1411](https://github.com/scikit-hep/iminuit/pull/1411) | `959c1101` | +74 −58 | Separate the prediction from the cost. No change for users: the cost is identical in every bit, the speed the same within 5 %. Independent of [#1389](https://github.com/scikit-hep/iminuit/pull/1389) |
+| 2 | `fumili-minimizer-2` | `6c25251a` | +408 | `Minuit.fumili()` |
+| 3 | `fumili-user-costs-2` | `33afc937` | +89 −5 | Cost functions that are not from iminuit |
+| 4 | `docs-minimizers-2` | `9eea680b` | docs | Which minimizer to use |
+
+The first step was rebuilt on 2027-01-01 without `poisson-kernel`: the accuracy for large counts is the subject of #1389, and the kernel made a cost call up to three times slower. On the new base the mean ratios are the same, 0.33 and 0.58 times the calls of MIGRAD without and with HESSE. 47 of the 620 fits at strategy 0 and 57 at strategy 1 have other call counts than before, all among the 160 binned likelihood fits, and 507 and 506 fits are solved in place of 508 and 507. The differences come from negative predictions, which develop treats differently, and from the rounding of the cost near `n ≈ mu`.
 
 Until Minuit2 has the fix, a fit that ends at a limit is invalid, and the documentation says to run `migrad()`.
 

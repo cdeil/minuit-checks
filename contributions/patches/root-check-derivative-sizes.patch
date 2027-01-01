@@ -1,0 +1,159 @@
+diff --git a/math/minuit2/src/AnalyticalGradientCalculator.cxx b/math/minuit2/src/AnalyticalGradientCalculator.cxx
+index b38956523d..0e2ed50caf 100644
+--- a/math/minuit2/src/AnalyticalGradientCalculator.cxx
++++ b/math/minuit2/src/AnalyticalGradientCalculator.cxx
+@@ -16,16 +16,39 @@
+ #include "Minuit2/MnPrint.h"
+ 
+ #include <cassert>
++#include <limits>
+ 
+ namespace ROOT {
+ namespace Minuit2 {
+ 
++namespace {
++
++// The derivatives of the user must include all external parameters, also the fixed ones.
++bool HasSize(const std::vector<double> &values, std::size_t expected, const char *name)
++{
++   if (values.size() == expected)
++      return true;
++   MnPrint print("AnalyticalGradientCalculator");
++   print.Error(name, "of the FCN has", values.size(), "elements instead of", expected);
++   return false;
++}
++
++// A gradient of the wrong size is replaced by NaN, which makes the fit invalid.
++std::vector<double> ExternalGradient(const FCNBase &fcn, const std::vector<double> &extParams)
++{
++   std::vector<double> grad = fcn.Gradient(extParams);
++   if (!HasSize(grad, extParams.size(), "Gradient"))
++      grad.assign(extParams.size(), std::numeric_limits<double>::quiet_NaN());
++   return grad;
++}
++
++} // namespace
++
+ FunctionGradient AnalyticalGradientCalculator::operator()(const MinimumParameters &par) const
+ {
+    // evaluate analytical gradient. take care of parameter transformations
+ 
+-   std::vector<double> grad = fGradFunc.Gradient(fTransformation(par.Vec()));
+-   assert(grad.size() == fTransformation.Parameters().size());
++   std::vector<double> grad = ExternalGradient(fGradFunc, fTransformation(par.Vec()));
+ 
+    MnAlgebraicVector v(par.Vec().size());
+    for (unsigned int i = 0; i < par.Vec().size(); i++) {
+@@ -79,8 +102,10 @@ bool AnalyticalGradientCalculator::Hessian(const MinimumParameters &par, MnAlgeb
+       print.Info("FCN cannot compute Hessian matrix");
+       return false;
+    }
+-   unsigned int next = sqrt(extHessian.size());
+-   std::vector<double> extGradient = fGradFunc.Gradient(extParams);
++   const std::size_t next = extParams.size();
++   if (!HasSize(extHessian, next * next, "Hessian"))
++      return false;
++   std::vector<double> extGradient = ExternalGradient(fGradFunc, extParams);
+    // we need now to transform the matrix from external to internal coordinates
+    for (unsigned int i = 0; i < n; i++) {
+       unsigned int iext = fTransformation.ExtOfInt(i);
+@@ -108,7 +133,7 @@ bool AnalyticalGradientCalculator::G2(const MinimumParameters &par, MnAlgebraicV
+    MnPrint print("AnalyticalGradientCalculator::G2");
+ 
+    std::vector<double> extParams = fTransformation(par.Vec());
+-   std::vector<double> extGradient = fGradFunc.Gradient(extParams);
++   std::vector<double> extGradient = ExternalGradient(fGradFunc, extParams);
+ 
+    // --- Preferred path: direct G2 from FCN ---
+    if (fGradFunc.HasG2()) {
+@@ -117,7 +142,8 @@ bool AnalyticalGradientCalculator::G2(const MinimumParameters &par, MnAlgebraicV
+          print.Info("FCN cannot compute the 2nd derivatives vector (G2)");
+          return false;
+       }
+-      assert(extG2.size() == fTransformation.Parameters().size());
++      if (!HasSize(extG2, extParams.size(), "G2"))
++         return false;
+       for (unsigned int i = 0; i < n; i++) {
+          const unsigned int iext = fTransformation.ExtOfInt(i);
+          const double dxdi = fTransformation.DInt2Ext(i, par.Vec()(i));
+@@ -140,13 +166,9 @@ bool AnalyticalGradientCalculator::G2(const MinimumParameters &par, MnAlgebraicV
+    }
+ 
+    // FCNBase::Hessian is expected to return a flat nExt*nExt matrix (row-major).
+-   const unsigned int nExt = static_cast<unsigned int>(std::lround(std::sqrt(static_cast<double>(extHessian.size()))));
+-   if (nExt * nExt != extHessian.size()) {
+-      print.Error("Unexpected Hessian size; cannot derive G2 from Hessian diagonal");
++   const std::size_t nExt = extParams.size();
++   if (!HasSize(extHessian, nExt * nExt, "Hessian"))
+       return false;
+-   }
+-   // Sanity check against transformation parameter count
+-   assert(nExt == fTransformation.Parameters().size());
+ 
+    for (unsigned int i = 0; i < n; i++) {
+       const unsigned int iext = fTransformation.ExtOfInt(i);
+diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
+index 4235951c84..354335cd4a 100644
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -105,7 +105,6 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+                bool ret = gc.G2(pa,g2);
+                if (!ret) {
+                   print.Error("Cannot compute G2");
+-                  assert(false);
+                   return st;
+                }
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..bf85f0a0d8 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -589,6 +589,48 @@ TEST(Minuit2, AnalyticalHessianLimitTransformation)
+    }
+ }
+ 
++// Derivatives of the wrong size must not be used: the fit is invalid instead of valid with wrong errors.
++TEST(Minuit2, DerivativesOfWrongSize)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl final : FCNBase {
++      std::vector<double> hessian;
++      bool shortGradient = false;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override
++      {
++         return p[0] * p[0] + (p[1] - 1.) * (p[1] - 1.) + (p[2] - 2.) * (p[2] - 2.);
++      }
++      bool HasGradient() const override { return true; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         if (shortGradient)
++            return {2. * (p[1] - 1.), 2. * (p[2] - 2.)}; // only the free parameters
++         return {2. * p[0], 2. * (p[1] - 1.), 2. * (p[2] - 2.)};
++      }
++      bool HasHessian() const override { return !hessian.empty(); }
++      std::vector<double> Hessian(const std::vector<double> &) const override { return hessian; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 3., 1.);
++   state.Add("y", 3., 1.);
++   state.Add("z", 1., 1.);
++
++   fcn.hessian = {2., 0., 0., 0., 2., 0., 0., 0., 2.};
++   const auto minimum = MnMigrad(fcn, state)();
++   ASSERT_TRUE(minimum.IsValid());
++   EXPECT_NEAR(minimum.UserState().Error(2), 1., 1.e-6);
++
++   fcn.hessian = {2., 0., 2., 0., 0., 2.}; // only the lower triangle
++   EXPECT_FALSE(MnMigrad(fcn, state)().IsValid());
++
++   fcn.hessian.clear();
++   fcn.shortGradient = true;
++   state.Fix(0u);
++   EXPECT_FALSE(MnMigrad(fcn, state)().IsValid());
++}
++
+ // Changing the limits of a parameter that already has limits must not move its
+ // starting point. The internal value belongs to the previous transformation.
+ TEST(Minuit2, ChangeLimitsOfLimitedParameter)

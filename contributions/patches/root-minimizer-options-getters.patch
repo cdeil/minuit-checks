@@ -1,0 +1,77 @@
+diff --git a/math/mathcore/src/MinimizerOptions.cxx b/math/mathcore/src/MinimizerOptions.cxx
+index bde795c0c1..a1a48a8d62 100644
+--- a/math/mathcore/src/MinimizerOptions.cxx
++++ b/math/mathcore/src/MinimizerOptions.cxx
+@@ -82,10 +82,14 @@ void MinimizerOptions::SetDefaultExtraOptions(const IOptions * extraoptions) {
+    Minim::gDefaultExtraOptions = (extraoptions) ? extraoptions->Clone() : nullptr;
+ }
+ 
+-const std::string & MinimizerOptions::DefaultMinimizerAlgo() { 
+-   if (Minim::gDefaultMinimAlgo == "Migrad" && Minim::gDefaultMinimizer != "Minuit" && 
+-      Minim::gDefaultMinimizer != "Minuit2" )
+-      Minim::gDefaultMinimAlgo = "";
++const std::string &MinimizerOptions::DefaultMinimizerAlgo()
++{
++   // Migrad is the default of Minuit and Minuit2 only. Do not change the global value here, several threads can call
++   // this function at the same time.
++   static const std::string none;
++   const std::string &type = DefaultMinimizerType();
++   if (Minim::gDefaultMinimAlgo == "Migrad" && type != "Minuit" && type != "Minuit2")
++      return none;
+    return Minim::gDefaultMinimAlgo;
+ }
+ double MinimizerOptions::DefaultErrorDef()         { return Minim::gDefaultErrorDef; }
+@@ -107,10 +111,9 @@ const std::string & MinimizerOptions::DefaultMinimizerType()
+    static constexpr auto defaultDefaultMinimizer = "Minuit2";
+ 
+ #ifdef MATH_NO_PLUGIN_MANAGER
+-   if (Minim::gDefaultMinimizer.size() != 0)
+-      return Minim::gDefaultMinimizer;
+-
+-   Minim::gDefaultMinimizer = defaultDefaultMinimizer;  // in case no PM exists
++   static const std::string standaloneDefault = defaultDefaultMinimizer; // in case no PM exists
++   if (Minim::gDefaultMinimizer.empty())
++      return standaloneDefault;
+ 
+ #else
+    R__READ_LOCKGUARD(ROOT::gCoreMutex);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..1fe0a5c225 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -17,6 +17,7 @@
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+ #include <Math/Functor.h>
++#include <Math/MinimizerOptions.h>
+ #include <Minuit2/AnalyticalGradientCalculator.h>
+ #include <Minuit2/MinimumParameters.h>
+ #include <Minuit2/FunctionGradient.h>
+@@ -857,6 +858,27 @@ TEST(Minuit2, KeepPointAtLimitWithCoarsePrecision)
+    EXPECT_NEAR(hesse.Fval(), min.Fval(), 1.e-6);
+ }
+ 
++// Asking for the default algorithm must not change the default options, whatever was called before.
++TEST(Minuit2, DefaultMinimizerAlgoDoesNotChangeOptions)
++{
++   using ROOT::Math::MinimizerOptions;
++   const std::string type = MinimizerOptions::DefaultMinimizerType();
++   const std::string algo = MinimizerOptions::DefaultMinimizerAlgo();
++
++   // as at the start of the program, when no minimizer is set
++   MinimizerOptions::SetDefaultMinimizer("", "Migrad");
++   EXPECT_EQ(MinimizerOptions::DefaultMinimizerAlgo(), MinimizerOptions().MinimizerAlgorithm());
++   EXPECT_EQ(MinimizerOptions::DefaultMinimizerAlgo(), MinimizerOptions().MinimizerAlgorithm());
++
++   MinimizerOptions::SetDefaultMinimizer("GSLMultiMin", "Migrad");
++   EXPECT_EQ(MinimizerOptions::DefaultMinimizerAlgo(), "");
++   EXPECT_EQ(MinimizerOptions().MinimizerAlgorithm(), "BFGS2");
++
++   MinimizerOptions::SetDefaultMinimizer("Minuit2");
++   EXPECT_EQ(MinimizerOptions::DefaultMinimizerAlgo(), "Migrad");
++   MinimizerOptions::SetDefaultMinimizer(type.c_str(), algo.c_str());
++}
++
+ // A precision <= 0 leaves the choice to Minuit2, also after a fit of the same minimizer with a precision.
+ TEST(Minuit2, MinimizerPrecisionBackToDefault)
+ {

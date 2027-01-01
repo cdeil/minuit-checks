@@ -1,0 +1,86 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..9d60617d30 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -419,11 +419,26 @@ void Minuit2Minimizer::SetFunction(const ROOT::Math::IMultiGenFunction &func)
+    }
+ }
+ 
++namespace {
++
++// Get the FCN as the adapter that SetFunction creates. An FCN from SetFCN can be of any type and provides its
++// derivatives itself.
++FCNAdapter *GetAdapter(FCNBase *fcn, MnPrint &print)
++{
++   auto adapter = dynamic_cast<FCNAdapter *>(fcn);
++   if (fcn && !adapter)
++      print.Error("Ignored for a function set with SetFCN, its class has to provide this");
++   return adapter;
++}
++
++} // namespace
++
+ void Minuit2Minimizer::SetHessianFunction(std::function<bool(std::span<const double>, double *)> hfunc)
+ {
+    // for Fumili not supported for the time being
+    if (fUseFumili) return;
+-   auto fcn = static_cast<ROOT::Minuit2::FCNAdapter *>(fMinuitFCN.get());
++   MnPrint print("Minuit2Minimizer::SetHessianFunction", PrintLevel());
++   auto fcn = GetAdapter(fMinuitFCN.get(), print);
+    if (!fcn) return;
+    fcn->SetHessianFunction(hfunc);
+ }
+@@ -432,7 +447,8 @@ void Minuit2Minimizer::SetSecondDerivativeAlwaysVanishesFunc(std::function<bool(
+ {
+    // not supported for Fumili, whose FCN is not an FCNAdapter
+    if (fUseFumili) return;
+-   auto fcn = static_cast<ROOT::Minuit2::FCNAdapter *>(fMinuitFCN.get());
++   MnPrint print("Minuit2Minimizer::SetSecondDerivativeAlwaysVanishesFunc", PrintLevel());
++   auto fcn = GetAdapter(fMinuitFCN.get(), print);
+    if (!fcn) return;
+    fcn->SetSecondDerivativeAlwaysVanishesFunc(std::move(func));
+ }
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..ac7610d373 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -34,6 +34,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
++#include <memory>
+ #include <random>
+ #include <vector>
+ 
+@@ -1194,6 +1195,31 @@ TEST(Minuit2, SecondDerivativeAlwaysVanishes)
+    EXPECT_LT(nCallsSparse, nCallsDense);
+ }
+ 
++// An FCN set with SetFCN is not an FCNAdapter. The setters for the adapter must not write into it.
++TEST(Minuit2, MinimizerSettersWithOwnFCN)
++{
++   struct Fcn : ROOT::Minuit2::FCNBase {
++      double fData[64] = {}; // larger than an FCNAdapter
++      double operator()(const std::vector<double> &p) const override { return p[0] * p[0]; }
++      double Up() const override { return 1.; }
++   };
++   auto owned = std::make_unique<Fcn>();
++   const Fcn &fcn = *owned;
++   auto isZero = [](double value) { return value == 0.; };
++
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetPrintLevel(-1);
++   minimizer.SetFCN(1, std::move(owned));
++
++   minimizer.SetHessianFunction([](std::span<const double>, double *) { return false; });
++   ASSERT_TRUE(std::all_of(std::begin(fcn.fData), std::end(fcn.fData), isZero));
++   minimizer.SetSecondDerivativeAlwaysVanishesFunc([](unsigned int, unsigned int) { return false; });
++   ASSERT_TRUE(std::all_of(std::begin(fcn.fData), std::end(fcn.fData), isZero));
++
++   minimizer.SetVariable(0, "x", 1., 0.1);
++   EXPECT_TRUE(minimizer.Minimize());
++}
++
+ TEST(Minuit2, HessianStepWithFixedLimitedParameter)
+ {
+    using namespace ROOT::Minuit2;

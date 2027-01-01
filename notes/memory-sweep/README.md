@@ -6,6 +6,8 @@ A sweep of ROOT Minuit2 with sanitizers, a hardened standard library, static ana
 
 **21 defects in rarely used paths**, all still there with the open and queued changes. Eleven happen although the caller did nothing wrong. Ten need a mistake of the caller or an extreme size, and then read or write out of bounds without a message, because only an `assert` checks the input and ROOT is built without assertions.
 
+**Fourteen fixes are prepared**, each with a test: see [the ROOT queue](../../contributions/root-queue.md#memory-errors-found-by-the-sweep). They cover findings 1 to 6, 8, 9, 11 to 16, 18 and part of 19. Not fixed yet: 7 (only its crash), 10 (by design, needs a sentence in the documentation), 17, 20, 21, the unknown name of 19, MINOS for a fixed parameter and a covariance that is too small when the core classes are called directly, and the start covariance with a fixed parameter. What modern C++ would and would not have prevented is in [Modernising Minuit2](../modernisation/README.md).
+
 The sweep stopped early. What did not run is listed at the end.
 
 ## Findings in correct use
@@ -26,7 +28,7 @@ Paths are relative to `math/minuit2`. "Found by" names the parts of the sweep th
 | 10 | HESSE on a copy of a `FunctionMinimum` changes the original, because copies share their data. With one copy per thread it is a race | `inc/Minuit2/FunctionMinimum.h:65` | copies of a result | rare. This is how the class is designed | L | `threads` |
 | 11 | `assert(false)` ends the program | `src/NegativeG2LineSearch.cxx:108` | the Hessian function of the user returns `false` and the start curvature is not positive | exotic, only with assertions | M | |
 
-In the one case of finding 1 that was followed to the end, the MINOS result was still right. How often it is wrong has not been measured yet.
+Finding 1 almost never gives a wrong error. Of 866,000 MINOS sides with known profiles, 4,917 hit the case: 4,832 failed and 85 were valid, one of them off by more than 10 % of `Up`. There was no hit in 462,198 sides of smooth functions.
 
 ## After a mistake of the caller, or at extreme sizes
 
@@ -63,8 +65,7 @@ Noise, not worth chasing again: comparisons of floats with zero (50), narrowing 
 
 - ThreadSanitizer on the unit tests, CTests and fits: built, not run.
 - MemorySanitizer with an instrumented standard library, or Valgrind.
-- Whether finding 1 ever returns a wrong MINOS error that is marked valid.
-- Whether ROOT or RooFit itself reaches 9, 12 and 14 in the harmful way.
+- Whether ROOT or RooFit itself reaches 14 in the harmful way. For 12 the answer is no: nothing in ROOT sets a Hessian function after `SetFCN` with an own class. For 9, ROOT takes a lock for the type and loses only the default algorithm.
 - `TMinuit2TraceObject`, the MPI code and the unused line searches were only read. RooFit was not built.
 - Fuzzing of parameter setups, and a coverage report of the tests of Minuit2.
 

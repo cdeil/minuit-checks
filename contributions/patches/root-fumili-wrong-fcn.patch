@@ -1,0 +1,58 @@
+diff --git a/math/minuit2/src/FumiliMinimizer.cxx b/math/minuit2/src/FumiliMinimizer.cxx
+index ee05faf52a..69d2f16312 100644
+--- a/math/minuit2/src/FumiliMinimizer.cxx
++++ b/math/minuit2/src/FumiliMinimizer.cxx
+@@ -53,8 +53,15 @@ FunctionMinimum FumiliMinimizer::Minimize(const FCNBase &fcn, const MnUserParame
+    // Minimize using Fumili - function interface must be a FumiliFCNBase type
+    FumiliFCNBase *fumiliFcn = dynamic_cast<FumiliFCNBase *>(const_cast<FCNBase *>(&fcn));
+    if (!fumiliFcn) {
+-      print.Error("Wrong FCN type; try to use default minimizer");
+-      return FunctionMinimum(MinimumSeed(MinimumState(0), st.Trafo()), fcn.Up());
++      print.Error("Wrong FCN type, FUMILI needs a FumiliFCNBase; use another minimizer");
++      // an invalid minimum with the start values
++      MnAlgebraicVector start(st.IntParameters());
++      MnAlgebraicVector step(npar);
++      for (unsigned int i = 0; i < npar; ++i)
++         step(i) = st.Error(st.ExtOfInt(i));
++      const MinimumParameters par(start, step, MnFcnCaller{mfcn}(start));
++      const MinimumState state(par, /*edm=*/1.E10, /*nfcn=*/1);
++      return FunctionMinimum(MinimumSeed(state, st.Trafo()), {&state, 1}, fcn.Up(), FunctionMinimum::MnAboveMaxEdm);
+    }
+ 
+    FumiliGradientCalculator fgc(*fumiliFcn, st.Trafo(), npar);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..8a909aa44e 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1011,6 +1011,31 @@ TEST(Minuit2, HesseNearTwoSidedLimit)
+    EXPECT_NEAR(state.Error(0), sigma, 1e-3 * sigma);
+ }
+ 
++// FUMILI cannot minimize every FCN. The result is then invalid and has the start values.
++TEST(Minuit2, FumiliWithOtherFCN)
++{
++   using namespace ROOT::Minuit2;
++
++   QuadraticFCNBase fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   state.Add("y", 2., 0.2, -3., 3.);
++   state.Add("z", 3., 0.3);
++   state.Fix("x");
++
++   const int level = MnPrint::SetGlobalLevel(-1);
++   const FunctionMinimum min = FumiliMinimizer{}.Minimize(fcn, state, MnStrategy(1), 0, 0.1);
++   MnPrint::SetGlobalLevel(level);
++
++   EXPECT_FALSE(min.IsValid());
++   const MnUserParameterState &result = min.UserState();
++   ASSERT_EQ(result.MinuitParameters().size(), 3u);
++   for (unsigned int i = 0; i < 3; ++i)
++      EXPECT_NEAR(result.Value(i), state.Value(i), 1.e-12) << i;
++   EXPECT_DOUBLE_EQ(result.Error(2), 0.3);
++   EXPECT_DOUBLE_EQ(min.Fval(), fcn(state.Params()));
++}
++
+ TEST(Minuit2, MinimizersStartAwayFromTwoSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

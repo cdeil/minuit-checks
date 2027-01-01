@@ -1,0 +1,118 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..3645f4f914 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -91,6 +91,17 @@ void SetStatePrecision(MnUserParameterState &state, double precision)
+    state.SetPrecision(precision > 0 ? precision : MnMachinePrecision().Eps());
+ }
+ 
++// Minos and contours use the covariance of the minimum, which has only the parameters that were free in that fit.
++// The current state of the minimizer can be different, for example after ReleaseVariable.
++bool WasFreeInFit(const FunctionMinimum &min, unsigned int ivar, MnPrint &print)
++{
++   std::span<const MinuitParameter> params = min.UserState().MinuitParameters();
++   if (ivar < params.size() && !params[ivar].IsFixed() && !params[ivar].IsConst())
++      return true;
++   print.Error("Failed - parameter", ivar, "was not free in the last minimization");
++   return false;
++}
++
+ } // namespace
+ 
+ Minuit2Minimizer::Minuit2Minimizer(ROOT::Minuit2::EMinimizerType type) : fDim(0)
+@@ -898,13 +909,18 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+ 
+    assert(fMinuitFCN);
+ 
++   MnPrint print("Minuit2Minimizer::GetMinosError", PrintLevel());
++
++   if (i >= fState.MinuitParameters().size()) {
++      print.Error("Wrong variable index");
++      return false;
++   }
++
+    // need to know if parameter is const or fixed
+    if (fState.Parameter(i).IsConst() || fState.Parameter(i).IsFixed()) {
+       return false;
+    }
+ 
+-   MnPrint print("Minuit2Minimizer::GetMinosError", PrintLevel());
+-
+    // to run minos I need function minimum class
+    // redo minimization from current state
+    //    ROOT::Minuit2::FunctionMinimum min =
+@@ -921,6 +937,9 @@ bool Minuit2Minimizer::GetMinosError(unsigned int i, double &errLow, double &err
+       return false;
+    }
+ 
++   if (!WasFreeInFit(*fMinimum, i, print))
++      return false;
++
+    fMinuitFCN->SetErrorDef(ErrorDef());
+    // if error def has been changed update it in FunctionMinimum
+    if (ErrorDef() != fMinimum->Up())
+@@ -1195,6 +1214,10 @@ bool Minuit2Minimizer::Contour(unsigned int ipar, unsigned int jpar, unsigned in
+       print.Error("Invalid function minimum");
+       return false;
+    }
++
++   if (!WasFreeInFit(*fMinimum, ipar, print) || !WasFreeInFit(*fMinimum, jpar, print))
++      return false;
++
+    assert(fMinuitFCN);
+ 
+    fMinuitFCN->SetErrorDef(ErrorDef());
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..c58bb46915 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -698,6 +698,49 @@ TEST(Minuit2, OneSidedTransformationNearLimit)
+    EXPECT_NEAR(up.Int2ext(internal, -2.), -3., tolerance);
+ }
+ 
++// Minos and contours need a parameter that was free in the last fit. Minuit2Minimizer has to refuse all others.
++TEST(Minuit2, MinimizerMinosChecksParameter)
++{
++   ROOT::Math::Functor fcn(
++      [](const double *x) { return x[0] * x[0] + 0.25 * x[1] * x[1] + (x[2] - x[0]) * (x[2] - x[0]); }, 3);
++
++   ROOT::Minuit2::Minuit2Minimizer minimizer;
++   minimizer.SetPrintLevel(-1);
++   minimizer.SetFunction(fcn);
++   minimizer.SetVariable(0, "x", 1., 0.1);
++   minimizer.SetVariable(1, "y", 1., 0.1);
++   minimizer.SetFixedVariable(2, "z", 0.);
++   ASSERT_TRUE(minimizer.Minimize());
++
++   double low = 0.;
++   double up = 0.;
++   unsigned int npoints = 5;
++   std::vector<double> x(npoints);
++   std::vector<double> y(npoints);
++
++   // z is fixed, and there is no parameter 3
++   for (unsigned int ipar : {2, 3}) {
++      EXPECT_FALSE(minimizer.GetMinosError(ipar, low, up)) << ipar;
++      EXPECT_FALSE(minimizer.Contour(0, ipar, npoints, x.data(), y.data())) << ipar;
++      EXPECT_FALSE(minimizer.Contour(ipar, 0, npoints, x.data(), y.data())) << ipar;
++   }
++
++   // z is free now, but not in the minimum
++   ASSERT_TRUE(minimizer.ReleaseVariable(2));
++   EXPECT_FALSE(minimizer.GetMinosError(2, low, up));
++   EXPECT_EQ(low, 0.);
++   EXPECT_EQ(up, 0.);
++   EXPECT_FALSE(minimizer.Contour(0, 2, npoints, x.data(), y.data()));
++
++   // the parameters that were free still work, and z works after a new fit
++   EXPECT_TRUE(minimizer.GetMinosError(1, low, up));
++   EXPECT_NEAR(up, 2., 1.e-3);
++   EXPECT_TRUE(minimizer.Contour(0, 1, npoints, x.data(), y.data()));
++   ASSERT_TRUE(minimizer.Minimize());
++   EXPECT_TRUE(minimizer.GetMinosError(2, low, up));
++   EXPECT_NEAR(up, std::sqrt(2.), 1.e-3);
++}
++
+ namespace {
+ 
+ class TwoBinPoissonFCN final : public ROOT::Minuit2::FCNBase {

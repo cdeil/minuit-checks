@@ -167,3 +167,82 @@ A fit no longer changes the ROOT message level of other threads, each message is
 **Receive the messages without building Minuit2 yourself.** `MnPrint::SetHandler` sets a function per thread that gets level, source and text. Today a front end has to replace a source file at build time. iminuit does that and does not need the handler.
 
 **Decision:** file it at all?
+
+## Memory errors found by the sweep
+
+Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) that sanitizers and a code audit found, in the order to file them. "Finding" is the number in that note. They are not in the numbers of the tests above.
+
+| Change | Finding | How often it matters | Source lines |
+|---|---|---|---|
+| [minos-exact-hit](#minos-exact-hit) | 1 | rare: clipped losses, rounded functions, constants of 10¹³ or more | +4 |
+| [trace-object-lifetime](#trace-object-lifetime) | 3 | rare: print level 100 or 10000 to 19999, then another fit | +17 −8 |
+| [fumili-debug-temporaries](#fumili-debug-temporaries) | 2 | every FUMILI fit at print level 3 or higher | +3 −1 |
+| [eigen-empty-covariance](#eigen-empty-covariance) | 5 | rare: after SIMPLEX or a failed fit | +3 |
+| [minos-copy-minimum](#minos-copy-minimum) | 6 | rare, easy to write by accident | +4 −4 |
+| [check-derivative-sizes](#check-derivative-sizes) | 8 | rare: the user returns the packed triangle or only the free parameters | +34 −13 |
+| [plot-outside-buffer](#plot-outside-buffer) | 4 | rare: x more than about 5·10⁷ times its range, or NaN | +39 −27 |
+| [minos-parameter-check](#minos-parameter-check) | 14, 15 | rare: after `ReleaseVariable` without a new fit, or a fixed parameter in `Contour` | +25 −2 |
+| [scan-arguments](#scan-arguments) | 13 | rare: a mistake of the caller | +6 −1 |
+| [minimizer-options-getters](#minimizer-options-getters) | 9 | rare. The race only in the standalone build, ROOT takes a lock | +11 −8 |
+| [missing-variables](#missing-variables) | 18, 19 | rare: a mistake of the caller | +20 |
+| [covariance-size-check](#covariance-size-check) | 15, 19 | exotic: a mistake of the caller | +14 |
+| [checked-fcn-cast](#checked-fcn-cast) | 12 | exotic: nothing in ROOT calls it this way | +18 −2 |
+| [fumili-wrong-fcn](#fumili-wrong-fcn) | 16 | exotic | +9 −2 |
+
+**Tested on macOS arm64 only.** Each passes the standalone checks in Release and in Debug with AddressSanitizer: 31 unit tests and 14 CTests. Each new test fails or crashes on the reference; the one of `fumili-debug-temporaries` only with AddressSanitizer. With all fourteen in one tree, 16 of 18 programs of the sweep run clean under the sanitizers. Still failing there: MINOS for a fixed parameter and a covariance that is too small, when the core classes `MnMinos` and `MnUserParameterState` are called directly. Not run: Linux, ROOT as a whole, RooFit. The source files merge with all other queued changes; the tests are added at the same place of `testMinuit2.cxx`, so each branch needs a small rebase when it is filed.
+
+## minos-exact-hit
+
+**MINOS and contours read past an array of three.** If the third point of the parabola has exactly the value minimum + `Up`, no point is above the target and an index stays 3. The patch returns that point as the crossing: 4 lines. Measured on 866,000 MINOS sides with known profiles: 4,917 hit the case. On the reference 4,832 of them failed and 85 were valid; with the patch all are valid, and 15 are off by more than 10 % of `Up`, all for rounded function values. No hit in 462,198 sides of smooth functions. All 252,000 records of the fit corpus with MINOS, contours and HESSE are identical. It merges cleanly with `minos-linear-profile`; with both, none of the 109 cases of the sweep is left.
+
+## trace-object-lifetime
+
+**The next fit uses a deleted trace object.** `Minuit2Minimizer::Minimize` deletes the object, the builder keeps the pointer. The patch holds it in a `unique_ptr` whose deleter tells the builder to forget it. It adds one virtual method, `MinimumBuilder::ClearTraceObject`. The ROOT-only branch of the code was compiled against stand-in headers, not run.
+
+## fumili-debug-temporaries
+
+**FUMILI uses two destroyed temporaries at print level 3.** The comparison gradient keeps references to an `MnFcn` and an `MnStrategy` that live for one statement. The patch gives them names: 3 lines. The test fails on the reference only with AddressSanitizer.
+
+## eigen-empty-covariance
+
+**`MnEigen` of an empty covariance crashes.** The patch returns an empty vector: 3 lines.
+
+## minos-copy-minimum
+
+**`MnMinos` and `MnContours` keep a reference to the minimum.** With a temporary, as in `MnMinos minos(fcn, migrad());`, the next line crashes. The patch stores the `FunctionMinimum` by value. It is one shared pointer: 7 ns in place of 6 ns per `MnMinos`. Source code of callers does not change, but the two classes change their size.
+
+## check-derivative-sizes
+
+**Derivatives of the wrong size are accepted.** `G2` was checked, gradient and Hessian were not. The patch checks all three and returns an invalid fit with a message. It also removes an `assert(false)` for a Hessian function that returns `false`. Open: should this be an exception?
+
+## plot-outside-buffer
+
+**The text plot writes outside its line buffer.** The patch keeps the line in a `std::string` and clamps the column. 20,000 ordinary plots are identical to before, 50,000 extreme ones ran clean under the sanitizers.
+
+## minos-parameter-check
+
+**MINOS and contours for a parameter that was not free in the last fit.** The covariance of the minimum has no row for it. One shared check in `Minuit2Minimizer` returns `false` with a message.
+
+## scan-arguments
+
+**`Scan` checks its arguments.** `>` becomes `>=`, and 0 points are refused.
+
+## minimizer-options-getters
+
+**Getters of `MinimizerOptions` write global strings** (MathCore). Calling `DefaultMinimizerAlgo()` before `DefaultMinimizerType()` returns an empty name and removes the default "Migrad" for the rest of the program, in ROOT too. The getters no longer write. ThreadSanitizer reported the race in 20 of 20 runs of the standalone build before and in none after.
+
+## missing-variables
+
+**Fewer variables than dimensions.** `Minimize` refuses to start and says how many are missing. Before, the function of the user read behind the vector and the fit could come back valid.
+
+## covariance-size-check
+
+**`SetCovariance` and `SetCovarianceDiag` check the size** and return `false`.
+
+## checked-fcn-cast
+
+**Unchecked cast before a Hessian function is set.** A `dynamic_cast` with an error message. RooFit and `Fitter` call `SetFunction` first and are not affected.
+
+## fumili-wrong-fcn
+
+**FUMILI with an FCN of the wrong type** returns an invalid minimum with the start values in place of a state without parameters.

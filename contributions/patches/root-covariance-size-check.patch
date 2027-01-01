@@ -1,0 +1,75 @@
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..2bf36a665d 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -190,6 +190,11 @@ bool Minuit2Minimizer::SetCovarianceDiag(std::span<const double> d2, unsigned in
+ {
+    MnPrint print("Minuit2Minimizer::SetCovarianceDiag", PrintLevel());
+ 
++   if (d2.size() < n) {
++      print.Error("Got", d2.size(), "values for", n, "variables");
++      return false;
++   }
++
+    std::vector<double> cov(n * (n + 1) / 2);
+ 
+    for (unsigned int i = 0; i < n; i++) {
+@@ -204,6 +209,15 @@ bool Minuit2Minimizer::SetCovariance(std::span<const double> cov, unsigned int n
+ {
+    MnPrint print("Minuit2Minimizer::SetCovariance", PrintLevel());
+ 
++   if (nrow < fState.VariableParameters()) {
++      print.Error("Got a matrix with", nrow, "rows for", fState.VariableParameters(), "free variables");
++      return false;
++   }
++   if (cov.size() < std::size_t(nrow) * (nrow + 1) / 2) {
++      print.Error("Got", cov.size(), "values for a symmetric matrix with", nrow, "rows");
++      return false;
++   }
++
+    fState.AddCovariance({cov, nrow});
+ 
+    return true;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..3c48c60faa 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -284,6 +284,38 @@ public:
+    }
+ };
+ 
++// An initial covariance that is too small must be refused, not read behind its end.
++TEST(Minuit2, MinimizerChecksSizeOfInitialCovariance)
++{
++   ROOT::Math::Functor fcn([](const double *x) { return x[0] * x[0] + 0.25 * x[1] * x[1]; }, 2);
++
++   ROOT::Minuit2::Minuit2Minimizer minuit2;
++   ROOT::Math::Minimizer &minimizer = minuit2; // the setters are public in the base class
++   minimizer.SetPrintLevel(-1);
++   minimizer.SetFunction(fcn);
++   minimizer.SetVariable(0, "x", 1., 0.1);
++   minimizer.SetVariable(1, "y", 1., 0.1);
++
++   const std::vector<double> cov{1., 0., 4.};
++   const std::vector<double> diag{1., 4.};
++   // too few rows, and fewer values than the number of rows needs
++   EXPECT_FALSE(minimizer.SetCovariance({cov.data(), 1}, 1));
++   EXPECT_FALSE(minimizer.SetCovariance({cov.data(), 2}, 2));
++   EXPECT_FALSE(minimizer.SetCovarianceDiag({diag.data(), 1}, 1));
++   EXPECT_FALSE(minimizer.SetCovarianceDiag({diag.data(), 1}, 2));
++   EXPECT_FALSE(minuit2.State().HasCovariance());
++
++   EXPECT_TRUE(minimizer.SetCovarianceDiag(diag, 2));
++   EXPECT_TRUE(minimizer.SetCovariance(cov, 2));
++   EXPECT_TRUE(minuit2.State().HasCovariance());
++   EXPECT_TRUE(minimizer.Minimize());
++   EXPECT_NEAR(minimizer.Errors()[1], 2., 1.e-3);
++
++   // a matrix for all variables is accepted if one of them is fixed
++   ASSERT_TRUE(minimizer.FixVariable(1));
++   EXPECT_TRUE(minimizer.SetCovariance(cov, 2));
++}
++
+ TEST(Minuit2, InitialErrorsFromCovariance)
+ {
+    using namespace ROOT::Minuit2;

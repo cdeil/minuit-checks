@@ -1,0 +1,53 @@
+diff --git a/math/minuit2/src/MnMatrix.cxx b/math/minuit2/src/MnMatrix.cxx
+index f3a9512001..7b89d7382a 100644
+--- a/math/minuit2/src/MnMatrix.cxx
++++ b/math/minuit2/src/MnMatrix.cxx
+@@ -607,6 +607,9 @@ LAVector eigenvalues(const LASymMatrix &mat)
+ {
+    // calculate eigenvalues of symmetric matrices using mneigen function (translate from fortran Minuit)
+    unsigned int nrow = mat.Nrow();
++   // mneigen needs at least one row
++   if (nrow == 0)
++      return LAVector(0);
+ 
+    LAVector tmp(nrow * nrow);
+    LAVector work(2 * nrow);
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..c1fc1d77dd 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -5,6 +5,7 @@
+ #include <Minuit2/FCNBase.h>
+ #include <Minuit2/FumiliFCNBase.h>
+ #include <Minuit2/FumiliMinimizer.h>
++#include <Minuit2/MnEigen.h>
+ #include <Minuit2/MnHesse.h>
+ #include <Minuit2/MnMigrad.h>
+ #include <Minuit2/MnParameterTransformation.h>
+@@ -1474,6 +1475,26 @@ bool SameMatrix(const ROOT::Minuit2::MnAlgebraicSymMatrix &a, const ROOT::Minuit
+ 
+ } // namespace
+ 
++// A state without covariance, for example after SIMPLEX, has an empty one: there are no eigenvalues.
++TEST(Minuit2, EigenvaluesOfEmptyCovariance)
++{
++   using namespace ROOT::Minuit2;
++
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   ASSERT_FALSE(state.HasCovariance());
++   EXPECT_TRUE(MnEigen()(state.Covariance()).empty());
++
++   MnUserCovariance cov(2);
++   cov(0, 0) = 2.;
++   cov(0, 1) = 1.;
++   cov(1, 1) = 2.;
++   const std::vector<double> eigen = MnEigen()(cov);
++   ASSERT_EQ(eigen.size(), 2u);
++   EXPECT_NEAR(eigen[0], 1., 1.e-6);
++   EXPECT_NEAR(eigen[1], 3., 1.e-6);
++}
++
+ // MnPosDef must leave a positive-definite matrix untouched, both when the cheap Cholesky test accepts it and when
+ // the matrix is so close to singular that only the eigenvalue computation can accept it, and it must still correct
+ // a matrix whose smallest eigenvalue is below the threshold or negative.

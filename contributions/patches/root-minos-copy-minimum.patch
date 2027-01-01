@@ -1,0 +1,103 @@
+diff --git a/math/minuit2/inc/Minuit2/MnContours.h b/math/minuit2/inc/Minuit2/MnContours.h
+index e665bcdf36..206d3cd7bb 100644
+--- a/math/minuit2/inc/Minuit2/MnContours.h
++++ b/math/minuit2/inc/Minuit2/MnContours.h
+@@ -10,6 +10,7 @@
+ #ifndef ROOT_Minuit2_MnContours
+ #define ROOT_Minuit2_MnContours
+ 
++#include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/MnConfig.h"
+ #include "Minuit2/MnStrategy.h"
+ 
+@@ -21,7 +22,6 @@ namespace ROOT {
+ namespace Minuit2 {
+ 
+ class FCNBase;
+-class FunctionMinimum;
+ class ContoursError;
+ 
+ //_____________________________________________________________
+@@ -62,7 +62,7 @@ public:
+ 
+ private:
+    const FCNBase &fFCN;
+-   const FunctionMinimum &fMinimum;
++   FunctionMinimum fMinimum; // a copy shares the data and keeps the minimum of MnContours(fcn, migrad()) alive
+    MnStrategy fStrategy;
+ };
+ 
+diff --git a/math/minuit2/inc/Minuit2/MnMinos.h b/math/minuit2/inc/Minuit2/MnMinos.h
+index 3bc67d9331..239eef7795 100644
+--- a/math/minuit2/inc/Minuit2/MnMinos.h
++++ b/math/minuit2/inc/Minuit2/MnMinos.h
+@@ -10,6 +10,7 @@
+ #ifndef ROOT_Minuit2_MnMinos
+ #define ROOT_Minuit2_MnMinos
+ 
++#include "Minuit2/FunctionMinimum.h"
+ #include "Minuit2/MnStrategy.h"
+ 
+ #include <utility>
+@@ -19,7 +20,6 @@ namespace ROOT {
+ namespace Minuit2 {
+ 
+ class FCNBase;
+-class FunctionMinimum;
+ class MinosError;
+ class MnCross;
+ 
+@@ -61,7 +61,7 @@ protected:
+ 
+ private:
+    const FCNBase &fFCN;
+-   const FunctionMinimum &fMinimum;
++   FunctionMinimum fMinimum; // a copy shares the data and keeps the minimum of MnMinos(fcn, migrad()) alive
+    MnStrategy fStrategy;
+ };
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..9e5f320264 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -14,6 +14,7 @@
+ #include <Minuit2/MnUserParameterState.h>
+ #include <Minuit2/MnUserTransformation.h>
+ #include <Minuit2/MnMinos.h>
++#include <Minuit2/MnContours.h>
+ #include <Minuit2/MinosError.h>
+ #include <Minuit2/Minuit2Minimizer.h>
+ #include <Math/Functor.h>
+@@ -800,6 +801,32 @@ TEST(Minuit2, MinosAtExactLimit)
+    }
+ }
+ 
++// The minimum may be a temporary object that is gone when MINOS or the contour runs.
++TEST(Minuit2, MinosAndContourOfTemporaryMinimum)
++{
++   using namespace ROOT::Minuit2;
++   struct Bowl final : FCNBase {
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &p) const override { return (p[0] - 1.) * (p[0] - 1.) + p[1] * p[1]; }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 0., 0.1);
++   state.Add("y", 0.5, 0.1);
++
++   const MnMinos minos(fcn, MnMigrad(fcn, state)());
++   const auto error = minos.Minos(0);
++   ASSERT_TRUE(error.IsValid());
++   EXPECT_NEAR(error.Lower(), -1., 1.e-3);
++   EXPECT_NEAR(error.Upper(), 1., 1.e-3);
++
++   const MnContours contours(fcn, MnMigrad(fcn, state)());
++   const auto points = contours(0, 1, 8);
++   ASSERT_EQ(points.size(), 8u);
++   for (const auto &point : points)
++      EXPECT_NEAR(std::hypot(point.first - 1., point.second), 1., 0.01);
++}
++
+ // The precision set by the user must survive a fit, because MINOS, HESSE and
+ // further calls of the same MnApplication start from the resulting state.
+ TEST(Minuit2, KeepPrecisionAfterFit)

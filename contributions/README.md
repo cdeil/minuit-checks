@@ -10,7 +10,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 19 | 17 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 9 | 11 | 2 |  |
-| [Prepared](#prepared) | 7 | 1 |  |  |
+| [Prepared](#prepared) | 21 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 95 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
@@ -104,13 +104,27 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
+| R62 | ROOT | MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found. | `minos-exact-hit` · [note](root-queue.md#minos-exact-hit) · [patch](patches/root-minos-exact-hit.patch) · [background](../notes/memory-sweep/README.md) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
+| R63 | ROOT | A second fit with Minuit2Minimizer uses a deleted trace object and crashes, after a fit at print level 100. | `trace-object-lifetime` · [note](root-queue.md#trace-object-lifetime) · [patch](patches/root-trace-object-lifetime.patch) · [background](../notes/memory-sweep/README.md) |
+| R64 | ROOT | FUMILI at print level 3 or higher uses two destroyed temporaries and can crash. | `fumili-debug-temporaries` · [note](root-queue.md#fumili-debug-temporaries) · [patch](patches/root-fumili-debug-temporaries.patch) · [background](../notes/memory-sweep/README.md) |
+| R67 | ROOT | A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1. | `check-derivative-sizes` · [note](root-queue.md#check-derivative-sizes) · [patch](patches/root-check-derivative-sizes.patch) · [background](../notes/memory-sweep/README.md) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
+| R65 | ROOT | MnEigen of an empty covariance writes to address 0, for example after SIMPLEX. | `eigen-empty-covariance` · [note](root-queue.md#eigen-empty-covariance) · [patch](patches/root-eigen-empty-covariance.patch) · [background](../notes/memory-sweep/README.md) |
+| R66 | ROOT | MnMinos(fcn, migrad()) and MnContours keep a reference to a temporary minimum and crash on use. | `minos-copy-minimum` · [note](root-queue.md#minos-copy-minimum) · [patch](patches/root-minos-copy-minimum.patch) · [background](../notes/memory-sweep/README.md) |
+| R68 | ROOT | The text plot writes outside its line buffer and crashes for values far from zero, NaN or infinity. | `plot-outside-buffer` · [note](root-queue.md#plot-outside-buffer) · [patch](patches/root-plot-outside-buffer.patch) · [background](../notes/memory-sweep/README.md) |
+| R69 | ROOT | GetMinosError and Contour read out of bounds for a parameter that was not free in the last fit, and can return errors as valid. | `minos-parameter-check` · [note](root-queue.md#minos-parameter-check) · [patch](patches/root-minos-parameter-check.patch) · [background](../notes/memory-sweep/README.md) |
+| R70 | ROOT | Minuit2Minimizer::Scan accepts the index after the last one, and with 0 points starts about 4 billion function calls. | `scan-arguments` · [note](root-queue.md#scan-arguments) · [patch](patches/root-scan-arguments.patch) · [background](../notes/memory-sweep/README.md) |
+| R71 | ROOT | DefaultMinimizerAlgo() called first returns an empty name and removes the default Migrad for the whole program. The getters also wrote global strings without a lock. | `minimizer-options-getters` · [note](root-queue.md#minimizer-options-getters) · [patch](patches/root-minimizer-options-getters.patch) · [background](../notes/memory-sweep/README.md) |
+| R72 | ROOT | With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid. | `missing-variables` · [note](root-queue.md#missing-variables) · [patch](patches/root-missing-variables.patch) · [background](../notes/memory-sweep/README.md) |
+| R73 | ROOT | SetCovariance and SetCovarianceDiag read past an input that is too small. | `covariance-size-check` · [note](root-queue.md#covariance-size-check) · [patch](patches/root-covariance-size-check.patch) · [background](../notes/memory-sweep/README.md) |
+| R74 | ROOT | SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked. | `checked-fcn-cast` · [note](root-queue.md#checked-fcn-cast) · [patch](patches/root-checked-fcn-cast.patch) · [background](../notes/memory-sweep/README.md) |
+| R75 | ROOT | FUMILI with an FCN of the wrong type says "try to use default minimizer" and then crashes. | `fumili-wrong-fcn` · [note](root-queue.md#fumili-wrong-fcn) · [patch](patches/root-fumili-wrong-fcn.patch) · [background](../notes/memory-sweep/README.md) |
 
 ## Fixed and merged
 

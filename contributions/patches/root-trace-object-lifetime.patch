@@ -1,0 +1,128 @@
+diff --git a/math/minuit2/inc/Minuit2/CombinedMinimumBuilder.h b/math/minuit2/inc/Minuit2/CombinedMinimumBuilder.h
+index b1a51bc102..8c08bc9225 100644
+--- a/math/minuit2/inc/Minuit2/CombinedMinimumBuilder.h
++++ b/math/minuit2/inc/Minuit2/CombinedMinimumBuilder.h
+@@ -45,6 +45,12 @@ public:
+       fVMMinimizer.Builder().SetTraceObject(obj);
+       fSimplexMinimizer.Builder().SetTraceObject(obj);
+    }
++   void ClearTraceObject() override
++   {
++      MinimumBuilder::ClearTraceObject();
++      fVMMinimizer.Builder().ClearTraceObject();
++      fSimplexMinimizer.Builder().ClearTraceObject();
++   }
+ 
+ private:
+    VariableMetricMinimizer fVMMinimizer;
+diff --git a/math/minuit2/inc/Minuit2/MinimumBuilder.h b/math/minuit2/inc/Minuit2/MinimumBuilder.h
+index a0f2b31df2..7bf0b60cfa 100644
+--- a/math/minuit2/inc/Minuit2/MinimumBuilder.h
++++ b/math/minuit2/inc/Minuit2/MinimumBuilder.h
+@@ -45,6 +45,8 @@ public:
+ 
+    // set trace object (user manages it)
+    virtual void SetTraceObject(MnTraceObject &obj) { fTracer = &obj; }
++   // stop tracing, needed before the trace object is deleted
++   virtual void ClearTraceObject() { fTracer = nullptr; }
+ 
+    void TraceIteration(int iter, const MinimumState &state) const
+    {
+diff --git a/math/minuit2/src/Minuit2Minimizer.cxx b/math/minuit2/src/Minuit2Minimizer.cxx
+index 582cb58633..2e5f218b12 100644
+--- a/math/minuit2/src/Minuit2Minimizer.cxx
++++ b/math/minuit2/src/Minuit2Minimizer.cxx
+@@ -555,11 +555,16 @@ bool Minuit2Minimizer::Minimize()
+ 
+    // set a minimizer tracer object (default for printlevel=10, from gROOT for printLevel=11)
+    // use some special print levels
+-   MnTraceObject *traceObj = nullptr;
++   // it lives only during this call, so the builder must not keep the pointer
++   auto deleteTraceObj = [this](MnTraceObject *obj) {
++      fMinimizer->Builder().ClearTraceObject();
++      delete obj;
++   };
++   std::unique_ptr<MnTraceObject, decltype(deleteTraceObj)> traceObj{nullptr, deleteTraceObj};
+ #ifdef USE_ROOT_ERROR
+    if (printLevel == 10 && gROOT) {
+       TObject *obj = gROOT->FindObject("Minuit2TraceObject");
+-      traceObj = dynamic_cast<ROOT::Minuit2::MnTraceObject *>(obj);
++      traceObj.reset(dynamic_cast<ROOT::Minuit2::MnTraceObject *>(obj));
+       if (traceObj) {
+          // need to remove from the list
+          gROOT->Remove(obj);
+@@ -573,12 +578,12 @@ bool Minuit2Minimizer::Minimize()
+          parNumber = -2;
+       if (printLevel == 40)
+          parNumber = 0;
+-      traceObj = new TMinuit2TraceObject(parNumber);
++      traceObj.reset(new TMinuit2TraceObject(parNumber));
+    }
+ #endif
+    if (printLevel == 100 || (printLevel >= 10000 && printLevel < 20000)) {
+       int parNumber = printLevel - 10000;
+-      traceObj = new MnTraceObject(parNumber);
++      traceObj.reset(new MnTraceObject(parNumber));
+    }
+    if (traceObj) {
+       traceObj->Init(fState);
+@@ -610,10 +615,6 @@ bool Minuit2Minimizer::Minimize()
+    bool ok = ExamineMinimum(*fMinimum);
+    // fMinimum = 0;
+ 
+-   // delete trace object if it was constructed
+-   if (traceObj) {
+-      delete traceObj;
+-   }
+    return ok;
+ }
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..1b3523c6d1 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -18,6 +18,7 @@
+ #include <Minuit2/Minuit2Minimizer.h>
+ #include <Math/Functor.h>
+ #include <Minuit2/AnalyticalGradientCalculator.h>
++#include <Minuit2/MinimumBuilder.h>
+ #include <Minuit2/MinimumParameters.h>
+ #include <Minuit2/FunctionGradient.h>
+ #include <Minuit2/MnMatrix.h>
+@@ -876,6 +877,36 @@ TEST(Minuit2, MinimizerPrecisionBackToDefault)
+    EXPECT_DOUBLE_EQ(minimizer.State().Precision().Eps(), ROOT::Minuit2::MnMachinePrecision().Eps());
+ }
+ 
++// Some print levels create a trace object for one fit. The next fit of the same minimizer must not use it.
++TEST(Minuit2, MinimizerDropsTraceObjectAfterFit)
++{
++   struct Minimizer : ROOT::Minuit2::Minuit2Minimizer {
++      using Minuit2Minimizer::GetMinimizer;
++      using Minuit2Minimizer::Minuit2Minimizer;
++   };
++   ROOT::Math::Functor fcn([](const double *x) { return x[0] * x[0] + 0.25 * x[1] * x[1]; }, 2);
++
++   for (const char *algo : {"migrad", "minimize", "simplex"}) {
++      Minimizer minimizer(algo);
++      minimizer.SetFunction(fcn);
++      minimizer.SetVariable(0, "x", 1., 0.1);
++      minimizer.SetVariable(1, "y", 1., 0.1);
++
++      testing::internal::CaptureStdout();
++      testing::internal::CaptureStderr();
++      minimizer.SetPrintLevel(100);
++      const bool traced = minimizer.Minimize();
++      testing::internal::GetCapturedStdout();
++      testing::internal::GetCapturedStderr();
++      EXPECT_TRUE(traced) << algo;
++      ASSERT_FALSE(minimizer.GetMinimizer()->Builder().TraceIter()) << algo;
++
++      minimizer.SetPrintLevel(0);
++      minimizer.SetVariableValue(0, 1.);
++      EXPECT_TRUE(minimizer.Minimize()) << algo;
++   }
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

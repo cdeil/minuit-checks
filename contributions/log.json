@@ -2646,6 +2646,328 @@
      "to": "notes/messages/README.md#proposal-for-iminuit"
     }
    ]
+  },
+  {
+   "id": "R62",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "minos-exact-hit",
+   "what": "MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minos-exact-hit"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minos-exact-hit.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R63",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "trace-object-lifetime",
+   "what": "A second fit with Minuit2Minimizer uses a deleted trace object and crashes, after a fit at print level 100.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#trace-object-lifetime"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-trace-object-lifetime.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R64",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "fumili-debug-temporaries",
+   "what": "FUMILI at print level 3 or higher uses two destroyed temporaries and can crash.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-debug-temporaries"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-debug-temporaries.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R65",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "eigen-empty-covariance",
+   "what": "MnEigen of an empty covariance writes to address 0, for example after SIMPLEX.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#eigen-empty-covariance"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-eigen-empty-covariance.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R66",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "minos-copy-minimum",
+   "what": "MnMinos(fcn, migrad()) and MnContours keep a reference to a temporary minimum and crash on use.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minos-copy-minimum"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minos-copy-minimum.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R67",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "check-derivative-sizes",
+   "what": "A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#check-derivative-sizes"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-check-derivative-sizes.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R68",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "plot-outside-buffer",
+   "what": "The text plot writes outside its line buffer and crashes for values far from zero, NaN or infinity.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#plot-outside-buffer"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-plot-outside-buffer.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R69",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "minos-parameter-check",
+   "what": "GetMinosError and Contour read out of bounds for a parameter that was not free in the last fit, and can return errors as valid.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minos-parameter-check"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minos-parameter-check.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R70",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "scan-arguments",
+   "what": "Minuit2Minimizer::Scan accepts the index after the last one, and with 0 points starts about 4 billion function calls.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#scan-arguments"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-scan-arguments.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R71",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "minimizer-options-getters",
+   "what": "DefaultMinimizerAlgo() called first returns an empty name and removes the default Migrad for the whole program. The getters also wrote global strings without a lock.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#minimizer-options-getters"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-minimizer-options-getters.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R72",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "missing-variables",
+   "what": "With fewer variables than the function has dimensions, for example two with one name, the function reads behind the vector and the fit can be valid.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#missing-variables"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-missing-variables.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R73",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "covariance-size-check",
+   "what": "SetCovariance and SetCovarianceDiag read past an input that is too small.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#covariance-size-check"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-covariance-size-check.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R74",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "checked-fcn-cast",
+   "what": "SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#checked-fcn-cast"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-checked-fcn-cast.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R75",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "fumili-wrong-fcn",
+   "what": "FUMILI with an FCN of the wrong type says \"try to use default minimizer\" and then crashes.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-wrong-fcn"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-wrong-fcn.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/memory-sweep/README.md"
+    }
+   ]
   }
  ]
 }
