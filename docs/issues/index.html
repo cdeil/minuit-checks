@@ -37,7 +37,7 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>24 · Filed upstream, waiting for review.</span>
+  <span>25 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><a href="https://github.com/root-project/root/pull/24892">ROOT #24892</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
@@ -65,10 +65,11 @@
   <li id="S13"><p>The exact check of the released version reports 0 of 15 equal.</p><span><a href="https://github.com/machine-made/minuit2-rs/issues/67">minuit2-rs #67</a> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline">patch</a> <small>S13</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 4</summary>
+<details><summary>Tests, documentation, types and tools · 5</summary>
 <ul class="log">
   <li id="I132"><p>Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1411">iminuit #1411</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I132</small></span></li>
   <li id="R39"><p>A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind.</p><span><a href="https://github.com/root-project/root/pull/24890">ROOT #24890</a> <small>R39</small></span></li>
+  <li id="I113"><p>Run the hooks with prek instead of pre-commit.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1413">iminuit #1413</a> <small>I113</small></span></li>
   <li id="I78"><p>Stop uploading the coverage to Coveralls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1380">iminuit #1380</a> <small>I78</small></span></li>
   <li id="I63"><p>Compare iminuit and RooFit on the same data and refresh benchmarks. <em>Draft. One timing has to be measured again on an idle machine.</em></p><span><a href="https://github.com/scikit-hep/iminuit/pull/1328">iminuit #1328</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/benchmarks.md">numbers</a> <small>I63</small></span></li>
 </ul>
@@ -256,7 +257,7 @@
 </details>
 <div class="heading" id="decision">
   <h2><a class="permalink" href="#decision">Waiting for a decision</a></h2>
-  <span>36 · A person has to decide before this can go on.</span>
+  <span>35 · A person has to decide before this can go on.</span>
 </div>
 <ul class="log">
   <li id="R29"><p>If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. <em>Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#derivative-steps-large-fcn">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-derivative-steps-large-fcn.patch">patch</a> <small>R29</small></span></li>
@@ -298,9 +299,8 @@
   <li id="G3"><p>A constant function gives a covariance of NaN that is called successful. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy">evidence and patch</a> <small>G3</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 2</summary>
+<details><summary>Tests, documentation, types and tools · 1</summary>
 <ul class="log">
-  <li id="I113"><p>Run the hooks with prek instead of pre-commit. <em>Change the tool or keep it?</em></p><span><b>iminuit</b> ·  <small>I113</small></span></li>
   <li id="I135"><p>A page in the documentation: which minimizer to use. Fifth step.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I135</small></span></li>
 </ul>
 </details>

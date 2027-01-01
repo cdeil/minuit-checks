@@ -8,8 +8,8 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 20 | 13 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 13 | 1 |  |
+| [Waiting for a decision](#waiting-for-a-decision) | 20 | 12 |  | 3 |
+| [Open pull requests](#open-pull-requests) | 10 | 14 | 1 |  |
 | [Prepared](#prepared) | 23 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 97 | 12 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
@@ -59,7 +59,6 @@ A person has to decide before this can go on.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| I113 | iminuit | Run the hooks with prek instead of pre-commit. **Change the tool or keep it?** | `prek` |
 | I135 | iminuit | A page in the documentation: which minimizer to use. Fifth step. | `docs-minimizers` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 
 ## Open pull requests
@@ -93,6 +92,7 @@ Filed upstream, waiting for review.
 |---|---|---|---|
 | I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389. | [#1411](https://github.com/scikit-hep/iminuit/pull/1411) · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | [#24890](https://github.com/root-project/root/pull/24890) |
+| I113 | iminuit | Run the hooks with prek instead of pre-commit. | [#1413](https://github.com/scikit-hep/iminuit/pull/1413) |
 | I78 | iminuit | Stop uploading the coverage to Coveralls. | [#1380](https://github.com/scikit-hep/iminuit/pull/1380) |
 | I63 | iminuit | Compare iminuit and RooFit on the same data and refresh benchmarks. **Draft. One timing has to be measured again on an idle machine.** | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) · [numbers](../notes/benchmarks.md) |
 

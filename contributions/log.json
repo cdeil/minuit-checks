@@ -1916,12 +1916,11 @@
   {
    "id": "I113",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "maintenance",
    "rank": 3,
    "what": "Run the hooks with prek instead of pre-commit.",
-   "branch": "prek",
-   "need": "Change the tool or keep it?"
+   "pr": 1413
   },
   {
    "id": "I114",
