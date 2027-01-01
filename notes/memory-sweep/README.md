@@ -6,7 +6,7 @@ A sweep of ROOT Minuit2 with sanitizers, a hardened standard library, static ana
 
 **21 defects in rarely used paths**, all still there with the open and queued changes. Eleven happen although the caller did nothing wrong. Ten need a mistake of the caller or an extreme size, and then read or write out of bounds without a message, because only an `assert` checks the input and ROOT is built without assertions.
 
-**Fourteen fixes are prepared**, each with a test: see [the ROOT queue](../../contributions/root-queue.md#memory-errors-found-by-the-sweep). They cover findings 1 to 6, 8, 9, 11 to 16, 18 and part of 19. Not fixed yet: 7 (only its crash), 10 (by design, needs a sentence in the documentation), 17, 20, 21, the unknown name of 19, MINOS for a fixed parameter and a covariance that is too small when the core classes are called directly, and the start covariance with a fixed parameter. What modern C++ would and would not have prevented is in [Modernising Minuit2](../modernisation/README.md).
+**Fourteen fixes are prepared**, each with a test: see [the ROOT queue](../../contributions/root-queue.md#memory-errors-found-by-the-sweep). They cover findings 1 to 6, 8, 9, 11 to 16, and 18 and 19 where they go through the ROOT interface. Not fixed yet: 7 (only its crash), 10 (by design, needs a sentence in the documentation), 17, 20, 21, the unknown name of 19, MINOS for a fixed parameter and a covariance that is too small when the core classes are called directly, and the start covariance with a fixed parameter. What modern C++ would and would not have prevented is in [Modernising Minuit2](../modernisation/README.md).
 
 The sweep stopped early. What did not run is listed at the end.
 
@@ -61,11 +61,22 @@ Already fixed by open or queued changes: the lost storage when a matrix is moved
 
 Noise, not worth chasing again: comparisons of floats with zero (50), narrowing of sizes to `unsigned` (about 340), "special members missing" for classes with a virtual destructor (36), pointer arithmetic on a null pointer with no free parameter (formally undefined, harmless).
 
+## Second run on Linux, with the fixes
+
+The open Linux passes ran in the afternoon, on the reference, with the open and queued changes, and with the fourteen fixes.
+
+- **No regression from the fixes.** Every report with the fixes is also there without them, and all 252,000 corpus fits print identical lines.
+- **No uninitialised number in ordinary fits.** MemorySanitizer with an instrumented libc++ reports nothing in the unit tests, CTests, the call matrix and fits of all three trees.
+- **Independent fits in threads are clean:** the corpus in 8 threads of one process, 12,000 fits per tree, under ThreadSanitizer. The race of finding 9 is gone with its fix: 30 of 30 runs are clean, 26 of 30 aborted or reported a race before.
+- **AddressSanitizer on all 12,000 functions** (252,000 fits) with the fixes: no report. No division by zero and no float cast out of range in the corpus.
+- **One fix was incomplete.** After a refused fit with too few variables, `Errors()`, `CovMatrix`, `GetCovMatrix`, `GetHessianMatrix` and `GlobalCC` of `Minuit2Minimizer` still read past the end, and ROOT's fitter calls `Errors()` at that point. The fix is being extended.
+- **Finding 14 is reached by the fit panel of ROOT:** its contour tab also offers fixed parameters. RooFit and RooStats do not reach it.
+
+Two numerical problems turned up, not memory errors, in all three trees and both rare: MIGRAD with a start covariance and a value exactly on its limit returns a NaN EDM and an invalid fit, and `Invert` of a matrix with a zero on the diagonal returns NaN and reports success (`src/MnMatrix.cxx:34`).
+
 ## Not done
 
-- ThreadSanitizer on the unit tests, CTests and fits: built, not run.
-- MemorySanitizer with an instrumented standard library, or Valgrind.
-- Whether ROOT or RooFit itself reaches 14 in the harmful way. For 12 the answer is no: nothing in ROOT sets a Hessian function after `SetFCN` with an own class. For 9, ROOT takes a lock for the type and loses only the default algorithm.
+- Valgrind. ThreadSanitizer with the open and queued changes.
 - `TMinuit2TraceObject`, the MPI code and the unused line searches were only read. RooFit was not built.
 - Fuzzing of parameter setups, and a coverage report of the tests of Minuit2.
 
