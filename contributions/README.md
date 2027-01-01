@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 19 | 17 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 14 | 2 |  |
+| [Open pull requests](#open-pull-requests) | 9 | 8 | 2 |  |
 | [Prepared](#prepared) | 8 | 4 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 18 | 89 | 11 |  |
+| [Fixed and merged](#fixed-and-merged) | 19 | 95 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -73,22 +73,15 @@ Filed upstream, waiting for review.
 |---|---|---|---|
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
-| I99 | iminuit | has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse(). | [#1403](https://github.com/scikit-hep/iminuit/pull/1403) · [evidence](../patches/iminuit/jan02-leads) |
-| I98 | iminuit | mncontour returns 5 of 17 requested points without a message. | [#1402](https://github.com/scikit-hep/iminuit/pull/1402) · [evidence](../patches/iminuit/jan02-finish) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
-| I95 | iminuit | A template fit started with all yields at 0 stays there and is valid. | [#1399](https://github.com/scikit-hep/iminuit/pull/1399) · [evidence](../patches/iminuit/jan02-finish) |
 | I87 | iminuit | One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails. | [#1391](https://github.com/scikit-hep/iminuit/pull/1391) · [evidence](../patches/iminuit/jan01-review) |
 | I85 | iminuit | A bin with 1e12 events: the fit stays at its start value and is valid. | [#1389](https://github.com/scikit-hep/iminuit/pull/1389) · [evidence](../patches/review-1231) · [speed](../patches/iminuit/speed-1231) |
-| R27 | ROOT | RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones. | [#24886](https://github.com/root-project/root/pull/24886) |
 | R23 | ROOT | If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together. | [#24882](https://github.com/root-project/root/pull/24882) |
 | R22 | ROOT | MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet. | [#24881](https://github.com/root-project/root/pull/24881) |
 | R21 | ROOT | Five places in Minuit2 leave function calls out of the reported number. | [#24880](https://github.com/root-project/root/pull/24880) · [call matrix](../notes/function-calls/README.md) |
 | R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
-| I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | [#1408](https://github.com/scikit-hep/iminuit/pull/1408) |
-| I101 | iminuit | The documentation does not say what the call counters and the call limit of minos() include. | [#1405](https://github.com/scikit-hep/iminuit/pull/1405) · [numbers](../notes/function-calls/README.md) |
-| I97 | iminuit | The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value. | [#1401](https://github.com/scikit-hep/iminuit/pull/1401) · [evidence](../patches/iminuit/jan02-leads) |
 | I94 | iminuit | pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side. | [#1398](https://github.com/scikit-hep/iminuit/pull/1398) · [specification](../patches/iminuit/pdg-format) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
 | R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
@@ -136,6 +129,9 @@ Newest first in each project.
 | R4 | ROOT | With limits (0, 1e9) a start value of 1.5 became 953.67. Reported for iminuit in #1106. | [#24707](https://github.com/root-project/root/pull/24707) · [try it](../docs/limits/index.html) |
 | R2 | ROOT | A small amplitude next to a one-sided limit was rounded away, and some fits ended valid at a wrong value. | [#24613](https://github.com/root-project/root/pull/24613) · [try it](../docs/transforms/precision.html) |
 | I100 | iminuit | Minuit.scipy with all parameters fixed returned a function value of 0, raised, or ended Python on macOS. | [#1404](https://github.com/scikit-hep/iminuit/pull/1404) · [evidence](../patches/iminuit/scipy-all-fixed) |
+| I99 | iminuit | has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse(). | [#1403](https://github.com/scikit-hep/iminuit/pull/1403) · [evidence](../patches/iminuit/jan02-leads) |
+| I98 | iminuit | mncontour returns 5 of 17 requested points without a message. | [#1402](https://github.com/scikit-hep/iminuit/pull/1402) · [evidence](../patches/iminuit/jan02-finish) |
+| I95 | iminuit | A template fit started with all yields at 0 stays there and is valid. | [#1399](https://github.com/scikit-hep/iminuit/pull/1399) · [evidence](../patches/iminuit/jan02-finish) |
 | I83 | iminuit | copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers. | [#1387](https://github.com/scikit-hep/iminuit/pull/1387) |
 | I82 | iminuit | An interpolated contour that touches a limit raised an error because of rounding. | [#1385](https://github.com/scikit-hep/iminuit/pull/1385) |
 | I75 | iminuit | minos() right after simplex() called the function with NaN. It now runs hesse() first. | [#1350](https://github.com/scikit-hep/iminuit/pull/1350) |
@@ -149,6 +145,7 @@ Newest first in each project.
 | S7 | minuit2-rs | MINOS called the function outside the limits. | [#59](https://github.com/machine-made/minuit2-rs/pull/59) |
 | S4 | minuit2-rs | Second derivatives of parameters with limits left out one term. | [#53](https://github.com/machine-made/minuit2-rs/pull/53) |
 | S1 | minuit2-rs | A start value near a two-sided limit was moved. | [#50](https://github.com/machine-made/minuit2-rs/pull/50) |
+| R27 | ROOT | RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones. | [#24886](https://github.com/root-project/root/pull/24886) |
 | R26 | ROOT | Weighted one-dimensional unbinned data aborted in programs compiled with assertions. | [#24885](https://github.com/root-project/root/pull/24885) |
 | R15 | ROOT | HESSE ignored a changed error definition in the ROOT interface, for example after a contour. | [#24784](https://github.com/root-project/root/pull/24784) |
 | R14 | ROOT | HESSE returned no errors for a function with a gradient but no second derivatives. | [#24781](https://github.com/root-project/root/pull/24781) |
@@ -159,6 +156,9 @@ Newest first in each project.
 | R8 | ROOT | A precision set by the user was lost after the fit, so MINOS and HESSE did not use it. | [#24774](https://github.com/root-project/root/pull/24774) · [side effect on MINOS](../notes/precision.md) |
 | R6 | ROOT | The HESSE error of a free parameter depended on a fixed parameter before it in the list. | [#24754](https://github.com/root-project/root/pull/24754) |
 | R1 | ROOT | MnScan made 83 function calls and reported one. | [#24612](https://github.com/root-project/root/pull/24612) |
+| I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | [#1408](https://github.com/scikit-hep/iminuit/pull/1408) |
+| I101 | iminuit | The documentation does not say what the call counters and the call limit of minos() include. | [#1405](https://github.com/scikit-hep/iminuit/pull/1405) · [numbers](../notes/function-calls/README.md) |
+| I97 | iminuit | The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value. | [#1401](https://github.com/scikit-hep/iminuit/pull/1401) · [evidence](../patches/iminuit/jan02-leads) |
 | I93 | iminuit | Templates with a wrong last axis were accepted or gave an IndexError. | [#1397](https://github.com/scikit-hep/iminuit/pull/1397) |
 | I92 | iminuit | The gradient of a masked BinnedNLL was wrong or NaN far from the data. | [#1396](https://github.com/scikit-hep/iminuit/pull/1396) |
 | I90 | iminuit | A mask that was changed later broke the cost function. | [#1394](https://github.com/scikit-hep/iminuit/pull/1394) |

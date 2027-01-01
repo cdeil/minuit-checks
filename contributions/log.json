@@ -274,7 +274,7 @@
   {
    "id": "R27",
    "repo": "root-project/root",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones.",
@@ -1629,7 +1629,7 @@
   {
    "id": "I95",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
    "what": "A template fit started with all yields at 0 stays there and is valid.",
@@ -1663,7 +1663,7 @@
   {
    "id": "I97",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value.",
@@ -1678,7 +1678,7 @@
   {
    "id": "I98",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
    "what": "mncontour returns 5 of 17 requested points without a message.",
@@ -1693,7 +1693,7 @@
   {
    "id": "I99",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
    "what": "has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse().",
@@ -1723,7 +1723,7 @@
   {
    "id": "I101",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "The documentation does not say what the call counters and the call limit of minos() include.",
@@ -2202,7 +2202,7 @@
   {
    "id": "I121",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "np.diag(m.covariance)[:2] raises an IndexError.",
