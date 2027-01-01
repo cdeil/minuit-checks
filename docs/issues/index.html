@@ -37,7 +37,7 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>25 · Filed upstream, waiting for review.</span>
+  <span>26 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><a href="https://github.com/root-project/root/pull/24892">ROOT #24892</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
@@ -59,9 +59,10 @@
   <li id="I118"><p>iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1414">iminuit #1414</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I118</small></span></li>
   <li id="I89"><p>Histograms read from FITS files fail if Numba is installed.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1393">iminuit #1393</a> <small>I89</small></span></li>
 </ul>
-<details><summary>Smaller ones · 2</summary>
+<details><summary>Smaller ones · 3</summary>
 <ul class="log">
   <li id="R24"><p>A failed HESSE has status 300 where the documentation says 100.</p><span><a href="https://github.com/root-project/root/pull/24883">ROOT #24883</a> <small>R24</small></span></li>
+  <li id="I128"><p>In free-threaded Python, calls from several threads can be lost from the counter: 25,704 of 800,000 with eight threads. Fixed together with the record of all calls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1417">iminuit #1417</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">numbers</a> <small>I128</small></span></li>
   <li id="S13"><p>The exact check of the released version reports 0 of 15 equal.</p><span><a href="https://github.com/machine-made/minuit2-rs/issues/67">minuit2-rs #67</a> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline">patch</a> <small>S13</small></span></li>
 </ul>
 </details>
@@ -257,7 +258,7 @@
 </details>
 <div class="heading" id="decision">
   <h2><a class="permalink" href="#decision">Waiting for a decision</a></h2>
-  <span>35 · A person has to decide before this can go on.</span>
+  <span>34 · A person has to decide before this can go on.</span>
 </div>
 <ul class="log">
   <li id="R29"><p>If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. <em>Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#derivative-steps-large-fcn">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-derivative-steps-large-fcn.patch">patch</a> <small>R29</small></span></li>
@@ -279,7 +280,7 @@
   <li id="G1"><p>With a log or square-root scale, profile errors and contours are returned in transformed units. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy">evidence and patch</a> <small>G1</small></span></li>
   <li id="G2"><p>A negative scale swaps the limits, and a log scale can start with a step that is far too large. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy/scaling.md">evidence and patch</a> <small>G2</small></span></li>
 </ul>
-<details><summary>Smaller ones · 16</summary>
+<details><summary>Smaller ones · 15</summary>
 <ul class="log">
   <li id="R37"><p>A fit in one thread can hide the messages of another one, and lines of threads mix. <em>Messages of the user function become visible at level 0. Accept?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#message-output">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-message-output.patch">patch</a> <small>R37</small></span></li>
   <li id="R40"><p>FUMILI with the option &quot;trs&quot; mixes scaled and unscaled lengths. It fails in most fits and can diverge on 200 x². <em>Worth it? The default option is nearly as good.</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-scaled-region">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-scaled-region.patch">patch</a> <small>R40</small></span></li>
@@ -294,7 +295,6 @@
   <li id="R76"><p>The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 2 to 8 % on Linux, because the memory comes through operator new. Together with R78 it is faster than today. <em>Propose it after #24879 and R78?</em></p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#matrix-vector-storage">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-matrix-vector-storage.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/modernisation/README.md">background</a> <small>R76</small></span></li>
   <li id="I111"><p>You cannot see how often the function returned NaN. <em>Add a counter, and under which name? The prototype has to be adapted to I127 first.</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#count-nan-evaluations">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch">patch</a> <small>I111</small></span></li>
   <li id="I124"><p>A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. <em>File it, or leave the feature as it is?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#annotations-eval-str">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/iminuit-annotations-eval-str.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I124</small></span></li>
-  <li id="I128"><p>In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. <em>File it after I127, or drop it?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">numbers</a> <small>I128</small></span></li>
   <li id="I138"><p>Get the messages of one fit as a list, for a bug report or a test: with capture_messages(&quot;INFO&quot;) as messages. <em>Now, or only when somebody asks?</em></p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/iminuit-prepared.md#minuit2-message-capture">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I138</small></span></li>
   <li id="G3"><p>A constant function gives a covariance of NaN that is called successful. <em>File it?</em></p><span><b>Gammapy</b> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy">evidence and patch</a> <small>G3</small></span></li>
 </ul>

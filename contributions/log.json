@@ -2305,18 +2305,17 @@
   {
    "id": "I128",
    "repo": "scikit-hep/iminuit",
-   "state": "decision",
+   "state": "open",
    "kind": "fix",
    "rank": 3,
-   "branch": "fcn-count-threads",
-   "what": "In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits.",
-   "need": "File it after I127, or drop it?",
+   "what": "In free-threaded Python, calls from several threads can be lost from the counter: 25,704 of 800,000 with eight threads. Fixed together with the record of all calls.",
    "evidence": [
     {
      "text": "numbers",
      "to": "notes/scipy-calls/README.md"
     }
-   ]
+   ],
+   "pr": 1417
   },
   {
    "id": "R56",

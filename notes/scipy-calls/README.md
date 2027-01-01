@@ -58,7 +58,7 @@ SciPy calls the function from several threads only with the option `workers`, an
 
 Cost is the time of a whole fit of a trivial function compared to develop. For a cost function with 100 or 1,000 points both are within -1 to +4 %.
 
-With free-threaded Python and `workers`, the `FCN` counter itself can lose calls (121 in 300 fits). Two lines of C++ fix that at no cost (local branch `fcn-count-threads`).
+With free-threaded Python and `workers`, the `FCN` counter itself can lose calls (121 in 300 fits). A critical section in C++ fixes that at no measurable cost. It is part of [#1417](https://github.com/scikit-hep/iminuit/pull/1417).
 
 ## Run it
 
