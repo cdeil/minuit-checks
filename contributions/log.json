@@ -1545,7 +1545,7 @@
   {
    "id": "I87",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
    "what": "One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails.",
@@ -1614,7 +1614,7 @@
   {
    "id": "I94",
    "repo": "scikit-hep/iminuit",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side.",
@@ -2972,8 +2972,8 @@
    "kind": "fix",
    "rank": 3,
    "branch": "matrix-vector-storage",
-   "what": "The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 1 to 7 % of the time on Linux.",
-   "need": "Propose it? It is the first larger modernisation step, comes after #24879, and is not free on Linux.",
+   "what": "The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 2 to 8 % on Linux, because the memory comes through operator new. Together with R78 it is faster than today.",
+   "need": "Propose it after #24879 and R78?",
    "evidence": [
     {
      "text": "note",
@@ -3009,6 +3009,25 @@
     {
      "text": "background",
      "to": "notes/modernisation/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R78",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "expression-operand-references",
+   "what": "Expressions of Minuit2's vectors and matrices copy every operand two or three times. With references the allocations halve and a fit of a cheap function is 4 to 37 % faster, with identical results.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#expression-operand-references"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-expression-operand-references.patch"
     }
    ]
   }

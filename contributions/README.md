@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy |
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 20 | 17 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 11 | 2 |  |
-| [Prepared](#prepared) | 21 | 1 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 20 | 95 | 11 |  |
+| [Open pull requests](#open-pull-requests) | 10 | 9 | 2 |  |
+| [Prepared](#prepared) | 22 | 1 |  |  |
+| [Fixed and merged](#fixed-and-merged) | 20 | 97 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -54,7 +54,7 @@ A person has to decide before this can go on.
 | R58 | ROOT | The storage level of the strategy has no effect. With the fix, a fit with 1,000 parameters needs 31 instead of 250 MB. **Make it work, or remove the setting?** | `strategy-storage-level` · [note](root-queue.md#strategy-storage-level) · [patch](patches/root-strategy-storage-level.patch) |
 | R59 | ROOT | MINOS in the ROOT interface always uses strategy 1, whatever the user has set. **Numbers change slightly at strategy 2, for 6 % more calls. Accept?** | `minos-user-strategy` · [note](root-queue.md#minos-user-strategy) · [patch](patches/root-minos-user-strategy.patch) |
 | R61 | ROOT | A program that uses a finished build of Minuit2 cannot receive its messages. MnPrint::SetHandler would allow it. **iminuit does not need it. File it at all?** | `message-handler` · [note](root-queue.md#message-handler) · [patch](patches/root-message-handler.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
-| R76 | ROOT | The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 1 to 7 % of the time on Linux. **Propose it? It is the first larger modernisation step, comes after #24879, and is not free on Linux.** | `matrix-vector-storage` · [note](root-queue.md#matrix-vector-storage) · [patch](patches/root-matrix-vector-storage.patch) · [background](../notes/modernisation/README.md) |
+| R76 | ROOT | The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 2 to 8 % on Linux, because the memory comes through operator new. Together with R78 it is faster than today. **Propose it after #24879 and R78?** | `matrix-vector-storage` · [note](root-queue.md#matrix-vector-storage) · [patch](patches/root-matrix-vector-storage.patch) · [background](../notes/modernisation/README.md) |
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 121 calls in 300 fits. **File it after I127, or drop it?** | `fcn-count-threads` · [numbers](../notes/scipy-calls/README.md) |
@@ -77,7 +77,6 @@ Filed upstream, waiting for review.
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
 | I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | [#1410](https://github.com/scikit-hep/iminuit/pull/1410) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
-| I87 | iminuit | One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails. | [#1391](https://github.com/scikit-hep/iminuit/pull/1391) · [evidence](../patches/iminuit/jan01-review) |
 | I85 | iminuit | A bin with 1e12 events: the fit stays at its start value and is valid. | [#1389](https://github.com/scikit-hep/iminuit/pull/1389) · [evidence](../patches/review-1231) · [speed](../patches/iminuit/speed-1231) |
 | R23 | ROOT | If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together. | [#24882](https://github.com/root-project/root/pull/24882) |
 | R22 | ROOT | MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet. | [#24881](https://github.com/root-project/root/pull/24881) |
@@ -86,7 +85,6 @@ Filed upstream, waiting for review.
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
 | I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | I127 | iminuit | After Minuit.scipy the counters for gradient and Hessian calls can be wrong: 8 and 80 of 280 fits. After an exception nothing is counted. | [#1407](https://github.com/scikit-hep/iminuit/pull/1407) · [SciPy counts](../notes/scipy-calls/README.md) |
-| I94 | iminuit | pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side. | [#1398](https://github.com/scikit-hep/iminuit/pull/1398) · [specification](../patches/iminuit/pdg-format) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
 | S13 | minuit2-rs | The exact check of the released version reports 0 of 15 equal. | [#67](https://github.com/machine-made/minuit2-rs/issues/67) · [patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline) |
@@ -106,6 +104,7 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
+| R78 | ROOT | Expressions of Minuit2's vectors and matrices copy every operand two or three times. With references the allocations halve and a fit of a cheap function is 4 to 37 % faster, with identical results. | `expression-operand-references` · [note](root-queue.md#expression-operand-references) · [patch](patches/root-expression-operand-references.patch) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
@@ -147,6 +146,7 @@ Newest first in each project.
 | I99 | iminuit | has_accurate_covar can be true although the errors are off by up to 41 %. The documentation now says when to call hesse(). | [#1403](https://github.com/scikit-hep/iminuit/pull/1403) · [evidence](../patches/iminuit/jan02-leads) |
 | I98 | iminuit | mncontour returns 5 of 17 requested points without a message. | [#1402](https://github.com/scikit-hep/iminuit/pull/1402) · [evidence](../patches/iminuit/jan02-finish) |
 | I95 | iminuit | A template fit started with all yields at 0 stays there and is valid. | [#1399](https://github.com/scikit-hep/iminuit/pull/1399) · [evidence](../patches/iminuit/jan02-finish) |
+| I87 | iminuit | One outlier far from the peak makes the gradient of an unbinned fit NaN, and the fit fails. | [#1391](https://github.com/scikit-hep/iminuit/pull/1391) · [evidence](../patches/iminuit/jan01-review) |
 | I83 | iminuit | copy.copy(m) shared its values with the original, so a fit of the copy showed old numbers. | [#1387](https://github.com/scikit-hep/iminuit/pull/1387) |
 | I82 | iminuit | An interpolated contour that touches a limit raised an error because of rounding. | [#1385](https://github.com/scikit-hep/iminuit/pull/1385) |
 | I75 | iminuit | minos() right after simplex() called the function with NaN. It now runs hesse() first. | [#1350](https://github.com/scikit-hep/iminuit/pull/1350) |
@@ -174,6 +174,7 @@ Newest first in each project.
 | I121 | iminuit | np.diag(m.covariance)[:2] raises an IndexError. | [#1408](https://github.com/scikit-hep/iminuit/pull/1408) |
 | I101 | iminuit | The documentation does not say what the call counters and the call limit of minos() include. | [#1405](https://github.com/scikit-hep/iminuit/pull/1405) · [numbers](../notes/function-calls/README.md) |
 | I97 | iminuit | The documentation does not say what errors mean near limits, after a failed MINOS, or after a change of a value. | [#1401](https://github.com/scikit-hep/iminuit/pull/1401) · [evidence](../patches/iminuit/jan02-leads) |
+| I94 | iminuit | pdg_format shows wrong rounding or loses signs for unusual errors, for example NaN on one side. | [#1398](https://github.com/scikit-hep/iminuit/pull/1398) · [specification](../patches/iminuit/pdg-format) |
 | I93 | iminuit | Templates with a wrong last axis were accepted or gave an IndexError. | [#1397](https://github.com/scikit-hep/iminuit/pull/1397) |
 | I92 | iminuit | The gradient of a masked BinnedNLL was wrong or NaN far from the data. | [#1396](https://github.com/scikit-hep/iminuit/pull/1396) |
 | I90 | iminuit | A mask that was changed later broke the cost function. | [#1394](https://github.com/scikit-hep/iminuit/pull/1394) |

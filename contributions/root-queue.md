@@ -249,9 +249,34 @@ Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) th
 
 ## matrix-vector-storage
 
-**The matrix classes on `std::vector`.** The second step of the [modernisation study](../notes/modernisation/README.md), as a branch on top of [#24879](https://github.com/root-project/root/pull/24879). `LAVector` and `LASymMatrix` keep their elements in a `std::vector<double>`, and the unused `StackAllocator` is removed: 137 lines added, 429 removed. All 216,000 fits of the corpus are identical in every bit. **Speed, for a trivial function:** on macOS arm64, MIGRAD with 2 to 100 parameters and MINOS with 2 to 10 take 0.94 to 1.09 times the time, which is the noise of the measurement. On Linux x86-64 with gcc 16 it is not free: 1.01 to 1.07 times the time with #24879 alone. The cause has not been looked for. Tested on both systems: 32 unit tests in Release and in Debug with AddressSanitizer, 14 CTests. It changes the size of two public classes and removes three unused ones. Waits for a decision, and for #24879.
+**The matrix classes on `std::vector`.** The second step of the [modernisation study](../notes/modernisation/README.md), as a branch on top of [#24879](https://github.com/root-project/root/pull/24879). `LAVector` and `LASymMatrix` keep their elements in a `std::vector<double>`, and the unused `StackAllocator` is removed: 137 lines added, 429 removed. All 216,000 fits of the corpus are identical in every bit, on both systems. It changes the size of two public classes and removes three unused ones. Waits for a decision, and for #24879.
+
+**Speed, for a trivial function:** on macOS arm64 the time is 0.94 to 1.09 times that before, which is the noise of the measurement. On Linux x86-64 with gcc 16 it is 1.02 to 1.08 times. Why:
+
+| Checked on Linux | Result |
+|---|---|
+| Does the vector allocate more often? | No. Without inlining both versions make exactly 144,202 allocations in 200 fits with 10 parameters |
+| And with optimisation? | gcc removes 3,400 of them from the code with `malloc` and `free`, and none from the vector |
+| Is that the time? | No. The old code built so that gcc cannot remove them is as fast as before |
+| The way the memory is obtained? | Yes, mostly. The old code with `operator new` and `operator delete` in place of `malloc` and `free` is 3 to 5 % slower. A fit of 20 µs makes about 700 allocations |
+| A vector that allocates with `malloc` | closes the gap for 2 to 5 parameters (1.01 to 1.02), 3 to 4 % remain for 10 and more. Not explained; there is no profiler on that machine |
+
+The better answer is to allocate less: see [expression-operand-references](#expression-operand-references). Both together take 0.78 to 0.99 times the time of today on Linux.
 
 ## remove-unused-line-searches
 
 **523 lines that no build can compile.** The fourth step of the [modernisation study](../notes/modernisation/README.md). `MnLineSearch` has a cubic and a Brent line search behind the macro `USE_OTHER_LS`. They include `Math/Minimizer1D.h`, which does not exist in ROOT. The patch only deletes: the unit tests and CTests pass and all 216,000 fits of the corpus are identical, on macOS arm64 and Linux x86-64.
+
+## expression-operand-references
+
+**Expressions copy every operand.** An expression such as `a + 2. * b` is built from objects that each keep a copy of their vector or matrix, and are copied again into the enclosing expression. The patch keeps a reference: 27 lines in `MnMatrix.h` and a test for expressions that use their own target. It is independent of the storage of the matrix classes.
+
+| Trivial function of n parameters, time relative to before | macOS arm64 | Linux x86-64 |
+|---|---:|---:|
+| MIGRAD, n = 2 | 0.63 | 0.74 |
+| MIGRAD, n = 10 | 0.72 | 0.85 |
+| MIGRAD, n = 100 | 0.94 | 0.96 |
+| MINOS, n = 2 to 10 | 0.72 to 0.82 | 0.79 to 0.88 |
+
+Allocations in 200 MIGRAD fits with 10 parameters: 140,802 before, 68,602 after. All 216,000 fits of the corpus are identical in every bit on both systems, and the unit tests pass with AddressSanitizer, which would report an expression that outlives its operand. No file of Minuit2 outside of `MnMatrix.h` names an expression type. A fit whose function costs much more than a few microseconds does not notice the change.
 
