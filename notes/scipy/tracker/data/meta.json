@@ -1,0 +1,3213 @@
+[
+{
+"number": 27546,
+"title": "MAINT: decouple elementwise root finding from `optimize`",
+"is_pr": true,
+"created": "2027-01-01",
+"updated": "2027-01-01",
+"labels": [
+"scipy.special",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 27522,
+"title": "BUG: optimize.minimize: reflect Nelder-Mead initial simplex off lower bounds",
+"is_pr": true,
+"created": "2026-12-31",
+"updated": "2026-12-31",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 27512,
+"title": "BUG: optimize.shgo: include trailing sampling evaluations in `res.nfev`",
+"is_pr": true,
+"created": "2026-12-30",
+"updated": "2026-12-31",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27491,
+"title": "ENH: optimize: approximate Wolfe condition in Newton-CG line search",
+"is_pr": true,
+"created": "2026-12-29",
+"updated": "2026-12-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 27481,
+"title": "BUG: optimize: raise ValueError when `grad` returns the wrong shape",
+"is_pr": true,
+"created": "2026-12-29",
+"updated": "2026-12-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "other"
+},
+{
+"number": 27480,
+"title": "BUG: `optimize.minimize` returns a wrong result when `jac` has the wrong length",
+"is_pr": false,
+"created": "2026-12-29",
+"updated": "2026-12-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 27399,
+"title": "BUG: optimize.shgo: enforce constraints on reported minima (gh-16260)",
+"is_pr": true,
+"created": "2026-12-24",
+"updated": "2026-12-25",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27365,
+"title": "BUG: optimize: limit the initial step in `scalar_search_wolfe1` to `amax`",
+"is_pr": true,
+"created": "2026-12-22",
+"updated": "2026-12-22",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 27364,
+"title": "BUG: optimize.shgo: skip invalid samples when choosing the result",
+"is_pr": true,
+"created": "2026-12-22",
+"updated": "2027-01-01",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 9,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27334,
+"title": "BUG: optimize.shgo: nfev omits sampling evaluations after the last minimiser pool is processed",
+"is_pr": false,
+"created": "2026-12-21",
+"updated": "2026-12-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27333,
+"title": "BUG: optimize.dual_annealing: respect `maxfun` in initialisation and reannealing resets",
+"is_pr": true,
+"created": "2026-12-21",
+"updated": "2026-12-24",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27324,
+"title": "BUG: optimize.dual_annealing makes 1001 objective calls with `maxfun=2` and `no_local_search=True`",
+"is_pr": false,
+"created": "2026-12-20",
+"updated": "2026-12-20",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27318,
+"title": "BUG: optimize.dual_annealing: preserve better point on reannealing reset",
+"is_pr": true,
+"created": "2026-12-20",
+"updated": "2026-12-23",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27310,
+"title": "BUG: optimize.dual_annealing: better point found at a reannealing restart is discarded",
+"is_pr": false,
+"created": "2026-12-20",
+"updated": "2026-12-22",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27308,
+"title": "BUG: optimize.shgo: returns a worse solution than a point it has already evaluated",
+"is_pr": false,
+"created": "2026-12-20",
+"updated": "2026-12-20",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27287,
+"title": "DOC: optimize: document `fmin_tnc` `messages` and `disp` values",
+"is_pr": true,
+"created": "2026-12-19",
+"updated": "2026-12-19",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 27258,
+"title": "BUG: optimize.linprog: respect `primal_feasibility_tolerance` in `_check_result`",
+"is_pr": true,
+"created": "2026-12-18",
+"updated": "2026-12-19",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 27231,
+"title": "BUG: optimize: initialize SHGO constraints at the bounds midpoint",
+"is_pr": true,
+"created": "2026-12-16",
+"updated": "2026-12-16",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27227,
+"title": "BUG: optimize.minimize(method=\"Nelder-Mead\") can report success after the simplex collapses at a bound",
+"is_pr": false,
+"created": "2026-12-16",
+"updated": "2026-12-20",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 27203,
+"title": "DOC add example to fmin_ncg",
+"is_pr": true,
+"created": "2026-12-15",
+"updated": "2026-12-15",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 27196,
+"title": "BUG/TST: optimize: Overflow error in some unit tests for `shgo`",
+"is_pr": false,
+"created": "2026-12-14",
+"updated": "2026-12-14",
+"labels": [
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 27114,
+"title": "BUG: optimize.minimize(method='trust-constr'): preserve double-precision convergence near minima with nonzero objective values",
+"is_pr": true,
+"created": "2026-12-10",
+"updated": "2026-12-14",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 27090,
+"title": "ENH: make `optimize._numdiff.approx_derivative` array-api compatible.",
+"is_pr": true,
+"created": "2026-12-09",
+"updated": "2026-12-14",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"array types"
+],
+"comments": 9,
+"draft": false,
+"area": "other"
+},
+{
+"number": 27055,
+"title": "BUG: surface HiGHS model-load warnings",
+"is_pr": true,
+"created": "2026-12-07",
+"updated": "2026-12-24",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 27018,
+"title": "ENH: optimize: consider a solver for variational inequalities and game equilibria (benchmarked against trust-constr)",
+"is_pr": false,
+"created": "2026-12-05",
+"updated": "2026-12-05",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 27016,
+"title": "ENH: rewrite `optimize.direct` in C++",
+"is_pr": true,
+"created": "2026-12-05",
+"updated": "2026-12-30",
+"labels": [
+"scipy.optimize",
+"maintenance",
+"RFC"
+],
+"comments": 4,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26977,
+"title": "BUG: optimize.shgo discards feasible Sobol samples before the first triangulation",
+"is_pr": false,
+"created": "2026-12-03",
+"updated": "2026-12-03",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26959,
+"title": "BUG: optimize.shgo retains obsolete triangulation edges between iterations, causing incorrect minima",
+"is_pr": false,
+"created": "2026-12-03",
+"updated": "2026-12-03",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26954,
+"title": "CI/TST: Build and test for Pyodide 315 (2026_5 ABI) and remove WASM-specific test workarounds",
+"is_pr": true,
+"created": "2026-12-02",
+"updated": "2026-12-29",
+"labels": [
+"scipy.optimize",
+"CI"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 26904,
+"title": "BUG: optimize.shgo: pass `bounds` to local solvers that support them",
+"is_pr": true,
+"created": "2026-11-30",
+"updated": "2026-12-17",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26903,
+"title": "BUG: optimize.shgo: connect all simplex edges in `Complex.vf_to_vv`",
+"is_pr": true,
+"created": "2026-11-30",
+"updated": "2026-12-17",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26901,
+"title": "BUG: optimize: fix differential_evolution returning integer outside bounds with integrality",
+"is_pr": true,
+"created": "2026-11-29",
+"updated": "2026-12-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26895,
+"title": "BUG: optimize.shgo: preserve explicit local constraints",
+"is_pr": true,
+"created": "2026-11-29",
+"updated": "2026-12-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26886,
+"title": "BUG: scipy.optimize.differential_evolution can return an integer outside the supplied bounds",
+"is_pr": false,
+"created": "2026-11-29",
+"updated": "2026-11-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26883,
+"title": "BUG: scipy.optimize.shgo skips Sobol and Halton samples after the first iteration",
+"is_pr": false,
+"created": "2026-11-29",
+"updated": "2026-11-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 11,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26882,
+"title": "BUG: scipy.optimize.shgo skips sampled vertices in 3-D Delaunay meshes",
+"is_pr": false,
+"created": "2026-11-29",
+"updated": "2026-11-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26881,
+"title": "BUG: scipy.optimize.shgo overwrites explicit local constraints when global constraints are supplied",
+"is_pr": false,
+"created": "2026-11-29",
+"updated": "2026-11-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26880,
+"title": "BUG: scipy.optimize.shgo reports success outside the bounds with four local solvers",
+"is_pr": false,
+"created": "2026-11-29",
+"updated": "2026-11-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26869,
+"title": "BUG: optimize: fix safeguard in Wolfe line search zoom when a_lo > a_hi",
+"is_pr": true,
+"created": "2026-11-28",
+"updated": "2026-12-30",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26774,
+"title": "DOC: clarify scalar root finder convergence table",
+"is_pr": true,
+"created": "2026-11-20",
+"updated": "2026-11-20",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 26616,
+"title": "ENH: add limited-memory BFGS Hessian update strategy",
+"is_pr": true,
+"created": "2026-11-04",
+"updated": "2026-12-09",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26591,
+"title": "ENH: optimize: implement Muller's method",
+"is_pr": true,
+"created": "2026-11-02",
+"updated": "2026-11-02",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 26458,
+"title": "BUG: optimize: restore accepted objective after failed L-BFGS-B searches",
+"is_pr": true,
+"created": "2026-10-20",
+"updated": "2026-11-22",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26453,
+"title": "FIX line_search_wolfe2 cubic extrapolation _cubicmin",
+"is_pr": true,
+"created": "2026-10-19",
+"updated": "2026-12-13",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26449,
+"title": "BUG: optimize: fix rank deficiency and alpha in `solve_lsq_trust_region`",
+"is_pr": true,
+"created": "2026-10-19",
+"updated": "2026-10-19",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 26416,
+"title": "BUG:  optimize.least_squares: trf exact trust-region solver mishandles rank-deficient Jacobians and can return a negative LM parameter",
+"is_pr": false,
+"created": "2026-10-15",
+"updated": "2026-10-15",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 26404,
+"title": "ENH: optimize.bisect: improve worst case performance",
+"is_pr": true,
+"created": "2026-10-13",
+"updated": "2026-10-13",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"C/C++",
+"Meson"
+],
+"comments": 0,
+"draft": true,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 26386,
+"title": "BUG: optimize.line_search raises an error with valid values of the sufficient-decrease constant",
+"is_pr": false,
+"created": "2026-10-12",
+"updated": "2026-10-13",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26350,
+"title": "BUG: optimize.milp: report a reached `node_limit` as status 1",
+"is_pr": true,
+"created": "2026-10-05",
+"updated": "2026-10-05",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26349,
+"title": "BUG: optimize.linprog, milp: set HiGHS options by name",
+"is_pr": true,
+"created": "2026-10-05",
+"updated": "2026-12-14",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26332,
+"title": "ENH: Add solver and tolerance information to `OptimizeResult`",
+"is_pr": false,
+"created": "2026-10-02",
+"updated": "2026-10-12",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 26294,
+"title": "ENH: optimize.root: raise informative error on fun/x0 size mismatch",
+"is_pr": true,
+"created": "2026-09-28",
+"updated": "2026-12-31",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 26276,
+"title": "BUG: optimize.linprog reports failure for a solution that HiGHS correctly accepts",
+"is_pr": false,
+"created": "2026-09-25",
+"updated": "2026-09-26",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26275,
+"title": "DOC: optimize.milp, linprog: note feasibility and integrality holds only within tolerance",
+"is_pr": true,
+"created": "2026-09-25",
+"updated": "2026-09-30",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 2,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26195,
+"title": "BUG: optimize.linprog TestLinprogIPSparse.test_bug_6139 fails with OpenBLAS due to deprecated interior-point solver",
+"is_pr": false,
+"created": "2026-09-16",
+"updated": "2026-09-17",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26137,
+"title": "ENH: Profiling and benchmarking SciPy L-BFGS-B",
+"is_pr": false,
+"created": "2026-09-09",
+"updated": "2026-09-17",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26130,
+"title": "BUG: optimize: trust-constr gives not much more than single-precision accuracy on many simple well-conditioned problems",
+"is_pr": false,
+"created": "2026-09-08",
+"updated": "2026-12-03",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 9,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 26108,
+"title": "BLD: optimize: highspy: replace pybind11 with nanobind",
+"is_pr": true,
+"created": "2026-09-06",
+"updated": "2026-11-14",
+"labels": [
+"scipy.optimize",
+"Build issues",
+"C/C++",
+"Meson"
+],
+"comments": 2,
+"draft": true,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 26069,
+"title": "BUG: fix incorrect Armijo derphi0 in _nonlin_line_search (gh-24032)",
+"is_pr": true,
+"created": "2026-08-31",
+"updated": "2026-08-31",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": true,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 26058,
+"title": "ENH: optimize: add `nnls` to `cython_optimize`",
+"is_pr": false,
+"created": "2026-08-29",
+"updated": "2026-08-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 12,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 26057,
+"title": "ENH: optimize.dual_annealing: improve for small `visit` parameter",
+"is_pr": true,
+"created": "2026-08-29",
+"updated": "2026-11-25",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 26038,
+"title": "ENH: consider a limited-memory regularized quasi-Newton method for scipy.optimize.minimize",
+"is_pr": false,
+"created": "2026-08-27",
+"updated": "2026-09-09",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 25954,
+"title": "ENH:optimize.root_scalar: avoid redundant `f` call in `newton`",
+"is_pr": true,
+"created": "2026-08-17",
+"updated": "2026-08-18",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 25932,
+"title": "BUG: isotonic_regression: handle empty input",
+"is_pr": true,
+"created": "2026-08-15",
+"updated": "2026-09-07",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25886,
+"title": "BUG: Segfaults in isotonic_regression on Windows on empty inputs",
+"is_pr": false,
+"created": "2026-08-11",
+"updated": "2026-08-13",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25883,
+"title": " BUG: optimize.shgo: fix minhgrd stopping too early with minimize_every_iter",
+"is_pr": true,
+"created": "2026-08-10",
+"updated": "2026-08-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 25865,
+"title": "DOC: clarify SHGO stopping criteria",
+"is_pr": true,
+"created": "2026-08-09",
+"updated": "2026-08-18",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 6,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 25853,
+"title": "BUG: optimize.curve_fit handle 1x1 covariance in single-point fix",
+"is_pr": true,
+"created": "2026-08-08",
+"updated": "2026-12-16",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 25845,
+"title": "BUG: shgo: minhgrd always terminates the run after exactly 1 iteration when minimize_every_iter=True, regardless of its value",
+"is_pr": false,
+"created": "2026-08-07",
+"updated": "2026-08-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 25841,
+"title": "DOC: minhgrd option description refers to a nonexistent parameter maxhgrd",
+"is_pr": false,
+"created": "2026-08-07",
+"updated": "2026-08-10",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25840,
+"title": "DOC: f_tol documented as an independent stopping criterion, but is inert unless f_min is also set",
+"is_pr": false,
+"created": "2026-08-07",
+"updated": "2026-08-11",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 1,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25839,
+"title": "DOC: maxfev is documented as (L) (\"passed to local routine\") but is filtered out for every local method",
+"is_pr": false,
+"created": "2026-08-07",
+"updated": "2026-08-11",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25777,
+"title": "MAINT: reduce redundant computation in `differential_evolution`",
+"is_pr": true,
+"created": "2026-08-03",
+"updated": "2026-08-03",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 25624,
+"title": "ENH: optimize: array API support for `ScalarFunction`",
+"is_pr": true,
+"created": "2026-07-13",
+"updated": "2026-12-17",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"scipy._lib",
+"Cython",
+"array types"
+],
+"comments": 6,
+"draft": true,
+"area": "other"
+},
+{
+"number": 25583,
+"title": "ENH: optimize: make Newton-CG Array API compliant",
+"is_pr": true,
+"created": "2026-07-07",
+"updated": "2026-11-17",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"scipy._lib",
+"array types"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 25487,
+"title": "BUG: optimize: report cobyqa callback StopIteration as unsuccessful",
+"is_pr": true,
+"created": "2026-06-23",
+"updated": "2026-06-24",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 25451,
+"title": "DOC: optimize: added example code to fmin_ncg docstring",
+"is_pr": true,
+"created": "2026-06-20",
+"updated": "2026-11-18",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25397,
+"title": "ENH: optimize.linear_search: add zoom_maxiter param",
+"is_pr": true,
+"created": "2026-06-16",
+"updated": "2026-06-17",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25373,
+"title": "MAINT: close alerts for optimize",
+"is_pr": true,
+"created": "2026-06-13",
+"updated": "2026-06-14",
+"labels": [
+"scipy.optimize",
+"maintenance",
+"C/C++"
+],
+"comments": 1,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25304,
+"title": "DOC: add Examples to LinearMixing and ExcitingMixing docstrings",
+"is_pr": true,
+"created": "2026-06-04",
+"updated": "2026-06-14",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 25286,
+"title": "BUG: optimize: remove global warning filter in LinearConstraint for thread-safety",
+"is_pr": true,
+"created": "2026-06-02",
+"updated": "2026-12-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 25261,
+"title": "DEP: optimize: deprecate keep_feasible=True for methods that don't support it.",
+"is_pr": true,
+"created": "2026-05-30",
+"updated": "2026-05-31",
+"labels": [
+"scipy.optimize",
+"deprecated"
+],
+"comments": 1,
+"draft": true,
+"area": "other"
+},
+{
+"number": 25125,
+"title": "DOC: clarify `root(method=\"hybr\")` `eps` option",
+"is_pr": true,
+"created": "2026-05-11",
+"updated": "2026-05-11",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 25123,
+"title": "BUG: Thread-safety of `LinearConstraint.__init__` due to warnings",
+"is_pr": false,
+"created": "2026-05-11",
+"updated": "2026-05-28",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 25006,
+"title": "query: scipy/optimize/tests/test_least_squares.py::TestDogbox::test_workers fails",
+"is_pr": false,
+"created": "2026-04-12",
+"updated": "2026-04-14",
+"labels": [
+"scipy.optimize",
+"query"
+],
+"comments": 3,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 24997,
+"title": "MAINT:optimize.pava: Bind pava without pybind",
+"is_pr": true,
+"created": "2026-04-09",
+"updated": "2026-06-07",
+"labels": [
+"scipy.optimize",
+"maintenance",
+"C/C++",
+"Meson"
+],
+"comments": 9,
+"draft": true,
+"area": "other"
+},
+{
+"number": 24995,
+"title": "PoC: ENH: optimize: convert `pava` to nanobind, array API support for `isotonic_regression`",
+"is_pr": true,
+"created": "2026-04-09",
+"updated": "2026-11-14",
+"labels": [
+"scipy.optimize",
+"Build issues",
+"maintenance",
+"C/C++",
+"Meson",
+"array types"
+],
+"comments": 25,
+"draft": true,
+"area": "other"
+},
+{
+"number": 24869,
+"title": "DOC: `elementwise.find_root`: transforming a callable to be strictly elementwise",
+"is_pr": false,
+"created": "2026-03-19",
+"updated": "2026-03-25",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 23,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24771,
+"title": "BUG: optimize: fix njev off-by-one in root() hybr and lm methods",
+"is_pr": true,
+"created": "2026-03-09",
+"updated": "2026-03-17",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24767,
+"title": "BUG: optimize.root: minpack solvers Jacobian count is off by one",
+"is_pr": false,
+"created": "2026-03-08",
+"updated": "2026-03-09",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 24723,
+"title": "DOC: optimize: The convergence table for root finders is hard to understand",
+"is_pr": false,
+"created": "2026-03-03",
+"updated": "2026-03-09",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 2,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24721,
+"title": "ENH: optimize.root: add exact Newton method",
+"is_pr": false,
+"created": "2026-03-03",
+"updated": "2026-03-05",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24598,
+"title": "BUG: optimize.minimize: COBYLA callback not called at final iteration",
+"is_pr": false,
+"created": "2026-02-15",
+"updated": "2026-02-26",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 10,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 24590,
+"title": "MAINT: optimize: minpack: boolean types via `stdbool.h`?",
+"is_pr": false,
+"created": "2026-02-14",
+"updated": "2026-02-15",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 6,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 24589,
+"title": "BUG: optimize.brentq: questionable results",
+"is_pr": false,
+"created": "2026-02-14",
+"updated": "2026-03-01",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 18,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24301,
+"title": "DOC: optimize.root: add default values of optional parameters",
+"is_pr": true,
+"created": "2026-01-08",
+"updated": "2026-05-18",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 0,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 24228,
+"title": "MAINT: add rudimentary 32 bit compatibility to minimize",
+"is_pr": true,
+"created": "2025-12-23",
+"updated": "2026-12-03",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 7,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 24193,
+"title": "BUG: optimize `minimize(..., method=\"BFGS\")` float32 behaviour incorrect",
+"is_pr": false,
+"created": "2025-12-19",
+"updated": "2025-12-20",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 24109,
+"title": "BUG: optimize: trust-constr with feasible x0 and fixed parameter loops 120 iters without changing x (only 1 function eval)",
+"is_pr": false,
+"created": "2025-12-06",
+"updated": "2025-12-12",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 24032,
+"title": "BUG: optimize.root: Possibly incorrect armijo line search with quasi-newton methods",
+"is_pr": false,
+"created": "2025-11-20",
+"updated": "2026-08-31",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 10,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 23944,
+"title": "BUG: optimize: `minimize(... method='BFGS')` float32 behaviour is not consistent",
+"is_pr": false,
+"created": "2025-11-06",
+"updated": "2025-12-26",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 21,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 23698,
+"title": "BUG: optimize: COBYLA fails with a combination of fixed bounds and linear or nonlinear constriants",
+"is_pr": false,
+"created": "2025-09-29",
+"updated": "2025-09-29",
+"labels": [
+"defect",
+"scipy.optimize",
+"upstream bug"
+],
+"comments": 4,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 23665,
+"title": "ENH:optimize: Improve SLSQP Progress Reporting",
+"is_pr": true,
+"created": "2025-09-23",
+"updated": "2026-03-12",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 23,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 23533,
+"title": "ENH:optimize: Implement backstep behavior in SLSQP on raise of Analysis Error",
+"is_pr": true,
+"created": "2025-08-31",
+"updated": "2025-09-29",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"C/C++"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 23191,
+"title": "BUG: Slow function call in `scipy.optimize.minimize` with `L-BFGS-B` since `scipy>=1.15.0`  on Ubuntu",
+"is_pr": false,
+"created": "2025-06-20",
+"updated": "2025-08-28",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 23161,
+"title": "BUG: optimize: worse behaviour of new L-BFGS-B implementation",
+"is_pr": false,
+"created": "2025-06-13",
+"updated": "2025-09-11",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 20,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 23137,
+"title": "ENH: optimize.find_minimum: preserve shape of scalar-valued functions?",
+"is_pr": false,
+"created": "2025-06-09",
+"updated": "2025-06-10",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "other"
+},
+{
+"number": 23126,
+"title": "ENH: optimize: minimize for discrete scalar unimodal functions",
+"is_pr": false,
+"created": "2025-06-08",
+"updated": "2025-06-09",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 23079,
+"title": "ENH: optimize.NonLinearConstraint: add `args` parameter",
+"is_pr": false,
+"created": "2025-05-29",
+"updated": "2025-05-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 22933,
+"title": "DOC: MSGS dictionary not linked or documented in scipy.optimize.fmin_tnc reference page",
+"is_pr": false,
+"created": "2025-05-05",
+"updated": "2026-12-05",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 22872,
+"title": "ENH: optimize: add Constraints to `least_squares`",
+"is_pr": false,
+"created": "2025-04-22",
+"updated": "2025-04-23",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 22865,
+"title": "BUG: optimize: DCSRCH: fix promoting float32 input to float64",
+"is_pr": true,
+"created": "2025-04-20",
+"updated": "2026-12-13",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 25,
+"draft": false,
+"area": "other"
+},
+{
+"number": 22813,
+"title": "ENH: optimize.minimize: memory+speed improvement for `MemoizeJac`",
+"is_pr": false,
+"created": "2025-04-08",
+"updated": "2025-04-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 27,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 22804,
+"title": "ENH: optimize: Reduce the wheel size by porting `_group_columns` to C/C++",
+"is_pr": false,
+"created": "2025-04-06",
+"updated": "2026-06-19",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"C/C++",
+"Cython"
+],
+"comments": 9,
+"draft": false,
+"area": "other"
+},
+{
+"number": 22635,
+"title": "DOC: optimize.root: default values of optional parameters not documented",
+"is_pr": false,
+"created": "2025-03-05",
+"updated": "2026-09-02",
+"labels": [
+"scipy.optimize",
+"Documentation"
+],
+"comments": 23,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 22568,
+"title": "BUG: scipy.optimize.curve_fit gives different covariance matrices with LM vs TRF method",
+"is_pr": false,
+"created": "2025-02-20",
+"updated": "2025-02-22",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 22551,
+"title": "MAINT: optimize: remove unnecessary `not_first_iteration` boolean variable in `scalar_search_wolfe2`",
+"is_pr": true,
+"created": "2025-02-18",
+"updated": "2025-02-20",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 22550,
+"title": "MAINT: optimize: unnecessary `not_first_iteration` boolean variable in `scalar_search_wolfe2` ",
+"is_pr": false,
+"created": "2025-02-18",
+"updated": "2025-02-18",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 22544,
+"title": "condition in scalar_search_wolfe2 can never be true",
+"is_pr": false,
+"created": "2025-02-17",
+"updated": "2025-02-20",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 22414,
+"title": "ENH: optimize.lsq_linear: add option to supply initial guess",
+"is_pr": false,
+"created": "2025-01-27",
+"updated": "2025-02-07",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 22377,
+"title": "BUG: optimize.curve_fit: error on data with size = 1 and covariance matrix",
+"is_pr": false,
+"created": "2025-01-21",
+"updated": "2025-01-22",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 22084,
+"title": "ENH: optimize.elementwise.find_root: add `method` argument",
+"is_pr": true,
+"created": "2024-12-15",
+"updated": "2026-03-08",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": true,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 21942,
+"title": "BUG: optimize.shgo: ignores a constraint",
+"is_pr": false,
+"created": "2024-11-24",
+"updated": "2026-11-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 21787,
+"title": "MAINT: optimize: avoid matrix-matrix multiplication in BFGS update",
+"is_pr": true,
+"created": "2024-10-31",
+"updated": "2024-11-01",
+"labels": [
+"scipy.optimize",
+"maintenance"
+],
+"comments": 1,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 21591,
+"title": "ENH: Extend `linprog(method='highs')` to use `x0` argument as initial guess to speed up optimization",
+"is_pr": false,
+"created": "2024-09-20",
+"updated": "2025-12-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 21535,
+"title": "ENH: optimize.bisect: improve worst case performance",
+"is_pr": false,
+"created": "2024-09-10",
+"updated": "2026-10-05",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 21184,
+"title": "ENH: coordinate descent minimizer ",
+"is_pr": false,
+"created": "2024-07-14",
+"updated": "2024-07-14",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 21165,
+"title": "ENH: `optimize.root_scalar(..., method='newton')` could get root in 1/3 fewer objective calls when numeric differentiation is used",
+"is_pr": false,
+"created": "2024-07-11",
+"updated": "2025-04-06",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 21126,
+"title": "ENH: optimize: Addition of (vectorized) Muller's method",
+"is_pr": false,
+"created": "2024-07-06",
+"updated": "2024-07-07",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "other"
+},
+{
+"number": 21061,
+"title": "Add information about current best point in callback of `optimize.minimize` ",
+"is_pr": false,
+"created": "2024-06-27",
+"updated": "2024-07-01",
+"labels": [
+"scipy.optimize",
+"duplicate"
+],
+"comments": 17,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 20958,
+"title": "QUERY: optimize.milp: memory usage seems excessive within jupyter notebook",
+"is_pr": false,
+"created": "2024-06-14",
+"updated": "2025-12-30",
+"labels": [
+"scipy.optimize",
+"query"
+],
+"comments": 4,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 20826,
+"title": "ENH: `optimize.least_squares`: add option to pass a single function to compute `fun` and `jac`",
+"is_pr": false,
+"created": "2024-05-28",
+"updated": "2025-04-15",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 20729,
+"title": "ENH: Allow linear_sum_assignment to accept a ufunc for very large graphs",
+"is_pr": false,
+"created": "2024-05-16",
+"updated": "2024-05-17",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 20336,
+"title": "BUG: optimize.linprog: `HighsStatus.kWarning` hidden from user",
+"is_pr": false,
+"created": "2024-03-26",
+"updated": "2026-12-07",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 23,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 20293,
+"title": "ENH: Check return value from scipy/optimize/Zeros/bisect.c",
+"is_pr": false,
+"created": "2024-03-20",
+"updated": "2024-04-28",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 20246,
+"title": "ENH: find all real roots of a univariate function over an interval",
+"is_pr": false,
+"created": "2024-03-14",
+"updated": "2024-08-23",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 15,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 20213,
+"title": "BUG: scipy.optimize.minimize with method=\"newton-cg\" is stuck on a local maximum",
+"is_pr": false,
+"created": "2024-03-07",
+"updated": "2024-07-14",
+"labels": [
+"scipy.optimize",
+"query"
+],
+"comments": 4,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 20116,
+"title": "BUG: optimize.milp: instability when using big numbers",
+"is_pr": false,
+"created": "2024-02-20",
+"updated": "2025-12-30",
+"labels": [
+"defect",
+"scipy.optimize",
+"upstream bug"
+],
+"comments": 11,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 20028,
+"title": "BUG: optimize.shgo: issue passing options to local minimizer",
+"is_pr": false,
+"created": "2024-02-05",
+"updated": "2026-08-04",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 19936,
+"title": "BUG: `optimize.approx_fprime` squeezes dimensions",
+"is_pr": false,
+"created": "2024-01-21",
+"updated": "2024-01-27",
+"labels": [
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 19915,
+"title": "ENH: optimize.shgo: add specific logger",
+"is_pr": true,
+"created": "2024-01-19",
+"updated": "2024-05-18",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 19720,
+"title": "ENH: optimize: add hessian to `_trustregion.py` callback",
+"is_pr": true,
+"created": "2023-12-20",
+"updated": "2024-06-18",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 18,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 19719,
+"title": "ENH: Intermediate_result in trustregion could be richer",
+"is_pr": false,
+"created": "2023-12-20",
+"updated": "2023-12-20",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: trust-constr / trust-region"
+},
+{
+"number": 19567,
+"title": "ENH: Add optimization method \"Barycenter method\" to optimizers",
+"is_pr": false,
+"created": "2023-11-20",
+"updated": "2023-11-21",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 11,
+"draft": false,
+"area": "other"
+},
+{
+"number": 19451,
+"title": "MAINT,ENH: `linprog`, `highs` and callback mechanisms",
+"is_pr": false,
+"created": "2023-10-29",
+"updated": "2024-12-13",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"maintenance"
+],
+"comments": 10,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 19420,
+"title": "ENH: optimize.{linprog,milp}: use callbacks for highs",
+"is_pr": true,
+"created": "2023-10-22",
+"updated": "2026-12-14",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 20,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 19370,
+"title": "BUG:  fsolve + pchip + max, can't find root ",
+"is_pr": false,
+"created": "2023-10-11",
+"updated": "2025-09-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 12,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 19116,
+"title": "ENH: optimize: add callable for jacobian matrix vector product in JFNK solvers",
+"is_pr": true,
+"created": "2023-08-23",
+"updated": "2024-03-14",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 11,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 19019,
+"title": "DOC: optimize: redefine convergence terms `xtol` and `rtol` for root solvers",
+"is_pr": true,
+"created": "2023-08-05",
+"updated": "2024-06-02",
+"labels": [
+"scipy.optimize",
+"Documentation",
+"needs-decision"
+],
+"comments": 16,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 18983,
+"title": "BUG: optimize.fsolve: abnormal termination, \"not making good progress\"",
+"is_pr": false,
+"created": "2023-07-28",
+"updated": "2026-01-03",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 18925,
+"title": "ENH: optimize.curve_fit: option to output `nan` when fit fails instead of `RuntimeError`",
+"is_pr": false,
+"created": "2023-07-20",
+"updated": "2025-01-28",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 10,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 18789,
+"title": "DOC: optimize.linprog/milp: explain non-integrality of integer-constrained decision variables",
+"is_pr": false,
+"created": "2023-06-29",
+"updated": "2026-09-25",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"Documentation",
+"sustain-2026"
+],
+"comments": 9,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 18772,
+"title": "ENH: optimize.check_grad: support complex-valued functions",
+"is_pr": false,
+"created": "2023-06-27",
+"updated": "2023-07-01",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 18717,
+"title": "BUG: shgo/simplicial appears not to work with linear constraints",
+"is_pr": false,
+"created": "2023-06-21",
+"updated": "2026-12-19",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 18709,
+"title": "Implement MILFP optimization",
+"is_pr": false,
+"created": "2023-06-20",
+"updated": "2023-06-22",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 18483,
+"title": "ENH: simpler syntax for checking feasibility of bounds",
+"is_pr": true,
+"created": "2023-05-17",
+"updated": "2023-12-23",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-decision"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 18436,
+"title": "ENH: add global optimizer Shuffled Complex Evolution (SCE) to SciPy.optimize.",
+"is_pr": true,
+"created": "2023-05-06",
+"updated": "2024-01-16",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-work",
+"needs-decision"
+],
+"comments": 13,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 18364,
+"title": "BUG: Incorrect sign change check on brentq",
+"is_pr": false,
+"created": "2023-04-25",
+"updated": "2023-04-26",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 18201,
+"title": "ENH: Support for user supplied minimizer function in dual annealing",
+"is_pr": true,
+"created": "2023-03-27",
+"updated": "2023-12-25",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-work"
+],
+"comments": 10,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 18161,
+"title": "BUG: Scaling of diff_step in scipy.optimize.least_squares uses 'x' instead of 'x_scale'",
+"is_pr": false,
+"created": "2023-03-16",
+"updated": "2023-06-14",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 18,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 17951,
+"title": "ENH: Expose values of dual variables in milp/linprog",
+"is_pr": false,
+"created": "2023-02-09",
+"updated": "2023-03-12",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 17822,
+"title": "ENH: `optimize.line_search`: add param to control max iterations of zoom step",
+"is_pr": false,
+"created": "2023-01-19",
+"updated": "2024-11-06",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-decision"
+],
+"comments": 6,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 17733,
+"title": "ENH: Wolfe cheap directional derivatives",
+"is_pr": true,
+"created": "2023-01-06",
+"updated": "2023-06-05",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "other"
+},
+{
+"number": 17648,
+"title": "BUG: slsqp in optimize.minimize prints/callsback at start of linesearch rather than at end",
+"is_pr": false,
+"created": "2022-12-22",
+"updated": "2026-12-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 4,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 17565,
+"title": "ENH:optimize: Enforce minimum bounds in armijo",
+"is_pr": true,
+"created": "2022-12-08",
+"updated": "2026-12-25",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 16,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 17564,
+"title": "Suspected bug in scipy.optimize.nonlin.nonlin_solve default linesearch",
+"is_pr": false,
+"created": "2022-12-08",
+"updated": "2022-12-08",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 17560,
+"title": "ENH: optimize: implementation of CMA-ES in optimize.minimize",
+"is_pr": true,
+"created": "2022-12-07",
+"updated": "2023-12-24",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-decision"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 17511,
+"title": "ENH: Minimum step in _nonlin_line_search using 'armijo' method not enforced",
+"is_pr": false,
+"created": "2022-11-29",
+"updated": "2024-01-19",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-decision"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 17133,
+"title": "ENH: optimize.basinhopping: improve print_report()",
+"is_pr": false,
+"created": "2022-10-02",
+"updated": "2023-02-01",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 17,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 16938,
+"title": "BUG: Incorrect `optimize.root()` behaviour with `method=hybr`",
+"is_pr": false,
+"created": "2022-08-31",
+"updated": "2025-09-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 16789,
+"title": "Strange `optimize.root()` behaviour",
+"is_pr": false,
+"created": "2022-08-05",
+"updated": "2025-09-11",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 16724,
+"title": "BUG: `scipy root` treats `x0`  differently depending on the method",
+"is_pr": false,
+"created": "2022-07-28",
+"updated": "2023-04-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 16260,
+"title": "BUG: SHGO does not handle indexing in constraints correctly",
+"is_pr": false,
+"created": "2022-05-24",
+"updated": "2023-04-03",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 15717,
+"title": "BUG: Missing lagrangian multipliers when using NonlinearConstraints",
+"is_pr": false,
+"created": "2022-03-08",
+"updated": "2026-09-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 15707,
+"title": "DEP: remove deprecated linprog-methods",
+"is_pr": false,
+"created": "2022-03-07",
+"updated": "2026-05-15",
+"labels": [
+"scipy.optimize",
+"deprecated"
+],
+"comments": 13,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 15643,
+"title": "ENH: optimize.minimize: keep best line search result even when it fails",
+"is_pr": false,
+"created": "2022-02-23",
+"updated": "2024-07-07",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 15534,
+"title": "ENH: add integrality constraints for Nelder-mead solver.",
+"is_pr": false,
+"created": "2022-02-06",
+"updated": "2022-02-07",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: Nelder-Mead / Powell / COBYLA / COBYQA"
+},
+{
+"number": 15367,
+"title": "ENH: Impossible to provide a callable for gradient * vector products in opt.newton_krylov",
+"is_pr": false,
+"created": "2022-01-06",
+"updated": "2023-08-21",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "other"
+},
+{
+"number": 15292,
+"title": "ENH: stopping rule for `dual_annealing` function",
+"is_pr": false,
+"created": "2021-12-27",
+"updated": "2022-03-12",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 15179,
+"title": "ENH: optimize: adding a gradient tolerance to SLSQP",
+"is_pr": false,
+"created": "2021-12-08",
+"updated": "2025-03-15",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 15178,
+"title": "BUG: least_squares for method='lm' with jac sometimes cannot get correct result",
+"is_pr": false,
+"created": "2021-12-08",
+"updated": "2021-12-11",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 14593,
+"title": "File reader and writer for .mps and .lp files (`scipy.optimize.linprog`)",
+"is_pr": false,
+"created": "2021-08-17",
+"updated": "2022-02-02",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 14542,
+"title": "Passing 'amin' and 'amax'  as kwargs in call to _line_search_wolfe12() in optimize.py",
+"is_pr": false,
+"created": "2021-08-04",
+"updated": "2022-02-22",
+"labels": [
+"scipy.optimize",
+"query"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 14475,
+"title": "Termination condition for nonlinear solvers: please fix or clarify",
+"is_pr": false,
+"created": "2021-07-25",
+"updated": "2022-12-17",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 14439,
+"title": "Additional `bounds` argument for `scipy.optimize.root` similar to `scipy.optimize.root_scalar`.",
+"is_pr": false,
+"created": "2021-07-20",
+"updated": "2023-05-12",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 14320,
+"title": "Write HiGHS solvers output to text file when running scipy.optimize.linprog()",
+"is_pr": false,
+"created": "2021-06-29",
+"updated": "2024-11-30",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 13,
+"draft": false,
+"area": "linprog / milp / HiGHS"
+},
+{
+"number": 14046,
+"title": "L-BFGS for HessianUpdateStrategy",
+"is_pr": false,
+"created": "2021-05-15",
+"updated": "2023-08-28",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 14014,
+"title": "False test failures in test_optimize",
+"is_pr": false,
+"created": "2021-05-10",
+"updated": "2023-05-29",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 10,
+"draft": false,
+"area": "other"
+},
+{
+"number": 13842,
+"title": "`optimize.minimize` jac=True option for constraints?",
+"is_pr": false,
+"created": "2021-04-11",
+"updated": "2021-04-18",
+"labels": [
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 13813,
+"title": "Usability of `optimize.shgo`",
+"is_pr": false,
+"created": "2021-04-06",
+"updated": "2024-01-01",
+"labels": [
+"scipy.optimize"
+],
+"comments": 6,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 13695,
+"title": "Sign error in scipy.optimize.linesearch._zoom when a_lo > a_hi",
+"is_pr": false,
+"created": "2021-03-17",
+"updated": "2024-04-08",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 13597,
+"title": "lsq_linear runs out of memory on sparse matrix",
+"is_pr": false,
+"created": "2021-02-22",
+"updated": "2021-03-09",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 13480,
+"title": "ENH: optimize: dense and sparse QP solvers",
+"is_pr": false,
+"created": "2021-01-31",
+"updated": "2026-12-20",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 8,
+"draft": false,
+"area": "other"
+},
+{
+"number": 13351,
+"title": "Various code style issues found by static code analysis",
+"is_pr": false,
+"created": "2021-01-05",
+"updated": "2024-01-27",
+"labels": [
+"scipy.special",
+"task",
+"scipy.linalg",
+"scipy.optimize",
+"scipy.spatial",
+"maintenance"
+],
+"comments": 5,
+"draft": false,
+"area": "other"
+},
+{
+"number": 12829,
+"title": "Allowing the use of least square methods in global optimization functions",
+"is_pr": false,
+"created": "2020-09-08",
+"updated": "2020-09-09",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 12625,
+"title": "newton chokes when iteration steps outside function domain",
+"is_pr": false,
+"created": "2020-07-28",
+"updated": "2022-12-26",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 12584,
+"title": "`sigma=None` with `absolute_sigma=True` in `scipy.optimize.curve_fit()` unsenseful",
+"is_pr": false,
+"created": "2020-07-19",
+"updated": "2020-08-13",
+"labels": [
+"scipy.optimize"
+],
+"comments": 1,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 12384,
+"title": "Dual Annealing Visiting Parameter Range",
+"is_pr": false,
+"created": "2020-06-19",
+"updated": "2021-02-28",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "other"
+},
+{
+"number": 12291,
+"title": "least_squares cost tolerance",
+"is_pr": false,
+"created": "2020-06-01",
+"updated": "2022-12-11",
+"labels": [
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 11793,
+"title": "scipy.optimize.cython_optimize API should be declared in that .pxd file",
+"is_pr": false,
+"created": "2020-04-04",
+"updated": "2020-04-07",
+"labels": [
+"task",
+"scipy.optimize",
+"maintenance",
+"needs-decision"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 11016,
+"title": "dense to sparse multidimensional meshgrid",
+"is_pr": false,
+"created": "2019-11-05",
+"updated": "2019-11-11",
+"labels": [
+"scipy.optimize",
+"query"
+],
+"comments": 0,
+"draft": false,
+"area": "other"
+},
+{
+"number": 10831,
+"title": "Runtime warning when specifing a local search method in dual annealing optimazation algorithm",
+"is_pr": false,
+"created": "2019-09-16",
+"updated": "2020-07-10",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 3,
+"draft": false,
+"area": "other"
+},
+{
+"number": 10740,
+"title": "Inequality constraints incompatible for optimize.minimize/SLSQP (but machine-dependent?)",
+"is_pr": false,
+"created": "2019-08-28",
+"updated": "2024-10-18",
+"labels": [
+"scipy.optimize"
+],
+"comments": 11,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 10538,
+"title": "scipy.optimize.shgo fails on one-dimensional objective functions with particular symmetry",
+"is_pr": false,
+"created": "2019-07-28",
+"updated": "2023-01-28",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 10429,
+"title": "scipy.optimize.shgo fails to minimize variance",
+"is_pr": false,
+"created": "2019-07-09",
+"updated": "2023-01-28",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "global (DE, dual_annealing, shgo, direct, basinhopping, brute, biteopt)"
+},
+{
+"number": 10294,
+"title": "`scipy.optimize.root()` raises `ValueError` with `method='hybr'` but works with `method='lm'`",
+"is_pr": false,
+"created": "2019-06-12",
+"updated": "2023-05-19",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 10112,
+"title": "ENH: minimize success should be False if solution is infeasible",
+"is_pr": true,
+"created": "2019-04-30",
+"updated": "2023-12-23",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"needs-work"
+],
+"comments": 10,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 9966,
+"title": "`optimize.minimize` sometimes ends at a point higher than the initial point",
+"is_pr": false,
+"created": "2019-03-20",
+"updated": "2019-03-29",
+"labels": [
+"scipy.optimize"
+],
+"comments": 9,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 9812,
+"title": "BUG: optimize: Line search produces unexpected results with amax constraint",
+"is_pr": false,
+"created": "2019-02-13",
+"updated": "2026-12-23",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 9765,
+"title": "Strange `fsolve` behavior when `fvec` array is reused",
+"is_pr": false,
+"created": "2019-02-05",
+"updated": "2019-04-03",
+"labels": [
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 9068,
+"title": "Scipy linesearch: possible performance improvement in derphi(s)",
+"is_pr": false,
+"created": "2018-07-24",
+"updated": "2018-07-29",
+"labels": [
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 8756,
+"title": "[ENH] optimize: custom hessian solves",
+"is_pr": false,
+"created": "2018-04-18",
+"updated": "2018-04-25",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"query"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 8552,
+"title": "SciPEP: optimize: class based Optimizers",
+"is_pr": true,
+"created": "2018-03-14",
+"updated": "2024-07-23",
+"labels": [
+"enhancement",
+"scipy.optimize",
+"SciPEP"
+],
+"comments": 12,
+"draft": false,
+"area": "other"
+},
+{
+"number": 8414,
+"title": "ENH: optimize: Class based Optimizers",
+"is_pr": true,
+"created": "2018-02-14",
+"updated": "2024-03-14",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 27,
+"draft": true,
+"area": "other"
+},
+{
+"number": 8375,
+"title": "optimize - check that maxiter is not exceeded.",
+"is_pr": false,
+"created": "2018-02-07",
+"updated": "2018-02-14",
+"labels": [
+"scipy.optimize"
+],
+"comments": 7,
+"draft": false,
+"area": "other"
+},
+{
+"number": 8065,
+"title": "BUG: optimize: SLSQP finds minima that aren't minima",
+"is_pr": false,
+"created": "2017-10-22",
+"updated": "2025-03-15",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 7766,
+"title": "check_grad should use relative error",
+"is_pr": false,
+"created": "2017-08-20",
+"updated": "2022-12-29",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 7332,
+"title": "scipy.optimize.root() fails on simple quadratics",
+"is_pr": false,
+"created": "2017-04-23",
+"updated": "2017-05-21",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 7047,
+"title": "Allow hessian as input to optimization method fmin_tnc",
+"is_pr": false,
+"created": "2017-02-14",
+"updated": "2017-03-25",
+"labels": [
+"enhancement",
+"scipy.optimize"
+],
+"comments": 0,
+"draft": false,
+"area": "minimize: L-BFGS-B / BFGS / CG / TNC / Newton-CG"
+},
+{
+"number": 6379,
+"title": "ENH: optimize.root_scalar, etc.: add function convergence criteria and callback",
+"is_pr": false,
+"created": "2016-07-15",
+"updated": "2023-03-24",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 13,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 6264,
+"title": "optimize: what should happen if objective functions return non-finite numbers",
+"is_pr": false,
+"created": "2016-06-14",
+"updated": "2016-06-15",
+"labels": [
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "other"
+},
+{
+"number": 4916,
+"title": "Distinguish optimization algorithms that satisfy constraints at every iteration from the others",
+"is_pr": false,
+"created": "2015-05-27",
+"updated": "2019-08-12",
+"labels": [
+"task",
+"scipy.optimize",
+"Documentation"
+],
+"comments": 11,
+"draft": false,
+"area": "minimize: general, options, result, constraints, bounds"
+},
+{
+"number": 4777,
+"title": "scipy.optimize.leastsq: handling of inf and nan.",
+"is_pr": false,
+"created": "2015-04-28",
+"updated": "2026-08-31",
+"labels": [
+"scipy.optimize"
+],
+"comments": 9,
+"draft": false,
+"area": "least_squares / curve_fit / leastsq / lsq_linear / nnls"
+},
+{
+"number": 4227,
+"title": "fsolve can't find proper solution",
+"is_pr": false,
+"created": "2014-12-03",
+"updated": "2021-01-05",
+"labels": [
+"scipy.optimize"
+],
+"comments": 10,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 3824,
+"title": "BUG:optimize: slsqp cannot handle badly scaled problem",
+"is_pr": false,
+"created": "2014-07-24",
+"updated": "2025-03-16",
+"labels": [
+"defect",
+"scipy.optimize"
+],
+"comments": 5,
+"draft": false,
+"area": "minimize: SLSQP"
+},
+{
+"number": 2309,
+"title": "Better routines for large-scale root finding (Trac #1790)",
+"is_pr": false,
+"created": "2013-04-25",
+"updated": "2023-12-19",
+"labels": [
+"Migrated from Trac",
+"task",
+"scipy.optimize"
+],
+"comments": 2,
+"draft": false,
+"area": "root finding (root, fsolve, brentq, newton, elementwise)"
+},
+{
+"number": 1477,
+"title": "ENH: optimize: connect BOBYQA (Trac #950)",
+"is_pr": false,
+"created": "2013-04-25",
+"updated": "2026-01-03",
+"labels": [
+"Migrated from Trac",
+"enhancement",
+"scipy.optimize"
+],
+"comments": 20,
+"draft": false,
+"area": "other"
+}
+]

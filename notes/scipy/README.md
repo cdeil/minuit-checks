@@ -18,8 +18,10 @@ SciPy versions: 1.18.1 (stable) and 2.0.0rc1. SciPy 2.0 is at its second release
 | `least_squares`, `curve_fit`, `leastsq`, and lmfit | running | |
 | Benchmark: SciPy methods, lmfit and MIGRAD on many problems, and "which minimizer when" | running | |
 | Existing benchmark collections | running | |
-| SciPy's open issues and pull requests for `optimize`: which are fixed, which are still there | running | |
+| [SciPy's open issues and pull requests for `optimize`](tracker/README.md) | done, checked in part | All 148 issues and 79 pull requests are indexed. Few old issues are fixed: 3 can be closed with proof, 64 still reproduce, 54 have an open pull request. 40 pull requests have no comment from a maintainer, so review time is what is missing |
 
 ## What was checked independently
 
 The 11 reproducers in `minimize/reproducers.py` were run again on SciPy 1.18.1 and 2.0.0rc1, with identical output. Of the wrapper findings, the wrong errors after a fit (1.386 for a true 1.000 on the Rosenbrock function with Nelder-Mead, marked accurate) and the unreported call limit were reproduced. The other wrapper findings rest on the audit's own tests.
+
+Of the tracker triage, four results were run again on both releases and checked against the issue text: issue 23161 (the gradient in the example is wrong by a factor 2, and with the right one L-BFGS-B converges in 25 calls), 18772 and 23698 (fixed), and 22568 (`curve_fit` with `trf` returns errors that are too small by many orders of magnitude for badly scaled parameters, without a warning). Pull requests were only read in most cases: the changes of 18 were run, 19 that should have been were not.
