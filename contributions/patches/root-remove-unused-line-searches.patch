@@ -1,0 +1,552 @@
+diff --git a/math/minuit2/inc/Minuit2/MnLineSearch.h b/math/minuit2/inc/Minuit2/MnLineSearch.h
+index 630874b480..aba297d268 100644
+--- a/math/minuit2/inc/Minuit2/MnLineSearch.h
++++ b/math/minuit2/inc/Minuit2/MnLineSearch.h
+@@ -42,14 +42,6 @@ class MnLineSearch {
+ public:
+    MnPoint operator()(const MnFcn &, const MinimumParameters &, const MnAlgebraicVector &, double,
+                       const MnMachinePrecision &) const;
+-
+-#ifdef USE_OTHER_LS
+-   MnPoint CubicSearch(const MnFcn &, const MinimumParameters &, const MnAlgebraicVector &, double, double,
+-                       const MnMachinePrecision &) const;
+-
+-   MnPoint BrentSearch(const MnFcn &, const MinimumParameters &, const MnAlgebraicVector &, double, double,
+-                       const MnMachinePrecision &) const;
+-#endif
+ };
+ 
+ } // namespace Minuit2
+diff --git a/math/minuit2/src/MnLineSearch.cxx b/math/minuit2/src/MnLineSearch.cxx
+index 3b86924580..69974f123d 100644
+--- a/math/minuit2/src/MnLineSearch.cxx
++++ b/math/minuit2/src/MnLineSearch.cxx
+@@ -18,16 +18,6 @@
+ #include <algorithm>
+ #include <cmath>
+ 
+-#ifdef USE_OTHER_LS
+-
+-#include "Math/SMatrix.h"
+-#include "Math/SVector.h"
+-
+-#include "Math/IFunction.h"
+-#include "Math/Minimizer1D.h"
+-
+-#endif
+-
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+@@ -311,511 +301,6 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+    return {xvmin, fvmin};
+ }
+ 
+-#ifdef USE_OTHER_LS
+-
+-/**  Perform a line search using a cubic interpolation using x0, x1 , df/dx(x0) and d2/dx(x0) (second derivative)
+-     This is used at the beginning when the second derivative is known to be negative
+-*/
+-
+-MnPoint MnLineSearch::CubicSearch(const MnFcn &fcn, const MinimumParameters &st, const MnAlgebraicVector &step,
+-                                  double gdel, double g2del, const MnMachinePrecision &prec) const
+-{
+-   MnPrint print("MnLineSearch::CubicSearch");
+-
+-   print.Trace("gdel", gdel, "g2del", g2del, "step", step);
+-
+-   // change of large values
+-   double overall = 100.;
+-   double undral = -100.;
+-   double toler = 0.05;
+-   double slamin = 0.;
+-   double slambg = 5.;
+-   double alpha = 2.;
+-
+-   for (unsigned int i = 0; i < step.size(); i++) {
+-      if (step(i) == 0)
+-         continue;
+-      double ratio = std::fabs(st.Vec()(i) / step(i));
+-      if (slamin == 0)
+-         slamin = ratio;
+-      if (ratio < slamin)
+-         slamin = ratio;
+-   }
+-   if (std::fabs(slamin) < prec.Eps())
+-      slamin = prec.Eps();
+-   slamin *= prec.Eps2();
+-
+-   double f0 = st.Fval();
+-   double f1 = fcn(st.Vec() + step);
+-   double fvmin = st.Fval();
+-   double xvmin = 0.;
+-   print.Debug("f0", f0, "f1", f1);
+-
+-   if (f1 < f0) {
+-      fvmin = f1;
+-      xvmin = 1.;
+-   }
+-   double toler8 = toler;
+-   double slamax = slambg;
+-   double flast = f1;
+-   double slam = 1.;
+-
+-   //    MnPoint p0(0., f0);
+-   //    MnPoint p1(slam, flast);
+-
+-   ROOT::Math::SMatrix<double, 3> cubicMatrix;
+-   ROOT::Math::SVector<double, 3> cubicCoeff; // cubic coefficients to be found
+-   ROOT::Math::SVector<double, 3> bVec;       // cubic coefficients to be found
+-   double x0 = 0;
+-
+-   // cubic interpolation using the two points p0,p1 and the slope at p0 and the second derivative at p0
+-
+-   // cut toler8 as function goes up
+-   double x1 = slam;
+-   cubicMatrix(0, 0) = (x0 * x0 * x0 - x1 * x1 * x1) / 3.;
+-   cubicMatrix(0, 1) = (x0 * x0 - x1 * x1) / 2.;
+-   cubicMatrix(0, 2) = (x0 - x1);
+-   cubicMatrix(1, 0) = x0 * x0;
+-   cubicMatrix(1, 1) = x0;
+-   cubicMatrix(1, 2) = 1;
+-   cubicMatrix(2, 0) = 2. * x0;
+-   cubicMatrix(2, 1) = 1;
+-   cubicMatrix(2, 2) = 0;
+-
+-   bVec(0) = f0 - f1;
+-   bVec(1) = gdel;
+-   bVec(2) = g2del;
+-
+-   // if (debug) std::cout << "Matrix:\n " << cubicMatrix << std::endl;
+-   print.Debug("Vec:\n  ", bVec);
+-
+-   // find the minimum need to invert the matrix
+-   if (!cubicMatrix.Invert()) {
+-      print.Warn("Inversion failed - return");
+-      return {xvmin, fvmin};
+-   }
+-
+-   cubicCoeff = cubicMatrix * bVec;
+-   print.Debug("Cubic:\n   ", cubicCoeff);
+-
+-   double ddd = cubicCoeff(1) * cubicCoeff(1) - 4 * cubicCoeff(0) * cubicCoeff(2); // b**2 - 4ac
+-   double slam1, slam2 = 0;
+-   // slam1 should be minimum and slam2 the maximum
+-   if (cubicCoeff(0) > 0) {
+-      slam1 = (-cubicCoeff(1) - std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-      slam2 = (-cubicCoeff(1) + std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-   } else if (cubicCoeff(0) < 0) {
+-      slam1 = (-cubicCoeff(1) + std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-      slam2 = (-cubicCoeff(1) - std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-   } else { // case == 0 (-b/c)
+-      slam1 = -gdel / g2del;
+-      slam2 = slam1;
+-   }
+-
+-   print.Debug("slam1", slam1, "slam2", slam2);
+-
+-   // this should be the minimum otherwise inversion failed and I should do something else
+-
+-   if (slam2 < undral)
+-      slam2 = undral;
+-   if (slam2 > overall)
+-      slam2 = overall;
+-
+-   // I am stack somewhere - take a large step
+-   if (std::fabs(slam2) < toler)
+-      slam2 = (slam2 >= 0) ? slamax : -slamax;
+-
+-   double f2 = fcn(st.Vec() + slam2 * step);
+-
+-   print.Debug("try with slam 2", slam2, "f2", f2);
+-
+-   double fp;
+-   // use this as new minimum
+-   // bool noImpr = false;
+-   if (f2 < fvmin) {
+-      slam = slam2;
+-      xvmin = slam;
+-      fvmin = f2;
+-      fp = fvmin;
+-   } else {
+-      // try with slam2 if it is better
+-
+-      if (slam1 < undral)
+-         slam1 = undral;
+-      if (slam1 > overall)
+-         slam1 = overall;
+-
+-      if (std::fabs(slam1) < toler)
+-         slam1 = (slam1 >= 0) ? -slamax : slamax;
+-
+-      double f3 = fcn(st.Vec() + slam1 * step);
+-
+-      print.Debug("try with slam 1", slam1, "f3", f3);
+-
+-      if (f3 < fvmin) {
+-         slam = slam1;
+-         fp = fvmin;
+-         xvmin = slam;
+-         fvmin = f3;
+-      } else {
+-         // case both f2 and f3 did not produce a better result
+-         if (f2 < f3) {
+-            slam = slam1;
+-            fp = f2;
+-         } else {
+-            slam = slam2;
+-            fp = f3;
+-         }
+-      }
+-   }
+-
+-   bool iterate2 = false;
+-   int niter = 0;
+-
+-   int maxiter = 10;
+-
+-   do {
+-      iterate2 = false;
+-
+-      print.Debug("iter", niter, "test approx deriv ad second deriv at", slam, "fp", fp);
+-
+-      // estimate grad and second derivative at new point taking a step of 10-3
+-      double h = 0.001 * slam;
+-      double fh = fcn(st.Vec() + (slam + h) * step);
+-      double fl = fcn(st.Vec() + (slam - h) * step);
+-      double df = (fh - fl) / (2. * h);
+-      double df2 = (fh + fl - 2. * fp) / (h * h);
+-
+-      print.Debug("deriv", df, df2);
+-
+-      // if I am in a point of still negative derivative
+-      if (std::fabs(df) < prec.Eps() && std::fabs(df2) < prec.Eps()) {
+-         // try in opposite direction with an opposite value
+-         slam = (slam >= 0) ? -slamax : slamax;
+-         slamax *= 10;
+-         fp = fcn(st.Vec() + slam * step);
+-      } else if (std::fabs(df2) <= 0) { // gradient is significative different than zero then redo a cubic interpolation
+-                                        // from new point
+-
+-         return {slam, fp}; // should redo a cubic interpol.  ??
+-                            //          niter ++;
+-                            //          if (niter > maxiter) break;
+-
+-         //          MinimumParameters pa = MinimumParameters(st.Vec() + stepNew, fp);
+-         //          gdel = stepNew(i)
+-         //          MnPoint pp = CubicSearch(fcn, st, stepNew, df, df2
+-
+-      }
+-
+-      else
+-         return {slam, fp};
+-
+-      niter++;
+-   } while (niter < maxiter);
+-
+-   return {xvmin, fvmin};
+-}
+-
+-// class describing Fcn function in one dimension
+-class ProjectedFcn : public ROOT::Math::IGenFunction {
+-
+-public:
+-   ProjectedFcn(const MnFcn &fcn, const MinimumParameters &pa, const MnAlgebraicVector &step)
+-      : fFcn(fcn), fPar(pa), fStep(step)
+-   {
+-   }
+-
+-   ROOT::Math::IGenFunction *Clone() const { return new ProjectedFcn(*this); }
+-
+-private:
+-   double DoEval(double x) const { return fFcn(fPar.Vec() + x * fStep); }
+-
+-   const MnFcn &fFcn;
+-   const MinimumParameters &fPar;
+-   const MnAlgebraicVector &fStep;
+-};
+-
+-MnPoint MnLineSearch::BrentSearch(const MnFcn &fcn, const MinimumParameters &st, const MnAlgebraicVector &step,
+-                                  double gdel, double g2del, const MnMachinePrecision &prec) const
+-{
+-   MnPrint print("MnLineSearch::BrentSearch");
+-
+-   print.Debug("gdel", gdel, "g2del", g2del);
+-
+-   print.Debug([&](std::ostream &os) {
+-      for (unsigned int i = 0; i < step.size(); ++i) {
+-         if (step(i) != 0) {
+-            os << "step(i) " << step(i) << '\n';
+-            std::cout << "par(i) " << st.Vec()(i) << '\n';
+-            break;
+-         }
+-      }
+-   });
+-
+-   ProjectedFcn func(fcn, st, step);
+-
+-   // do first a cubic interpolation
+-
+-   double f0 = st.Fval();
+-   double f1 = fcn(st.Vec() + step);
+-   f0 = func(0.0);
+-   f1 = func(1.);
+-   double fvmin = st.Fval();
+-   double xvmin = 0.;
+-   print.Debug("f0", f0, "f1", f1);
+-
+-   if (f1 < f0) {
+-      fvmin = f1;
+-      xvmin = 1.;
+-   }
+-   //    double toler8 = toler;
+-   //    double slamax = slambg;
+-   //    double flast = f1;
+-   double slam = 1.;
+-
+-   double undral = -1000;
+-   double overall = 1000;
+-
+-   double x0 = 0;
+-
+-//    MnPoint p0(0., f0);
+-//    MnPoint p1(slam, flast);
+-#ifdef USE_CUBIC
+-
+-   ROOT::Math::SMatrix<double, 3> cubicMatrix;
+-   ROOT::Math::SVector<double, 3> cubicCoeff; // cubic coefficients to be found
+-   ROOT::Math::SVector<double, 3> bVec;       // cubic coefficients to be found
+-
+-   // cubic interpolation using the two points p0,p1 and the slope at p0 and the second derivative at p0
+-
+-   // cut toler8 as function goes up
+-   double x1 = slam;
+-   cubicMatrix(0, 0) = (x0 * x0 * x0 - x1 * x1 * x1) / 3.;
+-   cubicMatrix(0, 1) = (x0 * x0 - x1 * x1) / 2.;
+-   cubicMatrix(0, 2) = (x0 - x1);
+-   cubicMatrix(1, 0) = x0 * x0;
+-   cubicMatrix(1, 1) = x0;
+-   cubicMatrix(1, 2) = 1;
+-   cubicMatrix(2, 0) = 2. * x0;
+-   cubicMatrix(2, 1) = 1;
+-   cubicMatrix(2, 2) = 0;
+-
+-   bVec(0) = f0 - f1;
+-   bVec(1) = gdel;
+-   bVec(2) = g2del;
+-
+-   // if (debug) std::cout << "Matrix:\n " << cubicMatrix << std::endl;
+-   print.Debug("Vec:\n  ", bVec);
+-
+-   // find the minimum need to invert the matrix
+-   if (!cubicMatrix.Invert()) {
+-      print.Warn("Inversion failed - return");
+-      return {xvmin, fvmin};
+-   }
+-
+-   cubicCoeff = cubicMatrix * bVec;
+-   print.Debug("Cubic:\n  ", cubicCoeff);
+-
+-   double ddd = cubicCoeff(1) * cubicCoeff(1) - 4 * cubicCoeff(0) * cubicCoeff(2); // b**2 - 4ac
+-   double slam1, slam2 = 0;
+-   // slam1 should be minimum and slam2 the maximum
+-   if (cubicCoeff(0) > 0) {
+-      slam1 = (-cubicCoeff(1) - std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-      slam2 = (-cubicCoeff(1) + std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-   } else if (cubicCoeff(0) < 0) {
+-      slam1 = (-cubicCoeff(1) + std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-      slam2 = (-cubicCoeff(1) - std::sqrt(ddd)) / (2. * cubicCoeff(0));
+-   } else { // case == 0 (-b/c)
+-      slam1 = -gdel / g2del;
+-      slam2 = slam1;
+-   }
+-
+-   if (slam1 < undral)
+-      slam1 = undral;
+-   if (slam1 > overall)
+-      slam1 = overall;
+-
+-   if (slam2 < undral)
+-      slam2 = undral;
+-   if (slam2 > overall)
+-      slam2 = overall;
+-
+-   double fs1 = func(slam1);
+-   double fs2 = func(slam2);
+-   print.Debug("slam1", slam1, "slam2", slam2, "f(slam1)", fs1, "f(slam2)", fs2);
+-
+-   if (fs1 < fs2) {
+-      x0 = slam1;
+-      f0 = fs1;
+-   } else {
+-      x0 = slam2;
+-      f0 = fs2;
+-   }
+-
+-#else
+-   x0 = xvmin;
+-   f0 = fvmin;
+-#endif
+-
+-   double astart = 100;
+-
+-   // do a Brent search in a large interval
+-   double a = x0 - astart;
+-   double b = x0 + astart;
+-   // double x0 = 1;
+-   int maxiter = 20;
+-   double absTol = 0.5;
+-   double relTol = 0.05;
+-
+-   ROOT::Math::Minim1D::Type minType = ROOT::Math::Minim1D::BRENT;
+-
+-   bool iterate = false;
+-   int iter = 0;
+-
+-   print.Debug("f(0)", func(0.), "f1", func(1.0), "f(3)", func(3.0), "f(5)", func(5.0));
+-
+-   double fa = func(a);
+-   double fb = func(b);
+-   // double f0 = func(x0);
+-   double toler = 0.01;
+-   double delta0 = 5;
+-   double delta = delta0;
+-   bool enlarge = true;
+-   bool scanmin = false;
+-   double x2, f2 = 0;
+-   double dir = 1;
+-   int nreset = 0;
+-
+-   do {
+-
+-      print.Debug("iter", iter, "a", a, "b", b, "x0", x0, "fa", fa, "fb", fb, "f0", f0);
+-      if (fa <= f0 || fb <= f0) {
+-         scanmin = false;
+-         if (fa < fb) {
+-            if (fa < fvmin) {
+-               fvmin = fa;
+-               xvmin = a;
+-            }
+-            //             double f2 = fa;
+-            //             double x2 = a;
+-            if (enlarge) {
+-               x2 = a - 1000; // move lower
+-               f2 = func(x2);
+-            }
+-            if (std::fabs((fa - f2) / (a - x2)) > toler) { //  significant change in f continue to enlarge interval
+-               x0 = a;
+-               f0 = fa;
+-               a = x2;
+-               fa = f2;
+-               enlarge = true;
+-            } else {
+-               // move direction of [a
+-               // values change a little, start from central point try with x0 = x0 - delta
+-               if (nreset == 0)
+-                  dir = -1;
+-               enlarge = false;
+-               x0 = x0 + dir * delta;
+-               f0 = func(x0);
+-               // if reached limit try opposite direction , direction b]
+-               if (std::fabs((f0 - fa) / (x0 - a)) < toler) {
+-                  delta = 10 * delta0 / (10. * (nreset + 1)); // decrease the delta if still not change observed
+-                  a = x0;
+-                  fa = f0;
+-                  x0 = delta;
+-                  f0 = func(x0);
+-                  dir *= -1;
+-                  nreset++;
+-                  print.Info("A: Done a reset - scan in opposite direction!");
+-               }
+-               delta *= 2; // double delta at next iteration
+-               if (x0 < b && x0 > a)
+-                  scanmin = true;
+-               else {
+-                  x0 = 0;
+-                  f0 = st.Fval();
+-               }
+-            }
+-         } else { // fb < fa
+-            if (fb < fvmin) {
+-               fvmin = fb;
+-               xvmin = b;
+-            }
+-            if (enlarge) {
+-               x2 = b + 1000; // move upper
+-               f2 = func(x2);
+-            }
+-            if (std::fabs((fb - f2) / (x2 - b)) > toler) { //  significant change in f continue to enlarge interval
+-               f0 = fb;
+-               x0 = b;
+-               b = x2; //
+-               fb = f2;
+-               enlarge = true;
+-            } else {
+-               // here move direction b
+-               // values change a little, try with x0 = fa + delta
+-               if (nreset == 0)
+-                  dir = 1;
+-               enlarge = false;
+-               x0 = x0 + dir * delta;
+-               f0 = func(x0);
+-               // if reached limit try other side
+-               if (std::fabs((f0 - fb) / (x0 - b)) < toler) {
+-                  delta = 10 * delta0 / (10. * (nreset + 1)); // decrease the delta if still not change observed
+-                  b = x0;
+-                  fb = f0;
+-                  x0 = -delta;
+-                  f0 = func(x0);
+-                  dir *= -1;
+-                  nreset++;
+-                  print.Info("B: Done a reset - scan in opposite direction!");
+-               }
+-               delta *= 2; // double delta at next iteration
+-               if (x0 > a && x0 < b)
+-                  scanmin = true;
+-               else {
+-                  x0 = 0;
+-                  f0 = st.Fval();
+-               }
+-            }
+-         }
+-
+-         if (f0 < fvmin) {
+-            x0 = xvmin;
+-            fvmin = f0;
+-         }
+-
+-         print.Debug("new x0", x0, "f0", f0);
+-
+-         // use golden section
+-         iterate = scanmin || enlarge;
+-
+-      } else { // x0 is a min of [a,b]
+-         iterate = false;
+-      }
+-
+-      iter++;
+-   } while (iterate && iter < maxiter);
+-
+-   if (f0 > fa || f0 > fb)
+-      // skip minim 1d try Minuit LS
+-      // return (*this) (fcn, st, step, gdel, prec, debug);
+-      return {xvmin, fvmin};
+-
+-   print.Info("1D minimization using", minType);
+-
+-   ROOT::Math::Minimizer1D min(minType);
+-
+-   min.SetFunction(func, x0, a, b);
+-   int ret = min.Minimize(maxiter, absTol, relTol);
+-
+-   MnPrint::info("result of GSL 1D minimization:", ret, "niter", min.Iterations(), "xmin", min.XMinimum(), "fmin",
+-                 min.FValMinimum());
+-
+-   return {min.XMinimum(), min.FValMinimum()};
+-}
+-
+-#endif
+-
+ } // namespace Minuit2
+ 
+ } // namespace ROOT

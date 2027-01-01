@@ -10,7 +10,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 20 | 17 |  | 3 |
 | [Open pull requests](#open-pull-requests) | 9 | 11 | 2 |  |
-| [Prepared](#prepared) | 21 | 1 |  |  |
+| [Prepared](#prepared) | 22 | 1 |  |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 95 | 11 |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
 
@@ -126,6 +126,10 @@ Tested here and not filed yet.
 | R73 | ROOT | SetCovariance and SetCovarianceDiag read past an input that is too small. | `covariance-size-check` · [note](root-queue.md#covariance-size-check) · [patch](patches/root-covariance-size-check.patch) · [background](../notes/memory-sweep/README.md) |
 | R74 | ROOT | SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked. | `checked-fcn-cast` · [note](root-queue.md#checked-fcn-cast) · [patch](patches/root-checked-fcn-cast.patch) · [background](../notes/memory-sweep/README.md) |
 | R75 | ROOT | FUMILI with an FCN of the wrong type says "try to use default minimizer" and then crashes. | `fumili-wrong-fcn` · [note](root-queue.md#fumili-wrong-fcn) · [patch](patches/root-fumili-wrong-fcn.patch) · [background](../notes/memory-sweep/README.md) |
+
+| ID | Project | What goes wrong for a user, or what changes | Link |
+|---|---|---|---|
+| R77 | ROOT | MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT. | `remove-unused-line-searches` · [note](root-queue.md#remove-unused-line-searches) · [patch](patches/root-remove-unused-line-searches.patch) · [background](../notes/modernisation/README.md) |
 
 ## Fixed and merged
 

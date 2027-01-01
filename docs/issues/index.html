@@ -213,7 +213,7 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>22 · Tested here and not filed yet.</span>
+  <span>23 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
@@ -241,6 +241,11 @@
   <li id="R73"><p>SetCovariance and SetCovarianceDiag read past an input that is too small.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#covariance-size-check">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-covariance-size-check.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R73</small></span></li>
   <li id="R74"><p>SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#checked-fcn-cast">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-checked-fcn-cast.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R74</small></span></li>
   <li id="R75"><p>FUMILI with an FCN of the wrong type says &quot;try to use default minimizer&quot; and then crashes.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-wrong-fcn">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-wrong-fcn.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R75</small></span></li>
+</ul>
+</details>
+<details><summary>Tests, documentation, types and tools · 1</summary>
+<ul class="log">
+  <li id="R77"><p>MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#remove-unused-line-searches">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-remove-unused-line-searches.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/modernisation/README.md">background</a> <small>R77</small></span></li>
 </ul>
 </details>
 <div class="heading" id="decision">

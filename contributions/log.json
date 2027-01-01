@@ -2992,6 +2992,29 @@
      "to": "notes/modernisation/README.md"
     }
    ]
+  },
+  {
+   "id": "R77",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "maintenance",
+   "rank": 3,
+   "branch": "remove-unused-line-searches",
+   "what": "MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#remove-unused-line-searches"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-remove-unused-line-searches.patch"
+    },
+    {
+     "text": "background",
+     "to": "notes/modernisation/README.md"
+    }
+   ]
   }
  ]
 }
