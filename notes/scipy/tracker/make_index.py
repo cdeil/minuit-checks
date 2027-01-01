@@ -32,9 +32,9 @@ index = ''.join(f'\n### {a}\n\n' + table(['Number', 'Kind', 'Opened', 'Last acti
 issues = ''.join(f'\n### {a}\n\n' + table(['Issue', 'Class', 'Run on', 'Result today', 'Cause or fix', 'Open pull request', 'Note'],
     [[link(n), r['class'], r['ran'], r['result'], ' '.join(filter(None, (r['cause'], r['fix'] and 'Fixed by: ' + r['fix']))), many(r['prs']), r['note']]
      for n, r in sorted(I.items(), reverse=True) if area(meta[n]) == a]) for a in areas if any(area(meta[n]) == a for n in I))
-prs = ''.join(f'\n### {a}\n\n' + table(['Pull request', 'About', 'State', 'CI', 'Conflicts', 'Last activity', 'Review by a member', 'Fixes', 'AI use stated', 'Checked', 'Note'],
+prs = ''.join(f'\n### {a}\n\n' + table(['Pull request', 'About', 'State', 'CI', 'Conflicts', 'Last activity', 'Review by a member', 'Fixes', 'Checked', 'Note'],
     [[link(n), r['about'], 'draft' if meta[n]['draft'] else 'ready', state[str(n)]['ci'], state[str(n)]['conflicts'], meta[n]['updated'],
-      r['maintainer_review'], many(r['fixes']), r['ai'], r['checked'], ' '.join(filter(None, (r['superseded'] and 'Superseded by: ' + r['superseded'] + '.', r['note'])))]
+      r['maintainer_review'], many(r['fixes']), r['checked'], ' '.join(filter(None, (r['superseded'] and 'Superseded by: ' + r['superseded'] + '.', r['note'])))]
      for n, r in sorted(P.items(), reverse=True) if area(meta[n]) == a]) for a in areas if any(area(meta[n]) == a for n in P))
 (HERE / 'index.md').write_text('# Index of all open items\n' + index)
 (HERE / 'issues.md').write_text('# Triage of the open issues\n' + issues)
