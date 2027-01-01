@@ -20,6 +20,15 @@ SciPy versions: 1.18.1 (stable) and 2.0.0rc1. SciPy 2.0 is at its second release
 | Existing benchmark collections | running | |
 | [SciPy's open issues and pull requests for `optimize`](tracker/README.md) | done, checked in part | All 148 issues and 79 pull requests are indexed. Few old issues are fixed: 3 can be closed with proof, 64 still reproduce, 54 have an open pull request. 40 pull requests have no comment from a maintainer, so review time is what is missing |
 
+## Changes of behaviour in 2.0.0rc1
+
+These could still be fixed before 2.0.0 is released. Script: `regressions_2_0.py`.
+
+| What | 1.18.1 | 2.0.0rc1 | Known |
+|---|---|---|---|
+| `line_search` with a scalar or 0-d `xk` and `pk` | works | `TypeError` or `ValueError` | no issue found. The documentation asks for arrays, but the reproducers of two open issues use scalars |
+| `line_search` with a valid large `c1` | works | `ValueError` | issue 26386, pull request 26453 has the milestone 2.0.0 and is not in rc2 |
+
 ## What was checked independently
 
 The 11 reproducers in `minimize/reproducers.py` were run again on SciPy 1.18.1 and 2.0.0rc1, with identical output. Of the wrapper findings, the wrong errors after a fit (1.386 for a true 1.000 on the Rosenbrock function with Nelder-Mead, marked accurate) and the unreported call limit were reproduced. The other wrapper findings rest on the audit's own tests.
