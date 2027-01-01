@@ -2650,10 +2650,9 @@
   {
    "id": "R62",
    "repo": "root-project/root",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 1,
-   "branch": "minos-exact-hit",
    "what": "MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.",
    "evidence": [
     {
@@ -2661,14 +2660,11 @@
      "to": "contributions/root-queue.md#minos-exact-hit"
     },
     {
-     "text": "patch",
-     "to": "contributions/patches/root-minos-exact-hit.patch"
-    },
-    {
      "text": "background",
      "to": "notes/memory-sweep/README.md"
     }
-   ]
+   ],
+   "pr": 24892
   },
   {
    "id": "R63",

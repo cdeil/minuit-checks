@@ -174,7 +174,7 @@ Fourteen small fixes for the [memory errors](../notes/memory-sweep/README.md) th
 
 | Change | Finding | How often it matters | Source lines |
 |---|---|---|---|
-| [minos-exact-hit](#minos-exact-hit) | 1 | rare: clipped losses, rounded functions, constants of 10¹³ or more | +4 |
+| [minos-exact-hit](#minos-exact-hit), filed as [#24892](https://github.com/root-project/root/pull/24892) | 1 | rare: clipped losses, rounded functions, constants of 10¹³ or more | +4 |
 | [trace-object-lifetime](#trace-object-lifetime) | 3 | rare: print level 100 or 10000 to 19999, then another fit | +17 −8 |
 | [fumili-debug-temporaries](#fumili-debug-temporaries) | 2 | every FUMILI fit at print level 3 or higher | +3 −1 |
 | [eigen-empty-covariance](#eigen-empty-covariance) | 5 | rare: after SIMPLEX or a failed fit | +3 |

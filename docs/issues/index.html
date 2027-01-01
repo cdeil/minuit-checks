@@ -37,9 +37,10 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>22 · Filed upstream, waiting for review.</span>
+  <span>23 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
+  <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><a href="https://github.com/root-project/root/pull/24892">ROOT #24892</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
   <li id="R28"><p>MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives.</p><span><a href="https://github.com/root-project/root/pull/24888">ROOT #24888</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/function-calls/endless-loop.py">reproducer</a> <small>R28</small></span></li>
   <li id="R20"><p>SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.</p><span><a href="https://github.com/root-project/root/pull/24879">ROOT #24879</a> <small>R20</small></span></li>
   <li id="I129"><p>Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1410">iminuit #1410</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#from-minuit2-to-python">background</a> <small>I129</small></span></li>
@@ -213,11 +214,10 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>23 · Tested here and not filed yet.</span>
+  <span>22 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
-  <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-minos-exact-hit.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
   <li id="R30"><p>A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29).</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#covariance-accuracy">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-covariance-accuracy.patch">patch</a> <small>R30</small></span></li>
   <li id="R31"><p>For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#negative-seed-edm">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-negative-seed-edm.patch">patch</a> <small>R31</small></span></li>
   <li id="R60"><p>Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#timing-messages">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-timing-messages.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#from-minuit2-to-python">background</a> <small>R60</small></span></li>
