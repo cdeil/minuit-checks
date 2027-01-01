@@ -15,9 +15,12 @@ SciPy versions: 1.18.1 (stable) and 2.0.0rc1. SciPy 2.0 is at its second release
 | [Call counts `nfev`, `njev`, `nhev`](../scipy-calls/README.md) | done earlier | `njev` is missing for TNC, `nhev` is wrong for five methods. Three patches |
 | Are the core algorithms implemented correctly? | running | |
 | Sanitizers and fuzzing of the compiled code | running | |
-| `least_squares`, `curve_fit`, `leastsq`, and lmfit | running | |
+| [`least_squares`, `curve_fit`, `leastsq`, and lmfit](least-squares/README.md) | done, checked | For a plain chi-square fit without limits `curve_fit` needs a quarter of MIGRAD's calls and is right more often on the NIST problems (49 against 39 of 54). With limits it changes the method: then units matter and wrong results are reported as success. `dogbox` reports success at a point that is not a minimum in 1 to 2 % of problems with limits. Six patches for SciPy, one for lmfit. [What iminuit could learn](least-squares/lessons.md) |
 | Benchmark: SciPy methods, lmfit and MIGRAD on many problems, and "which minimizer when" | running | |
 | Existing benchmark collections | running | |
+| Open pull requests, run against the development branch | running | |
+| SciPy's submission checklist applied to our patches | running | |
+| Documentation and test coverage of `optimize` | running | |
 | [SciPy's open issues and pull requests for `optimize`](tracker/README.md) | done, checked in part | All 148 issues and 79 pull requests are indexed. Few old issues are fixed: 3 can be closed with proof, 64 still reproduce, 54 have an open pull request. 40 pull requests have no comment from a maintainer, so review time is what is missing |
 
 ## Changes of behaviour in 2.0.0rc1
@@ -33,4 +36,4 @@ These could still be fixed before 2.0.0 is released. Script: `regressions_2_0.py
 
 The 11 reproducers in `minimize/reproducers.py` were run again on SciPy 1.18.1 and 2.0.0rc1, with identical output. Of the wrapper findings, the wrong errors after a fit (1.386 for a true 1.000 on the Rosenbrock function with Nelder-Mead, marked accurate) and the unreported call limit were reproduced. The other wrapper findings rest on the audit's own tests.
 
-Of the tracker triage, four results were run again on both releases and checked against the issue text: issue 23161 (the gradient in the example is wrong by a factor 2, and with the right one L-BFGS-B converges in 25 calls), 18772 and 23698 (fixed), and 22568 (`curve_fit` with `trf` returns errors that are too small by many orders of magnitude for badly scaled parameters, without a warning). Pull requests were only read in most cases: the changes of 18 were run, 19 that should have been were not.
+Of the tracker triage, four results were run again on both releases and checked against the issue text: issue 23161 (the gradient in the example is wrong by a factor 2, and with the right one L-BFGS-B converges in 25 calls), 18772 and 23698 (fixed), and 22568 (`curve_fit` with `trf` returns errors that are too small by many orders of magnitude for badly scaled parameters, without a warning). The reproducers of the least-squares audit (`least-squares/findings.py`) and its NIST table (`nist_fits.py`) were run again, with the same numbers. Pull requests were only read in most cases: the changes of 18 were run, 19 that should have been were not.

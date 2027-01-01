@@ -1,0 +1,124 @@
+diff --git a/lmfit/minimizer.py b/lmfit/minimizer.py
+index 03637283..2b709084 100644
+--- a/lmfit/minimizer.py
++++ b/lmfit/minimizer.py
+@@ -43,6 +43,9 @@ from .exceptions import AbortFitException, MinimizerException
+ from .parameter import Parameter, Parameters
+ from .printfuncs import fitreport_html_table
+ 
++# major and minor version, as numbers
++SCIPY_VERSION = tuple(int(v) for v in scipy_version.split('.')[:2])
++
+ # check for EMCEE
+ try:
+     import emcee
+@@ -966,7 +969,7 @@ class Minimizer:
+         # below:
+         if 'workers' in fmin_kws and method != 'differential_evolution':
+             workers = fmin_kws.pop('workers')
+-            if (int(scipy_version.split('.')[1]) >= 16 and
++            if (SCIPY_VERSION >= (1, 16) and
+                     method not in ('Nelder-Mead', 'Powell', 'COBYLA', 'COBYQA',
+                                    'dogleg', 'trust-ncg', 'trust-krylov',
+                                    'trust-exact')):
+@@ -1559,7 +1562,7 @@ class Minimizer:
+                                  workers=None)
+ 
+         # FIXME: update when SciPy requirement is >= 1.16
+-        if int(scipy_version.split('.')[1]) >= 16:
++        if SCIPY_VERSION >= (1, 16):
+             least_squares_kws.update({'x_scale': None})
+ 
+         least_squares_kws.update(self.kws)
+@@ -1567,7 +1570,7 @@ class Minimizer:
+ 
+         # FIXME: update when SciPy requirement is >= 1.16
+         for kwd in ('workers', 'callback'):
+-            if int(scipy_version.split('.')[1]) < 16:
++            if SCIPY_VERSION < (1, 16):
+                 least_squares_kws.pop(kwd)
+ 
+         if least_squares_kws.get('Dfun', None) is not None:
+diff --git a/tests/test_least_squares.py b/tests/test_least_squares.py
+index 37ad494b..0a4860b3 100644
+--- a/tests/test_least_squares.py
++++ b/tests/test_least_squares.py
+@@ -2,11 +2,11 @@
+ import numpy as np
+ from numpy.testing import assert_allclose
+ import pytest
+-from scipy import __version__ as scipy_version
+ from scipy.sparse import bsr_matrix
+ from scipy.sparse.linalg import aslinearoperator
+ 
+ import lmfit
++from lmfit.minimizer import SCIPY_VERSION
+ from lmfit.models import VoigtModel
+ 
+ 
+@@ -223,16 +223,18 @@ def test_least_squares_new_solver_options(peakdata):
+     y = peakdata[1]
+     mod = VoigtModel()
+     params = mod.guess(y, x=x)
+-    solver_kws = {'workers': 1}
++    calls = []
++    solver_kws = {'workers': 1, 'callback': calls.append}
+     result_default = mod.fit(y, params, x=x, method='least_squares')
+     result_kws = mod.fit(y, params, x=x, method='least_squares', fit_kws=solver_kws)
+ 
+-    if int(scipy_version.split('.')[1]) >= 16:
++    if SCIPY_VERSION >= (1, 16):
+         assert result_default.call_kws['workers'] is None
+         assert result_default.call_kws['x_scale'] is None
+         assert result_default.call_kws['callback'] is None
+ 
+         assert result_kws.call_kws['workers'] == 1
++        assert calls
+     else:
+         assert 'callback' not in result_default.call_kws
+         assert 'workers' not in result_default.call_kws
+diff --git a/tests/test_minimizer.py b/tests/test_minimizer.py
+index cf792b10..5c5e56f2 100644
+--- a/tests/test_minimizer.py
++++ b/tests/test_minimizer.py
+@@ -1,8 +1,8 @@
+ import numpy as np
+ import pytest
+-from scipy import __version__ as scipy_version
+ 
+ from lmfit import Minimizer, Parameters
++from lmfit.minimizer import SCIPY_VERSION
+ from lmfit.models import GaussianModel, VoigtModel
+ 
+ 
+@@ -106,10 +106,10 @@ def test_workers_keyword_solvers(peakdata, method):
+ 
+     result = mod.fit(y, params, x=x, method=method)
+ 
+-    if (int(scipy_version.split('.')[1]) < 16 and method != 'differential_evolution'):
++    if (SCIPY_VERSION < (1, 16) and method != 'differential_evolution'):
+         assert 'workers' not in result.call_kws
+ 
+-    elif (int(scipy_version.split('.')[1]) > 16 and method in
++    elif (SCIPY_VERSION > (1, 16) and method in
+           ('least_squares', 'differential_evolution')):
+         assert 'workers' in result.call_kws
+         if method != 'differential_evolution':
+@@ -146,7 +146,7 @@ def test_workers_keyword_scalar_minimize(peakdata, method):
+     if method == 'differential_evolution':
+         assert result.call_kws['workers'] is workers
+         assert nmap
+-    elif (int(scipy_version.split('.')[1]) >= 16 and method in
++    elif (SCIPY_VERSION >= (1, 16) and method in
+           ('cg', 'bfgs', 'lbfgsb', 'tnc', 'slsqp', 'trust-constr')):
+         assert 'workers' not in result.call_kws
+         assert options['workers'] is workers
+@@ -178,7 +178,7 @@ def test_workers_keyword_jacobian_solvers(method):
+     result = Minimizer(objective, params).scalar_minimize(
+         method=method, Dfun=gradient, hess=hessian, workers=map)
+ 
+-    supported = (int(scipy_version.split('.')[1]) >= 16 and
++    supported = (SCIPY_VERSION >= (1, 16) and
+                  method == 'Newton-CG')
+     assert 'workers' not in result.call_kws
+     assert ('workers' in result.call_kws['options']) == supported
