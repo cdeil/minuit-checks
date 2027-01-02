@@ -50,7 +50,7 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 **Queue for ROOT**
 
 - The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`.
-- One test of `call-counts-limits` fails together with `migrad-nan-guard`. A corrected test is being tried.
+- One test of `call-counts-limits` fails together with `migrad-nan-guard`. The [note](root-queue.md#migrad-nan-guard) says how the test has to change. The changed test is not built and run yet.
 - [Memory sweep](../notes/memory-sweep/README.md#not-done): Valgrind, and ThreadSanitizer with all changes.
 
 **FUMILI**

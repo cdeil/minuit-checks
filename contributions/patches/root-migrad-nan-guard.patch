@@ -206,10 +206,10 @@ index 38c299756f..e9c0ac111d 100644
        print.Error("Initial matrix not pos.def.");
  
 diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
-index 4e1a72f5fd..fad3a04549 100644
+index 4e1a72f5fd..2478100504 100644
 --- a/math/minuit2/test/testMinuit2.cxx
 +++ b/math/minuit2/test/testMinuit2.cxx
-@@ -876,6 +876,83 @@ TEST(Minuit2, MinimizerPrecisionBackToDefault)
+@@ -876,6 +876,86 @@ TEST(Minuit2, MinimizerPrecisionBackToDefault)
     EXPECT_DOUBLE_EQ(minimizer.State().Precision().Eps(), ROOT::Minuit2::MnMachinePrecision().Eps());
  }
  
@@ -267,6 +267,8 @@ index 4e1a72f5fd..fad3a04549 100644
 +      }
 +   } fcn;
 +
++   // a start outside of the domain prints an error
++   const int printLevel = MnPrint::SetGlobalLevel(-1);
 +   const double inf = std::numeric_limits<double>::infinity();
 +   for (double outside : {inf, -inf, std::numeric_limits<double>::quiet_NaN()}) {
 +      fcn.outside = outside;
@@ -288,6 +290,7 @@ index 4e1a72f5fd..fad3a04549 100644
 +         }
 +      }
 +   }
++   MnPrint::SetGlobalLevel(printLevel);
 +}
 +
  TEST(Minuit2, MigradNearOneSidedLimit)

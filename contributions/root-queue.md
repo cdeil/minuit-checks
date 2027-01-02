@@ -17,7 +17,7 @@ ROOT allows ten open pull requests per contributor, and ten are open. These chan
 
 With few free slots, file 4 next.
 
-These came later and are not in the numbers below. They passed the standalone tests on both systems. **The ROOT and RooFit tests were run only for the last two,** together and on Linux: all 725 have the same result as the reference. Each new test fails on the reference, or does not compile there.
+These came later and are not in the numbers below. They passed the standalone tests on both systems. **The ROOT and RooFit tests were run only for `fumili-degenerate-parameters` and for the last two,** on Linux: all 725 have the same result as the reference. Each new test fails on the reference, or does not compile there.
 
 | Change | How often it matters |
 |---|---|
@@ -99,12 +99,12 @@ Valid at a wrong point at strategy 0 / 1 / 2: 42 / 8 / 9 before with infinity, 5
 | 1 | 9,008 | 4,095 | 9,397 | 277 | 197 | 246 | 3 | 13 |
 | 2 | 9,410 | 4,112 | 9,751 | 156 | 126 | 29 | 4 | 11 |
 
-**2,400 ordinary fits are the same in every bit** at strategies 0 and 1. At strategy 2 one of three fits whose function overflows by itself is lost. A fit with an edge takes 76 in place of 95 microseconds, an ordinary fit the same time.
+**The tests of ROOT with RooFit do not change:** 724 of 725 pass on Linux with and without the patch (`testHistFactory` fails on the reference too). **2,400 ordinary fits are the same in every bit** at strategies 0 and 1. At strategy 2 one of three fits whose function overflows by itself is lost. A fit with an edge takes 76 in place of 95 microseconds, an ordinary fit the same time.
 
 **In Minuit2 or in the wrapper?** A wrapper could pass infinity instead of NaN. That is the column "before, infinity": at strategy 1 it finds 9,008 minima with 6.65 million calls and calls 246 wrong points valid. The patch finds 9,397 with 4.89 million calls and 13 wrong ones. So Minuit2 is the right place.
 
 - Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked.
-- **One test of [call-counts-limits](#call-counts-limits) fails with this patch.** It provokes an invalid covariance with a gradient of NaN and expects more than one call. Those calls had NaN parameters and are gone. The test needs another way to get an invalid covariance. So of the 66 tests of all changes together, 65 pass.
+- **One test of [call-counts-limits](#call-counts-limits) fails with this patch.** It provokes an invalid covariance with a gradient of NaN at the start and expects more than one call. Those calls had NaN parameters and are gone, so of the 66 tests of all changes together 65 pass. A gradient that is NaN only near the minimum, at strategy 1, shows the defect again: a small program counts 3 calls where Minuit2 reports 1, and 3 with the change. This is not yet a unit test. At strategy 2 with a Hessian of the user the same function runs forever, on the reference and with this patch: more than 100,000 gradient calls. The open [#24888](https://github.com/root-project/root/pull/24888) ends that loop after 396 calls.
 - The numbers of all changes together, above, were made with the first version of this patch, which only covered NaN in the line search.
 
 **Decision:** accept the lost fits? On the artificial set at strategy 0, fits that return infinity lose 60 right minima in all, and of those that return NaN 571 more end valid at a wrong point.
@@ -184,7 +184,7 @@ On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. 
 - **The option `trs` calls more of its wrong results valid**: 30 in place of 13 of 300 control fits at strategy 0, of which it solves 3. [fumili-scaled-region](#fumili-scaled-region) repairs that option, so file that one first or together.
 - Parameters that are degenerate only to 15 digits end where MIGRAD ends. Before, FUMILI found a cost lower by 0.6 with amplitudes of 650,000 that cancel.
 
-Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
+The tests of ROOT with RooFit do not change: 724 of 725 pass on Linux with and without the patch. Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
 
 **Decision:** is "valid" with the status "made positive definite" enough, or should degenerate parameters get an own status or infinite errors? That would need new interface, in HESSE as well.
 
