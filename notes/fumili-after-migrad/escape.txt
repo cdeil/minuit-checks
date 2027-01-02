@@ -1,0 +1,26 @@
+fits 5087, MIGRAD solves 4077, valid but not solved 819
+
+| Method | Fits | Solved | Gained | Lost | Problems better / worse | p | Valid, not solved | Calls, sum relative to MIGRAD | Second stage ran | Kept |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M+E | 5087 | 4079 | 2 | 0 | 2 / 0 | 0.5 | 817 | 1.016 | 466 | 12 |
+| M+E! | 5087 | 4079 | 2 | 0 | 2 / 0 | 0.5 | 817 | 1.020 | 561 | 15 |
+| M>M | 5087 | 4136 | 59 | 0 | 26 / 0 | 3e-08 | 759 | 1.119 | 4977 | 4977 |
+
+What the second stage changes, by the class of the MIGRAD fit (right, early, other minimum, not valid):
+
+M+E
+| Class | has a negative direction | hesse_failed | lower by 0.01 | lowest eigenvalue within 1e-3 of zero | made_posdef | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| right | 25 | 0 | 0 | 132 | 159 | 159 | 0 | 0 | 0 |
+| early | 18 | 0 | 3 | 206 | 224 | 224 | 1 | 2 | 0 |
+| other | 18 | 0 | 2 | 64 | 83 | 83 | 1 | 2 | 0 |
+| not valid | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+M+E!
+| Class | has a negative direction | hesse_failed | lower by 0.01 | lowest eigenvalue within 1e-3 of zero | made_posdef | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| right | 25 | 0 | 0 | 132 | 159 | 159 | 0 | 0 | 0 |
+| early | 18 | 0 | 3 | 206 | 224 | 224 | 1 | 2 | 0 |
+| other | 18 | 0 | 2 | 64 | 83 | 83 | 1 | 2 | 0 |
+| not valid | 5 | 76 | 1 | 82 | 10 | 95 | 0 | 0 | 0 |
+memguard: exit 0; peak 205.0 MB per process, 205.0 MB in all; 2.99 s; lowest available 22782 MB

@@ -68,7 +68,7 @@ A second MIGRAD, by what the first one reports:
 - **Do not add the test of PORT to MIGRAD.** It does not separate the fits here.
 - **"Valid" with a covariance that is not accurate is a warning, and the documentation should say it with these numbers.** iminuit shows the flag, but a user who only checks `Minuit.valid` does not see it.
 - **A second MIGRAD only for such fits** gains 32 of the 59 fits that a second MIGRAD gains in all, for a third of the calls. It cures only 32 of the 224 early stops with the flag, so it is a small help.
-- **Gauss-Newton goes on where MIGRAD stops early,** in 287 to 314 of 351 fits. FUMILI *first* loses 5 % of the fits that MIGRAD solves. FUMILI *after* a MIGRAD that is not accurate, kept only if it ends lower, cannot lose them. That is the next experiment, with its own rule.
+- **Gauss-Newton goes on where MIGRAD stops early,** in 287 to 314 of 351 fits. FUMILI *first* loses 5 % of the fits that MIGRAD solves. FUMILI *after* a MIGRAD that is not accurate, kept only if it ends lower, cannot lose them. That experiment is done: [it gains 125 fits and loses none](../fumili-after-migrad/README.md).
 
 ## Not checked
 

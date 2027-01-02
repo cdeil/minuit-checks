@@ -1,0 +1,44 @@
+fits 5087, MIGRAD solves 4077, valid but not solved 819
+
+| Method | Fits | Solved | Gained | Lost | Problems better / worse | p | Valid, not solved | Calls, sum relative to MIGRAD | Second stage ran | Kept |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M+F | 5087 | 4262 | 185 | 0 | 41 / 0 | 9.1e-13 | 613 | 1.163 | 466 | 397 |
+| M+F! | 5087 | 4266 | 189 | 0 | 43 / 0 | 2.3e-13 | 613 | 1.170 | 561 | 444 |
+| M+M | 5087 | 4081 | 4 | 0 | 4 / 0 | 0.12 | 812 | 1.019 | 466 | 384 |
+| M+M! | 5087 | 4084 | 7 | 0 | 6 / 0 | 0.031 | 812 | 1.035 | 561 | 425 |
+| M>M | 5087 | 4136 | 59 | 0 | 26 / 0 | 3e-08 | 759 | 1.119 | 4977 | 4977 |
+
+What the second stage changes, by the class of the MIGRAD fit (right, early, other minimum, not valid):
+
+M+F
+| Class | lower by 0.01 | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|
+| right | 0 | 159 | 0 | 10 | 6 |
+| early | 203 | 224 | 174 | 54 | 17 |
+| other | 18 | 83 | 11 | 5 | 11 |
+| not valid | 0 | 0 | 0 | 0 | 0 |
+
+M+F!
+| Class | lower by 0.01 | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|
+| right | 0 | 159 | 0 | 10 | 6 |
+| early | 203 | 224 | 174 | 54 | 17 |
+| other | 18 | 83 | 11 | 5 | 11 |
+| not valid | 16 | 95 | 4 | 2 | 0 |
+
+M+M
+| Class | lower by 0.01 | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|
+| right | 0 | 159 | 0 | 10 | 0 |
+| early | 6 | 224 | 3 | 9 | 2 |
+| other | 1 | 83 | 1 | 2 | 1 |
+| not valid | 0 | 0 | 0 | 0 | 0 |
+
+M+M!
+| Class | lower by 0.01 | ran | solved now | valid and accurate now | valid before, not valid now |
+|---|---:|---:|---:|---:|---:|
+| right | 0 | 159 | 0 | 10 | 0 |
+| early | 6 | 224 | 3 | 9 | 2 |
+| other | 1 | 83 | 1 | 2 | 1 |
+| not valid | 4 | 95 | 3 | 1 | 0 |
+memguard: exit 0; peak 209.5 MB per process, 209.5 MB in all; 3.07 s; lowest available 24654 MB

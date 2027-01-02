@@ -3619,7 +3619,7 @@
    "kind": "fix",
    "rank": 3,
    "what": "MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix.",
-   "need": "Tested in two forms. FUMILI first and MIGRAD from its covariance gains the narrow valleys and loses 5 % of the other fits (I154). A test of real against predicted decrease before MIGRAD stops does not find the early stops (I155). Still open: FUMILI after a MIGRAD that is valid and not accurate.",
+   "need": "Tested in three forms. FUMILI first loses 5 % of the other fits (I154). A test of real against predicted decrease does not find the early stops (I155). FUMILI after a MIGRAD that is not accurate works (I156), and belongs to iminuit, because MIGRAD does not have the single terms of the sum. Nothing left for Minuit2 here.",
    "evidence": [
     {
      "text": "note",
@@ -3632,6 +3632,10 @@
     {
      "text": "second test",
      "to": "notes/early-stops/README.md"
+    },
+    {
+     "text": "third test",
+     "to": "notes/fumili-after-migrad/README.md"
     }
    ]
   },
@@ -3834,7 +3838,7 @@
    "kind": "fix",
    "rank": 2,
    "branch": "migrad-huge-penalty",
-   "what": "A function that returns the largest number or 1e300 where it is not defined leads MIGRAD to NaN parameters, as infinity does: differences of such values overflow. The guard for NaN and infinity (R32) does not see them. With a limit at the square root of the largest number, 2,800 edge fits give the same result for NaN, infinity and 1.8e308: 2,666 right at strategy 1 in place of 2,391.",
+   "what": "A function that returns the largest number or 1e300 where it is not defined leads MIGRAD to NaN parameters, as infinity does: differences of such values overflow. The guard for NaN and infinity (R32) does not see them. With a limit at the square root of the largest number, 2,800 edge fits give the same result for NaN, infinity and 1.8e308: 2,666 right at strategy 1 in place of 2,391. With all guards the third Poisson fit of FitBenchmarking, whose cost returns 1.8e308, runs through in the tool: 315.03 for a best value of 315.01.",
    "evidence": [
     {
      "text": "note",
@@ -3872,11 +3876,26 @@
    "kind": "maintenance",
    "rank": 2,
    "what": "A valid MIGRAD fit whose covariance is not accurate is wrong in two of three cases: of 466 such fits 159 are at the best minimum, 224 stopped early and 83 are in another minimum. Of 4,416 valid fits with an accurate covariance 88 % are right. A test of real against predicted decrease, as PORT has it, does not find the early stops.",
-   "need": "Say it in the documentation with these numbers, as a follow-up to #1423? Should migrad() try again, or a Gauss-Newton step, if the fit is valid and not accurate? The second is the next experiment.",
+   "need": "Say it in the documentation with these numbers, as a follow-up to #1423? What to do with such a fit is tested in I156.",
    "evidence": [
     {
      "text": "note",
      "to": "notes/early-stops/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I156",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Run FUMILI after a MIGRAD fit that is valid with a covariance that is not accurate, and keep its result only if it is valid and lower. On 5,087 fits this gains 125 and loses none, for 6 % more calls, and passes a rule written before the run. 115 of the gained fits are published test problems with a narrow valley, 10 are among 3,288 typical fits.",
+   "need": "Needs Minuit.fumili (#1416) and its four fixes in Minuit2. A recipe in the documentation, or a step inside migrad() for cost functions that FUMILI can use? Is the gain on typical fits worth a new behaviour?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili-after-migrad/README.md"
     }
    ]
   }
