@@ -3440,17 +3440,13 @@
   {
    "id": "I148",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 3,
    "branch": "unbinned-nll-no-warning",
    "what": "Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same.",
-   "evidence": [
-    {
-     "text": "patch",
-     "to": "contributions/patches/iminuit-unbinned-nll-no-warning.patch"
-    }
-   ]
+   "evidence": [],
+   "pr": 1420
   }
  ]
 }

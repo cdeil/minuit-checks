@@ -37,7 +37,7 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>30 · Filed upstream, waiting for review.</span>
+  <span>31 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R78"><p>Expressions of Minuit2&#x27;s vectors and matrices copy every operand two or three times. With references a fit of a cheap function is 5 to 38 % faster and makes a third to two thirds fewer allocations, with identical results.</p><span><a href="https://github.com/root-project/root/pull/24895">ROOT #24895</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#expression-operand-references">note</a> <small>R78</small></span></li>
@@ -63,9 +63,10 @@
   <li id="I118"><p>iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1414">iminuit #1414</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I118</small></span></li>
   <li id="I89"><p>Histograms read from FITS files fail if Numba is installed.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1393">iminuit #1393</a> <small>I89</small></span></li>
 </ul>
-<details><summary>Smaller ones · 3</summary>
+<details><summary>Smaller ones · 4</summary>
 <ul class="log">
   <li id="R24"><p>A failed HESSE has status 300 where the documentation says 100.</p><span><a href="https://github.com/root-project/root/pull/24883">ROOT #24883</a> <small>R24</small></span></li>
+  <li id="I148"><p>Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1420">iminuit #1420</a> <small>I148</small></span></li>
   <li id="I128"><p>In free-threaded Python, calls from several threads can be lost from the counter: 25,704 of 800,000 with eight threads. Fixed together with the record of all calls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1417">iminuit #1417</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy-calls/README.md">numbers</a> <small>I128</small></span></li>
   <li id="S13"><p>The exact check of the released version reports 0 of 15 equal.</p><span><a href="https://github.com/machine-made/minuit2-rs/issues/67">minuit2-rs #67</a> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline">patch</a> <small>S13</small></span></li>
 </ul>
@@ -225,7 +226,7 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>38 · Tested here and not filed yet.</span>
+  <span>37 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
@@ -246,7 +247,7 @@
   <li id="P9"><p>least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/least-squares/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/dogbox-blocked-step.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P9</small></span></li>
   <li id="P10"><p>Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/core-methods/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/powell-bounds-scale.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P10</small></span></li>
 </ul>
-<details><summary>Smaller ones · 20</summary>
+<details><summary>Smaller ones · 19</summary>
 <ul class="log">
   <li id="R33"><p>MINOS fails if the function rises exactly linearly to the target.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-linear-profile">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-minos-linear-profile.patch">patch</a> <small>R33</small></span></li>
   <li id="R35"><p>The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#call-counts-limits">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-call-counts-limits.patch">patch</a> <small>R35</small></span></li>
@@ -266,7 +267,6 @@
   <li id="I142"><p>Minuit.scipy raises an exception for narrow limits, and does not reach a large one-sided limit.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/wrapper/README.md">note</a> <small>I142</small></span></li>
   <li id="I143"><p>jac and hess of a constraint are called with the wrong arguments in Minuit.scipy.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/wrapper/README.md">note</a> <small>I143</small></span></li>
   <li id="I144"><p>With strategy 0 the step sizes grow by 1.41 with each call of Minuit.scipy for least squares.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/wrapper/README.md">note</a> <small>I144</small></span></li>
-  <li id="I148"><p>Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/iminuit-unbinned-nll-no-warning.patch">patch</a> <small>I148</small></span></li>
   <li id="P11"><p>The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/docs-coverage/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P11</small></span></li>
 </ul>
 </details>

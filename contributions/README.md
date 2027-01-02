@@ -9,8 +9,8 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy |
 |---|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 21 | 13 |  | 3 |  |
-| [Open pull requests](#open-pull-requests) | 12 | 15 | 1 |  | 2 |
-| [Prepared](#prepared) | 22 | 7 |  |  | 9 |
+| [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 |
+| [Prepared](#prepared) | 22 | 6 |  |  | 9 |
 | [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |
 
@@ -92,6 +92,7 @@ Filed upstream, waiting for review.
 | I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. | [#1414](https://github.com/scikit-hep/iminuit/pull/1414) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
+| I148 | iminuit | Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same. | [#1420](https://github.com/scikit-hep/iminuit/pull/1420) |
 | I128 | iminuit | In free-threaded Python, calls from several threads can be lost from the counter: 25,704 of 800,000 with eight threads. Fixed together with the record of all calls. | [#1417](https://github.com/scikit-hep/iminuit/pull/1417) · [numbers](../notes/scipy-calls/README.md) |
 | S13 | minuit2-rs | The exact check of the released version reports 0 of 15 equal. | [#67](https://github.com/machine-made/minuit2-rs/issues/67) · [patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline) |
 
@@ -144,7 +145,6 @@ Tested here and not filed yet.
 | I142 | iminuit | Minuit.scipy raises an exception for narrow limits, and does not reach a large one-sided limit. | `scipy-limit-margin` · [note](../notes/scipy/wrapper/README.md) |
 | I143 | iminuit | jac and hess of a constraint are called with the wrong arguments in Minuit.scipy. | `scipy-constraint-jac` · [note](../notes/scipy/wrapper/README.md) |
 | I144 | iminuit | With strategy 0 the step sizes grow by 1.41 with each call of Minuit.scipy for least squares. | `scipy-step-errors` · [note](../notes/scipy/wrapper/README.md) |
-| I148 | iminuit | Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same. | `unbinned-nll-no-warning` · [patch](patches/iminuit-unbinned-nll-no-warning.patch) |
 | P11 | SciPy | The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated. | `doc-finite-diff-rel-step` · [note](../notes/scipy/docs-coverage/README.md) · [patch](../notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
