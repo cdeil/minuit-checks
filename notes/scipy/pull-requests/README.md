@@ -10,7 +10,7 @@ These are facts for a human reviewer, not reviews.
 
 | Pull request | Finding | Script |
 |---|---|---|
-| 26453 | `warnings.catch_warnings` in the line search turns warnings of other threads into errors: 377 in 6 s, 0 on main. `if radical < 0: return None` alone repairs the issue | `26453_threads.py` |
+| 26453 | `warnings.catch_warnings` in the line search turns warnings of other threads into errors: 377 in 6 s, 0 on main. `if radical < 0: return None` alone repairs the issue. With torch arrays (20,000 line searches each in float64 and float32) the pull request and a variant that keeps `np.errstate` return identical steps; main raises in 309 and 342 | `26453_threads.py`, `26453_torch.py` |
 | 26449 | After the merge with main `test_soft_l1_small_residuals` fails (0.992 instead of 1). Otherwise a large gain: 3172 of 20000 random steps are bad on main, 0 with it | `26449.py` |
 | 27481 | A gradient of type `np.matrix` works with L-BFGS-B on main and becomes an error. `np.asarray` repairs it. The reads past the end are gone (address sanitizer) | `27481.py` |
 | 25954 | Newton without derivative no longer converges from complex start values: 118 of 200 cubics on main, 0 with it | `25954_complex.py` |
