@@ -10,6 +10,12 @@
 - **FUMILI**, the Gauss-Newton method of Minuit2, is better than MIGRAD on NIST with half the calls, and worse elsewhere (138 of 225). It fails when two parameters are exactly degenerate, as in most scattering models.
 - **The tool has defects that change the ranking.** The worst: it rounds the parameters of all Mantid models to 6 digits, so numerical derivatives are wrong for every solver outside Mantid.
 
+**Since the study** (2 January 2027, evening):
+
+- Reported to FitBenchmarking: the first step and the repeated runs of the MINUIT controller ([#1869](https://github.com/fitbenchmarking/fitbenchmarking/pull/1869), [#1870](https://github.com/fitbenchmarking/fitbenchmarking/pull/1870)), the repeated runs of Bumps ([#1874](https://github.com/fitbenchmarking/fitbenchmarking/pull/1874)), the rounded parameters and the Jacobian of Mantid models ([#1871](https://github.com/fitbenchmarking/fitbenchmarking/issues/1871), [#1872](https://github.com/fitbenchmarking/fitbenchmarking/issues/1872)), and the pickle files ([#1873](https://github.com/fitbenchmarking/fitbenchmarking/issues/1873)).
+- Prepared for Minuit2: [FUMILI with degenerate parameters](../../contributions/root-queue.md#fumili-degenerate-parameters), 35 in place of 12 of the 40 scattering fits within 1 %, and [a guard for NaN and infinity in MIGRAD](../../contributions/root-queue.md#migrad-nan-guard), with which all three Poisson fits reach the best cost.
+- In review for iminuit: the documentation of the tolerance and of "valid" ([#1423](https://github.com/scikit-hep/iminuit/pull/1423)).
+
 ![Accuracy](accuracy-profile.png)
 
 Share of the fits with a cost at most this far above the best one. The grey line is 1 %.

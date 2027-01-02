@@ -194,11 +194,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th>FUMILI never leaves the start if two parameters are exactly degenerate</th><td>26 of 28 scattering fits with a scale and a contrast fail. MIGRAD and <code>lm</code> solve them.</td><td>new</td></tr>
-            <tr><th>An infinite cost makes MIGRAD call the function with NaN parameters</th><td>All 3 Poisson fits are lost. In a small example the fit recovers, with 548 in place of 294 calls.</td><td>new, extends a known fix for NaN</td></tr>
-            <tr><th>The tolerance needs an explanation for sums of squares without errors</th><td>146 to 166 fits from this alone.</td><td>documentation</td></tr>
+            <tr><th>FUMILI never leaves the start if two parameters are exactly degenerate</th><td>26 of 28 scattering fits with a scale and a contrast fail. MIGRAD and <code>lm</code> solve them.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-degenerate-parameters">fix prepared for Minuit2</a>: 35 in place of 12 of the 40 scattering fits end within 1 % of the best cost</td></tr>
+            <tr><th>An infinite cost makes MIGRAD call the function with NaN parameters</th><td>All 3 Poisson fits are lost. In a small example the fit recovers, with 548 in place of 294 calls.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#migrad-nan-guard">fix prepared for Minuit2</a>: all three reach the best cost, two of them valid. With the rounded parameters of the tool one is still lost, in SIMPLEX</td></tr>
+            <tr><th>The tolerance needs an explanation for sums of squares without errors</th><td>146 to 166 fits from this alone.</td><td>in review: <a href="https://github.com/scikit-hep/iminuit/pull/1423">iminuit #1423</a></td></tr>
             <tr><th>The trust region of FUMILI depends on the units of the parameters</th><td>With a scaled region and four other patches, 17 fits won and 8 lost.</td><td>known, patch exists</td></tr>
-            <tr><th>"Valid" with an inaccurate covariance needs a second look</th><td>11 of the 19 valid but wrong NIST fits say so.</td><td>documentation</td></tr>
+            <tr><th>"Valid" with an inaccurate covariance needs a second look</th><td>11 of the 19 valid but wrong NIST fits say so.</td><td>in review: <a href="https://github.com/scikit-hep/iminuit/pull/1423">iminuit #1423</a></td></tr>
             <tr><th>Narrow valleys: MIGRAD has to learn the curvature that <code>lm</code> gets from the residuals</th><td>9 fits stay less than 0.0002 above the best.</td><td>inherent; an idea: start from the Gauss-Newton matrix</td></tr>
           </tbody>
         </table>
@@ -206,14 +206,16 @@
 
       <div class="heading" id="tool">
         <h2>What should a reader of the tool's tables know?</h2>
-        <span>Not reported to the project yet</span>
+        <span>Reported to the project on 2 January 2027</span>
       </div>
       <div class="scroll">
         <table class="hub">
           <tbody>
-            <tr><th>Mantid models get rounded parameters</th><td>The parameters are passed as text with 6 digits, so numerical derivatives are wrong for every package outside Mantid.</td></tr>
-            <tr><th>One supplied derivative has the wrong sign</th><td>Mantid's Jacobian for the width of a Gaussian. Both together: SciPy <code>lm</code> solves 0 of 31 synthetic peak fits, and 19 without them.</td></tr>
-            <tr><th>Repeated runs help MIGRAD</th><td>With the default of five runs, each MIGRAD run continues from the last result: 36 in place of 28 NIST fits, and less than half the mean time.</td></tr>
+            <tr><th>Mantid models get rounded parameters</th><td>The parameters are passed as text with 6 digits, so numerical derivatives are wrong for every package outside Mantid. <a href="https://github.com/fitbenchmarking/fitbenchmarking/issues/1871">Issue 1871</a>.</td></tr>
+            <tr><th>One supplied derivative has the wrong sign</th><td>Mantid's Jacobian for the width of a Gaussian. Both together: SciPy <code>lm</code> solves 0 of 31 synthetic peak fits, and 19 without them. <a href="https://github.com/fitbenchmarking/fitbenchmarking/issues/1872">Issue 1872</a>.</td></tr>
+            <tr><th>Repeated runs help MIGRAD</th><td>With the default of five runs, each MIGRAD run continues from the last result: 36 in place of 28 NIST fits, and less than half the mean time. Bumps does the same. Fixes in review: <a href="https://github.com/fitbenchmarking/fitbenchmarking/pull/1870">1870</a> and <a href="https://github.com/fitbenchmarking/fitbenchmarking/pull/1874">1874</a>.</td></tr>
+            <tr><th>Negative and zero start values get a first step of 1e-12</th><td>In the MINUIT controller. Fix in review: <a href="https://github.com/fitbenchmarking/fitbenchmarking/pull/1869">1869</a>.</td></tr>
+            <tr><th>Models stored as pickle files</th><td>The reflectivity problems load Python pickle files, which run code. <a href="https://github.com/fitbenchmarking/fitbenchmarking/issues/1873">Issue 1873</a> proposes a text format.</td></tr>
             <tr><th>Calls are not comparable</th><td>Each package reports its own count. Jacobian calls are left out.</td></tr>
           </tbody>
         </table>
