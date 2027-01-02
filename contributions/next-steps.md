@@ -31,6 +31,20 @@ State on 2 January 2027, evening. This page says what waits, for what, and what 
 | FitBenchmarking #1869 | the analytic gradient for MINUIT could follow (F7), after the question of the tolerance is discussed with them |
 | an answer on lmfit #1106 | open the pull request from the prepared branch |
 
+## Is the backlog ready?
+
+Checked on 2 January 2027 against the main branches of that day.
+
+| Project | Prepared | Ready as it is | Needs work before filing |
+|---|---|---|---|
+| ROOT | 37 patches in the queue | 33 apply to today's main branch | 4 conflict in the test file only, because merged changes added tests at the same place: `message-handler`, `minos-user-strategy`, `ports-invert-zero-diagonal`, `strategy-storage-level` |
+| iminuit | 6 branches | all 6 merge with today's `develop` | I105 waits for #1389 |
+| SciPy | 53 patches | 46 apply to today's main branch | 7 need a rebase: `copy-user-gradient`, `curve-fit-rank-warning`, `dogbox-scaled-cauchy`, `lbfgsb-nonfinite-line-search` (P2), `slsqp-gradient-layout`, `slsqp-ldp-scaling` (P7), and `slsqp-workspace`, which is filed |
+| FitBenchmarking | 1 local branch | | the analytic gradient sits on top of two open pull requests |
+| lmfit | 1 branch on the fork | ready | waits for an answer on the issue |
+
+Every patch has a test that fails without it and a note with numbers. The texts for the pull requests are drafts outside this repository and are written when a change is filed.
+
 ## Decisions that are open
 
 The log lists them under "Waiting for a decision". The ones that block other work:
