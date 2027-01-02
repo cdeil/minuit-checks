@@ -8,7 +8,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
 |---|---:|---:|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 24 | 14 |  | 3 |  | 1 |
+| [Waiting for a decision](#waiting-for-a-decision) | 25 | 14 |  | 3 |  | 1 |
 | [Open pull requests](#open-pull-requests) | 10 | 19 | 1 |  | 2 | 6 |
 | [Prepared](#prepared) | 25 | 6 |  |  | 9 |  |
 | [Fixed and merged](#fixed-and-merged) | 22 | 99 | 12 |  |  |  |
@@ -34,6 +34,7 @@ A person has to decide before this can go on.
 | R42 | ROOT | Binned FUMILI fits with weights, bin volumes or integrals use wrong derivatives, and a fit of two bins can stop at its start. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/binned) |
 | R43 | ROOT | The gradient of weighted unbinned likelihoods ignores the weights, and extended weighted fits never succeed. **File it? Not in the queue yet.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/likelihood) |
 | R49 | ROOT | Restore a complete parameter state, build a minimum from external values, and compare results with ==. This would replace code in iminuit. **Waits for feedback in iminuit #1351. The second one still fails in four corner cases.** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/root/interface) |
+| R89 | ROOT | With one lower limit at 0 and a start 1e-9 above it, MIGRAD returns 3e-6 for a minimum at 0.5 and calls it valid, with an estimated distance of 0.25 and an error of NaN. From 1e-12 it stays at the start; the queued change for fits stuck at a limit (R81) repairs that case, but not the one from 1e-9. With two limits both starts work. **Found while reading about limits, not looked into yet. The same cause as R81, or a second one?** | [example](../notes/literature/one_sided_limit.py) |
 | I107 | iminuit | With two templates and a start at 0, events in bins without prediction are ignored. **A yield fixed at 0 makes some fits invalid (184 of 300). Accept?** | `template-impossible-bins` · [note](iminuit-prepared.md#template-impossible-bins) · [patch](patches/iminuit-template-impossible-bins.patch) |
 | I110 | iminuit | migrad(ncall=300) can use several times 300 calls, because every retry gets the full limit. **Make it a total (21 of 792 valid fits become invalid), or document "per attempt"?** | `migrad-call-limit` · [note](iminuit-prepared.md#migrad-call-limit) · [patch](patches/iminuit-migrad-call-limit.patch) |
 | I112 | iminuit | minos() does not warn if one side fails. **Should it warn by default?** | `minos-warnings` · [note](iminuit-prepared.md#minos-warnings) · [patch](patches/iminuit-minos-warnings.patch) |

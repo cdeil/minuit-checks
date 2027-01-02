@@ -3754,6 +3754,21 @@
      "to": "contributions/patches/root-simplex-nan-guard.patch"
     }
    ]
+  },
+  {
+   "id": "R89",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "With one lower limit at 0 and a start 1e-9 above it, MIGRAD returns 3e-6 for a minimum at 0.5 and calls it valid, with an estimated distance of 0.25 and an error of NaN. From 1e-12 it stays at the start; the queued change for fits stuck at a limit (R81) repairs that case, but not the one from 1e-9. With two limits both starts work.",
+   "need": "Found while reading about limits, not looked into yet. The same cause as R81, or a second one?",
+   "evidence": [
+    {
+     "text": "example",
+     "to": "notes/literature/one_sided_limit.py"
+    }
+   ]
   }
  ]
 }
