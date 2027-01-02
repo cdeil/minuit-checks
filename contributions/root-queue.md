@@ -293,3 +293,13 @@ The patch changes two lines: the step is two times that of the gradient, and a f
 **The price:** a function with single-precision noise, where the precision is not declared, gets wrong errors: right within 2 % in 39 of 200 fits in place of 199. With the precision declared nothing is lost. [Numbers, the choice of the factor, and the central formula as an alternative](../notes/hesse-first-step/README.md).
 
 **Decision:** the factor (16, or 64 to protect undeclared single precision), and whether iminuit should carry the patch before a ROOT release. Conflicts in one line with `derivative-steps-large-fcn`.
+
+## migrad-stuck-at-limit
+
+**MIGRAD reports a valid minimum at a limit although the function falls inwards.** The smallest example: `10 (y - 2 - 0.9 (x - 1))² + (x - 1)²` with `x >= 0` and a start at (0, 0) ends at x = 0 with a value of 1, valid and accurate, with an EDM of 6e-19. The minimum is 0 at (1, 2). In internal coordinates the gradient is zero at a limit, and so is the EDM. The second derivative there is negative, which MIGRAD has already computed and does not use.
+
+The patch looks, before a fit is accepted, for limited parameters with a negative second derivative and tries one or two steps inwards. If the function falls by more than the EDM goal, MIGRAD continues from there.
+
+On 2,000 convex problems in a box at a condition number of 1e3, valid fits that are more than 1e-3 above the known minimum go from 24 to 0, with 1.4 % more calls. In 18,000 realistic fits (yields, a peak on a background, a fraction, exponentials), 685 valid fits were stuck, 651 of them with a parameter that started on its limit; 6 remain. The standard corpus of 216,000 fits without limits is identical in every bit. With limits added to it, 174 wrong fits become right, and 72 of 192,263 right ones become invalid: they end lower, but cannot reach the EDM goal. [Mechanism, tables and scripts](../notes/migrad-box/README.md).
+
+**Decision:** accept the few fits that change from valid and slightly too high to invalid and lower? File it before the rest of the queue? ROOT with RooFit has not been run.

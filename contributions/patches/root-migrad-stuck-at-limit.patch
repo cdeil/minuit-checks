@@ -1,0 +1,207 @@
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..1189b24f81 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -24,6 +24,7 @@
+ 
+ #include "Math/Util.h"
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cassert>
+ 
+@@ -31,6 +32,87 @@ namespace ROOT {
+ 
+ namespace Minuit2 {
+ 
++namespace {
++
++/// Check that the parameters with limits are at a minimum and not at a maximum of the internal coordinates.
++///
++/// At a limit, the derivative of the transformation vanishes, and with it the internal gradient and the EDM, also if
++/// the function falls inwards. The second derivative is negative then. For each such parameter, this tries a step
++/// inwards. If the function falls by more than edmval, which disproves the EDM, the returned state starts from the
++/// lower point. Otherwise it is the given state with the current number of calls.
++MinimumState LeaveLimits(const MnFcn &fcn, const GradientCalculator &gc, const MnUserTransformation &trafo,
++                         const MinimumState &state, unsigned int maxfcn, double edmval)
++{
++   const unsigned int n = state.Vec().size();
++   const FunctionGradient &grad = state.Gradient();
++
++   MnAlgebraicVector g2(n);
++   if (grad.HasG2()) {
++      g2 = grad.G2();
++   } else {
++      // Close to a limit, the second derivative is the external gradient times that of the transformation. Exactly at
++      // a one-sided limit the internal gradient does not contain the external one, so take it slightly inside.
++      MnAlgebraicVector x = state.Vec();
++      bool moved = false;
++      for (unsigned int i = 0; i < n; i++) {
++         if (trafo.DInt2Ext(i, x(i)) == 0.) {
++            x(i) += trafo.Precision().Eps2();
++            moved = true;
++         }
++      }
++      const MnAlgebraicVector g = moved ? gc(MinimumParameters(x, state.Fval()), grad).Grad() : grad.Grad();
++      for (unsigned int i = 0; i < n; i++)
++         g2(i) = g(i) / trafo.DInt2Ext(i, x(i)) * trafo.D2Int2Ext(i, x(i));
++   }
++
++   MnFcnCaller fcnCaller{fcn};
++   MinimumParameters best = state.Parameters();
++   MnAlgebraicSymMatrix cov = state.Error().InvHessian();
++
++   for (unsigned int i = 0; i < n && fcn.NumOfCalls() < maxfcn; i++) {
++      if (!trafo.Parameter(trafo.ExtOfInt(i)).HasLimits() || !(g2(i) < 0.))
++         continue;
++
++      // A parabola in the external parameter is f(s) = f(0) - |g2| s^2 / 2 + c s^4 here. Go to where the first two
++      // terms have fallen by Up, get c from the function there, and then go to the minimum of the parabola.
++      const MinimumParameters start = best;
++      const double curvature = -g2(i);
++      const double sign = grad.Grad()(i) > 0. ? -1. : 1.;
++      double step = std::min(0.5, std::sqrt(2. * fcn.Up() / curvature));
++      for (int trial = 0; trial < 2; trial++) {
++         MnAlgebraicVector x = start.Vec();
++         x(i) += sign * step;
++         const double f = fcnCaller(x);
++         if (f < best.Fval())
++            best = MinimumParameters(x, f);
++         const double c = (f - start.Fval() + 0.5 * curvature * step * step) / std::pow(step, 4);
++         // Leave a minimum further inside to the next iterations, and ignore one that is not lower by edmval.
++         if (!(curvature < 4. * c * step * step) || curvature * curvature < 16. * c * edmval)
++            break;
++         step = std::sqrt(curvature / (4. * c));
++      }
++
++      if (start.Fval() - best.Fval() > edmval) {
++         // The old covariance of this parameter belongs to the limit. The second derivative at the minimum of f(s) is
++         // twice that at the limit, with the opposite sign.
++         for (unsigned int j = 0; j < n; j++)
++            cov(i, j) = 0.;
++         cov(i, i) = 0.5 / curvature;
++      } else {
++         best = start;
++      }
++   }
++
++   if (!(best.Fval() < state.Fval()))
++      return MinimumState(state.Parameters(), state.Error(), grad, state.Edm(), fcn.NumOfCalls());
++
++   const MinimumError err(cov, 1.);
++   const FunctionGradient g = gc(best, grad);
++   return MinimumState(best, err, g, VariableMetricEDMEstimator().Estimate(g, err), fcn.NumOfCalls());
++}
++
++} // namespace
++
+ void VariableMetricBuilder::AddResult(std::vector<MinimumState> &result, const MinimumState &state) const
+ {
+    // // if (!store) store = StorageLevel();
+@@ -168,6 +250,19 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+          }
+       }
+ 
++      // the fit would be accepted now: make sure that no parameter is stuck at a limit
++      if (!iterate && edm <= 10 * edmval) {
++         const MinimumState st = LeaveLimits(fcn, gc, seed.Trafo(), result.back(), maxfcn, edmval);
++         if (st.Fval() < result.back().Fval()) {
++            iterate = true;
++            AddResult(result, st);
++
++            print.Info("The function falls inwards from a limit, continue minimization");
++         } else {
++            result.back() = st;
++         }
++      }
++
+       // end loop on iterations
+       // ? need a maximum here (or max of function calls is enough ? )
+       // continnue iteration (re-calculate function Minimum if edm IS NOT sufficient)
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..ac23d4a09d 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1087,6 +1087,82 @@ public:
+    }
+ };
+ 
++/// A parameter that starts at its limit or passes near it must not stay there if the function falls inwards. The
++/// internal gradient vanishes at a limit, so MIGRAD used to report a valid minimum at x = 0, one Up too high.
++TEST(Minuit2, MigradLeavesLimit)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Fcn : FCNBase {
++      bool gradient = false;
++      double sign = 1.;
++      mutable int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double x = sign * p[0] - 1.;
++         const double y = p[1] - 2. - 0.9 * x;
++         return 10. * y * y + x * x;
++      }
++      bool HasGradient() const override { return gradient; }
++      std::vector<double> Gradient(const std::vector<double> &p) const override
++      {
++         const double x = sign * p[0] - 1.;
++         const double y = p[1] - 2. - 0.9 * x;
++         return {sign * (2. * x - 18. * y), 20. * y};
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   enum Limits {
++      kLower,
++      kUpper,
++      kBoth
++   };
++   for (bool gradient : {false, true}) {
++      for (Limits limits : {kLower, kUpper, kBoth}) {
++         for (unsigned int strategy : {0, 1, 2}) {
++            SCOPED_TRACE(testing::Message()
++                         << "gradient " << gradient << ", limits " << limits << ", strategy " << strategy);
++            fcn.gradient = gradient;
++            fcn.sign = limits == kUpper ? -1. : 1.;
++            fcn.calls = 0;
++            MnUserParameterState state;
++            state.Add("x", 0., 0.1);
++            state.Add("y", 0., 0.1);
++            if (limits == kLower)
++               state.SetLowerLimit(0, 0.);
++            else if (limits == kUpper)
++               state.SetUpperLimit(0, 0.);
++            else
++               state.SetLimits(0, 0., 10.);
++            const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy(strategy))();
++            EXPECT_TRUE(min.IsValid());
++            EXPECT_NEAR(min.Fval(), 0., 0.002);
++            EXPECT_NEAR(min.UserState().Value(0), fcn.sign, 0.05);
++            EXPECT_EQ(min.NFcn(), fcn.calls);
++         }
++      }
++   }
++
++   // If the minimum is at the limit, the parameter stays there.
++   for (bool gradient : {false, true}) {
++      SCOPED_TRACE(gradient);
++      fcn.gradient = gradient;
++      fcn.sign = -1.;
++      fcn.calls = 0;
++      MnUserParameterState state;
++      state.Add("x", 1., 0.1);
++      state.Add("y", 0., 0.1);
++      state.SetLowerLimit(0, 0.);
++      const FunctionMinimum min = MnMigrad(fcn, state)();
++      EXPECT_TRUE(min.IsValid());
++      EXPECT_NEAR(min.Fval(), 1., 0.002);
++      EXPECT_NEAR(min.UserState().Value(0), 0., 0.001);
++      EXPECT_EQ(min.NFcn(), fcn.calls);
++   }
++}
++
+ // The calls of a last line search without improvement have to be counted.
+ TEST(Minuit2, MigradCountsLastLineSearch)
+ {

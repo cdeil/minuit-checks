@@ -25,7 +25,7 @@ SciPy versions: 1.18.1 (stable) and 2.0.0rc1. SciPy 2.0 is at its second release
 
 ## Leads for MINUIT
 
-- On convex functions in a box, where the minimum is known, MIGRAD reports valid fits that are far above the minimum: 24 of 2,000 at a condition number of 1e3, the worst 288 above in units of `errordef`. A second `migrad()` repairs most. Script: `docs-coverage/migrad_bounds.py`. Under investigation.
+- [MIGRAD reports a valid minimum at a limit although the function falls inwards](../migrad-box/README.md): 24 of 2,000 convex problems in a box at a condition number of 1e3, and a signal yield that starts at 0 stays there in 15 % of realistic fits. A fix in Minuit2 is queued: 24 become 0.
 - [HESSE uses steps that are too large if it does not follow MIGRAD](../hesse-first-step/README.md). A fix is queued.
 - With `errordef` below about 6e-7, MIGRAD stops too early, because of an absolute floor on the EDM goal. Rare.
 - A peak of width 1.2 at a position of 1e8 gives a valid fit at a wrong point, because the first derivative step is larger than the peak. `curve_fit` fails there too. Rare.

@@ -3371,6 +3371,45 @@
      "to": "notes/scipy/wrapper/README.md"
     }
    ]
+  },
+  {
+   "id": "R81",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "migrad-stuck-at-limit",
+   "what": "MIGRAD reports a valid minimum at a limit although the function falls inwards. A fit that starts on a limit can stay there: a signal yield started at 0 stays at 0 in 15 % of realistic fits.",
+   "need": "72 of 192,263 right fits become invalid, because they end lower and miss the EDM goal. Accept? File it first? RooFit has not been run.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#migrad-stuck-at-limit"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-migrad-stuck-at-limit.patch"
+    },
+    {
+     "text": "numbers",
+     "to": "notes/migrad-box/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I145",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "In ExtendedBinnedNLL a prediction of exactly 0 costs far less than a tiny one (6,620 against 1.4 million in one example), so a fit with all yields at 0 sits in a false minimum.",
+   "need": "No patch yet. Same question as for templates: what should a bin with events and no prediction cost?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/migrad-box/README.md"
+    }
+   ]
   }
  ]
 }
