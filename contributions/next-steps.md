@@ -1,0 +1,69 @@
+# Next steps
+
+State on 2 January 2027, evening. This page says what waits, for what, and what to do when it moves. The [contribution log](README.md) has every single item. Nothing more is filed until reviews arrive.
+
+## Waiting for review
+
+| Project | Open | State of the checks |
+|---|---|---|
+| iminuit | 16 pull requests | all pass. On #1414, #1416 and #1419 one macOS job never got a machine and was cancelled, so macOS did not run there |
+| ROOT | 10 pull requests, the limit for a contributor | see below |
+| SciPy | 2 pull requests, 5 comments on other pull requests | all 58 checks pass on both |
+| FitBenchmarking | 3 pull requests, 3 issues | documentation and format checks pass, their tests have not run |
+| lmfit | 1 issue | the fix is a prepared branch. Their rules ask for an answer of a developer before a pull request |
+
+**ROOT checks, read on 2 January.** No failed check comes from our changes, and no Minuit2, fit or RooFit test failed.
+
+- Five pull requests wait for a maintainer to allow the run: #24880, #24881, #24890, #24895, #24898.
+- On the other five, three jobs (two on Windows, one on AlmaLinux) stop in the build with a `NameError` in `makepchinput.py`. This is a defect on the main branch, on other people's pull requests too. Our #24890 fixes it. So the Minuit2 tests have not run on Windows for any of them.
+- Four graphics tests fail on one macOS machine, on the main branch as well. One machine ran out of disk. One timing test of the Python bindings failed once on #24892.
+
+## When something is merged
+
+| Event | Then |
+|---|---|
+| iminuit #1410 | rebase #1412, which contains its commit |
+| iminuit #1411 and #1416 | file the two remaining steps for FUMILI: cost functions of users, and the documentation. They pass on macOS, Linux was not run. [Notes](../notes/fumili.md) |
+| iminuit #1415 or #1417 | rebase the other one, they touch the same tests |
+| iminuit #1389 | file the fix for binned fits with 1e11 events or more (I105 in the log) |
+| a free place at ROOT | [the queue](root-queue.md): `migrad-nan-guard` first. Before `call-counts-limits` is filed, one of its tests has to change, see below |
+| ROOT #24877 | `negative-seed-edm` can follow |
+| FitBenchmarking #1869 | the analytic gradient for MINUIT could follow (F7), after the question of the tolerance is discussed with them |
+| an answer on lmfit #1106 | open the pull request from the prepared branch |
+
+## Decisions that are open
+
+The log lists them under "Waiting for a decision". The ones that block other work:
+
+| What | Question |
+|---|---|
+| `migrad-nan-guard` (R32) | Accept that some fits are lost for the many that are gained? |
+| FUMILI with degenerate parameters (R85, I150) | Is "valid, made positive definite" enough, or do degenerate parameters need their own status? Merge `Minuit.fumili` before the fix is in Minuit2? |
+| `hesse-first-step` (R80) | Step factor 16 or 64 |
+| `migrad-stuck-at-limit` (R81) | Accept 72 of 192,263 fits that become invalid |
+| SciPy | Which of the nine prepared patches next (P1, P2 and P5 to P11), and whether fixes in bundled code go to their own projects first |
+| iminuit | What a bin with events and a prediction of exactly 0 should cost (I145). Is the number of wheels a reason for nanobind (I147)? |
+
+## Checks that are not done
+
+**Queue for ROOT**
+
+- The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`.
+- One test of `call-counts-limits` fails together with `migrad-nan-guard`. A corrected test is being tried.
+- [Memory sweep](../notes/memory-sweep/README.md#not-done): Valgrind, and ThreadSanitizer with all changes.
+
+**FUMILI**
+
+- On real fits with numerical derivatives, 13 of 40 reach the minimum and then run to the call limit. The cause is being looked for.
+- Not checked: limits on degenerate parameters, likelihoods, FUMILI through the fit classes of ROOT.
+
+**SciPy and lmfit** ([notes](../notes/scipy/README.md))
+
+- The benchmark did not run constraints, global methods and gradients for our own 87 problems.
+- Leads without a patch: a second defect of `hess_inv` in L-BFGS-B, which starts from the identity. `Minuit.scipy` keeps a relative distance of 6e-8 from limits. Nelder-Mead through `Minuit.scipy` gives valid but wrong fits at limits. HESSE ignores the gradient of the user. The EDM of MIGRAD has a floor for `errordef` below 6e-7.
+- 12 of the 79 open pull requests for `scipy.optimize` were neither read in full nor run.
+
+**FitBenchmarking** ([notes](../notes/fitbenchmarking/README.md))
+
+- Not run: CUTEst, the MATLAB sets, 16 slow scattering fits, and four sets that stop the tool.
+- Not reported to them yet: `errordef` 0.5 for the Poisson cost, more than 64 kB of output hangs a run, the random starts of one set have no seed, and test cases we could contribute.

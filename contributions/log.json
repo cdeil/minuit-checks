@@ -196,7 +196,7 @@
   {
    "id": "R19",
    "repo": "root-project/root",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 2,
    "what": "A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside.",
@@ -205,7 +205,7 @@
   {
    "id": "R20",
    "repo": "root-project/root",
-   "state": "open",
+   "state": "merged",
    "kind": "fix",
    "rank": 1,
    "what": "SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.",

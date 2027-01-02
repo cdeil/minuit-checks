@@ -37,14 +37,13 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>40 · Filed upstream, waiting for review.</span>
+  <span>38 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R78"><p>Expressions of Minuit2&#x27;s vectors and matrices copy every operand two or three times. With references a fit of a cheap function is 5 to 38 % faster and makes a third to two thirds fewer allocations, with identical results.</p><span><a href="https://github.com/root-project/root/pull/24895">ROOT #24895</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#expression-operand-references">note</a> <small>R78</small></span></li>
   <li id="R62"><p>MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found.</p><span><a href="https://github.com/root-project/root/pull/24892">ROOT #24892</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#minos-exact-hit">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/memory-sweep/README.md">background</a> <small>R62</small></span></li>
   <li id="R29"><p>If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. The steps of the numerical derivatives are now limited to a change of 0.5 error definitions.</p><span><a href="https://github.com/root-project/root/pull/24898">ROOT #24898</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#derivative-steps-large-fcn">note</a> <small>R29</small></span></li>
   <li id="R28"><p>MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives.</p><span><a href="https://github.com/root-project/root/pull/24888">ROOT #24888</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/function-calls/endless-loop.py">reproducer</a> <small>R28</small></span></li>
-  <li id="R20"><p>SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.</p><span><a href="https://github.com/root-project/root/pull/24879">ROOT #24879</a> <small>R20</small></span></li>
   <li id="I133"><p>iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1416">iminuit #1416</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">note</a> <small>I133</small></span></li>
   <li id="I129"><p>Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1410">iminuit #1410</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#from-minuit2-to-python">background</a> <small>I129</small></span></li>
   <li id="I96"><p>Template fits with method=&quot;asy&quot; and very many entries are invalid or have wrong errors.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1400">iminuit #1400</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/jan02-finish">evidence</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/iminuit/speed-1231">speed</a> <small>I96</small></span></li>
@@ -56,7 +55,6 @@
   <li id="R23"><p>If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together.</p><span><a href="https://github.com/root-project/root/pull/24882">ROOT #24882</a> <small>R23</small></span></li>
   <li id="R22"><p>MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet.</p><span><a href="https://github.com/root-project/root/pull/24881">ROOT #24881</a> <small>R22</small></span></li>
   <li id="R21"><p>Five places in Minuit2 leave function calls out of the reported number.</p><span><a href="https://github.com/root-project/root/pull/24880">ROOT #24880</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/function-calls/README.md">call matrix</a> <small>R21</small></span></li>
-  <li id="R19"><p>A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside.</p><span><a href="https://github.com/root-project/root/pull/24878">ROOT #24878</a> <small>R19</small></span></li>
   <li id="R18"><p>With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0.</p><span><a href="https://github.com/root-project/root/pull/24877">ROOT #24877</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/patches/root/edm">evidence</a> <small>R18</small></span></li>
   <li id="I146"><p>A fit object is never freed if its cost function refers back to it, for example as a method of a class that stores the Minuit object: 0 of 20 such models are freed, 20 of 20 with the fix.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1419">iminuit #1419</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/nanobind.md#modernising-the-current-bindings">note</a> <small>I146</small></span></li>
   <li id="I137"><p>The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger &quot;iminuit&quot;, and print_level shows the same as before.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1412">iminuit #1412</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/messages/README.md#proposal-for-iminuit">background</a> <small>I137</small></span></li>
@@ -91,9 +89,10 @@
 </details>
 <div class="heading" id="merged">
   <h2><a class="permalink" href="#merged">Fixed and merged</a></h2>
-  <span>131 · Newest first in each project.</span>
+  <span>133 · Newest first in each project.</span>
 </div>
 <ul class="log">
+  <li id="R20"><p>SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls.</p><span><a href="https://github.com/root-project/root/pull/24879">ROOT #24879</a> <small>R20</small></span></li>
   <li id="R17"><p>HESSE turned a minimum that had not converged into a valid one.</p><span><a href="https://github.com/root-project/root/pull/24791">ROOT #24791</a> <small>R17</small></span></li>
   <li id="R16"><p>MINOS failed in RooFit if the gradient was computed in parallel.</p><span><a href="https://github.com/root-project/root/pull/24789">ROOT #24789</a> <small>R16</small></span></li>
   <li id="R7"><p>Setting the same limits again moved the start value from 1.5 to 0.01.</p><span><a href="https://github.com/root-project/root/pull/24773">ROOT #24773</a> <small>R7</small></span></li>
@@ -119,10 +118,11 @@
   <li id="S4"><p>Second derivatives of parameters with limits left out one term.</p><span><a href="https://github.com/machine-made/minuit2-rs/pull/53">minuit2-rs #53</a> <small>S4</small></span></li>
   <li id="S1"><p>A start value near a two-sided limit was moved.</p><span><a href="https://github.com/machine-made/minuit2-rs/pull/50">minuit2-rs #50</a> <small>S1</small></span></li>
 </ul>
-<details><summary>Smaller ones · 55</summary>
+<details><summary>Smaller ones · 56</summary>
 <ul class="log">
   <li id="R27"><p>RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones.</p><span><a href="https://github.com/root-project/root/pull/24886">ROOT #24886</a> <small>R27</small></span></li>
   <li id="R26"><p>Weighted one-dimensional unbinned data aborted in programs compiled with assertions.</p><span><a href="https://github.com/root-project/root/pull/24885">ROOT #24885</a> <small>R26</small></span></li>
+  <li id="R19"><p>A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside.</p><span><a href="https://github.com/root-project/root/pull/24878">ROOT #24878</a> <small>R19</small></span></li>
   <li id="R15"><p>HESSE ignored a changed error definition in the ROOT interface, for example after a contour.</p><span><a href="https://github.com/root-project/root/pull/24784">ROOT #24784</a> <small>R15</small></span></li>
   <li id="R14"><p>HESSE returned no errors for a function with a gradient but no second derivatives.</p><span><a href="https://github.com/root-project/root/pull/24781">ROOT #24781</a> <small>R14</small></span></li>
   <li id="R13"><p>MIGRAD left out the calls of its last line search: 13 reported, 24 made.</p><span><a href="https://github.com/root-project/root/pull/24780">ROOT #24780</a> <small>R13</small></span></li>

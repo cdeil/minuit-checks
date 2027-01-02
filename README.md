@@ -11,6 +11,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 | You want to | Go to |
 |---|---|
 | see what was contributed, what is in review and what waits for a decision | **[Contribution log](contributions/README.md)**, or the [Issues page](https://christophdeil.com/minuit-checks/issues/) |
+| see what waits for what, and what comes next | [Next steps](contributions/next-steps.md) |
 | learn how MINUIT works | [How it works](https://christophdeil.com/minuit-checks/learn/) |
 | know which code has what | [Implementations](https://christophdeil.com/minuit-checks/implementations/) |
 | see what lmfit and Sherpa do differently, and what to learn from them | [lmfit and Sherpa](notes/lmfit-sherpa.md) |

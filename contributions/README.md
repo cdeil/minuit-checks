@@ -9,9 +9,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
 |---|---:|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 23 | 14 |  | 3 |  | 1 |
-| [Open pull requests](#open-pull-requests) | 12 | 19 | 1 |  | 2 | 6 |
+| [Open pull requests](#open-pull-requests) | 10 | 19 | 1 |  | 2 | 6 |
 | [Prepared](#prepared) | 23 | 6 |  |  | 9 |  |
-| [Fixed and merged](#fixed-and-merged) | 20 | 99 | 12 |  |  |  |
+| [Fixed and merged](#fixed-and-merged) | 22 | 99 | 12 |  |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 7 | 15 |  |  |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
@@ -77,7 +77,6 @@ Filed upstream, waiting for review.
 | R62 | ROOT | MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found. | [#24892](https://github.com/root-project/root/pull/24892) · [note](root-queue.md#minos-exact-hit) · [background](../notes/memory-sweep/README.md) |
 | R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. The steps of the numerical derivatives are now limited to a change of 0.5 error definitions. | [#24898](https://github.com/root-project/root/pull/24898) · [note](root-queue.md#derivative-steps-large-fcn) |
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
-| R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
 | I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. | [#1416](https://github.com/scikit-hep/iminuit/pull/1416) · [note](../notes/fumili.md) |
 | I129 | iminuit | Ctrl-C during a fit with print_level=2 can end Python: 43 of 300 interrupted runs on macOS and 40 on Linux, none with the fix. | [#1410](https://github.com/scikit-hep/iminuit/pull/1410) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | I96 | iminuit | Template fits with method="asy" and very many entries are invalid or have wrong errors. | [#1400](https://github.com/scikit-hep/iminuit/pull/1400) · [evidence](../patches/iminuit/jan02-finish) · [speed](../patches/iminuit/speed-1231) |
@@ -89,7 +88,6 @@ Filed upstream, waiting for review.
 | R23 | ROOT | If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together. | [#24882](https://github.com/root-project/root/pull/24882) |
 | R22 | ROOT | MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet. | [#24881](https://github.com/root-project/root/pull/24881) |
 | R21 | ROOT | Five places in Minuit2 leave function calls out of the reported number. | [#24880](https://github.com/root-project/root/pull/24880) · [call matrix](../notes/function-calls/README.md) |
-| R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
 | R18 | ROOT | With all parameters fixed, the distance to the minimum (EDM) is reported as the function value, for example 125 instead of 0. | [#24877](https://github.com/root-project/root/pull/24877) · [evidence](../patches/root/edm) |
 | I146 | iminuit | A fit object is never freed if its cost function refers back to it, for example as a method of a class that stores the Minuit object: 0 of 20 such models are freed, 20 of 20 with the fix. | [#1419](https://github.com/scikit-hep/iminuit/pull/1419) · [note](../notes/nanobind.md#modernising-the-current-bindings) |
 | I137 | iminuit | The messages of Minuit2 are printed and cannot be filtered or stored. With the change they go to the Python logger "iminuit", and print_level shows the same as before. | [#1412](https://github.com/scikit-hep/iminuit/pull/1412) · [background](../notes/messages/README.md#proposal-for-iminuit) |
@@ -171,6 +169,7 @@ Newest first in each project.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
 | R17 | ROOT | HESSE turned a minimum that had not converged into a valid one. | [#24791](https://github.com/root-project/root/pull/24791) |
 | R16 | ROOT | MINOS failed in RooFit if the gradient was computed in parallel. | [#24789](https://github.com/root-project/root/pull/24789) |
 | R7 | ROOT | Setting the same limits again moved the start value from 1.5 to 0.01. | [#24773](https://github.com/root-project/root/pull/24773) |
@@ -197,6 +196,7 @@ Newest first in each project.
 | S1 | minuit2-rs | A start value near a two-sided limit was moved. | [#50](https://github.com/machine-made/minuit2-rs/pull/50) |
 | R27 | ROOT | RooFit keeps the first MINOS errors of a parameter and ignores later, corrected ones. | [#24886](https://github.com/root-project/root/pull/24886) |
 | R26 | ROOT | Weighted one-dimensional unbinned data aborted in programs compiled with assertions. | [#24885](https://github.com/root-project/root/pull/24885) |
+| R19 | ROOT | A fixed parameter set outside its limits is shown at the limit, but the function is called with the value outside. | [#24878](https://github.com/root-project/root/pull/24878) |
 | R15 | ROOT | HESSE ignored a changed error definition in the ROOT interface, for example after a contour. | [#24784](https://github.com/root-project/root/pull/24784) |
 | R14 | ROOT | HESSE returned no errors for a function with a gradient but no second derivatives. | [#24781](https://github.com/root-project/root/pull/24781) |
 | R13 | ROOT | MIGRAD left out the calls of its last line search: 13 reported, 24 made. | [#24780](https://github.com/root-project/root/pull/24780) |
