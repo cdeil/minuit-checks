@@ -8,9 +8,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
 |---|---:|---:|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 24 | 17 |  | 3 |  |  |
+| [Waiting for a decision](#waiting-for-a-decision) | 24 | 14 |  | 3 |  | 1 |
 | [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 | 5 |
-| [Prepared](#prepared) | 22 | 6 |  |  | 9 |  |
+| [Prepared](#prepared) | 22 | 9 |  |  | 9 | 1 |
 | [Fixed and merged](#fixed-and-merged) | 20 | 99 | 12 |  |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |  |
 
@@ -61,14 +61,12 @@ A person has to decide before this can go on.
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I138 | iminuit | Get the messages of one fit as a list, for a bug report or a test: with capture_messages("INFO") as messages. **Now, or only when somebody asks?** | `minuit2-message-capture` · [note](iminuit-prepared.md#minuit2-message-capture) · [background](../notes/messages/README.md#proposal-for-iminuit) |
 | G3 | Gammapy | A constant function gives a covariance of NaN that is called successful. **File it?** | [evidence and patch](https://github.com/cdeil/minuit-checks/tree/8275e11/patches/gammapy) |
+| F7 | FitBenchmarking | The Minuit controller does not pass the analytic Jacobian. With it MIGRAD needs 122 in place of 227 function calls on NIST (median), but only 10 % less time, and it ends within 1 % of the better of the two results in 43 fits in place of 47. **The tool does not count Jacobian calls, so MINUIT would look cheaper than it is. Wait until the tolerance question is settled with them?** | [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| I151 | iminuit | The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. **Document this in iminuit, with the recipe? No text yet.** | [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | I135 | iminuit | A page in the documentation: which minimizer to use. Fifth step. | `docs-minimizers` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | I147 | iminuit | The bindings work with nanobind in place of pybind11: all tests pass, the module is a third smaller, and one stable-ABI wheel could serve Python 3.12 to 3.15. **We would not switch now: it fixes no reported problem and changes every binding file. Is the number of wheels a burden?** | [note](../notes/nanobind.md) |
-| I152 | iminuit | A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: 11 of the 19 valid NIST fits of FitBenchmarking that end above the best cost have accurate False. **Say in the documentation of valid that accurate should be checked too, or show it more clearly in the printed result?** | [note](../notes/fitbenchmarking/README.md#minuit) |
-| I153 | iminuit | When MIGRAD reaches its call limit, the result does not say how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls. **Add a hint to the printed result, or to the documentation of ncall?** | [note](../notes/fitbenchmarking/README.md#minuit) |
 
 ## Open pull requests
 
@@ -88,7 +86,7 @@ Filed upstream, waiting for review.
 | P4 | SciPy | curve_fit with bounds returns errors that are too small by many orders of magnitude if parameter scales differ by about 1e13 or more, without a warning. | [#27560](https://github.com/scipy/scipy/pull/27560) · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/curve-fit-pcov-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P3 | SciPy | SLSQP writes past its workspace and crashes with about 20 more equality constraints than variables. | [#27559](https://github.com/scipy/scipy/pull/27559) · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/slsqp-workspace.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | F3 | FitBenchmarking | Models in the Mantid format are evaluated with parameters rounded to 6 digits, so numerical derivatives are zero for solvers outside Mantid: SciPy's Levenberg-Marquardt solves 0 of 16 synthetic Gaussian fits, Mantid's own 13. | [#1871](https://github.com/fitbenchmarking/fitbenchmarking/issues/1871) · [note](../notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them) · [patch](../notes/fitbenchmarking/patches/mantid-precision.patch) · [example](../notes/fitbenchmarking/mantid_digits.py) |
-| F1 | FitBenchmarking | With the default of five runs the Minuit controller continues each run from the result of the one before: on NIST 36 fits within 1 % of the best cost, 28 with one run. The calls reported are the sum of all runs. bumps does the same. | [#1870](https://github.com/fitbenchmarking/fitbenchmarking/pull/1870) · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
+| F1 | FitBenchmarking | With the default of five runs the Minuit controller continues each run from the result of the one before: on NIST 36 fits within 1 % of the best cost, 28 with one run. The calls reported are the sum of all runs. | [#1870](https://github.com/fitbenchmarking/fitbenchmarking/pull/1870) · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R23 | ROOT | If MINOS finds a lower minimum twice, the ROOT minimizer is left in a state that does not fit together. | [#24882](https://github.com/root-project/root/pull/24882) |
 | R22 | ROOT | MINOS after SIMPLEX calls the function with NaN parameters, because there is no covariance yet. | [#24881](https://github.com/root-project/root/pull/24881) |
 | R21 | ROOT | Five places in Minuit2 leave function calls out of the reported number. | [#24880](https://github.com/root-project/root/pull/24880) · [call matrix](../notes/function-calls/README.md) |
@@ -139,6 +137,7 @@ Tested here and not filed yet.
 | P8 | SciPy | hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits. | `lbfgsb-hess-inv-order` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P9 | SciPy | least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch. | `dogbox-blocked-step` · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/dogbox-blocked-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P10 | SciPy | Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong. | `powell-bounds-scale` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/powell-bounds-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| F6 | FitBenchmarking | The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five. | `bumps-repeated-runs` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
@@ -161,7 +160,10 @@ Tested here and not filed yet.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| I151 | iminuit | The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R77 | ROOT | MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT. | `remove-unused-line-searches` · [note](root-queue.md#remove-unused-line-searches) · [patch](patches/root-remove-unused-line-searches.patch) · [background](../notes/modernisation/README.md) |
+| I152 | iminuit | A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#minuit) |
+| I153 | iminuit | When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#minuit) |
 
 ## Fixed and merged
 
