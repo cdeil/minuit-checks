@@ -82,7 +82,7 @@ They gain most with limits. They also make more wrong results valid: 143 more wi
 
 - Of the 42 and 79 fits that become valid and wrong, a strict fit from the end point goes lower in 1 and in 0. So they are other minima, not early stops.
 - The 42 were all at the call limit before, and 29 end lower now. Of the 79, 56 end lower and 22 at the same value.
-- MIGRAD is valid and wrong in 32 of the 42 and in 36 of the 79, and solves the others.
+- MIGRAD is valid and wrong in 32 of the 42 and solves the other 10. Of the 79 it solves 40 and is valid and wrong in 36.
 - `fumili-limit-curvature` gains most and saves a third of all calls. `fumili-degenerate-parameters` is the second, also outside of the scattering fits it was made for. `fumili-stop` changes the result of no fit here and saves 3 % of the calls.
 
 Programs: [steps.py](steps.py), [newwrong.py](newwrong.py).
