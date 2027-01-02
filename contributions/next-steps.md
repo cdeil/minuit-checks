@@ -89,6 +89,11 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 - `Minuit.fumili` runs HESSE at the end, and HESSE fails for a parameter without influence on the data. Four scattering fits are invalid for this reason. Not looked into.
 - Not checked: limits on degenerate parameters, likelihoods, FUMILI through the fit classes of ROOT.
 
+**Newer packages** ([page](https://christophdeil.com/minuit-checks/newer-methods/), [note](../notes/modern-packages/README.md))
+
+- Two defects are worth a report, and each needs a short program that shows it first: GALAHAD `trb` crashes in 264 of 266 fits with limits (with a limited-memory BFGS matrix, so a mistake in our call has to be ruled out), and DFO-LS raises a bare `LinAlgError` in 13 runs. The Python environments were deleted; `env.sh` in the scratch folder of the task builds them again.
+- Not run: PRIMA (no wheel), the 93 published problems with more than 24 parameters, and the options of the packages for hard cases.
+
 **SciPy and lmfit** ([notes](../notes/scipy/README.md))
 
 - The benchmark did not run constraints, global methods and gradients for our own 87 problems.

@@ -16,7 +16,8 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 | know which code has what | [Implementations](https://christophdeil.com/minuit-checks/implementations/) |
 | see what lmfit and Sherpa do differently, and what to learn from them | [lmfit and Sherpa](notes/lmfit-sherpa.md) |
 | know what research and newer packages say about the defects we met, and what to try next | [Survey of the literature](notes/literature/README.md) |
-| see what the ideas of the survey do on 5,087 fits: Gauss-Newton with MIGRAD, a test for early stops, newer packages | [FUMILI before MIGRAD](notes/fumili-then-migrad/README.md), [early stops](notes/early-stops/README.md), [FUMILI after MIGRAD](notes/fumili-after-migrad/README.md), [newer packages](notes/modern-packages/README.md) |
+| know whether a newer minimizer or a newer idea beats MIGRAD | **[MIGRAD against newer methods](https://christophdeil.com/minuit-checks/newer-methods/)**: six packages and five ideas on up to 5,087 fits |
+| read the single experiments behind that page | [FUMILI before MIGRAD](notes/fumili-then-migrad/README.md), [early stops](notes/early-stops/README.md), [FUMILI after MIGRAD](notes/fumili-after-migrad/README.md), [newer packages](notes/modern-packages/README.md) |
 | see why SciPy and MINUIT report different errors for the same fit | [A fitting tutorial from 2012](notes/old-fitting-tutorial/README.md) |
 | see which memory errors the sanitizers and a code audit found in Minuit2 | [Memory errors](notes/memory-sweep/README.md) |
 | know what was tried and did not work | [Experiments](notes/experiments.md) |

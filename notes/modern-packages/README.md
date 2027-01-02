@@ -13,6 +13,27 @@ The numbers of six rows of the first two tables were counted a second time from 
 - **For general functions with many parameters at a limit**, BOBYQA solves 89 % with 0.28 times the calls, MIGRAD 78 %. That is the same gain as with L-BFGS-B (90 %), which is already in the benchmark.
 - **Ceres is fast but weak at limits.** It solves 9 of 24 corpus fits with a parameter at a limit. MIGRAD solves all 24. The other 15 end 0.01 to 0.11 too high and are reported as converged.
 
+## The packages
+
+| Package | What it is | Written in | From Python | Licence | Version run |
+|---|---|---|---|---|---|
+| [fides](https://github.com/fides-dev/fides) | Trust region with limits for general functions (BFGS, SR1) and for sums of squares. The closest newer counterpart of MIGRAD | Python | `pip install fides` | BSD-3 | 0.8.2 |
+| [DFO-LS](https://github.com/numericalalgorithmsgroup/dfols) | Least squares without derivatives, made for noisy or slow functions | Python | `pip install DFO-LS` | GPL-3 | 1.6.5 |
+| [Py-BOBYQA](https://github.com/numericalalgorithmsgroup/pybobyqa) | The same for general functions; the default minimizer of the cosmology code Cobaya | Python | `pip install Py-BOBYQA` | GPL-3 | 1.5.0 |
+| [PDFO](https://github.com/pdfo/pdfo) | Powell's five methods without derivatives: BOBYQA, LINCOA, NEWUOA, UOBYQA, COBYLA | Fortran 77, Python interface | `pip install pdfo`, wheels up to Python 3.12 and NumPy 1 | BSD-3 | 2.2.0 |
+| [Ceres Solver](https://github.com/ceres-solver/ceres-solver) | Google's least-squares library, Levenberg-Marquardt and dogleg | C++ | `pip install pyceres`, the [bindings](https://github.com/cvg/pyceres) of another group | BSD-3, bindings Apache-2.0 | 2.6 |
+| [GALAHAD](https://github.com/ralna/GALAHAD) | A large library for nonlinear optimization. `bnls`: least squares with limits. `trb`: trust region with limits | Fortran, with interfaces for C, Python and Julia | `pip install galahad-optrove` | BSD-3 | 5.5.5 |
+| [PRIMA](https://github.com/libprima/prima) | Powell's methods written again in modern Fortran, with corrections | Fortran, with interfaces for C and Python | no usable wheel: `prima` on PyPI is a placeholder. **Not run** | BSD-3 | |
+
+All run from Python with a wheel, except PRIMA. SciPy's own COBYQA and `least_squares`, lmfit and MIGRAD were already in the benchmark.
+
+**Should the defects be reported?** Two are clear enough, and each needs a short program that shows it first. That is not done.
+
+- GALAHAD `trb` ends with a segmentation fault in 264 of 266 typical fits with limits. It ran with a limited-memory BFGS matrix, which is not its default, so a mistake in our call has to be ruled out.
+- DFO-LS raises a bare `LinAlgError` in 13 runs, where every other failure comes back as a status.
+
+The hang of GALAHAD `bnls` (9 runs) and the file `ALIVE.d`, through which two GALAHAD programs in one folder stop each other, could go into the same report. That Ceres calls 15 of 24 fits at a limit converged, 0.01 to 0.11 above the minimum, is a result of this comparison and not a defect report.
+
 ## Versions
 
 | Environment | Versions |

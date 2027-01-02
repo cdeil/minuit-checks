@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MIGRAD against newer methods · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/">Implementations</a>
+          <a href="../issues/">Issues</a>
+          <a href="../studies/" aria-current="page">Studies</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>MIGRAD against newer methods</h1>
+        <span>Six packages and five ideas from the literature · up to 5,087 fits · 2 January 2027</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/notes/modern-packages/README.md"
+          >Full tables &amp; programs ↗</a
+        >
+      </div>
+      <p class="note">
+        MIGRAD is from the 1970s. Is there a newer minimizer, or a newer idea, that does its job better? We ran
+        six packages on the fits of our benchmark, and tried five ideas from a
+        <a href="../literature/">survey of the literature</a>, each against a rule that was written down before
+        the run. <b>MIGRAD holds up.</b> No newer package beats it as a general method with default settings.
+        For sums of squares a Gauss-Newton method is better, and SciPy's <code>least_squares</code> is the best
+        of those. What MIGRAD needs are repairs at its edges: a step back from values that are not finite, an
+        honest status, and help in narrow valleys.
+      </p>
+
+      <div class="heading" id="packages">
+        <h2>The packages</h2>
+        <span>All run from Python · default settings · solved: within 0.01 of the best known minimum</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th><th>What it is</th><th>Written in</th><th>Typical fits solved, without / with limits</th><th>What we saw</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>MIGRAD, strategy 1</th><td>Quasi-Newton with numerical derivatives, limits by a transformation</td><td>C++ (Minuit2), Python through iminuit</td><td>83&nbsp;% / 92&nbsp;%</td><td>Never reports a right result as failed. Calls the function with NaN parameters in half of the fits that return NaN or infinity.</td></tr>
+            <tr><th><a href="https://github.com/fides-dev/fides">fides</a></th><td>Trust region with limits, for general functions and for sums of squares. The closest newer counterpart of MIGRAD</td><td>Python</td><td>72&nbsp;% / 87&nbsp;%<br />sums of squares: 82&nbsp;% / 91&nbsp;%</td><td>Loses where parameters have very different sizes, because its matrix starts from the identity. Good with several parameters at a limit.</td></tr>
+            <tr><th><a href="https://github.com/numericalalgorithmsgroup/dfols">DFO-LS</a></th><td>Least squares without derivatives</td><td>Python, GPL-3</td><td>71&nbsp;% / 87&nbsp;%</td><td>A quarter to a third of the calls on published problems. Refuses limits that are close together. Raises a bare exception in 13 runs.</td></tr>
+            <tr><th><a href="https://github.com/numericalalgorithmsgroup/pybobyqa">Py-BOBYQA</a></th><td>General functions without derivatives</td><td>Python, GPL-3</td><td>49&nbsp;% / 66&nbsp;%<br />parameters divided by their start: 81&nbsp;% / 92&nbsp;%</td><td>Fails on parameter units, not on the method. Slow: 0.7 ms of its own time for each call.</td></tr>
+            <tr><th><a href="https://github.com/pdfo/pdfo">PDFO</a></th><td>Powell's methods without derivatives: BOBYQA, LINCOA, NEWUOA, UOBYQA</td><td>Fortran 77, Python interface</td><td>BOBYQA 61&nbsp;% / 74&nbsp;%<br />UOBYQA 79&nbsp;%, no limits</td><td>UOBYQA is the best newer general method, with 1.2 to 1.6 times the calls. They replace NaN by a large number and then often report a wrong success.</td></tr>
+            <tr><th><a href="https://github.com/ceres-solver/ceres-solver">Ceres Solver</a></th><td>Least squares, Levenberg-Marquardt</td><td>C++, Python through <a href="https://github.com/cvg/pyceres">pyceres</a></td><td>81&nbsp;% / 78&nbsp;%</td><td>The fastest method here. Weak at limits: 9 of 24 fits with a parameter at a limit, where MIGRAD solves all 24.</td></tr>
+            <tr><th><a href="https://github.com/ralna/GALAHAD">GALAHAD</a></th><td>Least squares with limits (<code>bnls</code>), trust region with limits (<code>trb</code>)</td><td>Fortran, interfaces for C, Python, Julia</td><td><code>bnls</code> 87&nbsp;% / 90&nbsp;%<br /><code>trb</code> 53&nbsp;%, crashes with limits</td><td><code>bnls</code> almost never stops early, but calls 36&nbsp;% of its right results a failure and hung in 9 runs. <code>trb</code> crashed in 264 of 266 fits with limits.</td></tr>
+            <tr><th>SciPy <code>least_squares</code>, <code>x_scale="jac"</code></th><td>Gauss-Newton with a trust region, for comparison</td><td>Python and Fortran</td><td>sums of squares: 86&nbsp;% / 95&nbsp;%</td><td>Still the best choice for sums of squares, with 0.29 times the calls of MIGRAD. MIGRAD solves 85&nbsp;% / 90&nbsp;% of the same fits.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        620 typical fits, 548 of them sums of squares. On 728 fits of 370 published test problems the picture is the same,
+        with a wider gap for least squares: MIGRAD solves 76&nbsp;% without limits, <code>least_squares</code>
+        87&nbsp;%, GALAHAD <code>bnls</code> 83&nbsp;%, UOBYQA 80&nbsp;%, Ceres 79&nbsp;%, DFO-LS and fides
+        78&nbsp;%. <a href="https://github.com/libprima/prima">PRIMA</a>, the corrected version of Powell's
+        methods, could not be run: its package on PyPI is a placeholder. The crash of GALAHAD and the
+        exception of DFO-LS are not reported to those projects yet.
+      </p>
+
+      <div class="heading" id="ideas">
+        <h2>The ideas</h2>
+        <span>5,087 fits of 259 problems · each against a rule written before the run</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Idea</th><th>Result</th><th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Gauss-Newton first, MIGRAD after it</th><td>FUMILI, then MIGRAD: 85.0&nbsp;% solved in place of 80.1&nbsp;%, with 0.43 times the calls. But 5&nbsp;% of the fits that MIGRAD solves are lost, and 164 of them end valid at a wrong place.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili-then-migrad/README.md">fails its rule</a></td></tr>
+            <tr><th>Before stopping, compare the real with the predicted decrease</th><td>The test of the PORT library. Right fits and early stops look the same: the ratio is 1.03 and 1.07.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/early-stops/README.md">does not work</a></td></tr>
+            <tr><th>Use the flag that MIGRAD already has</th><td>Of 466 valid fits with a covariance that is not accurate, 159 are right, 224 stopped early and 83 are in another minimum. With an accurate covariance 88&nbsp;% are right.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/early-stops/README.md">works, and is not new</a></td></tr>
+            <tr><th>Gauss-Newton after a MIGRAD fit that is not accurate</th><td>FUMILI from the end point, kept only if it is valid and lower: 125 fits gained, none lost, 6&nbsp;% more calls. 115 of the gains are published test problems with a narrow valley, 10 are typical fits.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili-after-migrad/README.md">passes its rule</a></td></tr>
+            <tr><th>Step along a direction that curves downwards</th><td>Such fits are not on a saddle. In 402 of 466 the lowest curvature is zero within the noise: a flat valley. 2 fits gained.</td><td><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili-after-migrad/README.md">dropped</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <b>What this does not show.</b> All fits have at most 24 parameters, cheap functions and no noise. The
+        newer packages ran with default settings; their options for hard cases were not tried. Fits with
+        hundreds of parameters, expensive or noisy functions and exact derivatives can come out differently.
+        Everything ran on one Linux machine. The numbers of the first table were counted a second time from the
+        raw results for six of its rows.
+      </p>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
+    </footer>
+  </body>
+</html>
