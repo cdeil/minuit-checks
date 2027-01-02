@@ -3702,7 +3702,7 @@
    "kind": "fix",
    "rank": 1,
    "branch": "fumili-degenerate-parameters",
-   "what": "FUMILI does not leave the start if two parameters are exactly degenerate: the matrix inversion fails and the code goes on with a matrix that has an infinite element. Of 300 generated fits 78 are right at strategy 0, and all 300 with the patch. 1,200 fits without degeneracy do not change in any bit. The 40 scattering fits of FitBenchmarking: 12 within 1 % of the best cost before, 35 after.",
+   "what": "FUMILI does not leave the start if two parameters are exactly degenerate: the matrix inversion fails and the code goes on with a matrix that has an infinite element. Of 300 generated fits 78 are right at strategy 0, and all 300 with the patch. 1,200 fits without degeneracy do not change in any bit. The 40 scattering fits of FitBenchmarking: 12 within 1 % of the best cost before, 35 after. On 5,087 other fits it gains 78 and loses 6; 79 fits that failed before now end valid in another minimum, none of them stopped early.",
    "evidence": [
     {
      "text": "note",
@@ -3711,6 +3711,10 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-fumili-degenerate-parameters.patch"
+    },
+    {
+     "text": "5,087 fits",
+     "to": "notes/fumili-then-migrad/README.md#two-results-for-other-work"
     }
    ]
   },
@@ -3736,7 +3740,7 @@
    "kind": "fix",
    "rank": 2,
    "branch": "fumili-degenerate-valid",
-   "what": "FUMILI reaches the minimum and then runs to the call limit, if numerical derivatives keep the estimated distance just above the goal: its trust region repeats a rejected step. With an exit for steps that change the function only by rounding errors, and the fix for degenerate parameters, 31 of 40 scattering fits of FitBenchmarking are valid in place of 22. 1,200 ordinary fits do not change.",
+   "what": "FUMILI reaches the minimum and then runs to the call limit, if numerical derivatives keep the estimated distance just above the goal: its trust region repeats a rejected step. With an exit for steps that change the function only by rounding errors, and the fix for degenerate parameters, 31 of 40 scattering fits of FitBenchmarking are valid in place of 22. 1,200 ordinary fits do not change. On 5,087 other fits it changes no result and saves 3 % of the calls.",
    "evidence": [
     {
      "text": "note",
@@ -3750,8 +3754,7 @@
      "text": "all four fixes",
      "to": "notes/fumili-then-migrad/README.md#two-results-for-other-work"
     }
-   ],
-   "need": "On 5,087 fits the four FUMILI fixes of the queue together gain 356 and lose 45, and 143 more wrong results are valid. Not measured one by one: which fix makes the wrong results valid?"
+   ]
   },
   {
    "id": "R88",

@@ -68,7 +68,24 @@ The classes follow from the names of the problems and from the end points of abo
 | FUMILI without HESSE | 3,955 | 4,266 | 356 | 45 | 398 | 566 | 0.65 |
 | MIGRAD | 4,077 | 4,077 | 0 | 0 | 819 | 819 | 1.00 |
 
-They gain most with limits. They also make more wrong results valid: 143 more with HESSE. 123 fits that were not valid before are now valid and wrong. The four were not measured one by one.
+They gain most with limits. They also make more wrong results valid: 143 more with HESSE.
+
+**Is that a problem? No: these fits now end in another minimum, where they ran to the call limit or failed before.** The four fixes one by one, FUMILI with HESSE, each row with all fixes above it:
+
+| Fix added | Solved | Gained | Lost | Valid | Valid, not solved | Not valid before, valid and wrong now | Calls, million |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| none | 3,955 | | | 4,074 | 259 | | 4.58 |
+| `fumili-limit-curvature` | 4,180 | 264 | 39 | 4,372 | 319 | 42, all with limits | 2.90 |
+| `fumili-nan-step` | 4,194 | 14 | 0 | 4,386 | 319 | 0 | 2.94 |
+| `fumili-degenerate-parameters` | 4,266 | 78 | 6 | 4,592 | 400 | 79 | 3.22 |
+| `fumili-stop` | 4,266 | 0 | 0 | 4,588 | 402 | 7 | 3.12 |
+
+- Of the 42 and 79 fits that become valid and wrong, a strict fit from the end point goes lower in 1 and in 0. So they are other minima, not early stops.
+- The 42 were all at the call limit before, and 29 end lower now. Of the 79, 56 end lower and 22 at the same value.
+- MIGRAD is valid and wrong in 32 of the 42 and in 36 of the 79, and solves the others.
+- `fumili-limit-curvature` gains most and saves a third of all calls. `fumili-degenerate-parameters` is the second, also outside of the scattering fits it was made for. `fumili-stop` changes the result of no fit here and saves 3 % of the calls.
+
+Programs: [steps.py](steps.py), [newwrong.py](newwrong.py).
 
 ## How it was done
 

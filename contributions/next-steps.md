@@ -70,7 +70,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 | Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PRIMA) | Running |
 | Record the ratio of real to predicted decrease, to find fits that are valid and wrong | Done, [does not work](../notes/early-stops/README.md) (I155). The flag for a covariance that is not accurate does: two of three valid fits with it are wrong |
 | FUMILI after a MIGRAD that is valid and not accurate, kept only if it ends lower | Next. Gauss-Newton ends lower in 287 to 314 of the 351 fits that MIGRAD stops early |
-| Finish the repair of FUMILI | Two fixes prepared (R85, R87). New: the four fixes together gain 356 and lose 45 of 5,087 fits, and make 143 more wrong results valid |
+| Finish the repair of FUMILI | Two fixes prepared (R85, R87). The four fixes together gain 356 and lose 45 of 5,087 fits. 143 more results are valid and wrong, and these are [other minima](../notes/fumili-then-migrad/README.md#two-results-for-other-work) where FUMILI failed or ran to the call limit before, not early stops |
 
 ## Checks that are not done
 
