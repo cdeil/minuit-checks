@@ -10,7 +10,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 21 | 13 |  | 3 |  |
 | [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 |
-| [Prepared](#prepared) | 22 | 6 |  |  | 9 |
+| [Prepared](#prepared) | 22 | 7 |  |  | 9 |
 | [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |
 
@@ -150,6 +150,7 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R77 | ROOT | MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT. | `remove-unused-line-searches` · [note](root-queue.md#remove-unused-line-searches) · [patch](patches/root-remove-unused-line-searches.patch) · [background](../notes/modernisation/README.md) |
+| I149 | iminuit | The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail. | `tutorial-import-order` |
 
 ## Fixed and merged
 

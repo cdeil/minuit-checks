@@ -226,7 +226,7 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>37 · Tested here and not filed yet.</span>
+  <span>38 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
@@ -270,9 +270,10 @@
   <li id="P11"><p>The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/docs-coverage/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P11</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 1</summary>
+<details><summary>Tests, documentation, types and tools · 2</summary>
 <ul class="log">
   <li id="R77"><p>MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#remove-unused-line-searches">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-remove-unused-line-searches.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/modernisation/README.md">background</a> <small>R77</small></span></li>
+  <li id="I149"><p>The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail.</p><span><b>iminuit</b> ·  <small>I149</small></span></li>
 </ul>
 </details>
 <div class="heading" id="decision">

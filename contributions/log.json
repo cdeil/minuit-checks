@@ -3447,6 +3447,16 @@
    "what": "Since 2.34.0 the unbinned likelihoods print a NumPy warning whenever a minimizer tries a point with a negative density: 32 of 200 Migrad fits and 15 of 200 constrained SciPy fits in a tutorial, none before and none with the fix. Results are the same.",
    "evidence": [],
    "pr": 1420
+  },
+  {
+   "id": "I149",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "maintenance",
+   "rank": 3,
+   "branch": "tutorial-import-order",
+   "what": "The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail.",
+   "evidence": []
   }
  ]
 }
