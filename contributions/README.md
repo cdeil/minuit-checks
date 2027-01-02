@@ -9,8 +9,8 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
 |---|---:|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 23 | 14 |  | 3 |  | 1 |
-| [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 | 5 |
-| [Prepared](#prepared) | 23 | 9 |  |  | 9 | 1 |
+| [Open pull requests](#open-pull-requests) | 12 | 19 | 1 |  | 2 | 6 |
+| [Prepared](#prepared) | 23 | 6 |  |  | 9 |  |
 | [Fixed and merged](#fixed-and-merged) | 20 | 99 | 12 |  |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 7 | 15 |  |  |  |  |
 
@@ -97,6 +97,7 @@ Filed upstream, waiting for review.
 | I122 | iminuit | You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps. | [#1417](https://github.com/scikit-hep/iminuit/pull/1417) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I118 | iminuit | iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number. | [#1414](https://github.com/scikit-hep/iminuit/pull/1414) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I89 | iminuit | Histograms read from FITS files fail if Numba is installed. | [#1393](https://github.com/scikit-hep/iminuit/pull/1393) |
+| F6 | FitBenchmarking | The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five. | [#1874](https://github.com/fitbenchmarking/fitbenchmarking/pull/1874) · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | F4 | FitBenchmarking | The Jacobian that the tool takes from Mantid has the wrong sign and size for the width of a Gaussian, and the default setting hands it to every solver that takes one. | [#1872](https://github.com/fitbenchmarking/fitbenchmarking/issues/1872) · [note](../notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them) |
 | F2 | FitBenchmarking | The Minuit controller gives every negative or zero start value a first step of 1e-12. With 10 % of the absolute value MIGRAD needs 82 in place of 162 calls on the tool's cubic test, and 70 in place of 161 on its fit of two data sets. | [#1869](https://github.com/fitbenchmarking/fitbenchmarking/pull/1869) · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R24 | ROOT | A failed HESSE has status 300 where the documentation says 100. | [#24883](https://github.com/root-project/root/pull/24883) |
@@ -106,8 +107,11 @@ Filed upstream, waiting for review.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| I151 | iminuit | The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe. | [#1423](https://github.com/scikit-hep/iminuit/pull/1423) · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | I132 | iminuit | Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389. | [#1411](https://github.com/scikit-hep/iminuit/pull/1411) · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | R39 | ROOT | A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind. | [#24890](https://github.com/root-project/root/pull/24890) |
+| I153 | iminuit | When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls. | [#1423](https://github.com/scikit-hep/iminuit/pull/1423) · [note](../notes/fitbenchmarking/README.md#minuit) |
+| I152 | iminuit | A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so. | [#1423](https://github.com/scikit-hep/iminuit/pull/1423) · [note](../notes/fitbenchmarking/README.md#minuit) |
 | I113 | iminuit | Run the hooks with prek instead of pre-commit. | [#1413](https://github.com/scikit-hep/iminuit/pull/1413) |
 | I78 | iminuit | Stop uploading the coverage to Coveralls. | [#1380](https://github.com/scikit-hep/iminuit/pull/1380) |
 | I63 | iminuit | Compare iminuit and RooFit on the same data and refresh benchmarks. **Draft. One timing has to be measured again on an idle machine.** | [#1328](https://github.com/scikit-hep/iminuit/pull/1328) · [numbers](../notes/benchmarks.md) |
@@ -137,7 +141,6 @@ Tested here and not filed yet.
 | P8 | SciPy | hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits. | `lbfgsb-hess-inv-order` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P9 | SciPy | least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch. | `dogbox-blocked-step` · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/dogbox-blocked-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P10 | SciPy | Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong. | `powell-bounds-scale` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/powell-bounds-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
-| F6 | FitBenchmarking | The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five. | `bumps-repeated-runs` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
@@ -160,10 +163,7 @@ Tested here and not filed yet.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| I151 | iminuit | The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | R77 | ROOT | MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT. | `remove-unused-line-searches` · [note](root-queue.md#remove-unused-line-searches) · [patch](patches/root-remove-unused-line-searches.patch) · [background](../notes/modernisation/README.md) |
-| I152 | iminuit | A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#minuit) |
-| I153 | iminuit | When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls. | `docs-early-stop` · [note](../notes/fitbenchmarking/README.md#minuit) |
 
 ## Fixed and merged
 

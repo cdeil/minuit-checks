@@ -3498,7 +3498,7 @@
   {
    "id": "I151",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "maintenance",
    "rank": 2,
    "what": "The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe.",
@@ -3508,7 +3508,7 @@
      "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
     }
    ],
-   "branch": "docs-early-stop"
+   "pr": 1423
   },
   {
    "id": "F1",
@@ -3596,7 +3596,7 @@
   {
    "id": "I152",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "maintenance",
    "rank": 3,
    "what": "A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so.",
@@ -3606,7 +3606,7 @@
      "to": "notes/fitbenchmarking/README.md#minuit"
     }
    ],
-   "branch": "docs-early-stop"
+   "pr": 1423
   },
   {
    "id": "R83",
@@ -3641,7 +3641,7 @@
   {
    "id": "I153",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "open",
    "kind": "maintenance",
    "rank": 3,
    "what": "When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls.",
@@ -3651,22 +3651,22 @@
      "to": "notes/fitbenchmarking/README.md#minuit"
     }
    ],
-   "branch": "docs-early-stop"
+   "pr": 1423
   },
   {
    "id": "F6",
    "repo": "fitbenchmarking/fitbenchmarking",
-   "state": "prepared",
+   "state": "open",
    "kind": "fix",
    "rank": 2,
-   "branch": "bumps-repeated-runs",
    "what": "The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five.",
    "evidence": [
     {
      "text": "note",
      "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
     }
-   ]
+   ],
+   "pr": 1874
   },
   {
    "id": "F7",

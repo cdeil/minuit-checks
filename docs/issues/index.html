@@ -37,7 +37,7 @@
       <!-- begin log -->
 <div class="heading" id="open">
   <h2><a class="permalink" href="#open">Open pull requests</a></h2>
-  <span>36 · Filed upstream, waiting for review.</span>
+  <span>40 · Filed upstream, waiting for review.</span>
 </div>
 <ul class="log">
   <li id="R78"><p>Expressions of Minuit2&#x27;s vectors and matrices copy every operand two or three times. With references a fit of a cheap function is 5 to 38 % faster and makes a third to two thirds fewer allocations, with identical results.</p><span><a href="https://github.com/root-project/root/pull/24895">ROOT #24895</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#expression-operand-references">note</a> <small>R78</small></span></li>
@@ -64,6 +64,7 @@
   <li id="I122"><p>You cannot see what a fit did. m.fmin.iterations gives the accepted points at no cost, and with m.record_calls = True, m.calls gives every call of the function, also trial points and derivative steps.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1417">iminuit #1417</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I122</small></span></li>
   <li id="I118"><p>iminuit does not show how strongly a parameter is tied to all others together. It was removed in 2020 for a reason that does not hold: limits do not change this number.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1414">iminuit #1414</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/iminuit-and-minuit2/README.md">background</a> <small>I118</small></span></li>
   <li id="I89"><p>Histograms read from FITS files fail if Numba is installed.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1393">iminuit #1393</a> <small>I89</small></span></li>
+  <li id="F6"><p>The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five.</p><span><a href="https://github.com/fitbenchmarking/fitbenchmarking/pull/1874">FitBenchmarking #1874</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-setup-of-minuit">note</a> <small>F6</small></span></li>
   <li id="F4"><p>The Jacobian that the tool takes from Mantid has the wrong sign and size for the width of a Gaussian, and the default setting hands it to every solver that takes one.</p><span><a href="https://github.com/fitbenchmarking/fitbenchmarking/issues/1872">FitBenchmarking #1872</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them">note</a> <small>F4</small></span></li>
   <li id="F2"><p>The Minuit controller gives every negative or zero start value a first step of 1e-12. With 10 % of the absolute value MIGRAD needs 82 in place of 162 calls on the tool&#x27;s cubic test, and 70 in place of 161 on its fit of two data sets.</p><span><a href="https://github.com/fitbenchmarking/fitbenchmarking/pull/1869">FitBenchmarking #1869</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-setup-of-minuit">note</a> <small>F2</small></span></li>
 </ul>
@@ -75,10 +76,13 @@
   <li id="S13"><p>The exact check of the released version reports 0 of 15 equal.</p><span><a href="https://github.com/machine-made/minuit2-rs/issues/67">minuit2-rs #67</a> · <a href="https://github.com/cdeil/minuit-checks/tree/8275e11/patches/minuit2-rs/baseline">patch</a> <small>S13</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 6</summary>
+<details><summary>Tests, documentation, types and tools · 9</summary>
 <ul class="log">
+  <li id="I151"><p>The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1423">iminuit #1423</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-setup-of-minuit">note</a> <small>I151</small></span></li>
   <li id="I132"><p>Separate the prediction from the cost in the cost functions. No change for users: the cost is identical in every bit for 56 combinations, the speed is the same within 5 %. First step to FUMILI, independent of #1389.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1411">iminuit #1411</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md#the-changes-for-iminuit">note</a> <small>I132</small></span></li>
   <li id="R39"><p>A ROOT build stops with a NameError in makepchinput.py if an earlier build left files behind.</p><span><a href="https://github.com/root-project/root/pull/24890">ROOT #24890</a> <small>R39</small></span></li>
+  <li id="I153"><p>When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1423">iminuit #1423</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#minuit">note</a> <small>I153</small></span></li>
+  <li id="I152"><p>A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1423">iminuit #1423</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#minuit">note</a> <small>I152</small></span></li>
   <li id="I113"><p>Run the hooks with prek instead of pre-commit.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1413">iminuit #1413</a> <small>I113</small></span></li>
   <li id="I78"><p>Stop uploading the coverage to Coveralls.</p><span><a href="https://github.com/scikit-hep/iminuit/pull/1380">iminuit #1380</a> <small>I78</small></span></li>
   <li id="I63"><p>Compare iminuit and RooFit on the same data and refresh benchmarks. <em>Draft. One timing has to be measured again on an idle machine.</em></p><span><a href="https://github.com/scikit-hep/iminuit/pull/1328">iminuit #1328</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/benchmarks.md">numbers</a> <small>I63</small></span></li>
@@ -232,7 +236,7 @@
 </details>
 <div class="heading" id="prepared">
   <h2><a class="permalink" href="#prepared">Prepared</a></h2>
-  <span>42 · Tested here and not filed yet.</span>
+  <span>38 · Tested here and not filed yet.</span>
 </div>
 <ul class="log">
   <li id="R56"><p>FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#fumili-limit-curvature">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-fumili-limit-curvature.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fumili.md">background</a> <small>R56</small></span></li>
@@ -253,7 +257,6 @@
   <li id="P8"><p>hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/minimize/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P8</small></span></li>
   <li id="P9"><p>least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/least-squares/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/dogbox-blocked-step.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P9</small></span></li>
   <li id="P10"><p>Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/core-methods/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/powell-bounds-scale.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P10</small></span></li>
-  <li id="F6"><p>The Bumps controller continues each of the five runs from the result of the one before, as the Minuit controller did: Levenberg-Marquardt of Bumps on NIST MGH10 ends at 52068 after one run and at 370 after five.</p><span><b>FitBenchmarking</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-setup-of-minuit">note</a> <small>F6</small></span></li>
 </ul>
 <details><summary>Smaller ones · 19</summary>
 <ul class="log">
@@ -278,12 +281,9 @@
   <li id="P11"><p>The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated.</p><span><b>SciPy</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/docs-coverage/README.md">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/checklist/README.md">checklist</a> <small>P11</small></span></li>
 </ul>
 </details>
-<details><summary>Tests, documentation, types and tools · 4</summary>
+<details><summary>Tests, documentation, types and tools · 1</summary>
 <ul class="log">
-  <li id="I151"><p>The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. A new entry in the FAQ explains it, with a recipe.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-setup-of-minuit">note</a> <small>I151</small></span></li>
   <li id="R77"><p>MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT.</p><span><b>ROOT</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/root-queue.md#remove-unused-line-searches">note</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/patches/root-remove-unused-line-searches.patch">patch</a> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/modernisation/README.md">background</a> <small>R77</small></span></li>
-  <li id="I152"><p>A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: on 50 NIST fits all 12 such fits end more than 1 % above the best cost, and HESSE followed by MIGRAD repairs none. The documentation of valid now says so.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#minuit">note</a> <small>I152</small></span></li>
-  <li id="I153"><p>When MIGRAD reaches its call limit, the documentation did not say what the limit is or how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls.</p><span><b>iminuit</b> · <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#minuit">note</a> <small>I153</small></span></li>
 </ul>
 </details>
 <div class="heading" id="decision">
