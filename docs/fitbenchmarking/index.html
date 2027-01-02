@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MINUIT in FitBenchmarking · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/">Implementations</a>
+          <a href="../issues/">Issues</a>
+          <a href="../studies/" aria-current="page">Studies</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>MINUIT in FitBenchmarking</h1>
+        <span>225 fits · 12 problem sets · run on 2 January 2027</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md"
+          >Full report, scripts &amp; data ↗</a
+        >
+      </div>
+      <p class="note">
+        <a href="https://github.com/fitbenchmarking/fitbenchmarking">FitBenchmarking</a> runs about 25 fitting
+        packages on the same problems: NIST regressions, neutron and muon data, small-angle scattering and others.
+        It supports MINUIT through iminuit, but publishes no results. So we ran it, at commit
+        <code>67bbc42</code>, with MINUIT, SciPy and lmfit. A fit counts as solved here if its final cost is
+        within 1&nbsp;% of the best cost that any method found.
+      </p>
+
+      <div class="heading" id="result">
+        <h2>How does MINUIT do?</h2>
+        <span>All sets together · one run for each fit</span>
+      </div>
+      <div class="scroll">
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th>Method</th><th>Fits</th><th>Within 1&nbsp;% of the best</th><th>Reported as converged</th
+              ><th>Converged, but above 1&nbsp;%</th><th>Model calls, median</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>MIGRAD, as FitBenchmarking sets it up</th><td>225</td><td>146</td><td>196</td><td>55</td><td>197</td></tr>
+            <tr><th>MIGRAD, set up as below</th><td>225</td><td>176</td><td>198</td><td>28</td><td>199</td></tr>
+            <tr><th>FUMILI of Minuit2 (<a href="https://github.com/scikit-hep/iminuit/pull/1416">iminuit #1416</a>)</th><td>225</td><td>138</td><td>130</td><td>12</td><td>132</td></tr>
+            <tr><th>SciPy <code>least_squares</code>, <code>lm</code></th><td>217</td><td>184</td><td>211</td><td>27</td><td>49</td></tr>
+            <tr><th>lmfit <code>leastsq</code></th><td>222</td><td>177</td><td>209</td><td>32</td><td>46</td></tr>
+            <tr><th>SciPy <code>least_squares</code>, <code>trf</code></th><td>222</td><td>172</td><td>215</td><td>44</td><td>49</td></tr>
+            <tr><th>SciPy <code>minimize</code>, Powell</th><td>225</td><td>159</td><td>221</td><td>62</td><td>392</td></tr>
+            <tr><th>SciPy <code>minimize</code>, BFGS</th><td>220</td><td>158</td><td>88</td><td>33</td><td>234</td></tr>
+            <tr><th>SciPy <code>minimize</code>, L-BFGS-B</th><td>225</td><td>83</td><td>220</td><td>137</td><td>154</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Methods for least squares use the residuals and need a quarter of the calls. MIGRAD is a general minimizer:
+        it sees only the cost. With a fair setup it solves as many fits as <code>trf</code> and lmfit, and fewer
+        than <code>lm</code>. We counted every call of the model ourselves, because the packages count differently.
+        Some methods cannot run every fit, for example those without limits.
+      </p>
+      <figure>
+        <img
+          src="accuracy-profile.png"
+          width="1215" height="328"
+          alt="Share of fits against the distance of the final cost from the best one, for each method"
+          style="max-width: 100%; height: auto"
+        />
+        <figcaption>
+          Share of the fits whose cost is at most this far above the best one, in four groups of problem sets.
+          The grey line is 1&nbsp;%.
+        </figcaption>
+      </figure>
+
+      <div class="heading" id="sets">
+        <h2>Where does it win and lose?</h2>
+        <span>Fits within 1&nbsp;% of the best cost, for each problem set</span>
+      </div>
+      <div class="scroll">
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th>Problem set (fits)</th><th>MIGRAD as set up</th><th>MIGRAD, our setup</th><th>FUMILI</th
+              ><th>SciPy <code>lm</code></th><th>SciPy <code>trf</code></th><th>BFGS</th><th>L-BFGS-B</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>NIST regressions (50)</th><td>28</td><td>39</td><td>42</td><td>46</td><td>46</td><td>38</td><td>18</td></tr>
+            <tr><th>Small-angle scattering (40)</th><td>31</td><td>31</td><td>14</td><td>35</td><td>34</td><td>31</td><td>31</td></tr>
+            <tr><th>Neutron peaks (19)</th><td>12</td><td>17</td><td>15</td><td>17</td><td>15</td><td>16</td><td>7</td></tr>
+            <tr><th>Muon (4)</th><td>1</td><td>2</td><td>1</td><td>1</td><td>4</td><td>2</td><td>3</td></tr>
+            <tr><th>Synthetic peaks, random starts (31)</th><td>19</td><td>19</td><td>8</td><td>19</td><td>11</td><td>14</td><td>8</td></tr>
+            <tr><th>Simple tests (20)</th><td>8</td><td>18</td><td>10</td><td>16</td><td>15</td><td>10</td><td>10</td></tr>
+            <tr><th>One model on 42 spectra (42)</th><td>41</td><td>42</td><td>42</td><td>42</td><td>42</td><td>40</td><td>0</td></tr>
+            <tr><th>Crystal field, with limits (5)</th><td>1</td><td>2</td><td>0</td><td>–</td><td>0</td><td>–</td><td>1</td></tr>
+            <tr><th>Poisson counts (3)</th><td>0</td><td>0</td><td>0</td><td>–</td><td>–</td><td>2</td><td>0</td></tr>
+            <tr><th>Reflectivity (6)</th><td>0</td><td>1</td><td>1</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th>Several data sets, lattice QCD (5)</th><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        FUMILI is the Gauss-Newton method of Minuit2. On NIST it beats MIGRAD with half the calls. It fails on most
+        scattering models, where two parameters enter only as a product: see below. The Mantid sets are shown with
+        two defects of the tool worked around, which the
+        <a href="https://github.com/cdeil/minuit-checks/blob/main/notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them"
+          >report</a
+        >
+        explains.
+      </p>
+
+      <div class="heading" id="setup">
+        <h2>Why does MIGRAD miss 79 fits as set up?</h2>
+        <span>Sorted by experiment: which change repairs the fit</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Cause</th><th>Fits</th><th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>It stops too early</th><td>43</td><td>NIST Misra1c: cost 0.001025 after 100 calls, the best is 0.000879. With a stricter tolerance it is right after 119 calls.</td></tr>
+            <tr><th>Call limit, or not converged</th><td>15</td><td>A muon fit with 13 parameters stops at the limit of 2,348 calls at 1.8 times the best cost.</td></tr>
+            <tr><th>Another minimum, or a flat region</th><td>12</td><td>A synthetic peak from a random start: 120 where the best is 43.7. <code>lm</code> ends at 114.</td></tr>
+            <tr><th>First step of 1e-12</th><td>5</td><td>One spectrum: χ² 8,041 after 97 calls, 1,243 with a sensible step.</td></tr>
+            <tr><th>The cost is infinite outside the model's range</th><td>3</td><td>All three Poisson fits: MIGRAD then calls the model with NaN parameters.</td></tr>
+            <tr><th>Time limit</th><td>1</td><td>A peak fit with 53 parameters.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Two settings of the tool explain most of it. <b>Tolerance:</b> MIGRAD stops when it expects to be less than
+        0.0002 above the minimum, in units where 1 is one standard error. That suits a χ² with real errors. Many of
+        these costs are sums of squares in other units, and some are below 0.0002 in total.
+        <b>First step:</b> the tool uses 10&nbsp;% of the start value, and 1e-12 if that is smaller, so for every
+        start value that is zero or negative. Our setup uses 10&nbsp;% of the absolute value (0.1 for zero), and
+        sets the error definition to cost / (points − parameters) before it runs MIGRAD again. That is the usual
+        scaling when the errors of the data are unknown. Together: 176 in place of 146 fits, with the same number
+        of calls.
+      </p>
+
+      <div class="heading" id="ours">
+        <h2>How does this compare with our own tests?</h2>
+        <span>The measures differ, so compare methods within a column</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th><th>FitBenchmarking</th
+              ><th><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/benchmark/README.md">Our typical fits</a></th
+              ><th><a href="https://github.com/cdeil/minuit-checks/blob/main/notes/scipy/collections/README.md">Published problem collections</a></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Size</th><td>225 fits</td><td>620 fits from 87 problems</td><td>463 problems</td></tr>
+            <tr><th>Kind</th><td>least squares, 3 Poisson fits</td><td>least squares and likelihoods</td><td>least squares and general functions</td></tr>
+            <tr><th>Data</th><td>measured, or simulated from real instrument models</td><td>measured and simulated</td><td>mostly mathematical</td></tr>
+            <tr><th>Fits with limits</th><td>5</td><td>266</td><td>238</td></tr>
+            <tr><th>What is measured</th><td>cost against the best, time</td><td>distance in standard errors, calls, validity, errors</td><td>distance, calls, validity</td></tr>
+            <tr><th>MIGRAD</th><td>65&nbsp;% as set up, 78&nbsp;% with our setup</td><td>83&nbsp;% without and 92&nbsp;% with limits</td><td>75&nbsp;% and 57&nbsp;% (least squares)</td></tr>
+            <tr><th>Best SciPy method</th><td>85&nbsp;% <code>lm</code></td><td>86&nbsp;% and 95&nbsp;% <code>trf</code>, scaled</td><td>87&nbsp;% and 80&nbsp;% <code>trf</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        The picture is the same in all three: for plain least squares the specialised methods are ahead, and MIGRAD
+        is close when it is set up for the problem. FitBenchmarking adds real instrument models, slow models and
+        costs of any size. It has almost no limits and no likelihoods, and it does not check the uncertainties of
+        a fit at all, which is where MINUIT is strongest.
+      </p>
+
+      <div class="heading" id="learn">
+        <h2>What did we learn?</h2>
+        <span>Candidates for Minuit2, iminuit and the documentation</span>
+        <a class="last" href="../issues/">Issues →</a>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Finding</th><th>Evidence</th><th>State</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>FUMILI never leaves the start if two parameters are exactly degenerate</th><td>26 of 28 scattering fits with a scale and a contrast fail. MIGRAD and <code>lm</code> solve them.</td><td>new</td></tr>
+            <tr><th>An infinite cost makes MIGRAD call the function with NaN parameters</th><td>All 3 Poisson fits are lost. In a small example the fit recovers, with 548 in place of 294 calls.</td><td>new, extends a known fix for NaN</td></tr>
+            <tr><th>The tolerance needs an explanation for sums of squares without errors</th><td>146 to 166 fits from this alone.</td><td>documentation</td></tr>
+            <tr><th>The trust region of FUMILI depends on the units of the parameters</th><td>With a scaled region and four other patches, 17 fits won and 8 lost.</td><td>known, patch exists</td></tr>
+            <tr><th>"Valid" with an inaccurate covariance needs a second look</th><td>11 of the 19 valid but wrong NIST fits say so.</td><td>documentation</td></tr>
+            <tr><th>Narrow valleys: MIGRAD has to learn the curvature that <code>lm</code> gets from the residuals</th><td>9 fits stay less than 0.0002 above the best.</td><td>inherent; an idea: start from the Gauss-Newton matrix</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="tool">
+        <h2>What should a reader of the tool's tables know?</h2>
+        <span>Not reported to the project yet</span>
+      </div>
+      <div class="scroll">
+        <table class="hub">
+          <tbody>
+            <tr><th>Mantid models get rounded parameters</th><td>The parameters are passed as text with 6 digits, so numerical derivatives are wrong for every package outside Mantid.</td></tr>
+            <tr><th>One supplied derivative has the wrong sign</th><td>Mantid's Jacobian for the width of a Gaussian. Both together: SciPy <code>lm</code> solves 0 of 31 synthetic peak fits, and 19 without them.</td></tr>
+            <tr><th>Repeated runs help MIGRAD</th><td>With the default of five runs, each MIGRAD run continues from the last result: 36 in place of 28 NIST fits, and less than half the mean time.</td></tr>
+            <tr><th>Calls are not comparable</th><td>Each package reports its own count. Jacobian calls are left out.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <b>Limits of this study.</b> "Best" is the best of our own runs. Run times are from one run each on a busy
+        machine. The NIST runs were repeated on a second system and agree within one fit; the Mantid sets were
+        run once. CUTEst, MATLAB-based sets and 24 problems that are slow or crash the tool were not run.
+      </p>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+--- a/fitbenchmarking/controllers/minuit_controller.py
++++ b/fitbenchmarking/controllers/minuit_controller.py
+@@ -81,7 +81,6 @@
+             self.cost_func.eval_cost, self.initial_params
+         )
+         self._minuit_problem.errordef = 1
+-        self._minuit_problem.errors = self._initial_step
+ 
+         # If parameter ranges have been set in problem, then set up bounds
+         # option. For minuit, is a sequence of (lb,ub) pairs for each

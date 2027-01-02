@@ -1,0 +1,96 @@
+--- a/fitbenchmarking/controllers/minuit_controller.py
++++ b/fitbenchmarking/controllers/minuit_controller.py
+@@ -8,6 +8,7 @@
+ import numpy as np
+ from iminuit import Minuit
+ from iminuit import __version__ as iminuit_version
++from iminuit.cost import LeastSquares
+ 
+ from fitbenchmarking.controllers.base_controller import Controller
+ from fitbenchmarking.utils.exceptions import (
+@@ -22,7 +23,7 @@
+     """
+ 
+     algorithm_check = {
+-        "all": ["migrad", "simplex"],
++        "all": ["migrad-ls", "migrad-ls-grad", "fumili", "fumili-grad"],
+         "ls": [],
+         "deriv_free": ["simplex"],
+         "general": ["migrad"],
+@@ -74,13 +75,29 @@
+         #  fit parameter value, e.g. 10%
+         #  (be careful when applying this rule-of-thumb
+         #  when the initial parameter value is zero "
+-        self._initial_step = 0.1 * np.array(self.initial_params)
+-        # set small steps to something sensible(?)
+-        self._initial_step[self._initial_step < 1e-12] = 1e-12
+-        self._minuit_problem = Minuit(
+-            self.cost_func.eval_cost, self.initial_params
++        self._initial_step = 0.1 * np.abs(self.initial_params)
++        self._initial_step[self._initial_step == 0] = 0.1
++        # The residual as the model and zero as the data: the same cost for
++        # every least-squares cost function of FitBenchmarking.
++        grad = None
++        if self.minimizer.endswith("-grad"):
++            if not callable(self.problem.jacobian):
++                raise RuntimeError("no analytic Jacobian")
++
++            def grad(_, *p):
++                return np.transpose(self.cost_func.jac_res(p))
++
++        n = len(self.cost_func.eval_r(self.initial_params))
++        cost = LeastSquares(
++            np.arange(float(n)),
++            np.zeros(n),
++            np.ones(n),
++            lambda _, *p: self.cost_func.eval_r(p),
++            grad=grad,
++            name=[f"p{i}" for i in range(len(self.initial_params))],
+         )
+-        self._minuit_problem.errordef = 1
++        self._minuit_problem = Minuit(cost, *self.initial_params)
++        self._minuit_problem.tol = 1e-7
+         self._minuit_problem.errors = self._initial_step
+ 
+         # If parameter ranges have been set in problem, then set up bounds
+@@ -102,7 +119,19 @@
+         """
+         if self.minimizer == "simplex":
+             self._minuit_problem.simplex()  # run optimizer
+-        elif self.minimizer == "migrad":
++        elif self.minimizer.startswith("fumili"):
++            m = self._minuit_problem
++            m.fumili()
++            if not m.valid:
++                # Migrad from the end of Fumili and, if that fails, from the start
++                m.migrad()
++            if not m.valid:
++                end = np.array(m.values), m.fval
++                m.reset()
++                m.migrad()
++                if not m.fval < end[1]:
++                    m.values = end[0]
++        elif self.minimizer.startswith("migrad"):
+             self._minuit_problem.migrad()  # run optimizer
+         else:
+             raise UnknownMinimizerError(
+--- a/fitbenchmarking/utils/options.py
++++ b/fitbenchmarking/utils/options.py
+@@ -128,7 +128,7 @@
+         "matlab_curve": ["Levenberg-Marquardt", "Trust-Region"],
+         "matlab_opt": ["levenberg-marquardt", "trust-region-reflective"],
+         "matlab_stats": ["Levenberg-Marquardt"],
+-        "minuit": ["migrad", "simplex"],
++        "minuit": ["migrad-ls", "migrad-ls-grad", "fumili", "fumili-grad"],
+         "paramonte": ["paraDram_sampler"],
+         "nlopt": [
+             "LN_BOBYQA",
+@@ -413,7 +413,7 @@
+         "matlab_curve": ["Levenberg-Marquardt", "Trust-Region"],
+         "matlab_opt": ["levenberg-marquardt", "trust-region-reflective"],
+         "matlab_stats": ["Levenberg-Marquardt"],
+-        "minuit": ["migrad", "simplex"],
++        "minuit": ["migrad-ls", "migrad-ls-grad", "fumili", "fumili-grad"],
+         "paramonte": ["paraDram_sampler"],
+         "nlopt": [
+             "LN_BOBYQA",

@@ -1,0 +1,129 @@
+--- a/fitbenchmarking/parsing/fitting_problem.py
++++ b/fitbenchmarking/parsing/fitting_problem.py
+@@ -86,6 +86,7 @@
+ 
+         #: Callable function
+         self.function = None
++        self.n_model = self.n_jac = 0
+ 
+         self._param_names = None
+ 
+@@ -155,6 +156,7 @@
+             )
+ 
+         self.timer.check_elapsed_time()
++        self.n_model += 1
+         x = kwargs.get("x", self.data_x)
+ 
+         # Multifit case: x holds the x values of every dataset and params
+--- a/fitbenchmarking/jacobian/analytic_jacobian.py
++++ b/fitbenchmarking/jacobian/analytic_jacobian.py
+@@ -36,6 +36,7 @@
+         :rtype: numpy array
+         """
+         x = kwargs.get("x", self.problem.data_x)
++        self.problem.n_jac += 1
+ 
+         if self.method == "sparse":
+             if self.problem.sparse_jacobian is None:
+--- a/fitbenchmarking/parsing/mantid_parser.py
++++ b/fitbenchmarking/parsing/mantid_parser.py
+@@ -98,7 +98,7 @@
+         # Set seed if provided
+         seed = self._entries.get("seed")
+         rng = np.random.default_rng(
+-            self._parse_function_value(seed) if seed else None
++            self._parse_function_value(seed) if seed else 1
+         )
+ 
+         # Generate starting values
+--- a/fitbenchmarking/core/fitting_benchmarking.py
++++ b/fitbenchmarking/core/fitting_benchmarking.py
+@@ -4,6 +4,7 @@
+ fitting software.
+ """
+ 
++import json
+ import os
+ import platform
+ import timeit
+@@ -560,6 +561,7 @@
+         """
+         num_runs = self._options.num_runs
+         energy = np.nan
++        calls, message = None, ""
+         tracker = self._emissions_tracker
+         tracker_started = False
+         tracker_stopped = False
+@@ -576,6 +578,8 @@
+                     controller.multifit_init()
+                 controller.validate()
+                 controller.prepare()
++                problem = controller.problem
++                problem.n_model = problem.n_jac = 0
+                 if tracker:
+                     tracker.start_task()
+                     tracker_started = True
+@@ -588,6 +592,7 @@
+                     runtimes = timeit.Timer(stmt=controller.execute).repeat(
+                         num_runs, 1
+                     )
++                calls = problem.n_model, problem.n_jac
+                 controller.cleanup()
+                 if combine_datasets:
+                     controller.multifit_cleanup()
+@@ -635,9 +640,11 @@
+                     "or accuracy values were a NaN."
+                 )
+         except ValidationException as ex:
++            message = str(ex)
+             LOGGER.warning(str(ex))
+             controller.flag = 7
+         except Exception as ex:
++            message = str(ex)
+             LOGGER.warning(str(ex))
+ 
+             # Note: Handle all exceptions as general exception to cover case
+@@ -695,6 +702,42 @@
+             # been respected by the minimizer and set error
+             # flag if not
+             controller.check_bounds_respected()
++
++        problem = controller.problem
++        if calls is None:
++            calls = problem.n_model, problem.n_jac
++        with open(os.environ["FITBM_RECORD"], "a") as f:
++            record = {
++                "problem": problem.name,
++                "software": controller.software,
++                "minimizer": controller.minimizer,
++                "jac": controller.cost_func.jacobian.name(),
++                "analytic": callable(problem.jacobian),
++                "cost_func": type(controller.cost_func).__name__,
++                "start": [float(x) for x in controller.initial_params],
++                "params": None
++                if controller.final_params is None
++                else np.array(
++                    controller.final_params, dtype=float
++                ).tolist(),
++                "ranges": problem.value_ranges,
++                "ndata": sum(map(np.size, problem.data_y))
++                if problem.multifit
++                else int(np.size(problem.data_y)),
++                "cost": float(np.sum(accuracy)),
++                "runtimes": [float(x) for x in runtimes],
++                "flag": controller.flag,
++                "func_evals": controller.func_evals,
++                "n_model": calls[0],
++                "n_jac": calls[1],
++                "accurate": getattr(
++                    getattr(controller, "_minuit_problem", None),
++                    "accurate",
++                    None,
++                ),
++                "message": message[:200],
++            }
++            f.write(json.dumps(record) + "\n")
+ 
+         return accuracy, runtimes, energy
+ 

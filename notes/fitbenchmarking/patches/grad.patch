@@ -1,0 +1,28 @@
+--- a/fitbenchmarking/controllers/minuit_controller.py
++++ b/fitbenchmarking/controllers/minuit_controller.py
+@@ -37,6 +37,7 @@
+         "MCMC": [],
+     }
+ 
++    jacobian_enabled_solvers = ["migrad"]
+     support_for_bounds = True
+ 
+     def __init__(self, cost_func):
+@@ -77,8 +78,16 @@
+         self._initial_step = 0.1 * np.array(self.initial_params)
+         # set small steps to something sensible(?)
+         self._initial_step[self._initial_step < 1e-12] = 1e-12
++        # only an analytic Jacobian: Migrad makes better numerical derivatives
++        grad = None
++        if (
++            self.minimizer == "migrad"
++            and callable(self.problem.jacobian)
++            and not self.cost_func.jacobian.use_default_jac
++        ):
++            grad = self.cost_func.jac_cost
+         self._minuit_problem = Minuit(
+-            self.cost_func.eval_cost, self.initial_params
++            self.cost_func.eval_cost, self.initial_params, grad=grad
+         )
+         self._minuit_problem.errordef = 1
+         self._minuit_problem.errors = self._initial_step

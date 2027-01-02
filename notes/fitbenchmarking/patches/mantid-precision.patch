@@ -1,0 +1,70 @@
+--- a/fitbenchmarking/parsing/mantiddev_parser.py
++++ b/fitbenchmarking/parsing/mantiddev_parser.py
+@@ -12,9 +12,11 @@
+ from collections.abc import Callable
+ from itertools import repeat
+ 
++import re
++
+ import mantid.simpleapi as msapi
+ import numpy as np
+-from mantid.api import FunctionDomain1DVector
++from mantid.api import AlgorithmManager, FunctionDomain1DVector
+ 
+ from fitbenchmarking.parsing.fitbenchmark_parser import FitbenchmarkParser
+ 
+@@ -163,7 +165,53 @@
+             update_dict = dict(zip(params.keys(), p))
+             all_params_dict.update(update_dict)
+ 
+-            return fit_function(x, *all_params_dict.values())
++            return evaluate(x, all_params_dict)
++
++        # str(ifun) and FunctionWrapper.__call__ round the parameters to 6
++        # significant digits, so write them into the text with all digits
++        members = str(ifun).split(";")
++        composite = all(re.match(r"f\d+\.", n) for n, _, _ in all_params)
++
++        def text(values):
++            out = list(members)
++            for key, value in values.items():
++                i, name = 0, key
++                if composite:
++                    i, name = name[1:].split(".", 1)
++                    i = int(i)
++                out[i], n = re.subn(
++                    rf"(?<=,){re.escape(name)}=[^,;()]*",
++                    lambda _: f"{name}={float(value)!r}",
++                    out[i],
++                    count=1,
++                )
++                if n != 1 and key in params:
++                    raise RuntimeError(f"parameter {name} not in {out[i]}")
++            return ";".join(out)
++
++        def evaluate(x, values):
++            ws = fit_function._execute_algorithm(
++                "CreateWorkspace", DataX=x, DataY=x
++            )
++            alg = AlgorithmManager.createUnmanaged("EvaluateFunction")
++            alg.setChild(True)
++            alg.initialize()
++            alg.setProperty("Function", text(values))
++            alg.setProperty("InputWorkspace", ws)
++            alg.setProperty("OutputWorkspace", "none")
++            alg.execute()
++            return np.array(alg.getProperty("OutputWorkspace").value.y(1))
++
++        # all digits must arrive
++        test = {
++            k: v * (1 + 1e-9) if v else 1.23456789e-9
++            for k, v in all_params_dict.items()
++        }
++        new = msapi.FunctionFactory.createInitialized(text(test))
++        free = [i for i in range(ifun.nParams()) if not ifun.isFixed(i)]
++        for i in free:
++            if new.getParamValue(i) != test[ifun.getParamName(i)]:
++                raise RuntimeError(f"digits lost in {ifun.getParamName(i)}")
+ 
+         return wrapped
+ 

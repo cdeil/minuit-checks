@@ -1,0 +1,19 @@
+--- a/fitbenchmarking/controllers/minuit_controller.py
++++ b/fitbenchmarking/controllers/minuit_controller.py
+@@ -104,6 +104,16 @@
+             self._minuit_problem.simplex()  # run optimizer
+         elif self.minimizer == "migrad":
+             self._minuit_problem.migrad()  # run optimizer
++            ndf = self.cost_func.problem.data_y
++            ndf = sum(map(np.size, ndf)) if isinstance(ndf, list) else np.size(ndf)
++            ndf = max(ndf - len(self.initial_params), 1)
++            m = self._minuit_problem
++            for _ in range(5):
++                errordef = max(m.fval / ndf, 1e-300)
++                if errordef > 0.5 * m.errordef:
++                    break
++                m.errordef = errordef
++                m.migrad()
+         else:
+             raise UnknownMinimizerError(
+                 f"No {self.minimizer} minimizer for Minuit"

@@ -3457,6 +3457,59 @@
    "branch": "tutorial-import-order",
    "what": "The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail.",
    "evidence": []
+  },
+  {
+   "id": "I150",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 1,
+   "what": "FUMILI never leaves the start if two parameters are exactly degenerate, as a scale and a contrast that only enter as a product: 26 of 28 such scattering fits fail, MIGRAD and Levenberg-Marquardt solve them.",
+   "need": "Found before Minuit.fumili is merged (#1416). The cause is in Minuit2, after the matrix inversion fails. Fix it first, or merge and document it?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
+    },
+    {
+     "text": "example",
+     "to": "notes/fitbenchmarking/fumili_degenerate.py"
+    }
+   ]
+  },
+  {
+   "id": "R82",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 2,
+   "what": "If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters. A fit recovers with 548 in place of 294 calls, or is lost if the model raises an error for NaN: all 3 Poisson fits of FitBenchmarking.",
+   "need": "No patch yet. Extend the NaN guard of the line search (migrad-nan-guard) to infinity and to the derivative steps?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
+    },
+    {
+     "text": "example",
+     "to": "notes/fitbenchmarking/inf_cost.py"
+    }
+   ]
+  },
+  {
+   "id": "I151",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 2,
+   "what": "The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run.",
+   "need": "Document this in iminuit, with the recipe? No text yet.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
+    }
+   ]
   }
  ]
 }
