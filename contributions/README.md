@@ -6,13 +6,13 @@ Every change to ROOT Minuit2, iminuit and related projects that came out of this
 
 The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy, **P** SciPy. Once a pull request is filed, it holds the patch, and the row here links to it.
 
-| State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy |
-|---|---:|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 22 | 15 |  | 3 |  |
-| [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 |
-| [Prepared](#prepared) | 22 | 7 |  |  | 9 |
-| [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |  |
-| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |
+| State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
+|---|---:|---:|---:|---:|---:|---:|
+| [Waiting for a decision](#waiting-for-a-decision) | 24 | 17 |  | 3 |  |  |
+| [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 |  |
+| [Prepared](#prepared) | 22 | 6 |  |  | 9 | 5 |
+| [Fixed and merged](#fixed-and-merged) | 20 | 99 | 12 |  |  |  |
+| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
 
@@ -55,6 +55,8 @@ A person has to decide before this can go on.
 | R59 | ROOT | MINOS in the ROOT interface always uses strategy 1, whatever the user has set. **Numbers change slightly at strategy 2, for 6 % more calls. Accept?** | `minos-user-strategy` · [note](root-queue.md#minos-user-strategy) · [patch](patches/root-minos-user-strategy.patch) |
 | R61 | ROOT | A program that uses a finished build of Minuit2 cannot receive its messages. MnPrint::SetHandler would allow it. **iminuit does not need it. File it at all?** | `message-handler` · [note](root-queue.md#message-handler) · [patch](patches/root-message-handler.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
 | R76 | ROOT | The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 2 to 8 % on Linux, because the memory comes through operator new. Together with R78 it is faster than today. **Propose it after #24879 and R78?** | `matrix-vector-storage` · [note](root-queue.md#matrix-vector-storage) · [patch](patches/root-matrix-vector-storage.patch) · [background](../notes/modernisation/README.md) |
+| R83 | ROOT | MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix. **An idea, not tested. Try it?** | [note](../notes/fitbenchmarking/README.md#minuit) |
+| R84 | ROOT | The first MIGRAD step has no limit on its length. In NIST Rat43 one parameter goes from 10 to -76 within 36 calls, onto a plateau from which the fit cannot return. **One fit of 225, and a limit can lose other fits. Probably not worth it.** | [note](../notes/fitbenchmarking/README.md#minuit) |
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I138 | iminuit | Get the messages of one fit as a list, for a bug report or a test: with capture_messages("INFO") as messages. **Now, or only when somebody asks?** | `minuit2-message-capture` · [note](iminuit-prepared.md#minuit2-message-capture) · [background](../notes/messages/README.md#proposal-for-iminuit) |
@@ -65,6 +67,8 @@ A person has to decide before this can go on.
 | I151 | iminuit | The tolerance of MIGRAD assumes a cost in units of standard errors. For a sum of squares without errors it stops too early: in FitBenchmarking 146 of 225 fits are within 1 % of the best cost, and 166 if errordef is set to cost / (points - parameters) before a second run. **Document this in iminuit, with the recipe? No text yet.** | [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
 | I135 | iminuit | A page in the documentation: which minimizer to use. Fifth step. | `docs-minimizers` · [note](../notes/fumili.md#the-changes-for-iminuit) |
 | I147 | iminuit | The bindings work with nanobind in place of pybind11: all tests pass, the module is a third smaller, and one stable-ABI wheel could serve Python 3.12 to 3.15. **We would not switch now: it fixes no reported problem and changes every binding file. Is the number of wheels a burden?** | [note](../notes/nanobind.md) |
+| I152 | iminuit | A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: 11 of the 19 valid NIST fits of FitBenchmarking that end above the best cost have accurate False. **Say in the documentation of valid that accurate should be checked too, or show it more clearly in the printed result?** | [note](../notes/fitbenchmarking/README.md#minuit) |
+| I153 | iminuit | When MIGRAD reaches its call limit, the result does not say how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls. **Add a hint to the printed result, or to the documentation of ncall?** | [note](../notes/fitbenchmarking/README.md#minuit) |
 
 ## Open pull requests
 
@@ -116,6 +120,8 @@ Tested here and not filed yet.
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
 | P1 | SciPy | L-BFGS-B, the default method with bounds, reports success at a point that is not a minimum: 18 of 1,000 convex problems in a box at a condition number of 1e3, none with the patch. | `lbfgsb-projection-descent` · [note](../notes/scipy/docs-coverage/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-projection-descent.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P2 | SciPy | L-BFGS-B reports success far from the minimum if the function returns infinity outside its domain: 11 of 20 likelihood fits, none with the patch. | `lbfgsb-nonfinite-line-search` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-nonfinite-line-search.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| F1 | FitBenchmarking | With the default of five runs the Minuit controller continues each run from the result of the one before: on NIST 36 fits within 1 % of the best cost, 28 with one run. The calls reported are the sum of all runs. bumps does the same. | `minuit-repeated-runs` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
+| F3 | FitBenchmarking | Models in the Mantid format are evaluated with parameters rounded to 6 digits, so numerical derivatives are zero for solvers outside Mantid: SciPy's Levenberg-Marquardt solves 0 of 16 synthetic Gaussian fits, Mantid's own 13. **Prepared as an issue. The cause is in Mantid; our workaround in the tool is 50 lines.** | [note](../notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them) · [patch](../notes/fitbenchmarking/patches/mantid-precision.patch) · [example](../notes/fitbenchmarking/mantid_digits.py) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
@@ -130,6 +136,8 @@ Tested here and not filed yet.
 | P8 | SciPy | hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits. | `lbfgsb-hess-inv-order` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P9 | SciPy | least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch. | `dogbox-blocked-step` · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/dogbox-blocked-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P10 | SciPy | Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong. | `powell-bounds-scale` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/powell-bounds-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| F2 | FitBenchmarking | The Minuit controller gives every negative or zero start value a first step of 1e-12. With 10 % of the absolute value MIGRAD needs 82 in place of 162 calls on the tool's cubic test, and 70 in place of 161 on its fit of two data sets. | `minuit-first-step` · [note](../notes/fitbenchmarking/README.md#the-setup-of-minuit) |
+| F4 | FitBenchmarking | The Jacobian that the tool takes from Mantid has the wrong sign and size for the width of a Gaussian, and the default setting hands it to every solver that takes one. **Prepared as an issue. The tool's source already notes that Gaussians are wrong.** | [note](../notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
@@ -153,7 +161,7 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R77 | ROOT | MnLineSearch carries 523 lines of line searches behind a macro that no build sets, and that cannot be set: they include a header that does not exist in ROOT. | `remove-unused-line-searches` · [note](root-queue.md#remove-unused-line-searches) · [patch](patches/root-remove-unused-line-searches.patch) · [background](../notes/modernisation/README.md) |
-| I149 | iminuit | The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail. | `tutorial-import-order` |
+| F5 | FitBenchmarking | The reflectivity problems store their models as Python pickle files, which run code when loaded and depend on the versions of refnx and NumPy. The models are 2 to 5 layers with a few numbers each and fit into a text file. **Prepared as an issue with a sketch of a text format.** | [note](../notes/fitbenchmarking/README.md#limits-of-this-study) |
 
 ## Fixed and merged
 
@@ -241,12 +249,13 @@ Newest first in each project.
 | R25 | ROOT | The MINOS status of an earlier call is returned if a later call stops early. | [#24884](https://github.com/root-project/root/pull/24884) |
 | I103 | iminuit | pdg_format ignored the chosen uncertainty after a lower error of zero. A pull request by a contributor, reviewed here with a follow-up commit. | [#1386](https://github.com/scikit-hep/iminuit/pull/1386) |
 
-<details><summary>Maintenance: tests, documentation, types and tools (51)</summary>
+<details><summary>Maintenance: tests, documentation, types and tools (52)</summary>
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R11 | ROOT | The covariance test passed even with a covariance that was wrong by a factor of 10. | [#24778](https://github.com/root-project/root/pull/24778) |
 | R3 | ROOT | The standalone example failed to link if it used another C++ standard than the library. | [#24614](https://github.com/root-project/root/pull/24614) |
+| I149 | iminuit | The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail. | [#1421](https://github.com/scikit-hep/iminuit/pull/1421) |
 | I102 | iminuit | Tell coding agents not to support pickles of older versions. | [#1406](https://github.com/scikit-hep/iminuit/pull/1406) |
 | I91 | iminuit | Correct what the strategy does with a user-provided gradient. | [#1395](https://github.com/scikit-hep/iminuit/pull/1395) |
 | I88 | iminuit | Add a short AGENTS.md with instructions for coding agents. | [#1392](https://github.com/scikit-hep/iminuit/pull/1392) |

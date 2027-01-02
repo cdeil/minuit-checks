@@ -23,6 +23,7 @@ names = {
     "machine-made/minuit2-rs": "minuit2-rs",
     "gammapy/gammapy": "Gammapy",
     "scipy/scipy": "SciPy",
+    "fitbenchmarking/fitbenchmarking": "FitBenchmarking",
 }
 states = [
     ("decision", "Waiting for a decision", "A person has to decide before this can go on."),

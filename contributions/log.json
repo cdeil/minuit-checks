@@ -3451,12 +3451,12 @@
   {
    "id": "I149",
    "repo": "scikit-hep/iminuit",
-   "state": "prepared",
+   "state": "merged",
    "kind": "maintenance",
    "rank": 3,
-   "branch": "tutorial-import-order",
    "what": "The import order in a tutorial notebook makes the formatting service add a commit to every new pull request, or fail.",
-   "evidence": []
+   "evidence": [],
+   "pr": 1421
   },
   {
    "id": "I150",
@@ -3508,6 +3508,149 @@
     {
      "text": "note",
      "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
+    }
+   ]
+  },
+  {
+   "id": "F1",
+   "repo": "fitbenchmarking/fitbenchmarking",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "minuit-repeated-runs",
+   "what": "With the default of five runs the Minuit controller continues each run from the result of the one before: on NIST 36 fits within 1 % of the best cost, 28 with one run. The calls reported are the sum of all runs. bumps does the same.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "repo": "fitbenchmarking/fitbenchmarking",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "minuit-first-step",
+   "what": "The Minuit controller gives every negative or zero start value a first step of 1e-12. With 10 % of the absolute value MIGRAD needs 82 in place of 162 calls on the tool's cubic test, and 70 in place of 161 on its fit of two data sets.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "repo": "fitbenchmarking/fitbenchmarking",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "what": "Models in the Mantid format are evaluated with parameters rounded to 6 digits, so numerical derivatives are zero for solvers outside Mantid: SciPy's Levenberg-Marquardt solves 0 of 16 synthetic Gaussian fits, Mantid's own 13.",
+   "need": "Prepared as an issue. The cause is in Mantid; our workaround in the tool is 50 lines.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them"
+    },
+    {
+     "text": "patch",
+     "to": "notes/fitbenchmarking/patches/mantid-precision.patch"
+    },
+    {
+     "text": "example",
+     "to": "notes/fitbenchmarking/mantid_digits.py"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "repo": "fitbenchmarking/fitbenchmarking",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "what": "The Jacobian that the tool takes from Mantid has the wrong sign and size for the width of a Gaussian, and the default setting hands it to every solver that takes one.",
+   "need": "Prepared as an issue. The tool's source already notes that Gaussians are wrong.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#the-mantid-sets-as-the-tool-runs-them"
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "repo": "fitbenchmarking/fitbenchmarking",
+   "state": "prepared",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "The reflectivity problems store their models as Python pickle files, which run code when loaded and depend on the versions of refnx and NumPy. The models are 2 to 5 layers with a few numbers each and fit into a text file.",
+   "need": "Prepared as an issue with a sketch of a text format.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#limits-of-this-study"
+    }
+   ]
+  },
+  {
+   "id": "I152",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "A fit can be valid while the covariance is not accurate, and then the minimum is often wrong: 11 of the 19 valid NIST fits of FitBenchmarking that end above the best cost have accurate False.",
+   "need": "Say in the documentation of valid that accurate should be checked too, or show it more clearly in the printed result?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
+    }
+   ]
+  },
+  {
+   "id": "R83",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix.",
+   "need": "An idea, not tested. Try it?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
+    }
+   ]
+  },
+  {
+   "id": "R84",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "The first MIGRAD step has no limit on its length. In NIST Rat43 one parameter goes from 10 to -76 within 36 calls, onto a plateau from which the fit cannot return.",
+   "need": "One fit of 225, and a limit can lose other fits. Probably not worth it.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
+    }
+   ]
+  },
+  {
+   "id": "I153",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 3,
+   "what": "When MIGRAD reaches its call limit, the result does not say how to go on. Of 9 FitBenchmarking fits that stop at the limit, 3 are solved with 20000 calls.",
+   "need": "Add a hint to the printed result, or to the documentation of ncall?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fitbenchmarking/README.md#minuit"
     }
    ]
   }

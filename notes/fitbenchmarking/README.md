@@ -328,7 +328,9 @@ The runs above were made on Linux. The NIST runs were repeated on macOS arm64 wi
 
 The median numbers of calls agree as well, except for BFGS (88 and 119). [fumili_degenerate.py](fumili_degenerate.py) and [inf_cost.py](inf_cost.py) give the same output on macOS. The sentences about the source of the tool (the comment on Gaussians, the repeated runs) were read in the source.
 
-**Not repeated:** everything that needs Mantid, so the Mantid sets and the rounding to 6 digits, and the sets with sasmodels, gvar and HOGBEN.
+**The two Mantid defects were repeated** in a new install of Mantid 7.0.0 on Linux. A parameter of 5986.004 is evaluated as 5986, and 5986.006 as 5986.01. For a Gaussian with height 2, centre 1 and width 0.5 Mantid returns -0.607 at x = 0.5 for the width, the derivative is 2.426. With the tool as it is, `lm` of SciPy ends within 1 % of the best cost in 0 of the 16 synthetic Gaussian fits, with the Jacobian of Mantid and with a numerical one. Levenberg-Marquardt of Mantid and `leastsq` of lmfit do in 13.
+
+**Not repeated:** the other results of the Mantid sets, and the sets with sasmodels, gvar and HOGBEN.
 
 ## How to run it
 
