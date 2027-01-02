@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What the literature says · MINUIT Checks</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="../"><img width="31" height="31" src="../mark.svg" alt="" /> MINUIT Checks</a>
+        <nav aria-label="Main">
+          <a href="../">Try it</a>
+          <a href="../learn/">How it works</a>
+          <a href="../implementations/">Implementations</a>
+          <a href="../issues/">Issues</a>
+          <a href="../studies/" aria-current="page">Studies</a>
+        </nav>
+        <a class="repo" href="https://github.com/cdeil/minuit-checks">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>What the literature says</h1>
+        <span>About 450 sources · research and software since about 2010 · 2 January 2027</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/notes/literature/README.md"
+          >Full survey &amp; sources ↗</a
+        >
+      </div>
+      <p class="note">
+        We found defects in MINUIT and SciPy: fits that get stuck, results called valid far from the minimum,
+        trouble at limits and with the units of parameters. Is there newer research or software that does better?
+        <b>The literature does not support replacing MIGRAD.</b> For fits with up to 100 parameters the methods
+        of 1978 to 1996 still decide the outcome. What has been learned since is how they fail, and the codes
+        that fail less have safeguards that MINUIT lacks. The largest measured gap is in least squares, where a
+        Gauss-Newton method followed by a quasi-Newton method is the best-supported remedy.
+      </p>
+
+      <div class="heading" id="defects">
+        <h2>What is known about each defect?</h2>
+        <span>Cause and standard remedy, with the strength of the evidence</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Defect we met</th><th>What research and other codes say</th><th>Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>A fit stuck at a limit</th><td>Not a fault of the sine. Every smooth map onto a box creates false stops (<a href="https://arxiv.org/abs/2207.03512">Levin, Kileel, Boumal 2024</a>). The second derivative tells a false stop from a real one. Other codes test the real slope, or use no map at all.</td><td>proof</td></tr>
+            <tr><th>Valid, but far from the minimum</th><td>Fits blamed on a rugged function have often stopped too early (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9312381/">Fröhlich, Sorger 2022</a>). The PORT library also asks that the last real decrease agrees with the predicted one.</td><td>long practice, no study</td></tr>
+            <tr><th>Stopping rule in absolute units</th><td>A test relative to the cost would be wrong for likelihoods. The noise of the function is the natural unit (<a href="https://optimization-online.org/wp-content/uploads/2010/03/2557.pdf">Moré, Wild 2011</a>).</td><td>strong theory</td></tr>
+            <tr><th>Steps of numerical derivatives</th><td>Noise and curvature decide, not machine precision. A step found by bisection is not affected by a constant added to the function (<a href="https://arxiv.org/abs/2110.06380">Shi, Xie, Xuan, Nocedal 2022</a>). MIGRAD's adaptive step is a strength: it solves all our fits with noise of 1e-10, where SciPy's gradient methods drop to 17 to 27&nbsp;%.</td><td>strong theory, tests with artificial noise</td></tr>
+            <tr><th>Results depend on the units</th><td>Scale by the largest Jacobian column seen so far, and never let the scale shrink (<a href="https://www.osti.gov/servlets/purl/7256021">Moré 1978</a>). In SciPy, adding a limit to <code>curve_fit</code> silently removes this scaling.</td><td>small old test, decades of use</td></tr>
+            <tr><th>Exactly degenerate parameters</th><td>Damp the step, do not cut the singular values (<a href="https://doi.org/10.1137/090780882">Ipsen, Kelley, Pope 2011</a>). For the error, refuse or return infinity: a finite number is wrong.</td><td>practice of all major codes</td></tr>
+            <tr><th>NaN and infinity from the function</th><td>Shorten the step, never interpolate through such a value. Ipopt, Optim.jl and PRIMA all do this.</td><td>uniform practice</td></tr>
+            <tr><th>SIMPLEX as fallback</th><td>Nelder-Mead can stop at a point that is not a minimum, even for a convex function (<a href="https://doi.org/10.1137/S1052623496303482">McKinnon 1998</a>). Methods that build a model need about half the calls. But in our data SIMPLEX followed by MIGRAD does as well as MIGRAD alone, or better.</td><td>strong for the failure, open for the replacement</td></tr>
+            <tr><th>Errors from Gauss-Newton or from all second derivatives</th><td>A difference between the two is a warning that the parabola is poor, not a bug. Profile the likelihood then.</td><td>moderate</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="sources">
+        <h2>Which sources to read first?</h2>
+        <span>Ten of the 28 ranked in the survey</span>
+      </div>
+      <div class="scroll">
+        <table class="hub">
+          <tbody>
+            <tr><th><a href="https://arxiv.org/abs/2102.09762">Shi, Xuan, Oztoprak, Nocedal 2022</a></th><td>Numerical derivatives inside a standard minimizer compete with methods made for functions without derivatives. This supports the design of MIGRAD.</td></tr>
+            <tr><th><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9312381/">Fröhlich, Sorger 2022</a></th><td>Why local fits get stuck. Gauss-Newton first and BFGS later. Four codes of one algorithm behave differently.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/1201.5885">Transtrum, Sethna 2012</a></th><td>The geometry of stuck least-squares fits, and a cheap correction of each step.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/2110.06380">Shi, Xie, Xuan, Nocedal 2022</a></th><td>How to choose the step of a numerical derivative for a function with noise.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/2207.03512">Levin, Kileel, Boumal 2024</a></th><td>No smooth map for limits avoids false stops.</td></tr>
+            <tr><th><a href="https://numerical.rl.ac.uk/media/people/tyrone-rees/pdf/RAL-P-2017-010.pdf">Gould, Rees, Scott 2017</a></th><td>A mix of Gauss-Newton and Newton for small fits, tested on 101 problems.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/2610.35927">Elmarassy, Schmitt, Smith 2026</a></th><td>The only careful comparison of MIGRAD with Newton and BFGS on likelihood fits. With exact gradients, BFGS is 1.4 to 9 times faster on three models.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/1709.08242">Beiranvand, Hare, Lucet 2017</a></th><td>Practical rules for comparing minimizers.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/1904.11585">Larson, Menickelly, Wild 2019</a></th><td>The standard review of methods without derivatives.</td></tr>
+            <tr><th><a href="https://arxiv.org/abs/hep-ph/0008191">Pumplin, Stump, Tung 2001</a></th><td>HESSE misled by noise in a real fit with 16 parameters, and a test for it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="software">
+        <h2>Which packages are worth a comparison?</h2>
+        <span>State of early 2027</span>
+      </div>
+      <div class="scroll">
+        <table class="hub">
+          <tbody>
+            <tr><th><a href="https://github.com/fides-dev/fides">fides</a></th><td>Quasi-Newton with limits and without a transformation. The closest modern counterpart of MIGRAD. Being added to our benchmark.</td></tr>
+            <tr><th><a href="https://github.com/numericalalgorithmsgroup/dfols">DFO-LS</a>, <a href="https://github.com/numericalalgorithmsgroup/pybobyqa">Py-BOBYQA</a></th><td>No derivatives, restarts when progress stops, made for noisy functions. Being added to our benchmark.</td></tr>
+            <tr><th><a href="https://github.com/ralna/RALFit">RALFit</a>, <a href="https://github.com/ralna/GALAHAD">GALAHAD</a>, Ceres</th><td>Careful least-squares codes. References for the repair of FUMILI.</td></tr>
+            <tr><th><a href="https://github.com/jolars/basin">basin</a></th><td>A Rust library started in April 2026 that collects known algorithms. No uncertainty estimates, and its own numbers show it from 14 times faster to 156 times slower than SciPy. Nothing new as a minimizer.</td></tr>
+            <tr><th><a href="https://github.com/optimagic-dev/optimagic">optimagic</a>, <a href="https://github.com/ICB-DCM/pyPESTO">pyPESTO</a></th><td>Layers on top of minimizers, with many starts, scaling and histories. optimagic wraps MIGRAD, but exposes few of its settings.</td></tr>
+            <tr><th>Not found</th><td>A package that combines likelihoods, fits without derivatives from the user, limits and profile-likelihood errors. MINUIT and its ports are still alone there.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="judge">
+        <h2>How do we judge a change?</h2>
+        <span>No published standard exists. These rules are combined from several sources</span>
+      </div>
+      <div class="scroll">
+        <table class="hub">
+          <tbody>
+            <tr><th>Write the rule down first</th><td>For example: no fit lost, calls at most 2&nbsp;% higher.</td></tr>
+            <tr><th>At least 100 problems</th><td>For an old against a new version of one method. Twenty are enough only for different methods.</td></tr>
+            <tr><th>Shifted starts</th><td>A win that disappears when the start moves by 1&nbsp;% is chance.</td></tr>
+            <tr><th>Gained against lost</th><td>Count both and apply a sign test. Our scaled region for FUMILI won 17 fits and lost 8: that is not shown to be an improvement (p&nbsp;=&nbsp;0.11).</td></tr>
+            <tr><th>Wrong and valid weighs more</th><td>A wrong result called valid is worse than an honest failure, because the user does not see it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="heading" id="next">
+        <h2>What do we try next?</h2>
+        <span>The first of 17 ranked experiments</span>
+        <a class="last" href="https://github.com/cdeil/minuit-checks/blob/main/contributions/next-steps.md">Next steps ↗</a>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Experiment</th><th>Why</th><th>State</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Trace a start next to a single limit</th><td>MIGRAD returns 3e-6 for a minimum at 0.5 and calls it valid.</td><td>running</td></tr>
+            <tr><th>Repair FUMILI</th><td>Exits at the precision limit, damping, lengths measured with the scale, limits.</td><td>two fixes prepared</td></tr>
+            <tr><th>Gauss-Newton first, MIGRAD after</th><td>Least-squares solvers reach 87&nbsp;% of published problems, MIGRAD 75&nbsp;%, with a third of the calls.</td><td>running</td></tr>
+            <tr><th>Compare real with predicted decrease</th><td>A cheap guard against results that are valid and wrong.</td><td>not started</td></tr>
+            <tr><th>Add fides, DFO-LS and Py-BOBYQA to the benchmark</th><td>To see what newer packages do better, on our own fits.</td><td>running</td></tr>
+            <tr><th>More test problems</th><td>Fits of real data with parameters that the data do not determine, and models with known uncertainties.</td><td>not started</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <b>How this was made.</b> Seven topics were searched by AI research agents, and each source had to be
+        opened. All 156 arXiv numbers and 294 DOIs were checked by a script against the records of arXiv and
+        Crossref. What each source says was read by the agent, not checked a second time, and several classic
+        books were seen only as abstract. Most published gains were measured by the authors of the method, on
+        artificial noise or on models from biology. No software apart from iminuit was run.
+      </p>
+    </main>
+    <footer class="wrap">
+      <span>Independent MINUIT checks</span><a href="../checks/#build">Builds &amp; licenses</a
+      ><a href="https://github.com/cdeil/minuit-checks/blob/main/contributions/README.md">Contribution log ↗</a>
+    </footer>
+  </body>
+</html>
