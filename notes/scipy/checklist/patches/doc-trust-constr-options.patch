@@ -1,0 +1,48 @@
+Title (placeholder): DOC: optimize.minimize: trust-constr, correct option descriptions
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_constraints.py b/scipy/optimize/_constraints.py
+index 920f6182d..c42b50e10 100644
+--- a/scipy/optimize/_constraints.py
++++ b/scipy/optimize/_constraints.py
+@@ -87,7 +87,7 @@ class NonlinearConstraint:
+         only few non-zero elements in *each* row, providing the sparsity
+         structure will greatly speed up the computations. A zero entry means
+         that a corresponding element in the Jacobian is identically zero.
+-        If provided, forces the use of 'lsmr' trust-region solver.
++        If provided, the Jacobian is a sparse array.
+         If None (default) then dense differencing will be used.
+ 
+     Notes
+diff --git a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+index 2e36413ae..3745bba74 100644
+--- a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
++++ b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+@@ -144,7 +144,8 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+     barrier_tol : float, optional
+         Threshold on the barrier parameter for the algorithm termination.
+         When inequality constraints are present, the algorithm will terminate
+-        only when the barrier parameter is less than `barrier_tol`.
++        because of `xtol` only when the barrier parameter is less than
++        `barrier_tol`. It is not used for the termination because of `gtol`.
+         Default is 1e-8.
+     sparse_jacobian : {bool, None}, optional
+         Determines how to represent Jacobians of the constraints. If bool,
+@@ -224,7 +225,7 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+         * 3 : display progress during iterations (more complete report).
+ 
+     disp : bool, optional
+-        If True (default), then `verbose` will be set to 1 if it was 0.
++        If True, then `verbose` will be set to 1 if it was 0. Default is False.
+     workers : int, map-like callable, optional
+         A map-like callable, such as `multiprocessing.Pool.map` for evaluating
+         any numerical differentiation in parallel.
+@@ -303,7 +304,7 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+     status : {0, 1, 2, 3, 4}
+         Termination status:
+ 
+-        * 0 : The maximum number of function evaluations is exceeded.
++        * 0 : The maximum number of iterations is exceeded.
+         * 1 : `gtol` termination condition is satisfied.
+         * 2 : `xtol` termination condition is satisfied.
+         * 3 : `callback` raised `StopIteration`.

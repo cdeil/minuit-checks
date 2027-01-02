@@ -1,0 +1,72 @@
+Title (placeholder): DOC: optimize: correct the tutorial
+Base: origin/main d95afd8af
+
+diff --git a/doc/source/tutorial/optimize.rst b/doc/source/tutorial/optimize.rst
+index 66f1df6b7..fe4baca97 100644
+--- a/doc/source/tutorial/optimize.rst
++++ b/doc/source/tutorial/optimize.rst
+@@ -296,7 +296,7 @@ For example, the Hessian when :math:`N=5` is
+ 
+ .. math::
+ 
+-    \mathbf{H}=\begin{bmatrix} 1200x_{0}^{2}+2\mkern-2em\\&1200x_{1}^{2}+202\mkern-2em\\&&1200x_{1}^{2}+202\mkern-2em\\&&&1200x_{3}^{2}+202\mkern-1em\\&&&&200\end{bmatrix}-400\begin{bmatrix} x_1 & x_0 \\ x_0 & x_2 & x_1 \\ & x_1 & x_3 & x_2\\ & & x_2 & x_4 & x_3 \\ & & & x_3 & 0\end{bmatrix}.
++    \mathbf{H}=\begin{bmatrix} 1200x_{0}^{2}+2\mkern-2em\\&1200x_{1}^{2}+202\mkern-2em\\&&1200x_{2}^{2}+202\mkern-2em\\&&&1200x_{3}^{2}+202\mkern-1em\\&&&&200\end{bmatrix}-400\begin{bmatrix} x_1 & x_0 \\ x_0 & x_2 & x_1 \\ & x_1 & x_3 & x_2\\ & & x_2 & x_4 & x_3 \\ & & & x_3 & 0\end{bmatrix}.
+ 
+ The code which computes this Hessian along with the code to minimize
+ the function using Newton-CG method is shown in the following example:
+@@ -330,7 +330,7 @@ For larger minimization problems, storing the entire Hessian matrix can
+ consume considerable time and memory. The Newton-CG algorithm only needs
+ the product of the Hessian times an arbitrary vector. As a result, the user
+ can supply code to compute this product rather than the full Hessian by
+-giving a ``hess`` function which take the minimization vector as the first
++giving a ``hessp`` function which takes the minimization vector as the first
+ argument and the arbitrary vector as the second argument (along with extra
+ arguments passed to the function to be minimized). If possible, using
+ Newton-CG with the Hessian product option is probably the fastest way to
+@@ -424,7 +424,7 @@ to solve the trust-region subproblem [NW]_.
+              Iterations: 20                    # may vary
+              Function evaluations: 21
+              Gradient evaluations: 20
+-             Hessian evaluations: 0
++             Hessian evaluations: 74
+     >>> res.x
+     array([1., 1., 1., 1., 1.])
+ 
+@@ -474,8 +474,8 @@ products per subproblem solve in comparison to the ``trust-ncg`` method.
+              Current function value: 0.000000
+              Iterations: 19                    # may vary
+              Function evaluations: 20
+-             Gradient evaluations: 20
+-             Hessian evaluations: 0
++             Gradient evaluations: 19
++             Hessian evaluations: 65
+     >>> res.x
+     array([1., 1., 1., 1., 1.])
+ 
+@@ -535,12 +535,11 @@ Constrained minimization
+ ^^^^^^^^^^^^^^^^^^^^^^^^
+ 
+ The :func:`minimize` function provides several algorithms for constrained minimization,
+-namely ``'trust-constr'`` ,  ``'SLSQP'``, ``'COBYLA'``, and ``'COBYQA'``. They require the constraints
+-to be defined using slightly different structures. The methods ``'trust-constr'``, ``'COBYQA'``, and ``'COBYLA'`` require
+-the  constraints to be defined as a sequence of objects :func:`LinearConstraint` and
+-:func:`NonlinearConstraint`. Method ``'SLSQP'``, on the other hand,
+-requires constraints to be defined as a sequence of dictionaries, with keys
+-``type``, ``fun`` and ``jac``.
++namely ``'trust-constr'`` ,  ``'SLSQP'``, ``'COBYLA'``, and ``'COBYQA'``. The constraints can be
++defined in two ways, and all four methods accept both: as a sequence of objects
++:func:`LinearConstraint` and :func:`NonlinearConstraint`, which are the native form for
++``'trust-constr'``, ``'COBYQA'``, and ``'COBYLA'``, or as a sequence of dictionaries with keys
++``type``, ``fun`` and ``jac``, which are the native form for ``'SLSQP'``.
+ 
+ As an example let us consider the constrained minimization of the Rosenbrock function:
+ 
+@@ -556,7 +555,7 @@ As an example let us consider the constrained minimization of the Rosenbrock fun
+ 					 & -0.5 \leq  x_1  \leq 2.0. & \end{eqnarray*}
+ 
+ This optimization problem has the unique solution :math:`[x_0, x_1] = [0.4149,~ 0.1701]`,
+-for which only the first and fourth constraints are active.
++for which only the fourth constraint is active.
+ 
+ 
+ Trust-Region Constrained Algorithm (``method='trust-constr'``)

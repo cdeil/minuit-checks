@@ -1,0 +1,44 @@
+Title (placeholder): BUG: optimize: stop bracketing root finders after an exception
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_zerosmodule.c b/scipy/optimize/_zerosmodule.c
+index bd11f2fe9..40c53d790 100644
+--- a/scipy/optimize/_zerosmodule.c
++++ b/scipy/optimize/_zerosmodule.c
+@@ -60,6 +60,9 @@ scipy_zeros_functions_func(double x, void *params)
+     }
+     val = PyFloat_AsDouble(retval);
+     Py_XDECREF(retval);
++    if (val == -1.0 && PyErr_Occurred()) {
++        longjmp(myparams->env, 1);
++    }
+     return val;
+ }
+ 
+diff --git a/scipy/optimize/tests/test_zeros.py b/scipy/optimize/tests/test_zeros.py
+index b6b2b9fd0..4e5d8bc59 100644
+--- a/scipy/optimize/tests/test_zeros.py
++++ b/scipy/optimize/tests/test_zeros.py
+@@ -229,6 +229,22 @@ class TestBracketMethods(TestScalarRootFinders):
+             zeros.brentq(lambda x: x**2 - 1, -2, 0, maxiter=-1)
+ 
+ 
++@pytest.mark.parametrize("method", [zeros.bisect, zeros.ridder, zeros.brentq,
++                                    zeros.brenth])
++def test_complex_value_stops_solver(method):
++    # The solver went on with -1 and called the function with the exception set,
++    # which could turn the TypeError into a SystemError.
++    points = []
++
++    def f(x):
++        points.append(x)
++        return x if abs(x) >= 1 else complex(x, 1)
++
++    with pytest.raises(TypeError, match="complex"):
++        method(f, -1., 4.)
++    assert sum(abs(x) < 1 for x in points) == 1
++
++
+ class TestNewton(TestScalarRootFinders):
+     def test_newton_collections(self):
+         known_fail = ['aps.13.00']

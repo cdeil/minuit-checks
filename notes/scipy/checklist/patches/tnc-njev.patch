@@ -1,0 +1,34 @@
+Title (placeholder): BUG: optimize.minimize: TNC, report `njev`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_tnc.py b/scipy/optimize/_tnc.py
+index cccd45e1f..36845936b 100644
+--- a/scipy/optimize/_tnc.py
++++ b/scipy/optimize/_tnc.py
+@@ -435,5 +435,5 @@ def _minimize_tnc(fun, x0, args=(), jac=None, bounds=None,
+     funv, jacv = func_and_grad(x)
+ 
+     return OptimizeResult(x=x, fun=funv, jac=jacv, nfev=sf.nfev,
+-                          nit=nit, status=rc, message=RCSTRINGS[rc],
++                          njev=sf.ngev, nit=nit, status=rc, message=RCSTRINGS[rc],
+                           success=(-1 < rc < 3))
+diff --git a/scipy/optimize/tests/test_tnc.py b/scipy/optimize/tests/test_tnc.py
+index 2cde9837b..801fb6718 100644
+--- a/scipy/optimize/tests/test_tnc.py
++++ b/scipy/optimize/tests/test_tnc.py
+@@ -343,3 +343,15 @@ class TestTnc:
+         assert_allclose(res2.x, res.x)
+         assert_allclose(res2.fun, res.fun)
+         assert_equal(res2.nfev, res.nfev)
++
++    def test_njev(self):
++        ngrad = 0
++
++        def jac(x):
++            nonlocal ngrad
++            ngrad += 1
++            return optimize.rosen_der(x)
++
++        res = optimize.minimize(optimize.rosen, [-1.2, 1.0], jac=jac, method="TNC")
++        assert ngrad > 0
++        assert_equal(res.njev, ngrad)

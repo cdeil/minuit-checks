@@ -1,0 +1,59 @@
+Title (placeholder): BUG: optimize.minimize: Powell, bounds with small parameters
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..6a22e7937 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -3241,19 +3241,23 @@ def _linesearch_powell(func, p, xi, tol=1e-3,
+             return _linesearch_powell(func, p, xi, fval=fval, tol=tol)
+         elif not np.isneginf(bound[0]) and not np.isposinf(bound[1]):
+             # we can use a bounded scalar minimization
+-            res = _minimize_scalar_bounded(myfunc, bound, xatol=tol / 100)
++            # `xatol` is absolute, so it has to follow the size of the interval
++            xatol = tol / 100 * min(1.0, bound[1] - bound[0])
++            res = _minimize_scalar_bounded(myfunc, bound, xatol=xatol)
+             xi = res.x * xi
+             return res.fun, p + xi, xi
+         else:
+             # only bounded on one side. use the tangent function to convert
+             # the infinity bound to a finite bound. The new bounded region
+             # is a subregion of the region bounded by -np.pi/2 and np.pi/2.
+-            bound = np.arctan(bound[0]), np.arctan(bound[1])
++            # If the bound is close, its distance sets the scale.
++            scale = min(1.0, np.min(np.abs(bound))) or 1.0
++            bound = np.arctan(bound[0] / scale), np.arctan(bound[1] / scale)
+             res = _minimize_scalar_bounded(
+-                lambda x: myfunc(np.tan(x)),
++                lambda x: myfunc(scale * np.tan(x)),
+                 bound,
+                 xatol=tol / 100)
+-            xi = np.tan(res.x) * xi
++            xi = scale * np.tan(res.x) * xi
+             return res.fun, p + xi, xi
+ 
+ 
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..d9611f0ab 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -2490,6 +2490,19 @@ def test_powell_limits():
+     optimize.minimize(fun=func, x0=[0.5], method='powell', bounds=bounds)
+ 
+ 
++@pytest.mark.parametrize('scale', [1e-4, 1e-6, 1e-8])
++@pytest.mark.parametrize('upper', [10, np.inf])
++def test_powell_bounds_small_parameter(scale, upper):
++    # the line search with bounds used an absolute tolerance
++    def func(x):
++        return (x[0] / scale - 3)**2 + 1
++
++    res = optimize.minimize(func, [scale], method='Powell',
++                            bounds=[(0, upper * scale)])
++    assert res.success
++    assert_allclose(res.x, 3 * scale, rtol=1e-3)
++
++
+ def test_powell_output():
+     funs = [rosen, lambda x: np.array(rosen(x)), lambda x: np.array([rosen(x)])]
+     for fun in funs:

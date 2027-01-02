@@ -1,0 +1,30 @@
+Title (placeholder): DOC: optimize.line_search: correct the docstring
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_linesearch.py b/scipy/optimize/_linesearch.py
+index c7b0253c4..d9228af57 100644
+--- a/scipy/optimize/_linesearch.py
++++ b/scipy/optimize/_linesearch.py
+@@ -248,7 +248,9 @@ def line_search_wolfe2(f, myfprime, xk, pk, gfk=None, old_fval=None,
+     -------
+     alpha : float or None
+         Alpha for which ``x_new = x0 + alpha * pk``,
+-        or None if the line search algorithm did not converge.
++        or None if the line search algorithm did not converge. If `maxiter` is
++        reached, this is the last step, which does not satisfy the conditions,
++        and `new_slope` is None.
+     fc : int
+         Number of function evaluations made.
+     gc : int
+@@ -258,9 +260,8 @@ def line_search_wolfe2(f, myfprime, xk, pk, gfk=None, old_fval=None,
+         or None if the line search algorithm did not converge.
+     old_fval : float
+         Old function value ``f(x0)``.
+-    new_slope : float or None
+-        The local slope along the search direction at the
+-        new value ``<myfprime(x_new), pk>``,
++    new_slope : ndarray or None
++        The gradient at the new point, ``myfprime(x_new)``,
+         or None if the line search algorithm did not converge.
+ 
+ 

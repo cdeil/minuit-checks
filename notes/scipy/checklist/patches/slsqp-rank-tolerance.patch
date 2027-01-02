@@ -1,0 +1,37 @@
+Title (placeholder): BUG: optimize.minimize: SLSQP, fix rank tolerance of subproblem
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/src/slsqp.c b/scipy/optimize/src/slsqp.c
+index 4cf75a27a..78f5982f5 100644
+--- a/scipy/optimize/src/slsqp.c
++++ b/scipy/optimize/src/slsqp.c
+@@ -727,7 +727,9 @@ lsei(CBLAS_INT ma, CBLAS_INT me, CBLAS_INT mg, CBLAS_INT n,
+         for (int64_t i = 0; i < ma; i++) { wb_orig[i] = wb[i]; }
+ 
+         CBLAS_INT krank = 0;
+-        t = sqrt(epsmach);
++        // dgelsy compares with the largest pivot. A is the factor of a positive
++        // definite matrix and can be very ill-conditioned but not singular.
++        t = epsmach;
+         BLAS_FUNC(dgelsy)(&ma, &nvars, &one, a2, &ma, wb, &ma, jw, &t, &krank, lsi_scratch, &lwork, &info);
+ 
+         // Copy the solution to x
+diff --git a/scipy/optimize/tests/test_slsqp.py b/scipy/optimize/tests/test_slsqp.py
+index 836cf6bc6..90329e73a 100644
+--- a/scipy/optimize/tests/test_slsqp.py
++++ b/scipy/optimize/tests/test_slsqp.py
+@@ -394,6 +394,14 @@ class TestSLSQP:
+         assert not res.success
+         assert res.message.startswith("`callback` raised `StopIteration`")
+ 
++    def test_very_different_curvatures(self):
++        # The subproblem was taken as rank deficient (status 7)
++        h = np.array([1e18, 1.0])
++        res = minimize(lambda x: 0.5*np.sum(h*(x - [1e-9, 3])**2), [0, 0],
++                       jac=lambda x: h*(x - [1e-9, 3]), method='SLSQP')
++        assert res.success, res.message
++        assert_allclose(res.x, [1e-9, 3], rtol=1e-6)
++
+     def test_inconsistent_linearization(self):
+         # SLSQP must be able to solve this problem, even if the
+         # linearized problem at the starting point is infeasible.

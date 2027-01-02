@@ -1,0 +1,67 @@
+Title (placeholder): BUG: optimize.minimize: SLSQP, fix step for large gradients
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/src/slsqp.c b/scipy/optimize/src/slsqp.c
+index 4cf75a27a..b77ee7704 100644
+--- a/scipy/optimize/src/slsqp.c
++++ b/scipy/optimize/src/slsqp.c
+@@ -882,6 +882,18 @@ ldp(CBLAS_INT m, CBLAS_INT n, double* restrict g, double* restrict h, double* re
+     double* restrict y    = &buffer[(m+2)*(n+1)];
+     double* restrict w    = &buffer[(m+2)*(n+1) + m];
+ 
++    // The solution is recovered from 1 - h^T y = 1 / (1 + |x|^2), which loses all
++    // digits if |x| is large. |x| is at least h[j] / |G[j, :]|, hence solve for
++    // x / scale instead.
++    double scale = 1.0;
++    for (int64_t j = 0; j < m; j++)
++    {
++        double row_norm = BLAS_FUNC(dnrm2)(&n, &g[j], &m);
++        if (h[j] > scale * row_norm && row_norm > 0.0) { scale = h[j] / row_norm; }
++    }
++    if (!isfinite(scale)) { scale = 1.0; }
++    for (int64_t j = 0; j < m; j++) { h[j] /= scale; }
++
+     // Save the dual problem data into buffer
+     //       dual problem [G^T] [x] = [0]
+     //                    [h^T]       [1]
+@@ -910,7 +922,7 @@ ldp(CBLAS_INT m, CBLAS_INT n, double* restrict g, double* restrict h, double* re
+     double fac = 1.0 - BLAS_FUNC(ddot)(&m, h, &one, y, &one);
+     if (!((1.0 + fac) - 1.0 > 0.0)) { return; }
+     *mode = 1;
+-    fac = 1.0 / fac;
++    fac = scale / fac;
+     BLAS_FUNC(dgemv)("T", &m, &n, &fac, g, &m, y, &one, &dzero, x, &one);
+     *xnorm = BLAS_FUNC(dnrm2)(&n, x, &one);
+ 
+diff --git a/scipy/optimize/tests/test_slsqp.py b/scipy/optimize/tests/test_slsqp.py
+index 836cf6bc6..793f4bfab 100644
+--- a/scipy/optimize/tests/test_slsqp.py
++++ b/scipy/optimize/tests/test_slsqp.py
+@@ -3,6 +3,7 @@ Unit test for SLSQP optimization.
+ """
+ from numpy.testing import (assert_, assert_array_almost_equal,
+                            assert_allclose, assert_equal)
++import pytest
+ from pytest import raises as assert_raises
+ import numpy as np
+ 
+@@ -487,6 +488,19 @@ class TestSLSQP:
+         assert_(sol.success)
+         assert_allclose(sol.x, 0, atol=1e-10)
+ 
++    @pytest.mark.parametrize('scale', [1e4, 1e6, 1e8])
++    def test_large_gradient_with_bounds(self, scale):
++        # The step was inaccurate, or the bounds were reported as incompatible,
++        # if the gradient was large compared to the distance to the bounds
++        rng = np.random.default_rng(1)
++        for n in range(2, 11):
++            g = rng.normal(size=n)*scale
++            res = minimize(lambda x: g @ x + 0.5*x @ x, rng.uniform(-0.5, 0.5, n),
++                           jac=lambda x: g + x, bounds=[(-0.5, 0.5)]*n,
++                           method='SLSQP')
++            assert res.success, res.message
++            assert_allclose(res.x, np.clip(-g, -0.5, 0.5), rtol=1e-5)
++
+     def test_infeasible_initial(self):
+         # Check SLSQP behavior with infeasible initial point
+         def f(x):

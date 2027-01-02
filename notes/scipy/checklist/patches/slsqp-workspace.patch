@@ -1,0 +1,50 @@
+Title (placeholder): BUG: optimize.minimize: SLSQP, more equalities than variables
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/src/slsqp.c b/scipy/optimize/src/slsqp.c
+index 4cf75a27a..9b815ad0a 100644
+--- a/scipy/optimize/src/slsqp.c
++++ b/scipy/optimize/src/slsqp.c
+@@ -78,6 +78,9 @@ __slsqp_body(
+     if (S->mode == 1) { goto MODE1; }
+ 
+ MODE0:
++    // The workspace is only large enough for at most n equality constraints.
++    if (S->meq > S->n) { S->mode = 2; return; }
++
+     // We always use inexact line search, since exact search is broken in the
+     // original Fortran code.
+     S->exact = 0; // (S->acc < 0.0 ? 1 : 0);
+diff --git a/scipy/optimize/tests/test_slsqp.py b/scipy/optimize/tests/test_slsqp.py
+index 836cf6bc6..d1e074849 100644
+--- a/scipy/optimize/tests/test_slsqp.py
++++ b/scipy/optimize/tests/test_slsqp.py
+@@ -5,6 +5,7 @@ from numpy.testing import (assert_, assert_array_almost_equal,
+                            assert_allclose, assert_equal)
+ from pytest import raises as assert_raises
+ import numpy as np
++import pytest
+ 
+ from scipy.optimize import (fmin_slsqp, minimize, Bounds, NonlinearConstraint,
+                             OptimizeResult)
+@@ -620,6 +621,20 @@ class TestSLSQP:
+         # The problem is infeasible, so it cannot succeed
+         assert not res.success
+ 
++    @pytest.mark.parametrize("n, meq, mieq",
++                             [(1, 40, 0), (3, 8, 1), (10, 100, 0), (18, 43, 4)])
++    def test_more_equality_constraints_than_variables(self, n, meq, mieq):
++        # see gh-25665: the workspace was too small, and the heap was corrupted
++        rng = np.random.default_rng(1234)
++        A, C = rng.normal(size=(meq, n)), rng.normal(size=(mieq, n))
++        constraints = [{'type': 'eq', 'fun': lambda x: A @ x - 1}]
++        if mieq:
++            constraints.append({'type': 'ineq', 'fun': lambda x: C @ x + 1})
++        res = minimize(lambda x: x @ x, np.ones(n), method='SLSQP',
++                       constraints=constraints)
++        assert res.status == 2
++        assert not res.success
++
+     def test_parameters_stay_within_bounds(self):
+         # gh11403. For some problems the SLSQP Fortran code suggests a step
+         # outside one of the lower/upper bounds. When this happens

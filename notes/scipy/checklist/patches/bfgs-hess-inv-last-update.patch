@@ -1,0 +1,49 @@
+Title (placeholder): BUG: optimize.minimize: BFGS, update `hess_inv` after the last step
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..42b2c9877 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -1447,7 +1447,10 @@ def _minimize_bfgs(fun, x0, args=(), jac=None, callback=None,
+         if _call_callback_maybe_halt(callback, intermediate_result):
+             break
+         gnorm = vecnorm(gfk, ord=norm)
+-        if (gnorm <= gtol):
++        # The last step also carries information on the Hessian, so update `Hk`
++        # before stopping, unless the curvature along the step is not usable.
++        converged = gnorm <= gtol
++        if converged and not np.dot(yk, sk) > 0:
+             break
+ 
+         #  See Chapter 5 in  P.E. Frandsen, K. Jonasson, H.B. Nielsen,
+@@ -1479,6 +1482,8 @@ def _minimize_bfgs(fun, x0, args=(), jac=None, callback=None,
+         A2 = I - yk[:, np.newaxis] * sk[np.newaxis, :] * rhok
+         Hk = np.dot(A1, np.dot(Hk, A2)) + (rhok * sk[:, np.newaxis] *
+                                                  sk[np.newaxis, :])
++        if converged:
++            break
+ 
+     fval = old_fval
+ 
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..34d87faaf 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -273,6 +273,16 @@ class CheckOptimizeParameterized(CheckOptimize):
+                                      options={'disp': self.disp})
+         assert_allclose(res.fun, res_true.fun, atol=1e-6)
+ 
++    def test_bfgs_hess_inv_last_update(self):
++        # In one dimension the update makes `hess_inv` the exact inverse. The
++        # first step is so good that the fit ends after it.
++        x0 = np.array([1.01 / 4])
++        res = optimize.minimize(lambda x: 2 * x[0]**2, x0, jac=lambda x: 4 * x,
++                                method='BFGS', options={'gtol': 0.1})
++        assert res.success
++        assert res.nit == 1
++        assert_allclose(res.hess_inv, [[1 / 4]], rtol=1e-12)
++
+     @pytest.mark.filterwarnings('ignore::UserWarning')
+     def test_bfgs_infinite(self):
+         # Test corner case where -Inf is the minimum.  See gh-2019.

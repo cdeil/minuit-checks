@@ -1,0 +1,94 @@
+Title (placeholder): BUG: optimize.least_squares: fix result passed to callbacks
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_lsq/dogbox.py b/scipy/optimize/_lsq/dogbox.py
+index 870b32863..a757ad772 100644
+--- a/scipy/optimize/_lsq/dogbox.py
++++ b/scipy/optimize/_lsq/dogbox.py
+@@ -328,12 +328,14 @@ def dogbox(fun, jac, x0, f0, J0, lb, ub, ftol, xtol, gtol, max_nfev, x_scale,
+         # Call callback function and possibly stop optimization
+         if callback is not None:
+             intermediate_result = OptimizeResult(
+-                x=x, fun=f, nit=iteration, nfev=nfev)
+-            intermediate_result["cost"] = cost_new
++                x=x, fun=f_true, nit=iteration, nfev=nfev)
++            intermediate_result["cost"] = cost
+ 
+             if _call_callback_maybe_halt(
+                 callback, intermediate_result
+             ):
++                g_full = g
++                g_norm = norm(np.where(on_bound * g < 0, 0, g), ord=np.inf)
+                 termination_status = -2
+                 break
+ 
+diff --git a/scipy/optimize/_lsq/trf.py b/scipy/optimize/_lsq/trf.py
+index 288c8674a..ddda6c85f 100644
+--- a/scipy/optimize/_lsq/trf.py
++++ b/scipy/optimize/_lsq/trf.py
+@@ -399,6 +399,8 @@ def trf_bounds(fun, jac, x0, f0, J0, lb, ub, ftol, xtol, gtol, max_nfev,
+             if _call_callback_maybe_halt(
+                 callback, intermediate_result
+             ):
++                v, _ = CL_scaling_vector(x, g, lb, ub)
++                g_norm = norm(g * v, ord=np.inf)
+                 termination_status = -2
+                 break
+ 
+@@ -574,6 +576,7 @@ def trf_no_bounds(fun, jac, x0, f0, J0, ftol, xtol, gtol, max_nfev,
+             if _call_callback_maybe_halt(
+                 callback, intermediate_result
+             ):
++                g_norm = norm(g, ord=np.inf)
+                 termination_status = -2
+                 break
+ 
+diff --git a/scipy/optimize/tests/test_least_squares.py b/scipy/optimize/tests/test_least_squares.py
+index 44acd2601..104871a42 100644
+--- a/scipy/optimize/tests/test_least_squares.py
++++ b/scipy/optimize/tests/test_least_squares.py
+@@ -912,6 +912,44 @@ def test_callback():
+         assert res.status == -2
+ 
+ 
++@pytest.mark.parametrize("method", ["trf", "dogbox"])
++@pytest.mark.parametrize("max_nfev", [3, 6, 20])
++def test_callback_result_belongs_to_x(method, max_nfev):
++    # with a robust loss, and also if the last step was rejected
++    results = []
++
++    def callback(intermediate_result):
++        results.append(intermediate_result)
++
++    least_squares(fun_rosenbrock, [-2, 1], method=method, loss="soft_l1",
++                  max_nfev=max_nfev, callback=callback)
++    assert results
++    for r in results:
++        f = fun_rosenbrock(r.x)
++        assert_allclose(r.fun, f)
++        assert_allclose(r.cost, np.sum((1 + f**2)**0.5 - 1), atol=1e-12)
++
++
++@pytest.mark.parametrize("method", ["trf", "dogbox"])
++@pytest.mark.parametrize("bounds", [(-np.inf, np.inf), (-3, 3)])
++def test_result_after_callback_stop(method, bounds):
++    # grad and optimality must belong to the returned x
++    def callback(intermediate_result):
++        if intermediate_result.nit == 3:
++            raise StopIteration
++
++    res = least_squares(fun_rosenbrock, [-2, 1], jac_rosenbrock, bounds=bounds,
++                        method=method, callback=callback)
++    assert res.status == -2
++    grad = jac_rosenbrock(res.x).T @ fun_rosenbrock(res.x)
++    assert_allclose(res.grad, grad)
++    if bounds[1] == np.inf or method == "dogbox":
++        assert_allclose(res.optimality, np.max(np.abs(grad)))
++    else:
++        v = np.where(grad < 0, 3 - res.x, res.x + 3)
++        assert_allclose(res.optimality, np.max(np.abs(grad * v)))
++
++
+ def test_small_tolerances_for_lm():
+     for ftol, xtol, gtol in [(None, 1e-13, 1e-13),
+                              (1e-13, None, 1e-13),

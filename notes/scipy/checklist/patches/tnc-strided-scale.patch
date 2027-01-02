@@ -1,0 +1,49 @@
+Title (placeholder): BUG: optimize.minimize: TNC, fix strided `scale` and `offset`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/tests/test_tnc.py b/scipy/optimize/tests/test_tnc.py
+index 2cde9837b..c5c5ad2a1 100644
+--- a/scipy/optimize/tests/test_tnc.py
++++ b/scipy/optimize/tests/test_tnc.py
+@@ -181,6 +181,24 @@ class TestTnc:
+                               options=self.opts).x
+         assert_allclose(self.f38(x), self.f38(xopt), atol=1e-8)
+ 
++    @pytest.mark.parametrize("name", ["scale", "offset"])
++    def test_strided_scale_and_offset(self, name):
++        # The elements between those of the view were used.
++        x_min = np.array([1., 20., 300.])
++        table = np.full((3, 2), 1e-7)
++        table[:, 0] = x_min
++
++        def minimize(value):
++            return optimize.minimize(
++                lambda x: np.sum((x/x_min - 1)**2), np.zeros(3),
++                jac=lambda x: 2*(x/x_min - 1)/x_min, method="TNC",
++                options={"scale": x_min, name: value})
++
++        res = minimize(x_min)
++        assert_allclose(res.x, x_min, rtol=1e-6)
++        for view in (table[:, 0], x_min[::-1].copy()[::-1]):
++            assert_equal(minimize(view).x, res.x)
++
+     def test_minimize_tnc45(self):
+         x0, bnds = [2] * 5, [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)]
+         xopt = [1, 2, 3, 4, 5]
+diff --git a/scipy/optimize/tnc/_moduleTNC.pyx b/scipy/optimize/tnc/_moduleTNC.pyx
+index 39dc8a75c..f70c46393 100644
+--- a/scipy/optimize/tnc/_moduleTNC.pyx
++++ b/scipy/optimize/tnc/_moduleTNC.pyx
+@@ -177,6 +177,12 @@ def tnc_minimize(func_and_grad,
+     n = x0.size
+     py_state.n = n
+ 
++    # the C code reads these as plain arrays
++    low = np.ascontiguousarray(low)
++    up = np.ascontiguousarray(up)
++    scale = np.ascontiguousarray(scale)
++    offset = np.ascontiguousarray(offset)
++
+     n3 = np.size(scale)
+     if n3:
+         scale_data = <float64_t *>np.PyArray_DATA(scale)

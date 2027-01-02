@@ -1,0 +1,99 @@
+Title (placeholder): BUG: optimize.linear_sum_assignment: raise `MemoryError`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_lsapmodule.c b/scipy/optimize/_lsapmodule.c
+index 884125df9..dd8bc0789 100644
+--- a/scipy/optimize/_lsapmodule.c
++++ b/scipy/optimize/_lsapmodule.c
+@@ -98,6 +98,10 @@ linear_sum_assignment(PyObject* self, PyObject* args, PyObject* kwargs)
+                         "matrix contains invalid numeric entries");
+         goto cleanup;
+     }
++    else if (ret == RECTANGULAR_LSAP_NOMEM) {
++        PyErr_NoMemory();
++        goto cleanup;
++    }
+ 
+     result = Py_BuildValue("OO", a, b);
+ 
+diff --git a/scipy/optimize/rectangular_lsap/rectangular_lsap.cpp b/scipy/optimize/rectangular_lsap/rectangular_lsap.cpp
+index 8b9157e32..09cb3900e 100644
+--- a/scipy/optimize/rectangular_lsap/rectangular_lsap.cpp
++++ b/scipy/optimize/rectangular_lsap/rectangular_lsap.cpp
+@@ -44,6 +44,7 @@ Author: PM Larsen
+ #include <vector>
+ #include <numeric>
+ #include <algorithm>
++#include <new>
+ #include "rectangular_lsap.h"
+ 
+ 
+@@ -248,7 +249,12 @@ solve_rectangular_linear_sum_assignment(intptr_t nr, intptr_t nc,
+                                         double* input_cost, bool maximize,
+                                         int64_t* a, int64_t* b)
+ {
+-    return solve(nr, nc, input_cost, maximize, a, b);
++    try {
++        return solve(nr, nc, input_cost, maximize, a, b);
++    } catch (const std::bad_alloc&) {
++        // the caller is C code, which an exception must not reach
++        return RECTANGULAR_LSAP_NOMEM;
++    }
+ }
+ 
+ #ifdef __cplusplus
+diff --git a/scipy/optimize/rectangular_lsap/rectangular_lsap.h b/scipy/optimize/rectangular_lsap/rectangular_lsap.h
+index d37801b8d..039e0671a 100644
+--- a/scipy/optimize/rectangular_lsap/rectangular_lsap.h
++++ b/scipy/optimize/rectangular_lsap/rectangular_lsap.h
+@@ -33,6 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ #define RECTANGULAR_LSAP_INFEASIBLE -1
+ #define RECTANGULAR_LSAP_INVALID -2
++#define RECTANGULAR_LSAP_NOMEM -3
+ 
+ #ifdef __cplusplus
+ extern "C" {
+diff --git a/scipy/optimize/tests/test_linear_assignment.py b/scipy/optimize/tests/test_linear_assignment.py
+index 523ed78f5..2624d20a5 100644
+--- a/scipy/optimize/tests/test_linear_assignment.py
++++ b/scipy/optimize/tests/test_linear_assignment.py
+@@ -1,6 +1,9 @@
+ # Author: Brian M. Clapper, G. Varoquaux, Lars Buitinck
+ # License: BSD
+ 
++import subprocess
++import sys
++
+ from numpy.testing import assert_array_equal
+ import pytest
+ 
+@@ -15,6 +18,28 @@ from scipy.sparse.csgraph.tests.test_matching import (
+ )
+ 
+ 
++@pytest.mark.skipif(sys.platform != "linux", reason="needs /proc and RLIMIT_AS")
++def test_linear_sum_assignment_out_of_memory():
++    # This ended the process.
++    code = """if True:
++        import resource
++        import numpy as np
++        from scipy.optimize import linear_sum_assignment
++
++        cost = np.ones((6000, 2000))
++        linear_sum_assignment(np.eye(3))
++        with open("/proc/self/statm") as f:
++            in_use = int(f.read().split()[0]) * resource.getpagesize()
++        resource.setrlimit(resource.RLIMIT_AS, (in_use + 50_000_000,)*2)
++        try:
++            linear_sum_assignment(cost, maximize=True)
++        except MemoryError:
++            print("MemoryError")
++    """
++    res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
++    assert res.stdout.strip() == "MemoryError", res.stderr
++
++
+ def test_linear_sum_assignment_input_shape():
+     with pytest.raises(ValueError, match="expected a matrix"):
+         linear_sum_assignment([1, 2, 3])

@@ -1,0 +1,35 @@
+Title (placeholder): BUG: optimize.minimize: TNC, fix sign in preconditioner update
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/tests/test_tnc.py b/scipy/optimize/tests/test_tnc.py
+index 2cde9837b..b6ce87cf5 100644
+--- a/scipy/optimize/tests/test_tnc.py
++++ b/scipy/optimize/tests/test_tnc.py
+@@ -173,6 +173,14 @@ class TestTnc:
+                               options=self.opts).x
+         assert_allclose(self.f5(x), self.f5(xopt), atol=1e-8)
+ 
++    def test_preconditioner(self):
++        # A wrong sign in the update of the preconditioner cost extra evaluations
++        # (88 instead of 59)
++        res = optimize.minimize(optimize.rosen, [0.5]*5, jac=optimize.rosen_der,
++                                method="TNC", options={"maxfun": 1000})
++        assert res.success
++        assert res.nfev < 75
++
+     def test_minimize_tnc38(self):
+         x0, bnds = np.array([-3, -1, -3, -1]), [(-10, 10)]*4
+         xopt = [1]*4
+diff --git a/scipy/optimize/tnc/tnc.c b/scipy/optimize/tnc/tnc.c
+index 178e816a5..6d64b55b3 100644
+--- a/scipy/optimize/tnc/tnc.c
++++ b/scipy/optimize/tnc/tnc.c
+@@ -1498,7 +1498,7 @@ static int initPreconditioner(double diagb[], double emat[], int n,
+             sds = 1.0;
+         }
+         for (i = 0; i < n; i++) {
+-            emat[i] -= bsk[i] * bsk[i] / sds + yk[i] * yk[i] / yksk;
++            emat[i] += yk[i] * yk[i] / yksk - bsk[i] * bsk[i] / sds;
+         }
+     }
+ 

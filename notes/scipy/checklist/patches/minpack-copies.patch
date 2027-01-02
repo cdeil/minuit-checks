@@ -1,0 +1,107 @@
+Title (placeholder): BUG: optimize: do not share arrays with the user in MINPACK wrappers
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_minpack_py.py b/scipy/optimize/_minpack_py.py
+index 55f7fc145..d28741402 100644
+--- a/scipy/optimize/_minpack_py.py
++++ b/scipy/optimize/_minpack_py.py
+@@ -24,7 +24,8 @@ __all__ = ['fsolve', 'leastsq', 'fixed_point', 'curve_fit']
+ 
+ def _check_func(checker, argname, thefunc, x0, args, numinputs,
+                 output_shape=None):
+-    res = thefunc(*((x0[:numinputs],) + args))
++    # a copy, because x0 is the array that the solver works in
++    res = thefunc(*((x0[:numinputs].copy(),) + args))
+     if issparse(res):
+         raise TypeError(f"{checker}: '{argname}' must return a dense array.")
+     res = atleast_1d(res)
+diff --git a/scipy/optimize/_minpackmodule.c b/scipy/optimize/_minpackmodule.c
+index bd167513a..68c81c0bd 100644
+--- a/scipy/optimize/_minpackmodule.c
++++ b/scipy/optimize/_minpackmodule.c
+@@ -102,9 +102,11 @@ static PyObject *call_python_function(PyObject *func, npy_intp n, double *x, PyO
+   PyArrayObject *result_array = NULL;
+   npy_intp fvec_sz = 0;
+ 
+-  /* Build sequence argument from inputs */
+-  sequence = (PyArrayObject *)PyArray_SimpleNewFromData(1, &n, NPY_DOUBLE, (char *)x);
++  /* Build sequence argument from inputs. This is a copy: the function may keep a reference to it
++     or modify it, and x is workspace that is overwritten and freed. */
++  sequence = (PyArrayObject *)PyArray_SimpleNew(1, &n, NPY_DOUBLE);
+   if (sequence == NULL) PYERR2(error_obj,"Internal failure to make an array of doubles out of first\n                 argument to function call.");
++  memcpy(PyArray_DATA(sequence), x, n*sizeof(double));
+ 
+   /* Build argument list */
+   if ((arg1 = PyTuple_New(1)) == NULL) {
+@@ -136,6 +138,14 @@ static PyObject *call_python_function(PyObject *func, npy_intp n, double *x, PyO
+       goto fail;
+   }
+ 
++  if (out_size == -1) {
++      /* The first result becomes the output array fvec. Do not write to an array of the user. */
++      PyArrayObject *own_array = (PyArrayObject *)PyArray_NewCopy(result_array, NPY_CORDER);
++      Py_DECREF(result_array);
++      if (own_array == NULL) goto fail;
++      result_array = own_array;
++  }
++
+   Py_DECREF(result);
+   Py_DECREF(arglist);
+   return (PyObject *)result_array;
+diff --git a/scipy/optimize/tests/test_minpack.py b/scipy/optimize/tests/test_minpack.py
+index 3289f9737..2f8be4952 100644
+--- a/scipy/optimize/tests/test_minpack.py
++++ b/scipy/optimize/tests/test_minpack.py
+@@ -458,6 +458,52 @@ class TestLeastSq:
+             optimize.leastsq(func, x0=[0, 1])
+ 
+ 
++@pytest.mark.parametrize("solver, jac", [
++    (optimize.fsolve, None), (optimize.fsolve, lambda x: np.diag(2*x + 1)),
++    (leastsq, None), (leastsq, lambda x: np.diag(2*x + 1)),
++])
++class TestCallbackArrays:
++    # The root is at 1 and 2.
++    def func(self, x):
++        return x**2 + x - np.array([2, 6])
++
++    def solve(self, solver, func, jac):
++        return solver(func, [3., 3.], (), jac, full_output=True)
++
++    def test_x_can_be_kept(self, solver, jac):
++        # The arrays were views of workspace that is overwritten and then freed.
++        kept, copies = [], []
++
++        def func(x):
++            kept.append(x)
++            copies.append(x.copy())
++            return self.func(x)
++
++        self.solve(solver, func, jac)
++        assert_array_equal(kept, copies)
++
++    def test_x_can_be_modified(self, solver, jac):
++        def func(x):
++            f = self.func(x)
++            x[:] = np.nan
++            return f
++
++        xp_assert_close(self.solve(solver, func, jac)[0], np.array([1., 2.]))
++
++    def test_result_array_can_be_reused(self, solver, jac):
++        # see gh-9765
++        buffer = np.zeros(2)
++
++        def func(x):
++            buffer[:] = self.func(x)
++            return buffer
++
++        x, *rest = self.solve(solver, func, jac)
++        info = rest[1] if solver is leastsq else rest[0]
++        xp_assert_close(x, np.array([1., 2.]))
++        assert not np.shares_memory(info['fvec'], buffer)
++
++
+ class TestCurveFit:
+     def setup_method(self):
+         self.y = array([1.0, 3.2, 9.5, 13.7])

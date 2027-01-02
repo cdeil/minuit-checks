@@ -1,0 +1,35 @@
+Title (placeholder): BUG: optimize.minimize: TNC, fix endless loop for NaN in `x0`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/tests/test_tnc.py b/scipy/optimize/tests/test_tnc.py
+index 2cde9837b..62469d7e9 100644
+--- a/scipy/optimize/tests/test_tnc.py
++++ b/scipy/optimize/tests/test_tnc.py
+@@ -321,6 +321,14 @@ class TestTnc:
+                 myfunc1, [0, 1], method="TNC", callback=callback
+             )
+ 
++    def test_nan_start_stops(self):
++        # This was an endless loop: the upper bound of x[0] was added to the active
++        # set, although x[0] moves away from it, and then removed again.
++        res = optimize.minimize(lambda x: np.sum((x + 3)**2), [1., np.nan],
++                                jac=lambda x: 2*(x + 3), method="TNC",
++                                bounds=[(None, 1), (None, None)])
++        assert not res.success
++
+     def test_callback_shouldnt_affect_minimization(self):
+         # gh14879. The output of a TNC minimization was different depending
+         # on whether a callback was used or not. The two should be equivalent.
+diff --git a/scipy/optimize/tnc/tnc.c b/scipy/optimize/tnc/tnc.c
+index 178e816a5..629044355 100644
+--- a/scipy/optimize/tnc/tnc.c
++++ b/scipy/optimize/tnc/tnc.c
+@@ -1018,7 +1018,7 @@ static logical addConstraint(int n, double x[], double p[], int pivot[],
+                     newcon = TNC_TRUE;
+                 }
+             }
+-            else if (up[i] != HUGE_VAL) {
++            else if (p[i] > 0.0 && up[i] != HUGE_VAL) {
+                 tol = DBL_EPSILON * 10.0 * (fabs(up[i]) + 1.0);
+                 if (up[i] - (x[i] * xscale[i] + xoffset[i]) <= tol) {
+                     pivot[i] = 1;

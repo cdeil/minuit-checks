@@ -1,0 +1,74 @@
+Title (placeholder): BUG: optimize.minimize: BFGS, CG, shorten step at non-finite values
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_dcsrch.py b/scipy/optimize/_dcsrch.py
+index f5bd95527..29baaa464 100644
+--- a/scipy/optimize/_dcsrch.py
++++ b/scipy/optimize/_dcsrch.py
+@@ -370,6 +370,10 @@ class DCSRCH:
+         # in the original Fortran this was a location to restore variables
+         # we don't need to do that because they're attributes.
+ 
++        # Reject a step to a point where the function is NaN.
++        if np.isnan(f):
++            f = np.inf
++
+         # If psi(stp) <= 0 and f'(stp) >= 0 for some step, then the
+         # algorithm enters the second stage.
+         ftest = self.finit + stp * self.gtest
+@@ -466,7 +470,9 @@ class DCSRCH:
+ 
+         # Decide if a bisection step is needed
+         if self.brackt:
+-            if abs(self.sty - self.stx) >= p66 * self.width1:
++            # The interpolation in dcstep fails if f or g is not finite.
++            if (abs(self.sty - self.stx) >= p66 * self.width1
++                    or not np.isfinite(stp)):
+                 stp = self.stx + p5 * (self.sty - self.stx)
+             self.width1 = self.width
+             self.width = abs(self.sty - self.stx)
+diff --git a/scipy/optimize/tests/test_linesearch.py b/scipy/optimize/tests/test_linesearch.py
+index 2d5342ddc..1f4220350 100644
+--- a/scipy/optimize/tests/test_linesearch.py
++++ b/scipy/optimize/tests/test_linesearch.py
+@@ -5,7 +5,7 @@ import threading
+ import warnings
+ 
+ import numpy as np
+-from numpy.testing import (assert_equal, assert_array_almost_equal,
++from numpy.testing import (assert_allclose, assert_equal, assert_array_almost_equal,
+                            assert_array_almost_equal_nulp)
+ import pytest
+ from scipy._lib._array_api import (
+@@ -17,6 +17,7 @@ from scipy._lib._array_api import (
+ )
+ from scipy._external import array_api_extra as xpx
+ import scipy.optimize._linesearch as ls
++from scipy.optimize import minimize
+ from scipy.optimize._linesearch import line_search_wolfe2
+ from scipy.optimize._linesearch import LineSearchWarning
+ 
+@@ -352,3 +353,23 @@ class TestLineSearch:
+             assert r[0] is not None, (r, func)
+             assert count[0] <= 2 + 2, (count, func)
+             assert_wolfe(r[0], phi, derphi, err_msg=str(func))
++
++
++@pytest.mark.parametrize("outside", [np.inf, np.nan])
++@pytest.mark.parametrize("method", ["BFGS", "CG"])
++@pytest.mark.parametrize("scale", [1e-4, 1])
++def test_minimize_nonfinite_outside_domain(outside, method, scale):
++    # The first step of BFGS and CG has length 1, so it leaves the domain if the
++    # parameter is small. The line search has to shorten the step.
++    def fun(x):
++        z = x[0]/scale
++        return z - np.log(z) if z > 0 else outside
++
++    def grad(x):
++        z = x[0]/scale
++        return np.array([(1 - 1/z)/scale if z > 0 else outside])
++
++    res = minimize(fun, [3*scale], jac=grad, method=method,
++                   options={"gtol": 1e-5/scale})
++    assert res.success
++    assert_allclose(res.x, scale, rtol=1e-4)

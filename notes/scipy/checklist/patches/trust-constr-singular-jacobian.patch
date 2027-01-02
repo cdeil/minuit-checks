@@ -1,0 +1,48 @@
+Title (placeholder): BUG: optimize.minimize: trust-constr, detect dependent constraints
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_trustregion_constr/projections.py b/scipy/optimize/_trustregion_constr/projections.py
+index 931bfd0a7..ea7edfa85 100644
+--- a/scipy/optimize/_trustregion_constr/projections.py
++++ b/scipy/optimize/_trustregion_constr/projections.py
+@@ -191,7 +191,7 @@ def qr_factorization_projections(A, m, n, orth_tol, max_refin, tol):
+     # QRFactorization
+     Q, R, P = scipy.linalg.qr(A.T, pivoting=True, mode='economic')
+ 
+-    if np.linalg.norm(R[-1, :], np.inf) < tol:
++    if np.linalg.norm(R[-1, :], np.inf) < max(tol, n*np.finfo(float).eps*abs(R[0, 0])):
+         warnings.warn('Singular Jacobian matrix. Using SVD decomposition to ' +
+                       'perform the factorizations.',
+                       stacklevel=3)
+@@ -254,6 +254,7 @@ def svd_factorization_projections(A, m, n, orth_tol, max_refin, tol):
+     U, s, Vt = scipy.linalg.svd(A, full_matrices=False)
+ 
+     # Remove dimensions related with very small singular values
++    tol = max(tol, n*np.finfo(float).eps*s[0])
+     U = U[:, s > tol]
+     Vt = Vt[s > tol, :]
+     s = s[s > tol]
+diff --git a/scipy/optimize/tests/test_minimize_constrained.py b/scipy/optimize/tests/test_minimize_constrained.py
+index 7b4c10402..af7048d04 100644
+--- a/scipy/optimize/tests/test_minimize_constrained.py
++++ b/scipy/optimize/tests/test_minimize_constrained.py
+@@ -655,6 +655,19 @@ class TestTrustRegionConstr:
+         # compatibility
+         assert_(result.get('niter', -1) == 1)
+ 
++    @pytest.mark.parametrize("scale", [1e-3, 1, 1e3])
++    def test_trust_constr_dependent_equalities(self, scale):
++        # The second constraint is a multiple of the first one.
++        a = scale*np.array([1, 0.7, 0.3])
++        A = np.array([a, 7.7*a])
++        b = A @ np.ones(3)
++        with pytest.warns(UserWarning, match='Singular Jacobian'):
++            res = minimize(lambda x: x @ x, [3, 0, -1], jac=lambda x: 2*x,
++                           hess=lambda x: 2*np.eye(3), method='trust-constr',
++                           constraints=LinearConstraint(A, b, b))
++        assert res.success
++        assert_allclose(res.x, a*(a @ np.ones(3))/(a @ a), rtol=1e-6)
++
+     def test_issue_15093(self):
+         # scipy docs define bounds as inclusive, so it shouldn't be
+         # an issue to set x0 on the bounds even if keep_feasible is

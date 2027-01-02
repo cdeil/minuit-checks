@@ -1,0 +1,60 @@
+Title (placeholder): BUG: optimize.minimize: Newton-CG, return `jac` at the final `x`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..628f82653 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -2084,7 +2084,7 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+     if retall:
+         allvecs = [xk]
+     k = 0
+-    gfk = None
++    gfk = fprime(xk)
+     old_fval = f(x0)
+     old_old_fval = None
+     float64eps = np.finfo(np.float64).eps
+@@ -2094,7 +2094,7 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+             return terminate(1, msg)
+         # Compute a search direction pk by applying the CG method to
+         #  del2 f(xk) p = - grad f(xk) starting from 0.
+-        b = -fprime(xk)
++        b = -gfk
+         maggrad = np.linalg.norm(b, ord=1)
+         eta = min(0.5, math.sqrt(maggrad))
+         termcond = eta * maggrad
+@@ -2148,7 +2148,6 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+             return terminate(3, msg)
+ 
+         pk = xsupi  # search direction is solution to system.
+-        gfk = -b    # gradient at xk
+ 
+         try:
+             alphak, fc, gc, old_fval, old_old_fval, gfkp1 = \
+@@ -2161,6 +2160,8 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+ 
+         update = alphak * pk
+         xk += update        # upcast if necessary
++        # cached by `sf`, if the line search ended with this gradient
++        gfk = fprime(xk)
+         if retall:
+             allvecs.append(xk)
+         k += 1
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..f624f8675 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -2222,6 +2222,13 @@ class TestNewtonCg:
+         assert_allclose(sol.x, himmelblau_xopt, rtol=1e-4)
+         assert_allclose(sol.fun, himmelblau_min, atol=1e-4)
+ 
++    @pytest.mark.parametrize("maxiter", [0, 3, 200])
++    def test_newton_cg_jac_belongs_to_x(self, maxiter):
++        res = optimize.minimize(optimize.rosen, [-1.2, 1.0], jac=optimize.rosen_der,
++                                hess=optimize.rosen_hess, method="Newton-CG",
++                                options={"maxiter": maxiter})
++        assert_allclose(res.jac, optimize.rosen_der(res.x))
++
+     def test_finite_difference(self):
+         x0 = np.array([-1.2, 1.0])
+         sol = optimize.minimize(optimize.rosen, x0,

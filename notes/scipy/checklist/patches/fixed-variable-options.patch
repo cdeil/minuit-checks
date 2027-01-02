@@ -1,0 +1,62 @@
+Title (placeholder): BUG: optimize.minimize: per-variable options with fixed variables
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_minimize.py b/scipy/optimize/_minimize.py
+index 8dbff0d6d..493f30e3a 100644
+--- a/scipy/optimize/_minimize.py
++++ b/scipy/optimize/_minimize.py
+@@ -753,6 +753,12 @@ def minimize(fun, x0, args=(), method=None, jac=None, hess=None,
+                 if callable(jac):
+                     jac = _Remove_From_Func(jac, i_fixed, x_fixed, remove=1)
+ 
++                # these options can have one value per variable
++                options = dict(options)
++                for name in ('eps', 'finite_diff_rel_step', 'scale', 'offset'):
++                    if np.size(options.get(name)) == i_fixed.size > 1:
++                        options[name] = np.asarray(options[name])[~i_fixed]
++
+                 # make a copy of the constraints so the user's version doesn't
+                 # get changed. (Shallow copy is ok)
+                 constraints = [con.copy() for con in constraints]
+@@ -1185,6 +1191,6 @@ def _optimize_result_for_equal_bounds(
+                        f"constraints exactly. (Maximum violation: {maxcv}).")
+ 
+     return OptimizeResult(
+-        x=x0, fun=fun(x0, *args), success=success, message=message, nfev=1,
+-        njev=0, nhev=0,
++        x=x0, fun=fun(x0, *args), success=success, status=0 if success else 1,
++        message=message, nfev=1, njev=0, nhev=0, nit=0,
+     )
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..fbb1c1e95 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -3095,6 +3095,28 @@ def test_equal_bounds(method, kwds, bound_type, constraints, callback):
+         assert_allclose(res.x[[0, 2]], fd_res.x, rtol=2e-6)
+ 
+ 
++@pytest.mark.parametrize("method", ["L-BFGS-B", "TNC", "SLSQP"])
++@pytest.mark.parametrize("options, jac", [
++    ({"eps": np.array([1e-7, 1e-8, 1e-6])}, None),
++    ({"finite_diff_rel_step": np.array([1e-7, 1e-8, 1e-6])}, "2-point"),
++])
++def test_step_per_variable_with_fixed_variable(method, options, jac):
++    res = optimize.minimize(lambda x: np.sum((x - 0.5)**2), [1.0, 2.0, 1.0],
++                            method=method, jac=jac, options=options,
++                            bounds=[(0, 3), (2, 2), (0, 3)])
++    assert res.success
++    assert_allclose(res.x, [0.5, 2, 0.5], atol=1e-5)
++
++
++@pytest.mark.parametrize("method", ["L-BFGS-B", "TNC", "SLSQP"])
++def test_all_variables_fixed_has_status_and_nit(method):
++    res = optimize.minimize(optimize.rosen, [1.0, 2.0], method=method,
++                            bounds=[(1, 1), (2, 2)])
++    assert res.success
++    assert res.status == 0
++    assert res.nit == 0
++
++
+ @pytest.mark.parametrize('method', eb_data["methods"])
+ def test_all_bounds_equal(method):
+     # this only tests methods that have parameters factored out when lb==ub

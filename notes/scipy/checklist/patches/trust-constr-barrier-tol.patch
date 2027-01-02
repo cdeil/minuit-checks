@@ -1,0 +1,39 @@
+Title (placeholder): BUG: optimize.minimize: trust-constr, check `barrier_tol` with `gtol`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+index 2e36413ae..9065e7c63 100644
+--- a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
++++ b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+@@ -505,7 +505,8 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+                 if callback_stop:
+                     state.status = 3
+                     return True
+-            if state.optimality < gtol and state.constr_violation < gtol:
++            if (state.optimality < gtol and state.constr_violation < gtol
++                    and state.barrier_parameter < barrier_tol):
+                 state.status = 1
+             elif (state.tr_radius < xtol
+                   and state.barrier_parameter < barrier_tol):
+diff --git a/scipy/optimize/tests/test_minimize_constrained.py b/scipy/optimize/tests/test_minimize_constrained.py
+index 7b4c10402..730399f85 100644
+--- a/scipy/optimize/tests/test_minimize_constrained.py
++++ b/scipy/optimize/tests/test_minimize_constrained.py
+@@ -636,6 +636,17 @@ class TestTrustRegionConstr:
+             minimize(prob.fun, prob.x0, method='trust-constr', jac='2-point',
+                      hess='2-point', constraints=prob.constr)
+ 
++    @pytest.mark.parametrize("x0", [0.5, 2.6])
++    def test_trust_constr_barrier_tol(self, x0):
++        # The gradient of the Lagrangian also vanishes at the solution of a barrier
++        # problem with a large barrier parameter, which is not the solution.
++        res = minimize(lambda x: 2*x[0], [x0], jac=lambda x: np.array([2.]),
++                       hess=lambda x: np.zeros((1, 1)), bounds=Bounds(0, np.inf),
++                       method='trust-constr')
++        assert res.success
++        assert res.barrier_parameter < 1e-8
++        assert_allclose(res.x, 0, atol=1e-7)
++
+     def test_issue_9044(self):
+         # https://github.com/scipy/scipy/issues/9044
+         # Test the returned `OptimizeResult` contains keys consistent with

@@ -1,0 +1,150 @@
+Title (placeholder): BUG: optimize.direct: fix memory limit and buffer sizes
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_direct/DIRect.c b/scipy/optimize/_direct/DIRect.c
+index 230281a7f..426e77c04 100644
+--- a/scipy/optimize/_direct/DIRect.c
++++ b/scipy/optimize/_direct/DIRect.c
+@@ -55,8 +55,6 @@
+     integer i__1, i__2;
+     doublereal d__1;
+ 
+-    const integer MAXDIV = 5000;
+-
+     /* Local variables */
+     integer increase;
+     doublereal *c__ = 0	/* was [90000][64] */, *f = 0	/*
+@@ -91,10 +89,10 @@
+        dynamically (by adding contiguous rows) using realloc, without
+        having to move data around manually. */
+     #define MAXMEMORY 1073741824
+-    integer MAXFUNC = *maxf <= 0 ? 101000 : (*maxf + 1000 + *maxf / 2);
+-    integer fixed_memory_dim = ((*n) * (sizeof(doublereal) + sizeof(integer)) +
++    int64_t size = *maxf <= 0 ? 101000 : ((int64_t)*maxf + 1000 + *maxf / 2);
++    int64_t fixed_memory_dim = ((*n) * (sizeof(doublereal) + sizeof(integer)) +
+                                       (sizeof(doublereal) * 2 + sizeof(integer)));
+-    MAXFUNC = MAXFUNC * fixed_memory_dim > MAXMEMORY ? MAXMEMORY/fixed_memory_dim : MAXFUNC;
++    integer MAXFUNC = (integer)(size * fixed_memory_dim > MAXMEMORY ? MAXMEMORY/fixed_memory_dim : size);
+     c__ = (doublereal *) malloc(sizeof(doublereal) * (MAXFUNC * (*n)));
+     if (!(c__)) {
+         *ierror = -100;
+@@ -117,32 +115,31 @@
+     else
+         *maxf = 2*(MAXFUNC - 1000)/3;
+ 
++    if (*maxt <= 0)
++        *maxt = MAXFUNC/5;
++    /* Each level needs at least two function evaluations. */
++    size = (int64_t)*maxt + 1000;
++    integer MAXDEEP = (integer)MIN(size, MAXFUNC);
++    /* A division reaches up to *n levels below the rectangle that is divided. */
++    integer maxlevel = MAXDEEP + 2 * (*n);
++    /* s has one entry per level in use, and more for equal function values. */
++    integer MAXDIV = MAX(5000, MIN(maxlevel, MAXFUNC) + 2);
+     s = (integer*) malloc(sizeof(integer) * (MAXDIV * 2));
+     if (!(s)) {
+         *ierror = -100; goto cleanup;
+     }
+-
+-    integer MAXDEEP = *maxt <= 0 ? MAXFUNC/5: *maxt + 1000;
+-    fixed_memory_dim = (sizeof(doublereal) * 2 + sizeof(integer));
+-    integer const_memory = 2 * (sizeof(doublereal) + sizeof(integer));
+-    MAXDEEP = MAXDEEP * fixed_memory_dim + const_memory > MAXMEMORY ? (MAXMEMORY - const_memory)/fixed_memory_dim : MAXDEEP;
+-    anchor = (integer*) malloc(sizeof(integer) * (MAXDEEP + 2));
++    anchor = (integer*) malloc(sizeof(integer) * (maxlevel + 2));
+     if (!(anchor)) {
+         *ierror = -100; goto cleanup;
+     }
+-    levels = (doublereal*) malloc(sizeof(doublereal) * (MAXDEEP + 1));
++    levels = (doublereal*) malloc(sizeof(doublereal) * (maxlevel + 1));
+     if (!(levels)) {
+         *ierror = -100; goto cleanup;
+     }
+-    thirds = (doublereal*) malloc(sizeof(doublereal) * (MAXDEEP + 1));
++    thirds = (doublereal*) malloc(sizeof(doublereal) * (maxlevel + 1));
+     if (!(thirds)) {
+         *ierror = -100; goto cleanup;
+     }
+-    if (*maxt <= 0)
+-        *maxt = MAXDEEP;
+-    else
+-        *maxt = MAXDEEP - 1000;
+-
+     w = (doublereal*) malloc(sizeof(doublereal) * (*n));
+     if (!(w)) {
+         *ierror = -100; goto cleanup;
+@@ -395,7 +392,7 @@
+ /* +-----------------------------------------------------------------------+ */
+     cheat = 0;
+     kmax = 1e10;
+-    mdeep = MAXDEEP;
++    mdeep = MAXDEEP + *n;
+ /* +-----------------------------------------------------------------------+ */
+ /* | Write the header of the logfile.                                      | */
+ /* +-----------------------------------------------------------------------+ */
+@@ -428,7 +425,7 @@
+ /* +-----------------------------------------------------------------------+ */
+ /* | Initialise the lists.                                                 | */
+ /* +-----------------------------------------------------------------------+ */
+-    direct_dirinitlist_(anchor, &ifree, point, f, &MAXFUNC, &MAXDEEP);
++    direct_dirinitlist_(anchor, &ifree, point, f, &MAXFUNC, &maxlevel);
+ /* +-----------------------------------------------------------------------+ */
+ /* | Call the routine to initialise the mapping of x from the n-dimensional| */
+ /* | unit cube to the hypercube given by u and l. If an error occurred,    | */
+@@ -452,7 +449,7 @@
+ /* +-----------------------------------------------------------------------+ */
+     ret = direct_dirinit_(f, fcn, c__, length, &actdeep, point, anchor, &ifree,
+         logfile, arrayi, &maxi, list2, w, &x[1], x_seq, &l[1], &u[1],
+-        minf, &minpos, thirds, levels, &MAXFUNC, &MAXDEEP, n, n, &
++        minf, &minpos, thirds, levels, &MAXFUNC, &maxlevel, n, n, &
+         fmax, &ifeasiblef, &iinfesiblef, ierror, args, jones,
+         force_stop);
+     if (!ret) {
+@@ -504,7 +501,7 @@
+ /* | in the list S.                                                        | */
+ /* +-----------------------------------------------------------------------+ */
+     actdeep = actmaxdeep;
+-    direct_dirchoose_(anchor, s, &MAXDEEP, f, minf, *eps, epsabs, levels, &maxpos, length,
++    direct_dirchoose_(anchor, s, &maxlevel, f, minf, *eps, epsabs, levels, &maxpos, length,
+         &MAXFUNC, &MAXDEEP, &MAXDIV, n, logfile, &cheat, &
+         kmax, &ifeasiblef, jones);
+ /* +-----------------------------------------------------------------------+ */
+@@ -676,7 +673,7 @@
+ /* +-----------------------------------------------------------------------+ */
+ /* | JG 07/16/01 Use precalculated values to calculate volume.             | */
+ /* +-----------------------------------------------------------------------+ */
+-    delta = thirds[actdeep_div__];
++    delta = actdeep_div__ <= maxlevel ? thirds[actdeep_div__] : 0.;
+     if (delta <= *volper) {
+         *ierror = 4;
+         if (logfile)
+@@ -778,7 +775,7 @@
+         PyObject* callback_py = PyObject_CallObject(callback, arg_tuple);
+         Py_DECREF(arg_tuple);
+         if( !callback_py ) {
+-            ret = NULL;
++            Py_CLEAR(ret);
+             goto cleanup;
+         }
+         Py_DECREF(callback_py);  /* DECREF the callback's return value */
+diff --git a/scipy/optimize/tests/test_direct.py b/scipy/optimize/tests/test_direct.py
+index 0dae7f23b..be2896ca8 100644
+--- a/scipy/optimize/tests/test_direct.py
++++ b/scipy/optimize/tests/test_direct.py
+@@ -343,6 +343,16 @@ class TestDIRECT:
+                    locally_biased=locally_biased)
+ 
+ 
++def test_direct_more_variables_than_levels():
++    # There is one level per variable. With more than maxiter + 1000 variables the
++    # lists of levels were too short, and the process crashed.
++    n = 1200
++    result = direct(lambda x: x @ x, [(-1, 2)]*n, locally_biased=False, vol_tol=0,
++                    maxiter=1, maxfun=3000)
++    assert result.nfev == 2*n + 1
++    assert result.status == 2
++
++
+ def test_direct_rejects_ineligible_rectangles():
+     def objective(x):
+         return (x[0] - 0.45)**2 + (x[1] - 0.6)**2

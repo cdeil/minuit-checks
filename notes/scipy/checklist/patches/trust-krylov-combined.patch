@@ -1,0 +1,198 @@
+Title (placeholder): BUG: optimize.minimize: trust-krylov, fix zero curvature and scaling
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_trlib/_trlib.pyx b/scipy/optimize/_trlib/_trlib.pyx
+index 0831b9e98..485680ad6 100644
+--- a/scipy/optimize/_trlib/_trlib.pyx
++++ b/scipy/optimize/_trlib/_trlib.pyx
+@@ -47,7 +47,8 @@ class TRLIBQuadraticSubproblem(BaseQuadraticSubproblem):
+         cdef double tol_a_i =  0.0 
+         cdef double tol_r_b = self.tol_rel_b
+         cdef double tol_a_b =  0.0 
+-        cdef double zero = 2e-16
++        # relative to the gradient, so that a small gradient is not a breakdown
++        cdef double zero = 2e-16 * min(1.0, self.jac_mag**2)
+         cdef double obj_lb = -1e20
+         cdef long ctl_invariant = 0
+         cdef long convexify = 1
+diff --git a/scipy/optimize/_trlib/trlib_krylov.c b/scipy/optimize/_trlib/trlib_krylov.c
+index a4c194135..82c2fe2de 100644
+--- a/scipy/optimize/_trlib/trlib_krylov.c
++++ b/scipy/optimize/_trlib/trlib_krylov.c
+@@ -352,10 +352,11 @@ trlib_int_t trlib_krylov_min_internal(
+                 break;
+             case TRLIB_CLS_CG_UPDATE_P:
+                 *p_Hp = p_dot_Hp;
++                // check if we have to boil out due to iteration limit exceeded; keep ii then, there is no Krylov vector
++                // for ii+1 and a hotstart uses vectors 0 to ii
++                if (*ii + 1 >= itmax) { if (*interior) {*action = TRLIB_CLA_TRIVIAL;} else {*action = TRLIB_CLA_RETRANSF;} *ityp = TRLIB_CLT_CG; returnvalue = TRLIB_CLR_ITMAX; break; }
+                 // prepare next iteration
+                 *ii += 1;
+-                // check if we have to boil out due to iteration limit exceeded
+-                if (*ii >= itmax) { if (*interior) {*action = TRLIB_CLA_TRIVIAL;} else {*action = TRLIB_CLA_RETRANSF;} *ityp = TRLIB_CLT_CG; returnvalue = TRLIB_CLR_ITMAX; break; }
+                 *ityp = TRLIB_CLT_CG; *status = TRLIB_CLS_CG_NEW_ITER; *action = TRLIB_CLA_TRIVIAL;
+                 break;
+             case TRLIB_CLS_CG_IF_IRBLK_P:
+@@ -540,13 +541,7 @@ trlib_int_t trlib_krylov_min_internal(
+                 *ityp = TRLIB_CLT_L; *status = TRLIB_CLS_L_UPDATE_P; *flt1 = (*sigma)/sqrt(*v_g); *flt2 = 0.0; *action = TRLIB_CLA_UPDATE_DIR;
+                 break;
+             case TRLIB_CLS_L_UPDATE_P:
+-                if ( fabs(p_dot_Hp) <= zero ) { // Krylov iteration breaks down
+-                    // FIXME: continue with next invariant Krylov subspace
+-                    if ( ctl_invariant <= TRLIB_CLC_EXP_INV_GLO ) {
+-                        *ityp = TRLIB_CLT_CG; *action = TRLIB_CLA_RETRANSF;
+-                        returnvalue = TRLIB_CLR_FAIL_HARD; break;
+-                    }
+-                }
++                // (p, Hp) ~ 0 is no breakdown here, it only is a zero on the diagonal of the tridiagonal matrix
+                 delta[*ii] = p_dot_Hp;
+                 *raymax = fmax(*raymax, p_dot_Hp); *raymin = fmin(*raymin, p_dot_Hp);
+                 /* solve tridiagonal reduction
+@@ -596,7 +591,8 @@ trlib_int_t trlib_krylov_min_internal(
+                 /* convergence check is logical at this position, *but* requires gamma(ii+1).
+                    wait until gradient has been updated */
+                 // compute g^L(ii+1)
+-                if(*ii < 2) {
++                if (*ii == 0) { *flt1 = 0.0; *flt2 = 0.0; *flt3 = 1.0; } // set below, there is no gamma[-1]
++                else if(*ii < 2) {
+                     *flt1 = -delta[*ii]/gamma[*ii-1]; *flt2 = -gamma[*ii-1]; *flt3 = 1.0;
+                 }
+                 else {
+@@ -604,20 +600,24 @@ trlib_int_t trlib_krylov_min_internal(
+                 }
+                 // in the case that we just switched to Lanczos, we have to use different coefficients
+                 if (*ii == *lanczos_switch && *nirblk == 1) {
+-                    *flt1 = -delta[*ii]/sqrt(*v_g)*(*sigma); *flt2 = -gamma[*ii-1]*(*cgl); *flt3 = gamma[*ii-1]/sqrt(*v_g);
++                    *flt1 = -delta[*ii]/sqrt(*v_g)*(*sigma);
++                    *flt2 = (*ii > 0) ? -gamma[*ii-1]*(*cgl) : 0.0;
++                    *flt3 = ((*ii > 0) ? gamma[*ii-1] : 1.0)*(*sigma)/sqrt(*v_g);
+                     *cgl = 1.0; *cglm = 1.0;
+                 }
+                 // as well in the case that we have a new irreducible block
+-                if (*ii == irblk[*nirblk-1]) {
++                if (*nirblk > 1 && *ii == irblk[*nirblk-1]) {
+                     *flt1 = -delta[*ii]/gamma[*ii-1]; *flt2 = 0; *flt3 = 1.0;
+                 }
+                 *ityp = TRLIB_CLT_L;  *action = TRLIB_CLA_UPDATE_GRAD; *status = TRLIB_CLS_L_CMP_CONV;
+                 break;
+             case TRLIB_CLS_L_CMP_CONV:
+-                if(isnan(v_dot_g)) { if (*interior) {*action = TRLIB_CLA_TRIVIAL;} else {*ityp = TRLIB_CLT_L; *action = TRLIB_CLA_RETRANSF;} returnvalue = TRLIB_CLR_FAIL_NUMERIC; break; } // exit if M^-1 indefinite
+-                if (v_dot_g <= 0.0 && g_dot_g > 0.0) { if (*interior) {*action = TRLIB_CLA_TRIVIAL;} else {*ityp = TRLIB_CLT_L; *action = TRLIB_CLA_RETRANSF;} returnvalue = TRLIB_CLR_PCINDEF; break; } // exit if M^-1 indefinite
++                // the caller uses s as workspace for the Lanczos vectors, so always rebuild it from h on exit
++                *ityp = TRLIB_CLT_L; *action = TRLIB_CLA_RETRANSF;
++                if(isnan(v_dot_g)) { returnvalue = TRLIB_CLR_FAIL_NUMERIC; break; }
++                if (v_dot_g <= 0.0 && g_dot_g > 0.0) { returnvalue = TRLIB_CLR_PCINDEF; break; } // exit if M^-1 indefinite
+                 // FIXME: implement adding further invariant subspaces
+-                if (g_dot_g <= zero) { if(*interior) {*action = TRLIB_CLA_TRIVIAL; } else {*ityp = TRLIB_CLT_L; *action = TRLIB_CLA_RETRANSF;} returnvalue = TRLIB_CLR_APPROX_HARD; }
++                if (g_dot_g <= zero) { returnvalue = TRLIB_CLR_APPROX_HARD; break; }
+                 gamma[*ii] = sqrt(v_dot_g);
+                 // convergence check after new gradient has been computed
+                 // first get norm of new gradient
+@@ -669,10 +669,10 @@ trlib_int_t trlib_krylov_min_internal(
+                 }
+                 break;
+             case TRLIB_CLS_L_NEW_ITER:
++                // check if we have to boil out due to iteration limit exceeded, see above for ii
++                if (*ii + 1 >= itmax || (*ii + 1 - *lanczos_switch >= itmax_lanczos)) { *action = TRLIB_CLA_RETRANSF; *ityp = TRLIB_CLT_L; returnvalue = TRLIB_CLR_ITMAX; break; }
+                 // prepare next iteration
+                 *ii += 1;
+-                // check if we have to boil out due to iteration limit exceeded
+-                if (*ii >= itmax || (*ii - *lanczos_switch >= itmax_lanczos)) { *action = TRLIB_CLA_RETRANSF; *ityp = TRLIB_CLT_L; returnvalue = TRLIB_CLR_ITMAX; break; }
+                 *iter = *ii; *ityp = TRLIB_CLT_L; *flt1 = 1.0/gamma[*ii-1]; *flt2= 0.0; *action = TRLIB_CLA_UPDATE_DIR; *status = TRLIB_CLS_L_UPDATE_P;
+                 break;
+             default: *action = TRLIB_CLA_TRIVIAL;
+diff --git a/scipy/optimize/tests/test_trustregion_krylov.py b/scipy/optimize/tests/test_trustregion_krylov.py
+index f2c18f931..cdf5e7969 100644
+--- a/scipy/optimize/tests/test_trustregion_krylov.py
++++ b/scipy/optimize/tests/test_trustregion_krylov.py
+@@ -3,8 +3,10 @@ Unit tests for Krylov space trust-region subproblem solver.
+ 
+ """
+ import numpy as np
++import pytest
++from scipy.optimize import minimize, rosen, rosen_der, rosen_hess
+ from scipy.optimize._trlib import (get_trlib_quadratic_subproblem)
+-from numpy.testing import (assert_,
++from numpy.testing import (assert_, assert_allclose,
+                            assert_almost_equal,
+                            assert_equal, assert_array_almost_equal)
+ 
+@@ -152,6 +154,44 @@ class TestKrylovQuadraticSubproblem:
+                                       -0.84954934])
+         assert_array_almost_equal(hits_boundary, True)
+ 
++    @pytest.mark.parametrize("H, g", [
++        (np.zeros((3, 3)), [3., 0., 4.]),
++        (np.diag([0., 1., 2.]), [1., 0., 0.]),
++        (np.array([[0., 1., 0.], [1., 0., 2.], [0., 2., 3.]]), [0., 1., 0.]),
++    ])
++    def test_no_curvature_along_gradient(self, H, g):
++        # The step was uninitialized memory if g @ H @ g == 0.
++        g = np.array(g)
++        for fill in [0., 1e3]:
++            junk = [np.full(size, fill) for size in range(1, 400) for _ in range(8)]
++            del junk
++            subprob = KrylovQP(x=0, fun=lambda x: 0, jac=lambda x: g,
++                               hess=lambda x: None, hessp=lambda x, y: H @ y)
++            p, hits_boundary = subprob.solve(1.)
++            # the minimum is on the boundary in all cases
++            assert hits_boundary
++            assert_allclose(np.linalg.norm(p), 1., rtol=1e-5)
++            assert_allclose(H @ p + subprob.lam * p + g, 0, atol=1e-2)
++            assert np.linalg.eigvalsh(H)[0] + subprob.lam >= -1e-6
++
++    def test_hotstart_after_iteration_limit(self):
++        # The second solve used a row of Q that was never set. How much that row
++        # counts depends on rounding, hence several problems.
++        n = 32
++        for seed in range(1, 9):
++            rng = np.random.default_rng(seed)
++            U = np.linalg.qr(rng.normal(size=(n, n)))[0]
++            H = (U * 10.**np.linspace(-9, 3, n)) @ U.T
++            g = H @ rng.normal(size=n)
++            subprob = KrylovQP(x=0, fun=lambda x: 0, jac=lambda x: g,
++                               hess=lambda x: None, hessp=lambda x, y: H @ y)
++            subprob.Q[:] = 1e3
++            p, _ = subprob.solve(100.)
++            radius = np.linalg.norm(p) / 2
++            p, hits_boundary = subprob.solve(radius)
++            assert hits_boundary
++            assert_allclose(np.linalg.norm(p), radius, rtol=1e-5)
++
+     def test_disp(self, capsys):
+         H = -np.eye(5)
+         g = np.array([0, 0, 0, 0, 1e-6])
+@@ -166,3 +206,33 @@ class TestKrylovQuadraticSubproblem:
+         out, err = capsys.readouterr()
+         assert_(out.startswith(' TR Solving trust region problem'), repr(out))
+ 
++    @pytest.mark.parametrize("H, g, radius", [
++        ([[0.0]], [1.0], 1.0),
++        (np.zeros((2, 2)), [1.0, 1.0], 1.0),
++        (np.diag([1.0, 0.0]), [1.0, 1.0], 100.0),
++        (np.diag([1.0, 2.0, 0.0]), [1.0, 1.0, 1.0], 100.0),
++        ([[1, 1, 0, 0], [1, 1, 1, 0], [0, 1, -1, 2], [0, 0, 2, 1]],
++         [1, 0, 0, 0], 5.0),
++    ])
++    def test_zero_curvature(self, H, g, radius):
++        # The zero curvature makes CG break down and trlib continues with Lanczos.
++        # The minimizer is on the boundary: (H + lam*I) p = -g with lam > 0.
++        H, g = np.array(H, dtype=float), np.array(g, dtype=float)
++        p, hits_boundary = KrylovQP(x=np.zeros(len(g)), fun=lambda x: 0,
++                                    jac=lambda x: g, hess=lambda x: None,
++                                    hessp=lambda x, y: H.dot(y)).solve(radius)
++        assert hits_boundary
++        assert_allclose(np.linalg.norm(p), radius, rtol=1e-6)
++        lam = -p @ (H @ p + g) / radius**2
++        assert lam > 0
++        assert_allclose(H @ p + lam * p, -g, atol=1e-5)
++
++    @pytest.mark.parametrize("scale", [1, 1e-4, 1e-8])
++    def test_scaled_function(self, scale):
++        # The breakdown test must not depend on the scale of the function.
++        res = minimize(lambda x: scale * rosen(x), [-1.2, 1],
++                       jac=lambda x: scale * rosen_der(x),
++                       hess=lambda x: scale * rosen_hess(x),
++                       method='trust-krylov', options={'gtol': 1e-9 * scale})
++        assert res.success
++        assert_allclose(res.x, [1, 1], rtol=1e-8)

@@ -1,0 +1,36 @@
+Title (placeholder): BUG: optimize: check the length of `diag` in `leastsq`, `fsolve`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_minpackmodule.c b/scipy/optimize/_minpackmodule.c
+index bd167513a..d9be01f05 100644
+--- a/scipy/optimize/_minpackmodule.c
++++ b/scipy/optimize/_minpackmodule.c
+@@ -63,6 +63,8 @@
+   else { \
+     ap_diag = (PyArrayObject *)PyArray_ContiguousFromObject(o_diag, NPY_DOUBLE, 1, 1); \
+     if (ap_diag == NULL) goto fail; \
++    if (PyArray_DIMS(ap_diag)[0] != n) \
++      PYERR(PyExc_ValueError, "`diag` must have the same length as `x0`."); \
+     diag = (double *)PyArray_DATA(ap_diag); \
+     mode = 2; } }
+ 
+diff --git a/scipy/optimize/tests/test_minpack.py b/scipy/optimize/tests/test_minpack.py
+index 3289f9737..517f9ac39 100644
+--- a/scipy/optimize/tests/test_minpack.py
++++ b/scipy/optimize/tests/test_minpack.py
+@@ -302,6 +302,15 @@ class TestNfev:
+         assert info['nfev'] == self.nfev.c
+ 
+ 
++@pytest.mark.parametrize("jac", [None, lambda x: np.eye(3)])
++@pytest.mark.parametrize("solver", [optimize.fsolve, leastsq])
++@pytest.mark.parametrize("diag", [[1.], [1., 1.], [1., 1., 1., 1.]])
++def test_diag_length(solver, jac, diag):
++    # A short diag was read past its end.
++    with pytest.raises(ValueError, match="`diag` must have the same length"):
++        solver(lambda x: x - 1, np.zeros(3), (), jac, diag=diag)
++
++
+ class TestLeastSq:
+     def setup_method(self):
+         x = np.linspace(0, 10, 40)

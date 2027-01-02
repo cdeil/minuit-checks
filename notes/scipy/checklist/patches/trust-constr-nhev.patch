@@ -1,0 +1,68 @@
+Title (placeholder): BUG: optimize.minimize: trust-constr, count `hessp` calls in `nhev`
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+index 2e36413ae..ffda38688 100644
+--- a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
++++ b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+@@ -28,9 +28,11 @@ class HessianLinearOperator:
+     def __init__(self, hessp, n):
+         self.hessp = hessp
+         self.n = n
++        self.nhev = 0
+ 
+     def __call__(self, x, *args):
+         def matvec(p):
++            self.nhev += 1
+             return self.hessp(x, p, *args)
+ 
+         return LinearOperator((self.n, self.n), matvec=matvec)
+@@ -64,7 +66,10 @@ def update_state_sqp(state, x, last_iteration_failed, objective, prepared_constr
+     state.nit += 1
+     state.nfev = objective.nfev
+     state.njev = objective.ngev
+-    state.nhev = objective.nhev
++    # with `hessp`, count the products like the other trust-region methods
++    hess = objective._orig_hess
++    state.nhev = (hess.nhev if isinstance(hess, HessianLinearOperator)
++                  else objective.nhev)
+     state.constr_nfev = [c.fun.nfev if isinstance(c.fun, VectorFunction) else 0
+                          for c in prepared_constraints]
+     state.constr_njev = [c.fun.njev if isinstance(c.fun, VectorFunction) else 0
+@@ -265,7 +270,8 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+     njev : int
+         Number of the objective function gradient evaluations.
+     nhev : int
+-        Number of the objective function Hessian evaluations.
++        Number of the objective function Hessian evaluations, or of the
++        Hessian-vector products if `hessp` is used.
+     cg_niter : int
+         Total number of the conjugate gradient method iterations.
+     method : {'equality_constrained_sqp', 'tr_interior_point'}
+diff --git a/scipy/optimize/tests/test_minimize_constrained.py b/scipy/optimize/tests/test_minimize_constrained.py
+index 7b4c10402..bfdd8e981 100644
+--- a/scipy/optimize/tests/test_minimize_constrained.py
++++ b/scipy/optimize/tests/test_minimize_constrained.py
+@@ -605,6 +605,22 @@ class TestTrustRegionConstr:
+         if result.status in (0, 3):
+             raise RuntimeError("Invalid termination condition.")
+ 
++    def test_hessp_nhev(self):
++        prob = Rosenbrock()
++        ncalls = 0
++
++        def hessp(x, p):
++            nonlocal ncalls
++            ncalls += 1
++            return prob.hess(x) @ p
++
++        for bounds in (None, Bounds(-2, 2)):
++            ncalls = 0
++            result = minimize(prob.fun, prob.x0, method='trust-constr',
++                              jac=prob.grad, hessp=hessp, bounds=bounds)
++            assert ncalls > 0
++            assert result.nhev == ncalls
++
+     def test_args(self):
+         prob = MaratosTestArgs("a", 234)
+ 

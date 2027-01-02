@@ -1,0 +1,72 @@
+Title (placeholder): BUG: optimize.minimize: trust-constr, reject non-finite trial values
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_hessian_update_strategy.py b/scipy/optimize/_hessian_update_strategy.py
+index 159899693..e27b75f9c 100644
+--- a/scipy/optimize/_hessian_update_strategy.py
++++ b/scipy/optimize/_hessian_update_strategy.py
+@@ -182,6 +182,10 @@ class FullHessianUpdateStrategy(HessianUpdateStrategy):
+         """
+         if np.all(delta_x == 0.0):
+             return
++        if not np.all(np.isfinite(delta_grad)):
++            # One of the points is outside the domain of the function. Keep the
++            # matrix, it would be NaN from here on.
++            return
+         if np.all(delta_grad == 0.0):
+             warn('delta_grad == 0.0. Check if the approximated '
+                  'function is linear. If the function is linear '
+diff --git a/scipy/optimize/_trustregion_constr/equality_constrained_sqp.py b/scipy/optimize/_trustregion_constr/equality_constrained_sqp.py
+index 20cb069f1..c8824fcb6 100644
+--- a/scipy/optimize/_trustregion_constr/equality_constrained_sqp.py
++++ b/scipy/optimize/_trustregion_constr/equality_constrained_sqp.py
+@@ -166,6 +166,9 @@ def equality_constrained_sqp(fun_and_constr, grad_and_jac, lagr_hess,
+         actual_reduction = merit_function - merit_function_next
+         # Compute reduction ratio
+         reduction_ratio = actual_reduction / predicted_reduction
++        # Treat NaN trial values as rejected steps.
++        if np.isnan(reduction_ratio):
++            reduction_ratio = -np.inf
+ 
+         # Second order correction (SOC), reference [2]_, p.892.
+         if reduction_ratio < SUFFICIENT_REDUCTION_RATIO and \
+diff --git a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+index 2e36413ae..68ced096d 100644
+--- a/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
++++ b/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py
+@@ -562,7 +562,9 @@ def _minimize_trustregion_constr(fun, x0, args, grad,
+ 
+     # Status 3 occurs when the callback function requests termination,
+     # this is assumed to not be a success.
+-    result.success = True if result.status in (1, 2) else False
++    # A trust region that shrank to `xtol` is no success, if the last trial was NaN.
++    result.success = (result.status == 1
++                      or (result.status == 2 and not np.isnan(objective.f)))
+     result.message = TERMINATION_MESSAGES[result.status]
+ 
+     # Alias (for backward compatibility with 1.1.0)
+diff --git a/scipy/optimize/tests/test_minimize_constrained.py b/scipy/optimize/tests/test_minimize_constrained.py
+index 7b4c10402..0b0138941 100644
+--- a/scipy/optimize/tests/test_minimize_constrained.py
++++ b/scipy/optimize/tests/test_minimize_constrained.py
+@@ -629,6 +629,20 @@ class TestTrustRegionConstr:
+         if result.status in (0, 3):
+             raise RuntimeError("Invalid termination condition.")
+ 
++    @pytest.mark.parametrize("outside", [np.inf, np.nan])
++    @pytest.mark.parametrize("jac", ["2-point", lambda x: 1 - 1/x])
++    @pytest.mark.parametrize("x0", [3.0, 30.0])
++    def test_trust_constr_nonfinite_outside_domain(self, outside, jac, x0):
++        # trust-constr tries x < 0. It has to reject the step and to shrink the
++        # trust region, instead of repeating the same step until maxiter.
++        def fun(x):
++            return x[0] - np.log(x[0]) if x[0] > 0 else outside
++
++        with np.errstate(invalid="ignore"):
++            res = minimize(fun, [x0], jac=jac, method="trust-constr")
++        assert res.success
++        assert_allclose(res.x, 1, atol=1e-5)
++
+     def test_raise_exception(self):
+         prob = Maratos()
+         message = "Whenever the gradient is estimated via finite-differences"

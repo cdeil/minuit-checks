@@ -1,0 +1,56 @@
+Title (placeholder): ENH: optimize.curve_fit: warn about a rank-deficient Jacobian
+Base: curve-fit-pcov-scale
+
+diff --git a/scipy/optimize/_minpack_py.py b/scipy/optimize/_minpack_py.py
+index aece5a531..cb27fd583 100644
+--- a/scipy/optimize/_minpack_py.py
++++ b/scipy/optimize/_minpack_py.py
+@@ -787,7 +787,9 @@ def curve_fit(f, xdata, ydata, p0=None, sigma=None, absolute_sigma=False,
+         if the number of data points is fewer than the number of parameters
+ 
+     OptimizeWarning
+-        if covariance of the parameters can not be estimated.
++        if covariance of the parameters can not be estimated, or if the
++        Jacobian at the solution does not have full rank with the 'trf' and
++        'dogbox' methods.
+ 
+     See Also
+     --------
+@@ -1064,6 +1066,7 @@ def curve_fit(f, xdata, ydata, p0=None, sigma=None, absolute_sigma=False,
+         s = s[s > threshold]
+         VT = VT[:s.size] / scale
+         pcov = np.dot(VT.T / s**2, VT)
++        rank_deficient = s.size < popt.size
+ 
+     warn_cov = False
+     if pcov is None or np.isnan(pcov).any():
+@@ -1082,6 +1085,11 @@ def curve_fit(f, xdata, ydata, p0=None, sigma=None, absolute_sigma=False,
+     if warn_cov:
+         warnings.warn('Covariance of the parameters could not be estimated',
+                       category=OptimizeWarning, stacklevel=2)
++    elif method != 'lm' and rank_deficient:
++        warnings.warn('The Jacobian does not have full rank: the data do not '
++                      'determine all parameters, and their variances in '
++                      '`pcov` are too small', category=OptimizeWarning,
++                      stacklevel=2)
+ 
+     if full_output:
+         return popt, pcov, infodict, errmsg, ier
+diff --git a/scipy/optimize/tests/test_minpack.py b/scipy/optimize/tests/test_minpack.py
+index 9f9cb1e1a..0d79568a4 100644
+--- a/scipy/optimize/tests/test_minpack.py
++++ b/scipy/optimize/tests/test_minpack.py
+@@ -583,6 +583,13 @@ class TestCurveFit:
+         y = [3, 5, 7, 9]
+         assert_allclose(curve_fit(f_linear, x, y)[0], [2, 1], atol=1e-10)
+ 
++    @pytest.mark.parametrize("method", ["trf", "dogbox"])
++    def test_rank_deficient_warning(self, method):
++        x = np.linspace(0, 5, 30)
++        with pytest.warns(OptimizeWarning, match="full rank"):
++            curve_fit(lambda x, a, b: a*x, x, 2*x + np.cos(x), p0=[1, 1],
++                      method=method)
++
+     @pytest.mark.parametrize("method", ["lm", "trf", "dogbox"])
+     def test_pcov_parameter_units(self, method):
+         # The relative errors must not depend on the units of the parameters.

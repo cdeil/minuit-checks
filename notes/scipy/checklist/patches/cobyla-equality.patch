@@ -1,0 +1,58 @@
+Title (placeholder): BUG: optimize.minimize: COBYLA, fix equality that fixes a variable
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/tests/test_cobyla.py b/scipy/optimize/tests/test_cobyla.py
+index 0c4c4de8f..77515d490 100644
+--- a/scipy/optimize/tests/test_cobyla.py
++++ b/scipy/optimize/tests/test_cobyla.py
+@@ -1,6 +1,7 @@
+ import math
+ 
+ import numpy as np
++import pytest
+ from numpy.testing import assert_allclose, assert_array_almost_equal
+ 
+ from scipy.optimize import (
+@@ -193,3 +194,18 @@ class TestBounds:
+         res = minimize(f, x0=[1, 2], method='cobyla', bounds=bounds)
+         assert res.success
+         assert_allclose(res.x, [1, 0], atol=1e-3)
++
++
++@pytest.mark.parametrize('n', [2, 3, 4])
++def test_cobyla_fix_variable_with_equality(n):
++    # Ended with success at a point that was not the minimum
++    c = np.arange(n) - 1.5
++    for k in range(n):
++        for value in (c[k] - 1, c[k] + 1):
++            constraint = LinearConstraint(np.eye(n)[k], value, value)
++            res = minimize(lambda x: np.sum((x - c)**2), np.zeros(n),
++                           constraints=constraint, method='COBYLA', tol=1e-6)
++            expected = c.copy()
++            expected[k] = value
++            assert res.success
++            assert_allclose(res.x, expected, atol=1e-3)
+diff --git a/subprojects/pyprima/pyprima/pyprima/src/pyprima/cobyla/trustregion.py b/subprojects/pyprima/pyprima/pyprima/src/pyprima/cobyla/trustregion.py
+index 3e97d7c0b..254a234cb 100644
+--- a/subprojects/pyprima/pyprima/pyprima/src/pyprima/cobyla/trustregion.py
++++ b/subprojects/pyprima/pyprima/pyprima/src/pyprima/cobyla/trustregion.py
+@@ -12,7 +12,7 @@ import numpy as np
+ import numpy.typing as npt
+ from ..common.consts import DEBUGGING, REALMIN, REALMAX, EPS
+ from ..common.powalg import qradd_Rdiag, qrexc_Rdiag
+-from ..common.linalg import isminor, matprod, inprod, lsqr, primasum
++from ..common.linalg import isminor, matprod, inprod, lsqr, norm, primapow2, primasum
+ 
+ 
+ def trstlp(A, b, delta, g):
+@@ -393,7 +393,9 @@ def trstlp_sub(iact: npt.NDArray, nact: int, stage, A, b, delta, d, vmultc, z):
+             vmultd[nact-1] = max(0, vmultd[nact-1])  # This seems never activated.
+         # Complete vmultd by finding the new constraint residuals. (Powell wrote "Complete vmultc ...")
+         cvshift = cviol - (matprod(dnew, A[:, iact]) - b[iact])  # Only cvshift[nact+1:mcon] is needed
+-        cvsabs = matprod(abs(dnew), abs(A[:, iact])) + abs(b[iact]) + cviol
++        # The rounding error of each element of dnew is relative to the length of dnew, not to the
++        # element. This matters if a constraint has only one nonzero coefficient and b = 0.
++        cvsabs = norm(dnew) * np.sqrt(primasum(primapow2(A[:, iact]), axis=0)) + abs(b[iact]) + cviol
+         cvshift[isminor(cvshift, cvsabs)] = 0
+         vmultd[nact:mcon] = cvshift[nact:mcon]
+ 

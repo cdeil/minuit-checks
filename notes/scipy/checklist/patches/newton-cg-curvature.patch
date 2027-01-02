@@ -1,0 +1,60 @@
+Title (placeholder): BUG: optimize.minimize: Newton-CG, make curvature test scale-invariant
+Base: origin/main d95afd8af
+
+diff --git a/scipy/optimize/_optimize.py b/scipy/optimize/_optimize.py
+index 1883ebb70..44ebc73ac 100644
+--- a/scipy/optimize/_optimize.py
++++ b/scipy/optimize/_optimize.py
+@@ -2124,7 +2124,12 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+             # check curvature
+             Ap = asarray(Ap).squeeze()  # get rid of matrices...
+             curv = np.dot(psupi, Ap)
+-            if 0 <= curv <= 3 * float64eps:
++            # relative to |psupi| * |Ap|, so that it does not depend on the scale of f
++            small = 3 * float64eps * np.linalg.norm(psupi) * np.linalg.norm(Ap)
++            if 0 <= curv <= small:
++                if i == 0:
++                    # no step so far, a zero step would look like convergence
++                    xsupi = b
+                 break
+             elif curv < 0:
+                 if (i > 0):
+@@ -2150,6 +2155,10 @@ def _minimize_newtoncg(fun, x0, args=(), jac=None, hess=None, hessp=None,
+         pk = xsupi  # search direction is solution to system.
+         gfk = -b    # gradient at xk
+ 
++        if np.array_equal(xk + pk, xk):
++            # the step is smaller than the spacing of floating-point numbers
++            return terminate(0, _status_message['success'])
++
+         try:
+             alphak, fc, gc, old_fval, old_old_fval, gfkp1 = \
+                      _line_search_wolfe12(f, fprime, xk, pk, gfk,
+diff --git a/scipy/optimize/tests/test_optimize.py b/scipy/optimize/tests/test_optimize.py
+index cd931d890..4bac3cd0b 100644
+--- a/scipy/optimize/tests/test_optimize.py
++++ b/scipy/optimize/tests/test_optimize.py
+@@ -2232,6 +2232,23 @@ class TestNewtonCg:
+         assert sol.success, sol.message
+         assert_allclose(sol.x, np.array([1, 1]), rtol=1e-4)
+ 
++    @pytest.mark.parametrize("scale", [1e-12, 1e-8, 1, 1e8])
++    def test_newton_cg_does_not_depend_on_scale_of_f(self, scale):
++        # Newton-CG stopped with success at x0 if the curvature was tiny
++        res = optimize.minimize(lambda x: scale*optimize.rosen(x), [-1.2, 1.0],
++                                jac=lambda x: scale*optimize.rosen_der(x),
++                                hess=lambda x: scale*optimize.rosen_hess(x),
++                                method="Newton-CG")
++        assert res.success
++        assert_allclose(res.x, 1, atol=1e-3)
++
++    def test_newton_cg_without_curvature(self):
++        # a linear function has no minimum
++        res = optimize.minimize(lambda x: -np.sum(x), [1.0, 2.0],
++                                jac=lambda x: -np.ones(2),
++                                hess=lambda x: np.zeros((2, 2)), method="Newton-CG")
++        assert not res.success
++
+     def test_hessian_update_strategy(self):
+         x0 = np.array([-1.2, 1.0])
+         sol = optimize.minimize(optimize.rosen, x0,
