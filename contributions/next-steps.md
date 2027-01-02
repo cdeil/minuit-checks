@@ -59,6 +59,10 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 | iminuit | What a bin with events and a prediction of exactly 0 should cost (I145). Is the number of wheels a reason for nanobind (I147)? |
 | iminuit, stacked pull requests | A pull request on top of another one needs both branches in the main repository, not in a fork. Push topic branches there? |
 
+## Experiments from the literature
+
+A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expected-benefit) of 2 January 2027 ranks 17 experiments. The first ones: trace the start next to a single limit (R89), finish the repair of FUMILI, run Gauss-Newton first and MIGRAD after it for sums over data points, and record the ratio of real to predicted decrease to find fits that are valid and wrong.
+
 ## Checks that are not done
 
 **Queue for ROOT**
