@@ -3615,11 +3615,15 @@
    "kind": "fix",
    "rank": 3,
    "what": "MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix.",
-   "need": "An idea, not tested. Try it?",
+   "need": "Tested in another form: FUMILI first and MIGRAD from its covariance gains the narrow valleys and loses 5 % of the other fits (I154). A second MIGRAD gains 59 of 5,087 fits and loses none. Still open: a test of real against predicted decrease before MIGRAD stops.",
    "evidence": [
     {
      "text": "note",
      "to": "notes/fitbenchmarking/README.md#minuit"
+    },
+    {
+     "text": "test",
+     "to": "notes/fumili-then-migrad/README.md"
     }
    ]
   },
@@ -3733,8 +3737,13 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-fumili-stop.patch"
+    },
+    {
+     "text": "all four fixes",
+     "to": "notes/fumili-then-migrad/README.md#two-results-for-other-work"
     }
-   ]
+   ],
+   "need": "On 5,087 fits the four FUMILI fixes of the queue together gain 356 and lose 45, and 143 more wrong results are valid. Not measured one by one: which fix makes the wrong results valid?"
   },
   {
    "id": "R88",
@@ -3790,6 +3799,20 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-migrad-refused-seed.patch"
+    }
+   ]
+  },
+  {
+   "id": "I154",
+   "repo": "scikit-hep/iminuit",
+   "state": "declined",
+   "kind": "fix",
+   "rank": 2,
+   "what": "Run FUMILI first and MIGRAD after it for sums over data points. Tested on 5,087 fits against a rule written before the run: 85.0 % solved in place of 80.1 %, with 0.43 times the calls, but 207 of the 4,077 fits that MIGRAD solves are lost, and 164 of them end valid at a wrong place. Most of the gain are early stops of MIGRAD, which a second call of MIGRAD also cures without a loss.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/fumili-then-migrad/README.md"
     }
    ]
   }

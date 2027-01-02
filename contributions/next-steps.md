@@ -61,7 +61,15 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 
 ## Experiments from the literature
 
-A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expected-benefit) of 2 January 2027 ranks 17 experiments. The first ones: trace the start next to a single limit (R89), finish the repair of FUMILI, run Gauss-Newton first and MIGRAD after it for sums over data points, and record the ratio of real to predicted decrease to find fits that are valid and wrong.
+A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expected-benefit) of 2 January 2027 ranks 17 experiments.
+
+| Experiment | State |
+|---|---|
+| Trace the start next to a single limit (R89) | Done. A fit that never starts is returned as valid: fix prepared as [migrad-refused-seed](root-queue.md#migrad-refused-seed) (R90). With it and R81, 905 of 18,360 such fits stay wrong, in place of 2,388 |
+| FUMILI first, MIGRAD after it | Done, [not an improvement](../notes/fumili-then-migrad/README.md) (I154): 85.0 against 80.1 % solved, but 5 % of the fits that MIGRAD solves are lost. Do not build it into iminuit |
+| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PRIMA) | Running |
+| Record the ratio of real to predicted decrease, to find fits that are valid and wrong | Not started. The run above makes it the next one: 263 of 453 gained fits were early stops of MIGRAD, and a second MIGRAD gains 59 fits and loses none |
+| Finish the repair of FUMILI | Two fixes prepared (R85, R87). New: the four fixes together gain 356 and lose 45 of 5,087 fits, and make 143 more wrong results valid |
 
 ## Checks that are not done
 

@@ -1,0 +1,630 @@
+best known value lowered by more than 0.01 for 10 [('collections', 'DEVGLA2B', True), ('collections', 'ELATVIDUB', True), ('collections', 'ENGINX193749_calibration_peak5', False), ('collections', 'ENGINX193749_calibration_peak6', False), ('collections', 'FREUROTH-10', False), ('collections', 'TRIGON2B-10', True), ('corpus', 'peaks-4-events-300', False), ('corpus', 'peaks-4-events-300', True), ('corpus', 'template-3', False), ('corpus', 'unbinned-300', False)]
+old benchmark, migrad1: 1062 fits, same solved and valid 1055, same calls 920, solved differs 5 [('FBRAIN2LS/0/0', False, True), ('POWERSUMB-10/0/0', True, False), ('SCOND1LS-12/0/0', False, True), ('VESUVIOULS/0/0', False, True), ('ENGINX193749_calibration_peak23/0/0', False, True)]
+old benchmark, trf-scaled: 1062 fits, same solved and valid 1062, same calls 1059, solved differs 0 []
+
+# RULE
+
+**Rule on the pooled main set**: MIGRAD solves 4077 of 5087, valid but not solved 819
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 207 (5.08 %) | 453 | 74 / 37 | 0.00057 | -265 | 0.435 | no yes yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 211 (5.18 %) | 453 | 74 / 38 | 0.00086 | -313 | 0.540 | no yes yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 59 | 23 / 0 | 2.4e-07 | -60 | 1.165 | yes yes yes no | no |
+| A, FUMILI with its default limit | 224 (5.49 %) | 433 | 71 / 42 | 0.0081 | -207 | 0.433 | no yes yes yes | no |
+| B, FUMILI with its default limit | 228 (5.59 %) | 432 | 70 / 43 | 0.014 | -260 | 0.537 | no no yes yes | no |
+| A with strategy 1 | 210 (5.15 %) | 455 | 75 / 38 | 0.00064 | -318 | 0.728 | no yes yes yes | no |
+| B with strategy 0 | 212 (5.20 %) | 448 | 73 / 39 | 0.0017 | -176 | 0.223 | no yes yes yes | no |
+| A, only values passed on | 212 (5.20 %) | 452 | 76 / 37 | 0.00031 | -302 | 0.630 | no yes yes yes | no |
+| FUMILI, strategy 1 | 242 (5.94 %) | 431 | 68 / 44 | 0.029 | -417 | 0.535 | no no yes yes | no |
+| FUMILI, strategy 0 | 242 (5.94 %) | 431 | 68 / 44 | 0.029 | -253 | 0.222 | no no yes yes | no |
+| `least_squares` trf, scaled | 167 (4.10 %) | 474 | 78 / 35 | 6.4e-05 | -176 | 0.267 | no yes yes yes | no |
+
+**Rule on the benchmark starts**: MIGRAD solves 836 of 1062, valid but not solved 181
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 38 (4.55 %) | 105 | 57 / 18 | 7.2e-06 | -75 | 0.429 | no yes yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 38 (4.55 %) | 104 | 56 / 18 | 1.1e-05 | -84 | 0.536 | no yes yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 11 | 10 / 0 | 0.002 | -10 | 1.163 | yes yes yes no | no |
+| A, FUMILI with its default limit | 39 (4.67 %) | 99 | 52 / 19 | 0.00011 | -60 | 0.429 | no yes yes yes | no |
+| B, FUMILI with its default limit | 39 (4.67 %) | 98 | 51 / 19 | 0.00017 | -71 | 0.535 | no yes yes yes | no |
+| A with strategy 1 | 38 (4.55 %) | 105 | 57 / 18 | 7.2e-06 | -85 | 0.727 | no yes yes yes | no |
+| B with strategy 0 | 39 (4.67 %) | 104 | 56 / 19 | 2.2e-05 | -56 | 0.221 | no yes yes yes | no |
+| A, only values passed on | 37 (4.43 %) | 105 | 57 / 18 | 7.2e-06 | -76 | 0.621 | no yes yes yes | no |
+| FUMILI, strategy 1 | 45 (5.38 %) | 99 | 53 / 23 | 0.00076 | -97 | 0.531 | no yes yes yes | no |
+| FUMILI, strategy 0 | 45 (5.38 %) | 99 | 53 / 23 | 0.00076 | -66 | 0.219 | no yes yes yes | no |
+| `least_squares` trf, scaled | 26 (3.11 %) | 112 | 65 / 13 | 1.8e-09 | -57 | 0.269 | no yes yes yes | no |
+
+**Rule on the shifted starts**: MIGRAD solves 3241 of 4025, valid but not solved 638
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 169 (5.21 %) | 348 | 69 / 34 | 0.00073 | -190 | 0.436 | no yes yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 173 (5.34 %) | 349 | 67 / 35 | 0.002 | -229 | 0.540 | no yes yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 48 | 20 / 0 | 1.9e-06 | -50 | 1.166 | yes yes yes no | no |
+| A, FUMILI with its default limit | 185 (5.71 %) | 334 | 67 / 39 | 0.0084 | -147 | 0.434 | no yes yes yes | no |
+| B, FUMILI with its default limit | 189 (5.83 %) | 334 | 64 / 40 | 0.024 | -189 | 0.538 | no no yes yes | no |
+| A with strategy 1 | 172 (5.31 %) | 350 | 68 / 35 | 0.0015 | -233 | 0.729 | no yes yes yes | no |
+| B with strategy 0 | 173 (5.34 %) | 344 | 66 / 35 | 0.0027 | -120 | 0.224 | no yes yes yes | no |
+| A, only values passed on | 175 (5.40 %) | 347 | 67 / 35 | 0.002 | -226 | 0.631 | no yes yes yes | no |
+| FUMILI, strategy 1 | 197 (6.08 %) | 332 | 62 / 41 | 0.048 | -320 | 0.536 | no no yes yes | no |
+| FUMILI, strategy 0 | 197 (6.08 %) | 332 | 62 / 41 | 0.048 | -187 | 0.222 | no no yes yes | no |
+| `least_squares` trf, scaled | 141 (4.35 %) | 362 | 72 / 33 | 0.00018 | -119 | 0.267 | no yes yes yes | no |
+
+**Rule on corpus, all starts**: MIGRAD solves 2795 of 3288, valid but not solved 403
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 135 (4.83 %) | 164 | 25 / 14 | 0.11 | -53 | 0.449 | no no yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 139 (4.97 %) | 162 | 23 / 15 | 0.26 | -70 | 0.563 | no no yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 26 | 10 / 0 | 0.002 | -26 | 1.178 | yes yes yes no | no |
+| A, FUMILI with its default limit | 139 (4.97 %) | 168 | 25 / 14 | 0.11 | -43 | 0.449 | no no yes yes | no |
+| B, FUMILI with its default limit | 143 (5.12 %) | 166 | 23 / 15 | 0.26 | -59 | 0.563 | no no yes yes | no |
+| A with strategy 1 | 138 (4.94 %) | 162 | 24 / 15 | 0.2 | -73 | 0.763 | no no yes yes | no |
+| B with strategy 0 | 140 (5.01 %) | 158 | 22 / 16 | 0.42 | -18 | 0.226 | no no yes yes | no |
+| A, only values passed on | 141 (5.04 %) | 160 | 24 / 15 | 0.2 | -66 | 0.667 | no no yes yes | no |
+| FUMILI, strategy 1 | 161 (5.76 %) | 146 | 19 / 18 | 1 | -151 | 0.561 | no no yes yes | no |
+| FUMILI, strategy 0 | 161 (5.76 %) | 146 | 19 / 18 | 1 | -79 | 0.225 | no no yes yes | no |
+| `least_squares` trf, scaled | 106 (3.79 %) | 182 | 25 / 14 | 0.11 | +0 | 0.275 | no no yes yes | no |
+
+**Rule on collections, all starts**: MIGRAD solves 1282 of 1799, valid but not solved 416
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 72 (5.62 %) | 289 | 57 / 28 | 0.0022 | -212 | 0.394 | no yes yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 72 (5.62 %) | 291 | 58 / 28 | 0.0016 | -243 | 0.454 | no yes yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 33 | 16 / 0 | 3.1e-05 | -34 | 1.128 | yes yes yes no | no |
+| A, FUMILI with its default limit | 85 (6.63 %) | 265 | 54 / 33 | 0.031 | -164 | 0.390 | no no yes yes | no |
+| B, FUMILI with its default limit | 85 (6.63 %) | 266 | 54 / 33 | 0.031 | -201 | 0.448 | no no yes yes | no |
+| A with strategy 1 | 72 (5.62 %) | 293 | 58 / 28 | 0.0016 | -245 | 0.610 | no yes yes yes | no |
+| B with strategy 0 | 72 (5.62 %) | 290 | 58 / 28 | 0.0016 | -158 | 0.211 | no yes yes yes | no |
+| A, only values passed on | 71 (5.54 %) | 292 | 59 / 27 | 0.00073 | -236 | 0.507 | no yes yes yes | no |
+| FUMILI, strategy 1 | 81 (6.32 %) | 285 | 56 / 31 | 0.0097 | -266 | 0.440 | no yes yes yes | no |
+| FUMILI, strategy 0 | 81 (6.32 %) | 285 | 56 / 31 | 0.0097 | -174 | 0.209 | no yes yes yes | no |
+| `least_squares` trf, scaled | 61 (4.76 %) | 292 | 62 / 24 | 5.1e-05 | -176 | 0.237 | no yes yes yes | no |
+
+# SENSITIVITY: problems with the same name up to digits and a last letter count as one (PALMER1, PALMER1E, ...)
+
+**Rule on the pooled main set, families as one**: MIGRAD solves 4077 of 5087, valid but not solved 819
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 207 (5.08 %) | 453 | 48 / 22 | 0.0025 | -265 | 0.435 | no yes yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 211 (5.18 %) | 453 | 48 / 23 | 0.0041 | -313 | 0.540 | no yes yes yes | no |
+| MIGRAD twice | 0 (0.00 %) | 59 | 21 / 0 | 9.5e-07 | -60 | 1.165 | yes yes yes no | no |
+| `least_squares` trf, scaled | 167 (4.10 %) | 474 | 54 / 20 | 9.6e-05 | -176 | 0.267 | no yes yes yes | no |
+
+# TABLES
+
+**All, pooled**: 5087 fits of 259 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 4077 (80.1 %) | 819 | 351 | 14 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 4266 (83.9 %) | 402 | 5 | 80 | 431 | 242 | 0.54 | 0.52 | 0.60 |
+| FUMILI, strategy 0 | 4266 (83.9 %) | 566 | 21 | 33 | 431 | 242 | 0.22 | 0.24 | 0.32 |
+| A: FUMILI, then always MIGRAD | 4323 (85.0 %) | 554 | 22 | 36 | 453 | 207 | 0.43 | 0.46 | 0.55 |
+| B: FUMILI, MIGRAD if not valid | 4319 (84.9 %) | 506 | 15 | 40 | 453 | 211 | 0.54 | 0.54 | 0.61 |
+| MIGRAD twice | 4136 (81.3 %) | 759 | 271 | 14 | 59 | 0 | 1.16 | 1.17 | 1.16 |
+| `least_squares` trf, scaled | 4384 (86.2 %) | 643 | 69 | 0 | 474 | 167 | 0.27 | 0.28 | 0.65 |
+| A with strategy 1 | 4322 (85.0 %) | 501 | 13 | 41 | 455 | 210 | 0.73 | 0.71 | 0.80 |
+| B with strategy 0 | 4313 (84.8 %) | 643 | 29 | 19 | 448 | 212 | 0.22 | 0.25 | 0.34 |
+| A, only values passed on | 4317 (84.9 %) | 517 | 32 | 27 | 452 | 212 | 0.63 | 0.61 | 0.71 |
+| A, FUMILI with its default limit | 4286 (84.3 %) | 612 | 46 | 18 | 433 | 224 | 0.43 | 0.45 | 0.52 |
+| B, FUMILI with its default limit | 4281 (84.2 %) | 559 | 39 | 31 | 432 | 228 | 0.54 | 0.52 | 0.59 |
+
+**corpus, benchmark starts**: 548 fits of 80 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 469 (85.6 %) | 65 | 20 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 464 (84.7 %) | 42 | 0 | 0 | 22 | 27 | 0.57 | 0.54 | 0.66 |
+| FUMILI, strategy 0 | 464 (84.7 %) | 53 | 1 | 0 | 22 | 27 | 0.22 | 0.24 | 0.35 |
+| A: FUMILI, then always MIGRAD | 473 (86.3 %) | 55 | 3 | 0 | 25 | 21 | 0.46 | 0.46 | 0.58 |
+| B: FUMILI, MIGRAD if not valid | 472 (86.1 %) | 53 | 3 | 0 | 24 | 21 | 0.57 | 0.56 | 0.67 |
+| MIGRAD twice | 471 (85.9 %) | 64 | 14 | 0 | 2 | 0 | 1.18 | 1.19 | 1.19 |
+| `least_squares` trf, scaled | 485 (88.5 %) | 60 | 7 | 0 | 31 | 15 | 0.28 | 0.28 | 0.81 |
+
+**corpus, shifted starts**: 2740 fits of 80 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 2326 (84.9 %) | 338 | 119 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 2316 (84.5 %) | 210 | 3 | 8 | 124 | 134 | 0.56 | 0.54 | 0.65 |
+| FUMILI, strategy 0 | 2316 (84.5 %) | 271 | 11 | 1 | 124 | 134 | 0.23 | 0.24 | 0.35 |
+| A: FUMILI, then always MIGRAD | 2351 (85.8 %) | 295 | 15 | 7 | 139 | 114 | 0.45 | 0.46 | 0.57 |
+| B: FUMILI, MIGRAD if not valid | 2346 (85.6 %) | 280 | 8 | 0 | 138 | 118 | 0.56 | 0.55 | 0.65 |
+| MIGRAD twice | 2350 (85.8 %) | 313 | 81 | 0 | 24 | 0 | 1.18 | 1.18 | 1.18 |
+| `least_squares` trf, scaled | 2386 (87.1 %) | 343 | 41 | 0 | 151 | 91 | 0.27 | 0.28 | 0.80 |
+
+**collections, benchmark starts**: 514 fits of 220 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 367 (71.4 %) | 116 | 61 | 4 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 426 (82.9 %) | 42 | 0 | 19 | 77 | 18 | 0.44 | 0.47 | 0.50 |
+| FUMILI, strategy 0 | 426 (82.9 %) | 62 | 2 | 7 | 77 | 18 | 0.20 | 0.24 | 0.26 |
+| A: FUMILI, then always MIGRAD | 430 (83.7 %) | 51 | 1 | 8 | 80 | 17 | 0.39 | 0.46 | 0.47 |
+| B: FUMILI, MIGRAD if not valid | 430 (83.7 %) | 44 | 0 | 10 | 80 | 17 | 0.45 | 0.50 | 0.50 |
+| MIGRAD twice | 376 (73.2 %) | 107 | 54 | 4 | 9 | 0 | 1.13 | 1.15 | 1.09 |
+| `least_squares` trf, scaled | 437 (85.0 %) | 64 | 6 | 0 | 81 | 11 | 0.24 | 0.27 | 0.40 |
+
+**collections, shifted starts**: 1285 fits of 220 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 915 (71.2 %) | 300 | 151 | 10 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1060 (82.5 %) | 108 | 2 | 53 | 208 | 63 | 0.44 | 0.48 | 0.52 |
+| FUMILI, strategy 0 | 1060 (82.5 %) | 180 | 7 | 25 | 208 | 63 | 0.21 | 0.25 | 0.28 |
+| A: FUMILI, then always MIGRAD | 1069 (83.2 %) | 153 | 3 | 21 | 209 | 55 | 0.39 | 0.49 | 0.51 |
+| B: FUMILI, MIGRAD if not valid | 1071 (83.3 %) | 129 | 4 | 30 | 211 | 55 | 0.45 | 0.52 | 0.54 |
+| MIGRAD twice | 939 (73.1 %) | 275 | 122 | 10 | 24 | 0 | 1.13 | 1.15 | 1.11 |
+| `least_squares` trf, scaled | 1076 (83.7 %) | 176 | 15 | 0 | 211 | 50 | 0.24 | 0.27 | 0.42 |
+
+**without limits**: 3280 fits of 198 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 2621 (79.9 %) | 495 | 198 | 14 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 2705 (82.5 %) | 219 | 2 | 62 | 258 | 174 | 0.53 | 0.50 | 0.58 |
+| FUMILI, strategy 0 | 2705 (82.5 %) | 374 | 17 | 22 | 258 | 174 | 0.21 | 0.23 | 0.31 |
+| A: FUMILI, then always MIGRAD | 2740 (83.5 %) | 354 | 12 | 36 | 273 | 154 | 0.43 | 0.45 | 0.53 |
+| B: FUMILI, MIGRAD if not valid | 2734 (83.4 %) | 311 | 11 | 33 | 271 | 158 | 0.53 | 0.52 | 0.59 |
+| MIGRAD twice | 2656 (81.0 %) | 461 | 154 | 14 | 35 | 0 | 1.16 | 1.17 | 1.15 |
+| `least_squares` trf, scaled | 2776 (84.6 %) | 460 | 59 | 0 | 291 | 136 | 0.26 | 0.27 | 0.61 |
+
+**with limits**: 1807 fits of 97 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 1456 (80.6 %) | 324 | 153 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1561 (86.4 %) | 183 | 3 | 18 | 173 | 68 | 0.54 | 0.55 | 0.64 |
+| FUMILI, strategy 0 | 1561 (86.4 %) | 192 | 4 | 11 | 173 | 68 | 0.24 | 0.27 | 0.36 |
+| A: FUMILI, then always MIGRAD | 1583 (87.6 %) | 200 | 10 | 0 | 180 | 53 | 0.45 | 0.49 | 0.58 |
+| B: FUMILI, MIGRAD if not valid | 1585 (87.7 %) | 195 | 4 | 7 | 182 | 53 | 0.55 | 0.57 | 0.65 |
+| MIGRAD twice | 1480 (81.9 %) | 298 | 117 | 0 | 24 | 0 | 1.17 | 1.17 | 1.16 |
+| `least_squares` trf, scaled | 1608 (89.0 %) | 183 | 10 | 0 | 183 | 31 | 0.28 | 0.28 | 0.74 |
+
+**least squares**: 4127 fits of 246 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 3270 (79.2 %) | 702 | 326 | 14 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 3468 (84.0 %) | 324 | 4 | 80 | 394 | 196 | 0.52 | 0.51 | 0.59 |
+| FUMILI, strategy 0 | 3468 (84.0 %) | 473 | 19 | 33 | 394 | 196 | 0.22 | 0.25 | 0.33 |
+| A: FUMILI, then always MIGRAD | 3515 (85.2 %) | 454 | 14 | 36 | 413 | 168 | 0.42 | 0.46 | 0.55 |
+| B: FUMILI, MIGRAD if not valid | 3511 (85.1 %) | 407 | 9 | 40 | 413 | 172 | 0.53 | 0.53 | 0.61 |
+| MIGRAD twice | 3324 (80.5 %) | 650 | 253 | 14 | 54 | 0 | 1.16 | 1.16 | 1.15 |
+| `least_squares` trf, scaled | 3561 (86.3 %) | 508 | 57 | 0 | 431 | 140 | 0.26 | 0.28 | 0.65 |
+
+**binned likelihood**: 960 fits of 13 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 807 (84.1 %) | 117 | 25 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 798 (83.1 %) | 78 | 1 | 0 | 37 | 46 | 0.59 | 0.58 | 0.64 |
+| FUMILI, strategy 0 | 798 (83.1 %) | 93 | 2 | 0 | 37 | 46 | 0.23 | 0.24 | 0.31 |
+| A: FUMILI, then always MIGRAD | 808 (84.2 %) | 100 | 8 | 0 | 40 | 39 | 0.48 | 0.47 | 0.54 |
+| B: FUMILI, MIGRAD if not valid | 808 (84.2 %) | 99 | 6 | 0 | 40 | 39 | 0.59 | 0.58 | 0.64 |
+| MIGRAD twice | 812 (84.6 %) | 109 | 18 | 0 | 5 | 0 | 1.20 | 1.20 | 1.21 |
+| `least_squares` trf, scaled | 823 (85.7 %) | 135 | 12 | 0 | 43 | 27 | 0.28 | 0.27 | 0.64 |
+
+**start: near**: 1134 fits of 80 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 1063 (93.7 %) | 61 | 21 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1068 (94.2 %) | 47 | 0 | 4 | 25 | 20 | 0.59 | 0.56 | 0.67 |
+| FUMILI, strategy 0 | 1068 (94.2 %) | 55 | 0 | 0 | 25 | 20 | 0.22 | 0.23 | 0.33 |
+| A: FUMILI, then always MIGRAD | 1073 (94.6 %) | 53 | 0 | 4 | 26 | 16 | 0.46 | 0.45 | 0.56 |
+| B: FUMILI, MIGRAD if not valid | 1072 (94.5 %) | 51 | 0 | 0 | 26 | 17 | 0.60 | 0.56 | 0.67 |
+| MIGRAD twice | 1066 (94.0 %) | 59 | 15 | 0 | 3 | 0 | 1.20 | 1.21 | 1.21 |
+| `least_squares` trf, scaled | 1070 (94.4 %) | 61 | 9 | 0 | 19 | 12 | 0.28 | 0.28 | 0.79 |
+
+**start: middle**: 864 fits of 36 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 736 (85.2 %) | 110 | 33 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 737 (85.3 %) | 63 | 2 | 0 | 36 | 35 | 0.59 | 0.58 | 0.69 |
+| FUMILI, strategy 0 | 737 (85.3 %) | 73 | 4 | 0 | 36 | 35 | 0.24 | 0.26 | 0.36 |
+| A: FUMILI, then always MIGRAD | 756 (87.5 %) | 79 | 3 | 0 | 44 | 24 | 0.48 | 0.49 | 0.60 |
+| B: FUMILI, MIGRAD if not valid | 756 (87.5 %) | 73 | 3 | 0 | 44 | 24 | 0.60 | 0.60 | 0.70 |
+| MIGRAD twice | 744 (86.1 %) | 101 | 23 | 0 | 8 | 0 | 1.19 | 1.19 | 1.19 |
+| `least_squares` trf, scaled | 753 (87.2 %) | 105 | 9 | 0 | 42 | 25 | 0.29 | 0.29 | 0.79 |
+
+**start: far**: 1234 fits of 87 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 937 (75.9 %) | 230 | 82 | 7 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 943 (76.4 %) | 126 | 1 | 11 | 81 | 75 | 0.48 | 0.46 | 0.57 |
+| FUMILI, strategy 0 | 943 (76.4 %) | 183 | 7 | 1 | 81 | 75 | 0.21 | 0.23 | 0.33 |
+| A: FUMILI, then always MIGRAD | 958 (77.6 %) | 200 | 13 | 3 | 90 | 69 | 0.42 | 0.41 | 0.52 |
+| B: FUMILI, MIGRAD if not valid | 952 (77.1 %) | 192 | 8 | 7 | 87 | 72 | 0.49 | 0.47 | 0.57 |
+| MIGRAD twice | 952 (77.1 %) | 215 | 54 | 7 | 15 | 0 | 1.15 | 1.15 | 1.15 |
+| `least_squares` trf, scaled | 983 (79.7 %) | 247 | 30 | 0 | 111 | 65 | 0.26 | 0.27 | 0.77 |
+
+**start: published**: 1614 fits of 232 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 1174 (72.7 %) | 367 | 185 | 6 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1327 (82.2 %) | 146 | 2 | 57 | 253 | 100 | 0.46 | 0.50 | 0.54 |
+| FUMILI, strategy 0 | 1327 (82.2 %) | 220 | 8 | 30 | 253 | 100 | 0.22 | 0.27 | 0.30 |
+| A: FUMILI, then always MIGRAD | 1345 (83.3 %) | 193 | 5 | 25 | 257 | 86 | 0.40 | 0.50 | 0.54 |
+| B: FUMILI, MIGRAD if not valid | 1348 (83.5 %) | 168 | 4 | 30 | 260 | 86 | 0.47 | 0.55 | 0.58 |
+| MIGRAD twice | 1203 (74.5 %) | 337 | 151 | 6 | 29 | 0 | 1.13 | 1.14 | 1.12 |
+| `least_squares` trf, scaled | 1381 (85.6 %) | 193 | 19 | 0 | 265 | 58 | 0.24 | 0.27 | 0.46 |
+
+**start: moved**: 241 fits of 220 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 167 (69.3 %) | 51 | 30 | 1 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 191 (79.3 %) | 20 | 0 | 8 | 36 | 12 | 0.42 | 0.46 | 0.47 |
+| FUMILI, strategy 0 | 191 (79.3 %) | 35 | 2 | 2 | 36 | 12 | 0.20 | 0.25 | 0.25 |
+| A: FUMILI, then always MIGRAD | 191 (79.3 %) | 29 | 1 | 4 | 36 | 12 | 0.38 | 0.45 | 0.44 |
+| B: FUMILI, MIGRAD if not valid | 191 (79.3 %) | 22 | 0 | 3 | 36 | 12 | 0.42 | 0.48 | 0.46 |
+| MIGRAD twice | 171 (71.0 %) | 47 | 28 | 1 | 4 | 0 | 1.12 | 1.13 | 1.03 |
+| `least_squares` trf, scaled | 197 (81.7 %) | 37 | 2 | 0 | 37 | 7 | 0.23 | 0.26 | 0.37 |
+
+**1 to 2 parameters**: 491 fits of 41 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 425 (86.6 %) | 55 | 0 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 428 (87.2 %) | 46 | 0 | 7 | 7 | 4 | 0.45 | 0.45 | 0.62 |
+| FUMILI, strategy 0 | 428 (87.2 %) | 52 | 0 | 5 | 7 | 4 | 0.22 | 0.25 | 0.42 |
+| A: FUMILI, then always MIGRAD | 434 (88.4 %) | 57 | 0 | 1 | 10 | 1 | 0.41 | 0.45 | 0.62 |
+| B: FUMILI, MIGRAD if not valid | 428 (87.2 %) | 63 | 0 | 1 | 7 | 4 | 0.45 | 0.46 | 0.61 |
+| MIGRAD twice | 425 (86.6 %) | 55 | 0 | 0 | 0 | 0 | 1.16 | 1.16 | 1.12 |
+| `least_squares` trf, scaled | 424 (86.4 %) | 64 | 7 | 0 | 5 | 6 | 0.27 | 0.28 | 0.94 |
+
+**3 to 3 parameters**: 1068 fits of 42 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 969 (90.7 %) | 77 | 65 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1016 (95.1 %) | 15 | 1 | 1 | 69 | 22 | 0.56 | 0.53 | 0.66 |
+| FUMILI, strategy 0 | 1016 (95.1 %) | 21 | 6 | 1 | 69 | 22 | 0.23 | 0.24 | 0.37 |
+| A: FUMILI, then always MIGRAD | 1021 (95.6 %) | 23 | 1 | 0 | 73 | 21 | 0.49 | 0.46 | 0.59 |
+| B: FUMILI, MIGRAD if not valid | 1020 (95.5 %) | 27 | 2 | 0 | 72 | 21 | 0.56 | 0.53 | 0.65 |
+| MIGRAD twice | 986 (92.3 %) | 59 | 48 | 0 | 17 | 0 | 1.19 | 1.20 | 1.19 |
+| `least_squares` trf, scaled | 1026 (96.1 %) | 32 | 9 | 0 | 73 | 16 | 0.29 | 0.29 | 0.86 |
+
+**4 to 6 parameters**: 2077 fits of 74 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 1718 (82.7 %) | 271 | 108 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 1755 (84.5 %) | 130 | 3 | 14 | 150 | 113 | 0.56 | 0.53 | 0.61 |
+| FUMILI, strategy 0 | 1755 (84.5 %) | 202 | 11 | 7 | 150 | 113 | 0.23 | 0.26 | 0.33 |
+| A: FUMILI, then always MIGRAD | 1791 (86.2 %) | 194 | 8 | 7 | 163 | 90 | 0.44 | 0.47 | 0.55 |
+| B: FUMILI, MIGRAD if not valid | 1792 (86.3 %) | 167 | 6 | 0 | 164 | 90 | 0.56 | 0.55 | 0.62 |
+| MIGRAD twice | 1737 (83.6 %) | 253 | 79 | 0 | 19 | 0 | 1.18 | 1.17 | 1.16 |
+| `least_squares` trf, scaled | 1853 (89.2 %) | 207 | 20 | 0 | 197 | 62 | 0.27 | 0.29 | 0.70 |
+
+**7 to 10 parameters**: 1030 fits of 93 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 729 (70.8 %) | 250 | 122 | 14 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 820 (79.6 %) | 121 | 0 | 37 | 162 | 71 | 0.45 | 0.48 | 0.50 |
+| FUMILI, strategy 0 | 820 (79.6 %) | 174 | 1 | 15 | 162 | 71 | 0.17 | 0.21 | 0.23 |
+| A: FUMILI, then always MIGRAD | 828 (80.4 %) | 152 | 3 | 14 | 164 | 65 | 0.35 | 0.43 | 0.44 |
+| B: FUMILI, MIGRAD if not valid | 827 (80.3 %) | 130 | 0 | 34 | 164 | 66 | 0.47 | 0.52 | 0.53 |
+| MIGRAD twice | 744 (72.2 %) | 237 | 104 | 14 | 15 | 0 | 1.12 | 1.15 | 1.13 |
+| `least_squares` trf, scaled | 826 (80.2 %) | 183 | 18 | 0 | 154 | 57 | 0.20 | 0.24 | 0.35 |
+
+**11 to 24 parameters**: 421 fits of 18 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 236 (56.1 %) | 166 | 56 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 247 (58.7 %) | 90 | 1 | 21 | 43 | 32 | 0.58 | 0.68 | 0.67 |
+| FUMILI, strategy 0 | 247 (58.7 %) | 117 | 3 | 5 | 43 | 32 | 0.19 | 0.27 | 0.27 |
+| A: FUMILI, then always MIGRAD | 249 (59.1 %) | 128 | 10 | 14 | 43 | 30 | 0.39 | 0.58 | 0.57 |
+| B: FUMILI, MIGRAD if not valid | 252 (59.9 %) | 119 | 7 | 5 | 46 | 30 | 0.59 | 0.75 | 0.74 |
+| MIGRAD twice | 244 (58.0 %) | 155 | 40 | 0 | 8 | 0 | 1.12 | 1.15 | 1.14 |
+| `least_squares` trf, scaled | 255 (60.6 %) | 157 | 15 | 0 | 45 | 26 | 0.22 | 0.26 | 0.35 |
+
+**side set: unbinned likelihoods and templates**: 432 fits of 6 problems
+
+| Method | Solved | Valid, not solved | of these stopped early | Solved, not valid | Gained | Lost | Calls, median ratio | Calls, mean ratio | Time, mean ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 432 (100.0 %) | 0 | 0 | 0 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| FUMILI, strategy 1 | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.63 | 0.63 | 0.74 |
+| FUMILI, strategy 0 | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.24 | 0.18 | 0.34 |
+| A: FUMILI, then always MIGRAD | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.58 | 0.59 | 0.68 |
+| B: FUMILI, MIGRAD if not valid | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.63 | 0.63 | 0.73 |
+| MIGRAD twice | 432 (100.0 %) | 0 | 0 | 0 | 0 | 0 | 1.21 | 1.22 | 1.22 |
+| A with strategy 1 | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.85 | 0.84 | 0.95 |
+| B with strategy 0 | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.24 | 0.18 | 0.34 |
+| A, only values passed on | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.84 | 0.84 | 0.96 |
+| A, FUMILI with its default limit | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.58 | 0.59 | 0.67 |
+| B, FUMILI with its default limit | 430 (99.5 %) | 2 | 0 | 0 | 0 | 2 | 0.63 | 0.63 | 0.74 |
+
+# CHANCE: gained - lost in each set of shifted starts
+A: FUMILI, then always MIGRAD ['+69 -26', '+74 -38', '+62 -31', '+69 -42', '+76 -32', '+67 -26']
+B: FUMILI, MIGRAD if not valid ['+68 -26', '+74 -38', '+63 -33', '+68 -42', '+76 -33', '+68 -27']
+MIGRAD twice ['+7 -0', '+14 -0', '+9 -0', '+12 -0', '+9 -0', '+4 -0']
+A, FUMILI with its default limit ['+65 -28', '+72 -40', '+60 -36', '+65 -44', '+70 -36', '+67 -29']
+B, FUMILI with its default limit ['+64 -28', '+71 -40', '+61 -38', '+64 -44', '+70 -37', '+68 -30']
+`least_squares` trf, scaled ['+75 -19', '+80 -26', '+62 -27', '+71 -34', '+80 -32', '+69 -22']
+
+# HOW MUCH DOES MIGRAD ITSELF CHANGE between two sets of shifted starts of the same fits?
+shift 1 -> 2: 805 fits, solved 641, lost 23 (3.6 %), gained 39
+shift 2 -> 3: 805 fits, solved 657, lost 28 (4.3 %), gained 22
+shift 3 -> 4: 805 fits, solved 651, lost 35 (5.4 %), gained 26
+shift 4 -> 5: 805 fits, solved 642, lost 23 (3.6 %), gained 31
+shift 5 -> 1: 805 fits, solved 650, lost 35 (5.4 %), gained 26
+
+# LOST AND GAINED
+
+## A: FUMILI, then always MIGRAD: lost 207 fits of 52 problems; how the sequence ends: {'valid, in another minimum': 152, 'not valid, harness limit in stage 2': 33, 'valid, stopped early': 12, 'not valid, other reason': 8, 'not valid, above edm goal': 1, 'not valid, harness limit in stage 1 (seconds)': 1}
+   state after FUMILI in the lost fits: {'valid': 156, 'solved': 4, 'not valid': 47}
+   a parameter ended more than 100 times larger than in the fit of MIGRAD (and above 100): 66; ends where a prediction is negative (value not defined): 5
+   136 of them are models with peaks (29 problems)
+   trf also fails in 101 of 207; FUMILI alone fails in 207; by start: {'published': 86, 'middle': 24, 'far': 69, 'near': 16, 'moved': 12} ; starts of all fits that MIGRAD solves: {'near': 1063, 'middle': 736, 'far': 937, 'published': 1174, 'moved': 167} ; kinds {'least squares': 168, 'binned likelihood': 39}
+   peaks-4-events-100000 free n=14: 11 lost, gaps 384 to 6.25e+03; {'valid, stopped early': 2, 'not valid, other reason': 1, 'valid, in another minimum': 5, 'not valid, harness limit in stage 2': 3}
+   multifit free n=9: 9 lost, gaps 60.3 to 1.92e+04; {'valid, in another minimum': 6, 'not valid, harness limit in stage 2': 1, 'not valid, other reason': 2}
+   fitting-demo-likelihood free n=6: 8 lost, gaps 73.3 to inf; {'not valid, harness limit in stage 2': 7, 'valid, in another minimum': 1}
+   fitting-demo-likelihood limits n=6: 7 lost, gaps 85.4 to 103; {'valid, in another minimum': 6, 'not valid, harness limit in stage 2': 1}
+   sum-of-8-gauss free n=24: 7 lost, gaps 4.72e+03 to 2.06e+04; {'valid, in another minimum': 3, 'not valid, other reason': 3, 'not valid, harness limit in stage 2': 1}
+   HATFLDFLS free n=3: 7 lost, gaps 772 to 773; {'valid, in another minimum': 4, 'not valid, harness limit in stage 2': 3}
+   kowalik-osborne free n=4: 6 lost, gaps 2.64 to 33.9; {'valid, stopped early': 1, 'valid, in another minimum': 4, 'not valid, harness limit in stage 2': 1}
+   peak-and-step free n=8: 6 lost, gaps 464 to 2.23e+03; {'valid, in another minimum': 6}
+   peak-and-step limits n=8: 6 lost, gaps 1.12e+03 to 1.48e+03; {'valid, in another minimum': 4, 'valid, stopped early': 2}
+   rene free n=6: 5 lost, gaps 9.42e+03 to 1.02e+04; {'valid, in another minimum': 5}
+   meyer free n=3: 5 lost, gaps 2.1e+08 to 2.1e+08; {'not valid, harness limit in stage 2': 3, 'valid, in another minimum': 2}
+   sum-of-8-gauss limits n=24: 5 lost, gaps 5.22e+03 to 1.75e+04; {'valid, in another minimum': 5}
+   xray-likelihood limits n=6: 5 lost, gaps 66.5 to 66.7; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   xray-chi2 free n=6: 5 lost, gaps 10.5 to 16.9; {'valid, in another minimum': 5}
+   peaks-4-events-100000 limits n=14: 5 lost, gaps 2.14e+03 to 4.13e+03; {'valid, in another minimum': 3, 'valid, stopped early': 2}
+   MGH10LS free n=3: 5 lost, gaps 4.08 to 4.08; {'valid, in another minimum': 5}
+   RAT43LS free n=4: 5 lost, gaps 548 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'valid, in another minimum': 1, 'not valid, other reason': 2}
+   VESUVIALS free n=8: 5 lost, gaps 456 to 522; {'valid, in another minimum': 5}
+   chebyquad-10 free n=10: 5 lost, gaps 0.363 to 0.363; {'valid, in another minimum': 5}
+   langaus free n=4: 4 lost, gaps 1.41e+03 to 4.49e+03; {'valid, in another minimum': 4}
+   Rat43 free n=4: 4 lost, gaps 305 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'valid, in another minimum': 2}
+   fitting-demo free n=6: 4 lost, gaps 52.2 to 81.1; {'valid, in another minimum': 4}
+   fit-bench-100000 free n=6: 4 lost, gaps 2.15e+04 to 2.19e+04; {'valid, in another minimum': 4}
+   xray-chi2 limits n=6: 4 lost, gaps 15.5 to 16.7; {'valid, in another minimum': 4}
+   multifit limits n=9: 4 lost, gaps 844 to 844; {'valid, in another minimum': 4}
+   LEVYMONT10 limits n=10: 4 lost, gaps 7.23e+06 to 9.61e+06; {'valid, in another minimum': 4}
+   Thurber free n=7: 3 lost, gaps 10.8 to 50.2; {'valid, in another minimum': 3}
+   osborne1-5 free n=5: 3 lost, gaps 1.25e+04 to 6.09e+04; {'not valid, harness limit in stage 2': 2, 'valid, in another minimum': 1}
+   LEVYMONT9 limits n=8: 3 lost, gaps 5.73e+06 to 7.64e+06; {'valid, in another minimum': 3}
+   WISH17701_peak4 free n=5: 3 lost, gaps 2.46e+03 to 4.48e+03; {'valid, in another minimum': 2, 'valid, stopped early': 1}
+   LEVYMONT8 limits n=5: 3 lost, gaps 2.88e+06 to 5.41e+06; {'valid, in another minimum': 3}
+   brown-almost-linear free n=10: 2 lost, gaps 1e+06 to 1e+06; {'valid, in another minimum': 2}
+   rene limits n=6: 2 lost, gaps 9.95e+03 to 1.02e+04; {'valid, stopped early': 1, 'valid, in another minimum': 1}
+   three-gauss-2d free n=15: 2 lost, gaps 1.04e+03 to 1.05e+03; {'valid, in another minimum': 1, 'not valid, harness limit in stage 2': 1}
+   Gauss3 free n=8: 2 lost, gaps 1.55e+03 to 1.84e+03; {'valid, in another minimum': 1, 'valid, stopped early': 1}
+   xray-likelihood free n=6: 2 lost, gaps inf to inf; {'not valid, harness limit in stage 2': 1, 'not valid, above edm goal': 1}
+   ERRINRSM-10 free n=10: 2 lost, gaps 1.02 to 1.02; {'valid, in another minimum': 2}
+   bard-3-far free n=3: 2 lost, gaps 2.58e+03 to 2.58e+03; {'valid, in another minimum': 2}
+   EVS14188-90_Gaussian_peaks_1 free n=8: 2 lost, gaps 521 to 3.01e+03; {'valid, in another minimum': 1, 'not valid, harness limit in stage 2': 1}
+   VESUVIOULS free n=8: 2 lost, gaps 446 to 517; {'valid, in another minimum': 2}
+   gained 453 fits of 85 problems; how MIGRAD ended: {'not valid, harness limit in stage 1': 46, 'valid, in another minimum': 125, 'valid, stopped early': 263, 'not valid, above edm goal': 8, 'not valid, other reason': 2, 'not valid, call limit': 2, 'not valid, harness limit in stage 1 (seconds)': 7}
+   gained by problem: fitting-demo-likelihood 18, xray-chi2 18, Bennett5 11, fit-bench-100000 9, combined-fit 9, crystal-ball 9, sum-of-8-gauss 9, xray-likelihood 7, Lanczos1 7, ERRINROS-10 7, KOEBHELB 7, LANCZOS1LS 7, LANCZOS2LS 7, LANCZOS3LS 7, PALMER1E 7, PALMER3 7, PALMER3E 7, PALMER4 7, PALMER4E 7, PALMER5B 7, PALMER6C 7, PALMER5E 7, PFIT1LS 7, PFIT3LS 7, PFIT4LS 7
+   valid but not solved: new 208 (164 solved by MIGRAD, 44 not valid with MIGRAD), gone 473 (388 now solved)
+
+## B: FUMILI, MIGRAD if not valid: lost 211 fits of 53 problems; how the sequence ends: {'valid, in another minimum': 145, 'not valid, harness limit in stage 2': 28, 'not valid, other reason': 30, 'valid, stopped early': 5, 'not valid, above edm goal': 1, 'not valid, harness limit in stage 2 (seconds)': 1, 'not valid, harness limit in stage 1 (seconds)': 1}
+   state after FUMILI in the lost fits: {'valid': 121, 'solved': 4, 'not valid': 86}
+   a parameter ended more than 100 times larger than in the fit of MIGRAD (and above 100): 61; ends where a prediction is negative (value not defined): 5
+   136 of them are models with peaks (29 problems)
+   trf also fails in 104 of 211; FUMILI alone fails in 211; by start: {'published': 86, 'middle': 24, 'far': 72, 'near': 17, 'moved': 12} ; starts of all fits that MIGRAD solves: {'near': 1063, 'middle': 736, 'far': 937, 'published': 1174, 'moved': 167} ; kinds {'least squares': 172, 'binned likelihood': 39}
+   peaks-4-events-100000 free n=14: 11 lost, gaps 384 to 6.25e+03; {'valid, stopped early': 2, 'not valid, other reason': 1, 'valid, in another minimum': 4, 'not valid, harness limit in stage 2': 4}
+   multifit free n=9: 9 lost, gaps 60.3 to 1.92e+04; {'not valid, other reason': 5, 'valid, in another minimum': 3, 'not valid, harness limit in stage 2': 1}
+   fitting-demo-likelihood free n=6: 8 lost, gaps 73.3 to inf; {'not valid, harness limit in stage 2': 5, 'valid, in another minimum': 3}
+   fitting-demo-likelihood limits n=6: 7 lost, gaps 85.4 to 103; {'valid, in another minimum': 6, 'not valid, harness limit in stage 2': 1}
+   sum-of-8-gauss free n=24: 7 lost, gaps 4.72e+03 to 2.06e+04; {'not valid, other reason': 5, 'valid, in another minimum': 1, 'not valid, harness limit in stage 2': 1}
+   HATFLDFLS free n=3: 7 lost, gaps 773 to 773; {'valid, in another minimum': 7}
+   kowalik-osborne free n=4: 6 lost, gaps 2.64 to 33.9; {'valid, stopped early': 1, 'valid, in another minimum': 4, 'not valid, harness limit in stage 2': 1}
+   peak-and-step free n=8: 6 lost, gaps 464 to 2.23e+03; {'valid, in another minimum': 6}
+   peak-and-step limits n=8: 6 lost, gaps 1.22e+03 to 1.48e+03; {'valid, in another minimum': 4, 'not valid, other reason': 2}
+   rene free n=6: 5 lost, gaps 9.42e+03 to 1.02e+04; {'valid, in another minimum': 4, 'not valid, other reason': 1}
+   meyer free n=3: 5 lost, gaps 2.1e+08 to 2.1e+08; {'not valid, harness limit in stage 2': 3, 'valid, in another minimum': 2}
+   sum-of-8-gauss limits n=24: 5 lost, gaps 5.22e+03 to 1.75e+04; {'valid, in another minimum': 5}
+   xray-likelihood limits n=6: 5 lost, gaps 66.5 to 66.7; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   xray-chi2 free n=6: 5 lost, gaps 10.5 to 16.9; {'not valid, other reason': 2, 'valid, in another minimum': 3}
+   peaks-4-events-100000 limits n=14: 5 lost, gaps 2.44e+03 to 4.13e+03; {'valid, in another minimum': 3, 'not valid, other reason': 2}
+   MGH10LS free n=3: 5 lost, gaps 4.08 to 4.08; {'valid, in another minimum': 5}
+   RAT43LS free n=4: 5 lost, gaps 548 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'not valid, other reason': 3}
+   VESUVIALS free n=8: 5 lost, gaps 456 to 522; {'valid, in another minimum': 4, 'not valid, other reason': 1}
+   chebyquad-10 free n=10: 5 lost, gaps 0.363 to 0.363; {'valid, in another minimum': 5}
+   langaus free n=4: 4 lost, gaps 1.41e+03 to 4.49e+03; {'valid, in another minimum': 4}
+   Rat43 free n=4: 4 lost, gaps 305 to 1.34e+03; {'not valid, harness limit in stage 2': 1, 'valid, in another minimum': 3}
+   fitting-demo free n=6: 4 lost, gaps 52.2 to 81.1; {'valid, in another minimum': 4}
+   fit-bench-100000 free n=6: 4 lost, gaps 2.15e+04 to 2.19e+04; {'valid, in another minimum': 4}
+   xray-chi2 limits n=6: 4 lost, gaps 15.5 to 16.7; {'valid, in another minimum': 4}
+   multifit limits n=9: 4 lost, gaps 844 to 844; {'valid, in another minimum': 4}
+   LEVYMONT10 limits n=10: 4 lost, gaps 7.23e+06 to 9.61e+06; {'valid, in another minimum': 4}
+   Thurber free n=7: 3 lost, gaps 10.8 to 50.2; {'valid, in another minimum': 3}
+   jennrich-sampson free n=2: 3 lost, gaps 8.7 to 8.7; {'valid, in another minimum': 3}
+   osborne1-5 free n=5: 3 lost, gaps 1.25e+04 to 6.09e+04; {'not valid, harness limit in stage 2': 2, 'valid, in another minimum': 1}
+   LEVYMONT9 limits n=8: 3 lost, gaps 5.73e+06 to 7.64e+06; {'valid, in another minimum': 3}
+   WISH17701_peak4 free n=5: 3 lost, gaps 2.46e+03 to 4.48e+03; {'valid, in another minimum': 1, 'not valid, other reason': 2}
+   LEVYMONT8 limits n=5: 3 lost, gaps 2.88e+06 to 5.41e+06; {'valid, in another minimum': 3}
+   brown-almost-linear free n=10: 2 lost, gaps 1e+06 to 1e+06; {'valid, in another minimum': 2}
+   rene limits n=6: 2 lost, gaps 9.95e+03 to 1.02e+04; {'valid, in another minimum': 2}
+   three-gauss-2d free n=15: 2 lost, gaps 1.04e+03 to 1.05e+03; {'valid, in another minimum': 1, 'not valid, harness limit in stage 2': 1}
+   Hahn1 free n=7: 2 lost, gaps 4.23e+03 to 4.49e+03; {'valid, in another minimum': 2}
+   Gauss3 free n=8: 2 lost, gaps 1.55e+03 to 1.83e+03; {'valid, in another minimum': 2}
+   xray-likelihood free n=6: 2 lost, gaps inf to inf; {'not valid, harness limit in stage 2': 1, 'not valid, above edm goal': 1}
+   ERRINRSM-10 free n=10: 2 lost, gaps 1.02 to 1.02; {'valid, in another minimum': 2}
+   bard-3-far free n=3: 2 lost, gaps 2.58e+03 to 2.58e+03; {'valid, in another minimum': 2}
+   gained 453 fits of 85 problems; how MIGRAD ended: {'not valid, harness limit in stage 1': 47, 'valid, in another minimum': 126, 'valid, stopped early': 265, 'not valid, other reason': 2, 'not valid, above edm goal': 4, 'not valid, call limit': 2, 'not valid, harness limit in stage 1 (seconds)': 7}
+   gained by problem: fitting-demo-likelihood 18, xray-chi2 18, Bennett5 11, fit-bench-100000 9, combined-fit 9, crystal-ball 9, sum-of-8-gauss 9, xray-likelihood 7, Lanczos1 7, ERRINROS-10 7, KOEBHELB 7, LANCZOS1LS 7, LANCZOS2LS 7, LANCZOS3LS 7, PALMER1E 7, PALMER3 7, PALMER3E 7, PALMER4 7, PALMER4E 7, PALMER5B 7, PALMER6C 7, PALMER5E 7, PFIT1LS 7, PFIT3LS 7, PFIT4LS 7
+   valid but not solved: new 187 (150 solved by MIGRAD, 37 not valid with MIGRAD), gone 500 (391 now solved)
+
+## MIGRAD twice: lost 0 fits of 0 problems; how the sequence ends: {}
+   a parameter ended more than 100 times larger than in the fit of MIGRAD (and above 100): 0; ends where a prediction is negative (value not defined): 0
+   0 of them are models with peaks (0 problems)
+   trf also fails in 0 of 0; FUMILI alone fails in 0; by start: {} ; starts of all fits that MIGRAD solves: {'near': 1063, 'middle': 736, 'far': 937, 'published': 1174, 'moved': 167} ; kinds {}
+   gained 59 fits of 23 problems; how MIGRAD ended: {'valid, stopped early': 52, 'valid, in another minimum': 5, 'not valid, above edm goal': 2}
+   gained by problem: xray-chi2 7, LINVERSE-19 5, LSC2LS 4, variably-dimensioned 3, crystal-ball 3, Eckerle4 3, brown-almost-linear-10 3, ECKERLE4LS 3, MGH09LS 3, box-3d 2, xray-likelihood 2, sum-of-8-gauss 2, Kirby2 2, KIRBY2LS 2, PALMER4E 2, HAHN1LS 2, PFIT1LS 2, MGH09 1, Thurber 1, HS25 1, PFIT3LS 1, LANCZOS2LS 1, SCOND1LS-12 1, MGH10LS 1, chebyquad-11 1
+   valid but not solved: new 6 (0 solved by MIGRAD, 6 not valid with MIGRAD), gone 66 (57 now solved)
+
+## A, FUMILI with its default limit: lost 224 fits of 55 problems; how the sequence ends: {'valid, in another minimum': 169, 'not valid, harness limit in stage 2': 24, 'valid, stopped early': 21, 'not valid, other reason': 8, 'not valid, above edm goal': 1, 'not valid, harness limit in stage 1 (seconds)': 1}
+   state after FUMILI in the lost fits: {'valid': 126, 'solved': 4, 'not valid': 94}
+   a parameter ended more than 100 times larger than in the fit of MIGRAD (and above 100): 69; ends where a prediction is negative (value not defined): 5
+   139 of them are models with peaks (29 problems)
+   trf also fails in 102 of 224; FUMILI alone fails in 208; by start: {'published': 103, 'middle': 24, 'far': 70, 'near': 16, 'moved': 11} ; starts of all fits that MIGRAD solves: {'near': 1063, 'middle': 736, 'far': 937, 'published': 1174, 'moved': 167} ; kinds {'least squares': 184, 'binned likelihood': 40}
+   peaks-4-events-100000 free n=14: 11 lost, gaps 384 to 6.6e+03; {'valid, in another minimum': 7, 'not valid, other reason': 1, 'not valid, harness limit in stage 2': 2, 'valid, stopped early': 1}
+   fitting-demo-likelihood free n=6: 9 lost, gaps 103 to inf; {'not valid, harness limit in stage 2': 9}
+   multifit free n=9: 9 lost, gaps 57.9 to 1.92e+04; {'valid, in another minimum': 6, 'not valid, other reason': 3}
+   fitting-demo-likelihood limits n=6: 7 lost, gaps 85.4 to 103; {'valid, in another minimum': 7}
+   sum-of-8-gauss free n=24: 7 lost, gaps 4.72e+03 to 2.06e+04; {'valid, in another minimum': 6, 'valid, stopped early': 1}
+   HATFLDFLS free n=3: 7 lost, gaps 772 to 787; {'valid, in another minimum': 6, 'not valid, harness limit in stage 2': 1}
+   kowalik-osborne free n=4: 6 lost, gaps 2.64 to 33.9; {'valid, stopped early': 1, 'valid, in another minimum': 5}
+   peak-and-step free n=8: 6 lost, gaps 464 to 2.23e+03; {'valid, in another minimum': 6}
+   peak-and-step limits n=8: 6 lost, gaps 1.12e+03 to 1.48e+03; {'valid, in another minimum': 4, 'valid, stopped early': 2}
+   RAT43LS free n=4: 6 lost, gaps 6.03 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'valid, in another minimum': 2, 'not valid, other reason': 2}
+   rene free n=6: 5 lost, gaps 9.42e+03 to 1.02e+04; {'valid, in another minimum': 5}
+   fit-bench-100000 free n=6: 5 lost, gaps 2.15e+04 to 2.19e+04; {'valid, stopped early': 1, 'valid, in another minimum': 4}
+   Rat43 free n=4: 5 lost, gaps 305 to 1.34e+03; {'not valid, harness limit in stage 2': 3, 'not valid, other reason': 1, 'valid, in another minimum': 1}
+   meyer free n=3: 5 lost, gaps 2.12e+08 to 2.13e+08; {'not valid, harness limit in stage 2': 5}
+   sum-of-8-gauss limits n=24: 5 lost, gaps 5.22e+03 to 1.75e+04; {'valid, in another minimum': 5}
+   xray-likelihood limits n=6: 5 lost, gaps 66.5 to 66.7; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   xray-chi2 free n=6: 5 lost, gaps 10.5 to 16.9; {'valid, in another minimum': 5}
+   peaks-4-events-100000 limits n=14: 5 lost, gaps 2.14e+03 to 4.13e+03; {'valid, in another minimum': 3, 'valid, stopped early': 2}
+   MGH10LS free n=3: 5 lost, gaps 4.08 to 4.08; {'valid, in another minimum': 5}
+   NONSCOMP-10 limits n=10: 5 lost, gaps 0.0218 to 0.0312; {'valid, in another minimum': 5}
+   VESUVIALS free n=8: 5 lost, gaps 456 to 522; {'valid, in another minimum': 5}
+   chebyquad-10 free n=10: 5 lost, gaps 0.363 to 0.374; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   langaus free n=4: 4 lost, gaps 1.41e+03 to 4.49e+03; {'valid, in another minimum': 4}
+   fitting-demo free n=6: 4 lost, gaps 58 to 81.1; {'valid, in another minimum': 4}
+   xray-chi2 limits n=6: 4 lost, gaps 15.5 to 16.7; {'valid, in another minimum': 4}
+   multifit limits n=9: 4 lost, gaps 844 to 844; {'valid, in another minimum': 4}
+   LEVYMONT10 limits n=10: 4 lost, gaps 7.23e+06 to 9.61e+06; {'valid, in another minimum': 4}
+   Thurber free n=7: 3 lost, gaps 10.8 to 50.2; {'valid, in another minimum': 3}
+   rene limits n=6: 3 lost, gaps 9.95e+03 to 1.02e+04; {'valid, stopped early': 1, 'valid, in another minimum': 2}
+   osborne1-5 free n=5: 3 lost, gaps 1.25e+04 to 9.49e+04; {'valid, in another minimum': 2, 'not valid, harness limit in stage 2': 1}
+   LEVYMONT9 limits n=8: 3 lost, gaps 5.73e+06 to 7.64e+06; {'valid, in another minimum': 3}
+   POWERSUMB-10 limits n=10: 3 lost, gaps 0.0114 to 0.0123; {'valid, in another minimum': 1, 'valid, stopped early': 2}
+   WISH17701_peak4 free n=5: 3 lost, gaps 2.46e+03 to 4.48e+03; {'valid, in another minimum': 2, 'valid, stopped early': 1}
+   LEVYMONT8 limits n=5: 3 lost, gaps 2.88e+06 to 5.41e+06; {'valid, in another minimum': 3}
+   brown-almost-linear free n=10: 2 lost, gaps 1e+06 to 1e+06; {'valid, in another minimum': 2}
+   three-gauss-2d free n=15: 2 lost, gaps 1.04e+03 to 1.05e+03; {'valid, in another minimum': 2}
+   Gauss3 free n=8: 2 lost, gaps 1.55e+03 to 1.84e+03; {'valid, stopped early': 2}
+   xray-likelihood free n=6: 2 lost, gaps inf to inf; {'not valid, harness limit in stage 2': 1, 'not valid, above edm goal': 1}
+   ERRINRSM-10 free n=10: 2 lost, gaps 1.02 to 1.02; {'valid, in another minimum': 2}
+   bard-3-far free n=3: 2 lost, gaps 2.58e+03 to 2.58e+03; {'valid, in another minimum': 2}
+   gained 433 fits of 80 problems; how MIGRAD ended: {'not valid, harness limit in stage 1': 36, 'valid, in another minimum': 117, 'valid, stopped early': 262, 'not valid, above edm goal': 8, 'not valid, other reason': 2, 'not valid, harness limit in stage 1 (seconds)': 7, 'not valid, call limit': 1}
+   gained by problem: fitting-demo-likelihood 18, xray-chi2 18, fit-bench-100000 12, Bennett5 11, combined-fit 9, crystal-ball 9, sum-of-8-gauss 9, three-gauss-2d 7, xray-likelihood 7, rene 7, fitting-demo 7, ERRINROS-10 7, KOEBHELB 7, LANCZOS1LS 7, LANCZOS3LS 7, PALMER1E 7, PALMER3 7, PALMER4 7, PALMER4E 7, PALMER5B 7, PALMER6C 7, PFIT1LS 7, PFIT3LS 7, PFIT4LS 7, WATSON-12 7
+   valid but not solved: new 239 (190 solved by MIGRAD, 49 not valid with MIGRAD), gone 446 (379 now solved)
+
+## B, FUMILI with its default limit: lost 228 fits of 56 problems; how the sequence ends: {'valid, in another minimum': 160, 'not valid, harness limit in stage 2': 23, 'valid, stopped early': 14, 'not valid, other reason': 28, 'not valid, above edm goal': 1, 'not valid, harness limit in stage 2 (seconds)': 1, 'not valid, harness limit in stage 1 (seconds)': 1}
+   a parameter ended more than 100 times larger than in the fit of MIGRAD (and above 100): 64; ends where a prediction is negative (value not defined): 5
+   139 of them are models with peaks (29 problems)
+   trf also fails in 105 of 228; FUMILI alone fails in 212; by start: {'published': 103, 'middle': 24, 'far': 73, 'near': 17, 'moved': 11} ; starts of all fits that MIGRAD solves: {'near': 1063, 'middle': 736, 'far': 937, 'published': 1174, 'moved': 167} ; kinds {'least squares': 188, 'binned likelihood': 40}
+   peaks-4-events-100000 free n=14: 11 lost, gaps 384 to 6.6e+03; {'valid, in another minimum': 6, 'not valid, other reason': 1, 'not valid, harness limit in stage 2': 3, 'valid, stopped early': 1}
+   fitting-demo-likelihood free n=6: 9 lost, gaps 103 to inf; {'not valid, harness limit in stage 2': 8, 'valid, in another minimum': 1}
+   multifit free n=9: 9 lost, gaps 57.9 to 1.92e+04; {'not valid, other reason': 5, 'valid, in another minimum': 4}
+   fitting-demo-likelihood limits n=6: 7 lost, gaps 85.4 to 103; {'valid, in another minimum': 7}
+   sum-of-8-gauss free n=24: 7 lost, gaps 4.72e+03 to 2.06e+04; {'not valid, other reason': 2, 'valid, stopped early': 1, 'valid, in another minimum': 4}
+   HATFLDFLS free n=3: 7 lost, gaps 772 to 787; {'valid, in another minimum': 6, 'not valid, harness limit in stage 2': 1}
+   kowalik-osborne free n=4: 6 lost, gaps 2.64 to 33.9; {'valid, stopped early': 1, 'valid, in another minimum': 5}
+   peak-and-step free n=8: 6 lost, gaps 464 to 2.23e+03; {'valid, in another minimum': 6}
+   peak-and-step limits n=8: 6 lost, gaps 1.22e+03 to 1.48e+03; {'valid, in another minimum': 4, 'not valid, other reason': 2}
+   RAT43LS free n=4: 6 lost, gaps 6.03 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'not valid, other reason': 3, 'valid, in another minimum': 1}
+   rene free n=6: 5 lost, gaps 9.42e+03 to 1.02e+04; {'valid, in another minimum': 5}
+   fit-bench-100000 free n=6: 5 lost, gaps 2.15e+04 to 2.19e+04; {'valid, stopped early': 1, 'valid, in another minimum': 4}
+   Rat43 free n=4: 5 lost, gaps 305 to 1.34e+03; {'not valid, harness limit in stage 2': 2, 'not valid, other reason': 1, 'valid, in another minimum': 2}
+   meyer free n=3: 5 lost, gaps 2.12e+08 to 2.13e+08; {'not valid, harness limit in stage 2': 5}
+   sum-of-8-gauss limits n=24: 5 lost, gaps 5.22e+03 to 1.75e+04; {'valid, in another minimum': 5}
+   xray-likelihood limits n=6: 5 lost, gaps 66.5 to 66.7; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   xray-chi2 free n=6: 5 lost, gaps 10.5 to 16.9; {'not valid, other reason': 2, 'valid, in another minimum': 3}
+   peaks-4-events-100000 limits n=14: 5 lost, gaps 2.44e+03 to 4.13e+03; {'valid, in another minimum': 3, 'not valid, other reason': 2}
+   MGH10LS free n=3: 5 lost, gaps 4.08 to 4.08; {'valid, in another minimum': 5}
+   NONSCOMP-10 limits n=10: 5 lost, gaps 0.0218 to 0.0313; {'valid, in another minimum': 5}
+   VESUVIALS free n=8: 5 lost, gaps 456 to 522; {'valid, in another minimum': 4, 'not valid, other reason': 1}
+   chebyquad-10 free n=10: 5 lost, gaps 0.363 to 0.374; {'valid, in another minimum': 4, 'valid, stopped early': 1}
+   langaus free n=4: 4 lost, gaps 1.41e+03 to 4.49e+03; {'valid, in another minimum': 4}
+   fitting-demo free n=6: 4 lost, gaps 58 to 81.1; {'valid, in another minimum': 4}
+   xray-chi2 limits n=6: 4 lost, gaps 15.5 to 16.7; {'valid, in another minimum': 4}
+   multifit limits n=9: 4 lost, gaps 844 to 844; {'valid, in another minimum': 4}
+   LEVYMONT10 limits n=10: 4 lost, gaps 7.23e+06 to 9.61e+06; {'valid, in another minimum': 4}
+   Thurber free n=7: 3 lost, gaps 10.8 to 50.2; {'valid, in another minimum': 3}
+   rene limits n=6: 3 lost, gaps 9.95e+03 to 1.02e+04; {'valid, in another minimum': 3}
+   jennrich-sampson free n=2: 3 lost, gaps 8.7 to 8.7; {'valid, in another minimum': 3}
+   osborne1-5 free n=5: 3 lost, gaps 1.25e+04 to 9.49e+04; {'valid, in another minimum': 2, 'not valid, harness limit in stage 2': 1}
+   LEVYMONT9 limits n=8: 3 lost, gaps 5.73e+06 to 7.64e+06; {'valid, in another minimum': 3}
+   POWERSUMB-10 limits n=10: 3 lost, gaps 0.0114 to 0.0123; {'valid, in another minimum': 1, 'valid, stopped early': 2}
+   WISH17701_peak4 free n=5: 3 lost, gaps 2.46e+03 to 4.48e+03; {'valid, in another minimum': 1, 'not valid, other reason': 2}
+   LEVYMONT8 limits n=5: 3 lost, gaps 2.88e+06 to 5.41e+06; {'valid, in another minimum': 3}
+   brown-almost-linear free n=10: 2 lost, gaps 1e+06 to 1e+06; {'valid, in another minimum': 2}
+   three-gauss-2d free n=15: 2 lost, gaps 1.04e+03 to 1.05e+03; {'valid, in another minimum': 2}
+   Hahn1 free n=7: 2 lost, gaps 4.23e+03 to 4.49e+03; {'valid, in another minimum': 2}
+   Gauss3 free n=8: 2 lost, gaps 1.55e+03 to 1.83e+03; {'valid, stopped early': 1, 'valid, in another minimum': 1}
+   xray-likelihood free n=6: 2 lost, gaps inf to inf; {'not valid, harness limit in stage 2': 1, 'not valid, above edm goal': 1}
+   gained 432 fits of 79 problems; how MIGRAD ended: {'not valid, harness limit in stage 1': 37, 'valid, in another minimum': 117, 'valid, stopped early': 264, 'not valid, other reason': 2, 'not valid, above edm goal': 4, 'not valid, harness limit in stage 1 (seconds)': 7, 'not valid, call limit': 1}
+   gained by problem: fitting-demo-likelihood 18, xray-chi2 18, fit-bench-100000 12, Bennett5 11, combined-fit 9, crystal-ball 9, sum-of-8-gauss 9, three-gauss-2d 7, xray-likelihood 7, rene 7, fitting-demo 7, ERRINROS-10 7, KOEBHELB 7, LANCZOS1LS 7, LANCZOS3LS 7, PALMER1E 7, PALMER3 7, PALMER4 7, PALMER4E 7, PALMER5B 7, PALMER6C 7, PFIT1LS 7, PFIT3LS 7, PFIT4LS 7, WATSON-12 7
+   valid but not solved: new 212 (174 solved by MIGRAD, 38 not valid with MIGRAD), gone 472 (381 now solved)
+
+# ERRORS: largest relative deviation in a fit from MIGRAD plus HESSE, fits that both solve
+| Method | Which errors | Fits | Median | 90 % | > 1 % | > 10 % | none |
+|---|---|---:|---:|---:|---:|---:|---:|
+| MIGRAD | own | 3897 | 0.012 % | 4.1 % | 608 (15.6 %) | 157 (4.0 %) | 0 |
+| FUMILI, strategy 1 | own | 3669 | 0.032 % | 43 % | 795 (21.7 %) | 515 (14.0 %) | 0 |
+| FUMILI, strategy 1 | HESSE at the end | 3598 | 0.018 % | 3.8 % | 509 (14.1 %) | 277 (7.7 %) | 71 |
+| FUMILI, strategy 0 | own | 3669 | 1.5 % | 31 % | 2152 (58.7 %) | 650 (17.7 %) | 0 |
+| FUMILI, strategy 0 | HESSE at the end | 3443 | 0.026 % | 5.3 % | 569 (16.5 %) | 288 (8.4 %) | 226 |
+| A: FUMILI, then always MIGRAD | own | 3702 | 0.47 % | 20 % | 1351 (36.5 %) | 493 (13.3 %) | 0 |
+| A: FUMILI, then always MIGRAD | HESSE at the end | 3548 | 0.019 % | 2.4 % | 465 (13.1 %) | 213 (6.0 %) | 154 |
+| B: FUMILI, MIGRAD if not valid | own | 3698 | 0.032 % | 32 % | 802 (21.7 %) | 510 (13.8 %) | 0 |
+| B: FUMILI, MIGRAD if not valid | HESSE at the end | 3635 | 0.018 % | 3.9 % | 511 (14.1 %) | 280 (7.7 %) | 63 |
+| MIGRAD twice | own | 3897 | 0.027 % | 3.7 % | 609 (15.6 %) | 235 (6.0 %) | 0 |
+| MIGRAD twice | HESSE at the end | 3830 | 0.02 % | 1.4 % | 426 (11.1 %) | 150 (3.9 %) | 67 |
+| `least_squares` trf, scaled | own | 3731 | 2.1 % | 1.8e+02 % | 2243 (60.1 %) | 815 (21.8 %) | 7 |
+| `least_squares` trf, scaled | HESSE at the end | 3533 | 0.022 % | 7 % | 593 (16.8 %) | 332 (9.4 %) | 205 |
+HESSE differs by more than 10 %, by problem: {'F0>M': [('watson-9', 7), ('ARGTRIGLS-10', 7), ('BOX3', 7), ('DENSCHNC', 7), ('KSSLS-10', 7), ('PALMER6A', 7), ('PENALTY2-10', 7), ('RECIPELS', 7), ('TRIGON1-10', 7), ('SPARSQUR-10', 7), ('powell-singular-4-far', 7), ('watson-9-far', 7)], 'F1?M': [('powell-singular', 12), ('crystal-ball', 11), ('Nelson', 11), ('watson-9', 8), ('ARGTRIGLS-10', 7), ('BOX3', 7), ('DENSCHNC', 7), ('EXTROSNB-10', 7), ('KSSLS-10', 7), ('NELSONLS', 7), ('PALMER6A', 7), ('PENALTY1-10', 7)], 'M>M': [('powell-singular', 12), ('watson-9', 7), ('Hahn1', 7), ('BOX3', 7), ('ERRINRSM-10', 7), ('RECIPELS', 7), ('EXTROSNB-10', 6), ('PENALTY2-10', 6), ('powell-singular-4', 6), ('powell-singular-4-far', 6), ('crystal-ball', 5), ('watson-12-far', 5)]}
+Run MIGRAD and A: FUMILI, then always MIGRAD from the same start and take the lower value: 4530 solved of 5087, median calls 1.46
+Run MIGRAD and B: FUMILI, MIGRAD if not valid from the same start and take the lower value: 4530 solved of 5087, median calls 1.56
+HESSE differs by more than 10 %, corpus: closer to the strict reference is A: FUMILI, then always MIGRAD {'the method': 11, 'MIGRAD plus HESSE': 29}
+HESSE differs by more than 10 %, corpus: closer to the strict reference is B: FUMILI, MIGRAD if not valid {'the method': 29, 'MIGRAD plus HESSE': 21}
+HESSE differs by more than 10 %, corpus: closer to the strict reference is MIGRAD twice {'the method': 7, 'MIGRAD plus HESSE': 13}
+
+# PATCHES: fixed against base
+| Method | Solved without | with | Gained | Lost | Valid, not solved without | with | Solved, not valid without | with | Calls with / without, median | all calls with / without | fits with other calls or value |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MIGRAD | 4077 | 4077 | 0 | 0 | 819 | 819 | 14 | 14 | 1.00 | 1.00 | 16 |
+| FUMILI, strategy 1 | 3955 | 4266 | 356 | 45 | 259 | 402 | 140 | 80 | 1.00 | 0.68 | 2263 |
+| FUMILI, strategy 0 | 3955 | 4266 | 356 | 45 | 398 | 566 | 127 | 33 | 1.00 | 0.65 | 2262 |
+| A: FUMILI, then always MIGRAD | 4248 | 4323 | 131 | 56 | 579 | 554 | 31 | 36 | 1.00 | 0.71 | 2234 |
+| B: FUMILI, MIGRAD if not valid | 4240 | 4319 | 131 | 52 | 534 | 506 | 30 | 40 | 1.00 | 0.67 | 2247 |
+| A, FUMILI with its default limit | 4248 | 4286 | 113 | 75 | 618 | 612 | 31 | 18 | 1.00 | 0.87 | 2174 |
+| B, FUMILI with its default limit | 4240 | 4281 | 112 | 71 | 575 | 559 | 29 | 31 | 1.00 | 0.85 | 2187 |
+FUMILI strategy 1 free 3280 solved and valid: without 2525 with 2643 ; solved without 2625 with 2705
+FUMILI strategy 1 limits 1807 solved and valid: without 1290 with 1543 ; solved without 1330 with 1561
+
+**Rule on the pooled main set WITHOUT the patches**: MIGRAD solves 4077 of 5087, valid but not solved 819
+
+| Method | Lost (limit 1 %) | Gained | Problems better / worse | p | Valid, not solved: change | Calls, median | 1 2 3 4 | Passes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: FUMILI, then always MIGRAD | 240 (5.89 %) | 411 | 70 / 46 | 0.032 | -240 | 0.451 | no no yes yes | no |
+| B: FUMILI, MIGRAD if not valid | 245 (6.01 %) | 408 | 69 / 47 | 0.051 | -285 | 0.557 | no no yes yes | no |
+| A, FUMILI with its default limit | 242 (5.94 %) | 413 | 71 / 44 | 0.015 | -201 | 0.450 | no no yes yes | no |
+| B, FUMILI with its default limit | 247 (6.06 %) | 410 | 70 / 46 | 0.032 | -244 | 0.556 | no no yes yes | no |
+| FUMILI, strategy 1 | 490 (12.02 %) | 368 | 58 / 69 | 0.37 | -560 | 0.540 | no no yes yes | no |
+| FUMILI, strategy 0 | 490 (12.02 %) | 368 | 58 / 69 | 0.37 | -421 | 0.219 | no no yes yes | no |
+
+# LIMITS HIT
+M {'calls': 93, 'seconds': 17}
+F1 {'seconds': 19}
+F0 {'seconds': 12}
+F0>M {'calls': 162, 'seconds': 12}
+F1?M {'calls': 115, 'seconds': 19}
+M>M {'calls': 104, 'seconds': 17}
+trf {'calls': 49, 'seconds': 11}
+F1>M {'calls': 117, 'seconds': 19}
+F0?M {'calls': 112, 'seconds': 12}
+F0>Mcold {'calls': 77, 'seconds': 20}
+f0>M {'calls': 117, 'seconds': 13}
+f1?M {'calls': 83, 'seconds': 19}
+
+# PROBLEMS COUNTED AS ONE: [['MISRA1ALS', 'Misra1a'], ['CHWIRUT2LS', 'Chwirut2'], ['CHWIRUT1LS', 'Chwirut1'], ['LANCZOS3LS', 'Lanczos3'], ['GAUSS1LS', 'Gauss1'], ['GAUSS2LS', 'Gauss2'], ['MISRA1BLS', 'Misra1b'], ['KIRBY2LS', 'Kirby2'], ['HAHN1LS', 'Hahn1'], ['NELSONLS', 'Nelson'], ['MGH17', 'MGH17LS'], ['LANCZOS1LS', 'Lanczos1'], ['LANCZOS2LS', 'Lanczos2'], ['GAUSS3LS', 'Gauss3'], ['MISRA1CLS', 'Misra1c'], ['MISRA1DLS', 'Misra1d'], ['ROSZMAN1LS', 'Roszman1'], ['ENSO', 'ENSOLS'], ['MGH09', 'MGH09LS'], ['THURBERLS', 'Thurber'], ['BOXBODLS', 'BoxBOD'], ['RAT42LS', 'Rat42'], ['MGH10', 'MGH10LS'], ['ECKERLE4LS', 'Eckerle4'], ['RAT43LS', 'Rat43'], ['BENNETT5LS', 'Bennett5'], ['rosenbrock', 'rosenbrock-2', 'rosenbrock-2-far'], ['helical-3', 'helical-3-far', 'helical-valley'], ['powell-singular', 'powell-singular-4', 'powell-singular-4-far'], ['FREUROTH-10', 'freudenstein-roth', 'freudenstein-roth-2', 'freudenstein-roth-2-far'], ['BEALE', 'beale'], ['bard', 'bard-3', 'bard-3-far'], ['KOWOSB', 'kowalik-osborne', 'kowalik-osborne-4'], ['meyer', 'meyer-3'], ['GAUSSIAN', 'gaussian'], ['BOX3', 'box-3d', 'box3-3'], ['brown-dennis', 'brown-dennis-4', 'brown-dennis-4-far'], ['jennrich-sampson', 'jennrich-sampson-2'], ['OSBORNEA', 'osborne-1'], ['watson-6', 'watson-6-far', 'watson-9', 'watson-9-far'], ['brown-almost-linear', 'brown-almost-linear-10'], ['CUBE', 'cube-5', 'cube-6', 'cube-8'], ['HEART8LS', 'heart8-8', 'heart8-8-far'], ['MANCINO-10', 'mancino-10', 'mancino-12', 'mancino-12-far', 'mancino-5', 'mancino-5-far', 'mancino-8'], ['WATSON-12', 'watson-12', 'watson-12-far'], ['linear-full-9', 'linear-full-9-far'], ['linear-rank1-7', 'linear-rank1-7-far'], ['linear-rank1-zero-7', 'linear-rank1-zero-7-far'], ['chebyquad-10', 'chebyquad-11', 'chebyquad-6', 'chebyquad-7', 'chebyquad-8', 'chebyquad-9'], ['osborne2-11', 'osborne2-11-far'], ['bdqrtic-10', 'bdqrtic-11', 'bdqrtic-12', 'bdqrtic-8']]
