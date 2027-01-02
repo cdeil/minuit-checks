@@ -366,6 +366,10 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-migrad-nan-guard.patch"
+    },
+    {
+     "text": "additions",
+     "to": "contributions/root-queue.md#two-additions-huge-values-and-a-gap-in-the-domain"
     }
    ]
   },
@@ -3615,7 +3619,7 @@
    "kind": "fix",
    "rank": 3,
    "what": "MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix.",
-   "need": "Tested in another form: FUMILI first and MIGRAD from its covariance gains the narrow valleys and loses 5 % of the other fits (I154). A second MIGRAD gains 59 of 5,087 fits and loses none. Still open: a test of real against predicted decrease before MIGRAD stops.",
+   "need": "Tested in two forms. FUMILI first and MIGRAD from its covariance gains the narrow valleys and loses 5 % of the other fits (I154). A test of real against predicted decrease before MIGRAD stops does not find the early stops (I155). Still open: FUMILI after a MIGRAD that is valid and not accurate.",
    "evidence": [
     {
      "text": "note",
@@ -3624,6 +3628,10 @@
     {
      "text": "test",
      "to": "notes/fumili-then-migrad/README.md"
+    },
+    {
+     "text": "second test",
+     "to": "notes/early-stops/README.md"
     }
    ]
   },
@@ -3813,6 +3821,59 @@
     {
      "text": "note",
      "to": "notes/fumili-then-migrad/README.md"
+    }
+   ]
+  },
+  {
+   "id": "R91",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "migrad-huge-penalty",
+   "what": "A function that returns the largest number or 1e300 where it is not defined leads MIGRAD to NaN parameters, as infinity does: differences of such values overflow. The guard for NaN and infinity (R32) does not see them. With a limit at the square root of the largest number, 2,800 edge fits give the same result for NaN, infinity and 1.8e308: 2,666 right at strategy 1 in place of 2,391.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#two-additions-huge-values-and-a-gap-in-the-domain"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-migrad-guard-additions.patch"
+    }
+   ]
+  },
+  {
+   "id": "R92",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "migrad-huge-penalty",
+   "what": "The guard for NaN and infinity (R32) gives up if the function is not defined at a point inside a step whose end is defined, for example when a decay time changes its sign. MIGRAD then ends at the start, where the reference often recovered. With a search along the part of the step before that point, the guard loses 35, 24 and 29 of 2,800 edge fits at strategy 0, 1 and 2 in place of 48, 25 and 58, and no ordinary fit.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#two-additions-huge-values-and-a-gap-in-the-domain"
+    },
+    {
+     "text": "example",
+     "to": "contributions/migrad-nan-guard/gap.cxx"
+    }
+   ]
+  },
+  {
+   "id": "I155",
+   "repo": "scikit-hep/iminuit",
+   "state": "decision",
+   "kind": "maintenance",
+   "rank": 2,
+   "what": "A valid MIGRAD fit whose covariance is not accurate is wrong in two of three cases: of 466 such fits 159 are at the best minimum, 224 stopped early and 83 are in another minimum. Of 4,416 valid fits with an accurate covariance 88 % are right. A test of real against predicted decrease, as PORT has it, does not find the early stops.",
+   "need": "Say it in the documentation with these numbers, as a follow-up to #1423? Should migrad() try again, or a Gauss-Newton step, if the fit is valid and not accurate? The second is the next experiment.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/early-stops/README.md"
     }
    ]
   }

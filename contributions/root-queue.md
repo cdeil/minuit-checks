@@ -116,11 +116,44 @@ This is with all digits of the parameters. As the tool rounds them, the first tw
 
 **In Minuit2 or in the wrapper?** A wrapper could pass infinity instead of NaN. That is the column "before, infinity": at strategy 1 it finds 9,008 minima with 6.65 million calls and calls 246 wrong points valid. The patch finds 9,397 with 4.89 million calls and 13 wrong ones. So Minuit2 is the right place.
 
-- Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked.
+- Very large finite values such as 1e308 still overflow in the gradient. The [additions](#two-additions-huge-values-and-a-gap-in-the-domain) below cover them. MINOS and contours were not checked; SIMPLEX has its own [patch](#simplex-nan-guard).
 - **One test of [call-counts-limits](#call-counts-limits) fails with this patch.** It provokes an invalid covariance with a gradient of NaN at the start and expects more than one call. Those calls had NaN parameters and are gone, so of the 66 tests of all changes together 65 pass. A replacement was tried and is not right yet: with a gradient that is NaN only near the minimum, at strategy 1, the function is called 3 times and Minuit2 reports 1. All changes together report 3, but `call-counts-limits` alone still reports 1, so another open change repairs that path. The test still needs a case of its own. At strategy 2 with a Hessian of the user the same function runs forever, on the reference and with this patch: more than 100,000 gradient calls. The open [#24888](https://github.com/root-project/root/pull/24888) ends that loop after 396 calls.
 - The numbers of all changes together, above, were made with the first version of this patch, which only covered NaN in the line search. The final patch alone changes none of 216,000 generated fits without NaN or infinity (Linux).
 
 **Decision:** accept the lost fits? On the artificial set at strategy 0, fits that return infinity lose 60 right minima in all, and of those that return NaN 571 more end valid at a wrong point.
+
+### Two additions: huge values and a gap in the domain
+
+Two small changes on top of the patch above, found on 2 January 2027 when the edge fits were run with a finite penalty. Together about 30 lines of source in five files, and two tests. [Patch on top](patches/root-migrad-guard-additions.patch), branch `migrad-huge-penalty`.
+
+**1. The largest number as a penalty is as bad as infinity, and the guard does not see it.** Many functions return `1.8e308` (the largest number) or `1e300` where they are not defined. Differences of such values overflow, so the gradient and the interpolation of the line search are infinite, and MIGRAD goes on with NaN as parameters. With the first addition a value counts as defined only if it is below the square root of the largest number, 1.3e154. Everything above is treated like infinity.
+
+**2. The guard gives up if the function is undefined in the middle of a step.** If the end of the step is defined but the point that the interpolation proposes is not, the line search returned without a gain and MIGRAD ended at the start. That happens when a step jumps over a region without values, for example a decay time that changes its sign. On the reference such a fit often recovers through steps with NaN parameters, so the guard alone loses it. With the second addition the search goes on along the part of the step before that point. [Example](migrad-nan-guard/gap.cxx): the square root of 1 + (x − 1)², not defined from −20 to 0, from x = 4.
+
+| The example, strategy 1 | Function returns infinity | Returns NaN |
+|---|---|---|
+| Reference | valid at 0.9969 after 98 calls, 52 of them with NaN as parameter | not valid, stays at 4 |
+| Guard alone | not valid, stays at 4, 14 calls | not valid, stays at 4 |
+| With the additions | valid at 1.0000 after 31 calls | the same |
+
+The 2,800 edge fits, macOS. Right minima at strategy 0 / 1 / 2, and in brackets the right fits of the reference that are lost:
+
+| What the function returns outside | Reference | Guard alone | With the additions |
+|---|---:|---:|---:|
+| NaN | 1,050 / 1,327 / 994 | 2,535 / 2,665 / 2,568 (0 / 3 / 0) | 2,549 / 2,666 / 2,598 (0 / 2 / 0) |
+| Infinity | 2,236 / 2,394 / 2,461 | 2,535 / 2,665 / 2,568 (48 / 25 / 58) | 2,549 / 2,666 / 2,598 (35 / 24 / 29) |
+| 1.8e308, the largest number | 2,238 / 2,391 / 2,459 | 2,238 / 2,392 / 2,459 | 2,549 / 2,666 / 2,598 (37 / 27 / 24) |
+| 1e300 | 2,290 / 2,538 / 2,482 | the same | 2,549 / 2,666 / 2,598 |
+| 1e100 | 2,293 / 2,587 / 2,562 | the same | the same |
+| 1e10 | 2,294 / 2,605 / 2,579 | the same | the same |
+
+- **With the additions the result does not depend on what the function returns,** as long as it is NaN, infinity or above 1.3e154. No call has NaN as a parameter. With the guard alone and 1.8e308, 1,239 to 1,462 of the 2,800 fits still have such calls.
+- **Infinity is then the best thing to return.** At strategy 1 it gives 2,666 right minima, a penalty of 1e10 gives 2,605 and of 1e100 2,587. At strategy 0 a finite penalty makes 324 to 377 wrong results valid, infinity with the patch 53. On the reference it is the other way round: a penalty of 1e10 beats infinity at every strategy.
+- **The 2,400 ordinary fits keep their result at every strategy,** also the one that the guard alone loses at strategy 2. Four or five of them take another path, with up to 6 calls fewer or 5 more: a decay model that overflows to values above 1.3e154 by itself.
+- The 11,967 artificial fits with infinity: 8,250 / 9,397 / 9,754 right, with the guard alone 8,221 / 9,397 / 9,751. Lost 263 / 276 / 155 in place of 287 / 277 / 156.
+- The unit tests pass on macOS and Linux, in Release and in Debug with AddressSanitizer: 34 tests. Each of the two new tests fails without its addition.
+
+Open: the name and the place of the helper `IsUsableFcnValue` in `MnFcn.h`, which is a public header. Not run yet: the tests of ROOT with RooFit, the 216,000 ordinary fits, and the Poisson fit of FitBenchmarking that returns 1.8e308.
 
 ## minos-linear-profile
 
@@ -224,7 +257,7 @@ The 2,614 changed fits are exactly those that never started. All were valid with
 - Two tests of [search-status](#search-status) use a function without a minimum that MIGRAD refused. It now runs to the call limit, so these tests have to change when both are in.
 - Tried and not taken: more line searches gain more (483 in place of 380 with one limit) and lose 4 right fits.
 
-Not checked: macOS, MINOS and contours after such fits, and FUMILI, which has the same return without a status.
+The unit tests also pass on macOS, in Release and in Debug with AddressSanitizer, and both new tests fail there on the reference. Not checked: the 144,000 fits on macOS, MINOS and contours after such fits, and FUMILI, which has the same return without a status.
 
 ## simplex-nan-guard
 
@@ -244,7 +277,7 @@ In the order that iminuit uses, MIGRAD, then SIMPLEX and MIGRAD, with [migrad-na
 - SIMPLEX says little about the distance to the minimum: 3,823 of the 7,000 fits are valid and wrong, before and after, and 3,850 of the 8,000 ordinary ones.
 - With NaN more fits end valid at a wrong point, 3,823 in place of 2,423. They are the same ones as with infinity.
 - It replaces the older change for flat functions (part of R45 in the log), which has the same condition and does not help with NaN.
-- Not covered: a start in a corner where several first points are outside can stay stuck, as before. Not run: macOS, MINOS and contours.
+- Not covered: a start in a corner where several first points are outside can stay stuck, as before. The unit tests also pass on macOS, in Release and in Debug with AddressSanitizer, and both new tests fail there on the reference. Not run: the generated fits on macOS, MINOS and contours.
 
 ## fumili-stop
 

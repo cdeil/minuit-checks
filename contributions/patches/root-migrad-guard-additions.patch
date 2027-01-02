@@ -1,0 +1,239 @@
+diff --git a/math/minuit2/inc/Minuit2/MnFcn.h b/math/minuit2/inc/Minuit2/MnFcn.h
+index 1688e303a2..02067907de 100644
+--- a/math/minuit2/inc/Minuit2/MnFcn.h
++++ b/math/minuit2/inc/Minuit2/MnFcn.h
+@@ -13,12 +13,22 @@
+ #include "Minuit2/FCNBase.h"
+ #include "Minuit2/MnMatrix.h"
+ 
++#include <cmath>
++#include <limits>
+ #include <vector>
+ 
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+ 
++/// True if a value of the function can be used in differences and products: it is a number below the square root of
++/// the largest one, so that an interpolation through it does not overflow. The minimizers treat other values,
++/// for example NaN, infinity or a penalty of 1e300, as "the function is not defined here".
++inline bool IsUsableFcnValue(double value)
++{
++   return std::fabs(value) < std::sqrt(std::numeric_limits<double>::max());
++}
++
+ class MnUserTransformation;
+ 
+ class FCNBase;
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d44e96f484..46cd74e18b 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -251,7 +251,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             print.Debug("cycle", icyc, "mul", multpy, "\tsag =", sag, "d =", d);
+ 
+             // outside of the domain of the function
+-            if (!std::isfinite(sag))
++            if (!IsUsableFcnValue(sag))
+                break;
+             //  Now as F77 Minuit - check that sag is not zero
+             if (sag != 0)
+@@ -266,7 +266,7 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             }
+             d *= 10.;
+          }
+-         if (!std::isfinite(sag) && icyc + 1 < strat.HessianNCycles()) {
++         if (!IsUsableFcnValue(sag) && icyc + 1 < strat.HessianNCycles()) {
+             d = std::max(0.1 * d, dmin);
+             continue;
+          }
+@@ -274,7 +274,8 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+       L26:
+          // get parameter name for i
+          // (need separate scope for avoiding compl error when declaring name)
+-         print.Warn(std::isfinite(sag) ? "2nd derivative zero for parameter" : "2nd derivative undefined for parameter",
++         print.Warn(IsUsableFcnValue(sag) ? "2nd derivative zero for parameter"
++                                          : "2nd derivative undefined for parameter",
+                     trafo.Name(trafo.ExtOfInt(i)), "; MnHesse fails and will return diagonal matrix");
+ 
+          for (unsigned int j = 0; j < n; j++) {
+diff --git a/math/minuit2/src/MnLineSearch.cxx b/math/minuit2/src/MnLineSearch.cxx
+index d36b26bfb0..0ff39f8dcb 100644
+--- a/math/minuit2/src/MnLineSearch.cxx
++++ b/math/minuit2/src/MnLineSearch.cxx
+@@ -85,7 +85,7 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+ 
+    double f0 = st.Fval();
+    // Without a value and a slope at the start, for example outside of the domain of the function, there is no search.
+-   if (!std::isfinite(f0) || !std::isfinite(gdel))
++   if (!IsUsableFcnValue(f0) || !std::isfinite(gdel))
+       return {0., f0};
+    double f1 = fcnCaller(st.Vec() + step);
+    niter++;
+@@ -93,12 +93,12 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+    // The step can leave the domain of the function, and the interpolation below needs a number. Shorten the step until
+    // the function is defined, and search along the shorter one.
+    double cut = 1.;
+-   while (!std::isfinite(f1) && niter < maxiter) {
++   while (!IsUsableFcnValue(f1) && niter < maxiter) {
+       cut *= 0.25;
+       f1 = fcnCaller(st.Vec() + cut * step);
+       niter++;
+    }
+-   if (!std::isfinite(f1))
++   if (!IsUsableFcnValue(f1))
+       return {0., f0};
+    if (cut < 1.) {
+       print.Debug("The function is not finite after the full step, search along", cut, "of it");
+@@ -194,8 +194,16 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+       f2 = fcnCaller(st.Vec() + slam * step);
+ 
+       niter++; // do as in Minuit (count all func evalu)
+-      if (!std::isfinite(f2))
++      if (!IsUsableFcnValue(f2)) {
++         // The function is defined at the end of the step and not at this point before it. If nothing is gained
++         // yet, search along the part of the step that ends before this point.
++         if (xvmin == 0. && slam < 1.) {
++            const double part = 0.25 * slam;
++            const MnPoint p = (*this)(fcn, st, part * step, part * gdel, prec);
++            return {part * p.X(), p.Y()};
++         }
+          return {xvmin, fvmin};
++      }
+ 
+ #ifdef TRY_OPPOSITE_DIR
+       if (slamIsNeg) {
+@@ -286,7 +294,7 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+          //       MnAlgebraicVector tmp = step;
+          //       tmp *= slam;
+          f3 = fcnCaller(st.Vec() + slam * step);
+-         if (!std::isfinite(f3))
++         if (!IsUsableFcnValue(f3))
+             return {xvmin, fvmin};
+          print.Trace("f3", f3, "f3-p(2-0).Y()", f3 - p2.Y(), f3 - p1.Y(), f3 - p0.Y());
+          // if latest point worse than all three previous, cut step
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index d7840f66b2..992f0b996c 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -57,7 +57,7 @@ FunctionGradient Numerical2PGradientCalculator::operator()(const MinimumParamete
+          x(i) = xtf + step;
+          const double df = mfcnCaller(x) - par.Fval();
+          x(i) = xtf;
+-         if (std::isfinite(df)) {
++         if (IsUsableFcnValue(df)) {
+             grd(i) = df / step;
+             g2(i) = std::max(g2(i), std::fabs(grd(i)) * initial.G2()(i) / initial.Grad()(i));
+             gstep(i) = std::fabs(step);
+@@ -87,7 +87,7 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+    double fcnmin = par.Fval();
+    //   std::cout<<"fval: "<<fcnmin<<std::endl;
+ 
+-   if (!std::isfinite(fcnmin))
++   if (!IsUsableFcnValue(fcnmin))
+       return FunctionGradient(std::numeric_limits<double>::quiet_NaN() * Gradient.Grad(), Gradient.G2(),
+                               Gradient.Gstep());
+ 
+@@ -184,7 +184,7 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+          x(i) = xtf;
+ 
+          // no derivative without a value on both sides; keep the last second derivative
+-         undefined = !std::isfinite(fs1) || !std::isfinite(fs2);
++         undefined = !IsUsableFcnValue(fs1) || !IsUsableFcnValue(fs2);
+          if (undefined) {
+             grd(i) = std::numeric_limits<double>::quiet_NaN();
+             continue;
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index e9c0ac111d..7f18b4f3a3 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -81,7 +81,7 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       return min;
+    }
+ 
+-   if (!std::isfinite(seed.Fval())) {
++   if (!IsUsableFcnValue(seed.Fval())) {
+       print.Error("The function is not defined at the start.");
+       min.Add(seed.State(), FunctionMinimum::MnAboveMaxEdm);
+       return min;
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 2478100504..0a540588b2 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -911,6 +911,76 @@ TEST(Minuit2, MigradStepsBackFromNaN)
+ 
+ // A function that is undefined for negative parameters, and says so with infinity or NaN. The first step from 100 goes
+ // there, and so does one side of each derivative at 0. Neither may lead to a call with parameters that are not finite.
++// A function can return a huge number in place of infinity where it is not defined. Differences of such numbers
++// overflow, so MIGRAD has to treat them like infinity.
++TEST(Minuit2, MigradStepsBackFromHugeValue)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Penalty : FCNBase {
++      double outside = 0.;
++      mutable int undefinedParameters = 0;
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &rates) const override
++      {
++         double sum = 0.;
++         for (double rate : rates) {
++            undefinedParameters += std::isnan(rate);
++            if (!(rate > 0.))
++               return outside;
++            sum += rate - 5. * std::log(rate);
++         }
++         return sum;
++      }
++   } fcn;
++
++   for (double outside : {std::numeric_limits<double>::max(), 1.e300}) {
++      fcn.outside = outside;
++      for (unsigned int strategy : {0u, 1u, 2u}) {
++         MnUserParameterState state;
++         for (unsigned int i = 0; i < 3; ++i)
++            state.Add("rate" + std::to_string(i), 100., 1.);
++         const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy{strategy})();
++         EXPECT_TRUE(min.IsValid());
++         for (unsigned int i = 0; i < 3; ++i)
++            EXPECT_NEAR(min.UserState().Value(i), 5., 0.05);
++         EXPECT_EQ(fcn.undefinedParameters, 0);
++      }
++   }
++}
++
++// The first step jumps over a region where the function is not defined, and the interpolation lands in it.
++// MIGRAD has to go on with the part of the step before that region.
++TEST(Minuit2, MigradStepsBackFromGapInDomain)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Gap : FCNBase {
++      double outside = 0.;
++      mutable int undefinedParameters = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         undefinedParameters += std::isnan(x[0]);
++         if (x[0] <= 0. && x[0] > -20.)
++            return outside;
++         return std::sqrt(1. + (x[0] - 1.) * (x[0] - 1.));
++      }
++   } fcn;
++
++   for (double outside : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
++      fcn.outside = outside;
++      for (unsigned int strategy : {0u, 1u, 2u}) {
++         MnUserParameterState state;
++         state.Add("x", 4., 0.1);
++         const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy{strategy})();
++         EXPECT_TRUE(min.IsValid());
++         EXPECT_NEAR(min.UserState().Value(0), 1., 0.01);
++         EXPECT_EQ(fcn.undefinedParameters, 0);
++      }
++   }
++}
++
+ TEST(Minuit2, MigradAtEdgeOfDomain)
+ {
+    using namespace ROOT::Minuit2;
