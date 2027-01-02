@@ -115,7 +115,7 @@ This is with all digits of the parameters. As the tool rounds them, the first tw
 
 - Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked.
 - **One test of [call-counts-limits](#call-counts-limits) fails with this patch.** It provokes an invalid covariance with a gradient of NaN at the start and expects more than one call. Those calls had NaN parameters and are gone, so of the 66 tests of all changes together 65 pass. A gradient that is NaN only near the minimum, at strategy 1, shows the defect again: a small program counts 3 calls where Minuit2 reports 1, and 3 with the change. This is not yet a unit test. At strategy 2 with a Hessian of the user the same function runs forever, on the reference and with this patch: more than 100,000 gradient calls. The open [#24888](https://github.com/root-project/root/pull/24888) ends that loop after 396 calls.
-- The numbers of all changes together, above, were made with the first version of this patch, which only covered NaN in the line search.
+- The numbers of all changes together, above, were made with the first version of this patch, which only covered NaN in the line search. The final patch alone changes none of 216,000 generated fits without NaN or infinity (Linux).
 
 **Decision:** accept the lost fits? On the artificial set at strategy 0, fits that return infinity lose 60 right minima in all, and of those that return NaN 571 more end valid at a wrong point.
 

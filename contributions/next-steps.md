@@ -49,7 +49,7 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 
 **Queue for ROOT**
 
-- The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`.
+- The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`. These fits use neither FUMILI nor values that are not finite, and the final guard alone changes none of 216,000 of them. The run of all changes together was not repeated.
 - One test of `call-counts-limits` fails together with `migrad-nan-guard`. The [note](root-queue.md#migrad-nan-guard) says how the test has to change. The changed test is not built and run yet.
 - SIMPLEX still calls the function with NaN after a value of infinity (R45). One real Poisson fit is lost this way. No patch yet.
 - [Memory sweep](../notes/memory-sweep/README.md#not-done): Valgrind, and ThreadSanitizer with all changes.
