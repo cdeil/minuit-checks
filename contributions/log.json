@@ -582,12 +582,16 @@
    "state": "decision",
    "kind": "fix",
    "rank": 3,
-   "what": "The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function.",
-   "need": "File it? Not in the queue yet.",
+   "what": "The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function or after a value of infinity. One of the three Poisson fits of FitBenchmarking is still lost this way with the guard for MIGRAD (R32), because iminuit runs SIMPLEX after a failed MIGRAD.",
+   "need": "File it? Not in the queue yet. The guard of R32 does not cover SIMPLEX.",
    "evidence": [
     {
      "text": "evidence and patch",
      "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers"
+    },
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#migrad-nan-guard"
     }
    ]
   },

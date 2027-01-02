@@ -91,6 +91,16 @@ Two places make the NaN. The line search evaluates the full step first and inter
 
 Valid at a wrong point at strategy 0 / 1 / 2: 42 / 8 / 9 before with infinity, 53 / 9 / 7 after. At strategy 1 all of them are other minima.
 
+The three Poisson fits of FitBenchmarking, run again in the tool with iminuit built on the patched Minuit2. Before, the model stopped each of them with an error for a NaN parameter.
+
+| Fit | Best cost of any method in the study | MIGRAD with the patch | Calls |
+|---|---:|---:|---:|
+| Muon counts | 503.408 | 503.408, valid | 380 |
+| Simulated, 4 parameters | 163.394 | 163.395, valid | 262 |
+| Simulated, 6 parameters | 315.011 | 315.003, not converged | 1,988 |
+
+This is with all digits of the parameters. As the tool rounds them, the first two work, and the third is still stopped by a NaN parameter at call 329. That NaN comes from SIMPLEX, which iminuit runs after a failed MIGRAD, and which this patch does not change (R45 in the log).
+
 11,967 artificial fits: walls next to the minimum, holes, and random undefined points.
 
 | Strategy | Right before, infinity | NaN | After, both | Lost, infinity | Lost, NaN | Valid but wrong before, infinity | NaN | After |
