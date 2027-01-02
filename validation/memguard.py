@@ -4,13 +4,15 @@
     memguard.py [--per-proc-mb 256] [--total-mb 1024] [--min-avail-mb 4096] [--timeout 600]
                 [--interval 0.05] [--report FILE] -- COMMAND [ARGS...]
 
-The command runs in its own process group. A process that leaves the group (setsid, setpgid)
-is not seen any more, so do not guard commands that do that. The guard polls the memory of every process of
-the group. On macOS it reads the physical footprint, which includes compressed memory, so a
-process cannot hide from the guard by being compressed or swapped. If one process or the
-whole group exceeds its budget, if the system's available memory falls below the floor, or
-if the time limit passes, the whole group is killed with SIGKILL and the guard exits with
-status 99. `ulimit -v` is not used: macOS does not enforce it.
+The command runs in its own session. The guard polls the memory of every process of the
+session, also of those that move to a process group of their own (ninja does that with every
+compiler it starts). A process that leaves the session (setsid, a daemon) is not seen any
+more, so do not guard commands that do that. On macOS the guard reads the physical footprint,
+which includes compressed memory, so a process cannot hide from the guard by being compressed
+or swapped. If one process or the whole session exceeds its budget, if the system's available
+memory falls below the floor, or if the time limit passes, all processes of the session are
+killed with SIGKILL and the guard exits with status 99. `ulimit -v` is not used: macOS does
+not enforce it.
 
 Exit status: that of the command, 99 if the guard killed it, 98 if the guard refused to
 start because the system was already short of memory, 97 for a usage error.
@@ -44,10 +46,19 @@ if MAC:
             )
         ]
 
-    def group_pids(pgid):
-        buf = (ctypes.c_int * 4096)()
-        n = _libproc.proc_listpgrppids(pgid, buf, ctypes.sizeof(buf))
-        return [buf[i] for i in range(max(n, 0)) if buf[i] > 0]
+    def session_pids(sid):
+        buf = (ctypes.c_int * 16384)()
+        n = _libproc.proc_listallpids(buf, ctypes.sizeof(buf))
+        if n <= 0:
+            raise OSError("cannot list the processes")
+        pids = []
+        for i in range(n):
+            try:
+                if buf[i] > 0 and os.getsid(buf[i]) == sid:
+                    pids.append(buf[i])
+            except OSError:
+                pass  # ended, or not ours
+        return pids
 
     def footprint(pid):
         info = _RUsageInfoV2()
@@ -69,14 +80,14 @@ if MAC:
 
 else:
 
-    def group_pids(pgid):
+    def session_pids(sid):
         pids = []
         for name in os.listdir("/proc"):
             if name.isdigit():
                 try:
                     with open(f"/proc/{name}/stat") as f:
                         fields = f.read().rsplit(")", 1)[1].split()
-                    if int(fields[2]) == pgid:
+                    if int(fields[3]) == sid:
                         pids.append(int(name))
                 except (OSError, IndexError, ValueError):
                     pass
@@ -126,7 +137,7 @@ def main():
         return 98
 
     proc = subprocess.Popen(command, start_new_session=True)
-    pgid = proc.pid
+    sid = proc.pid  # the leader of the new session and of its first process group
     peak_proc = peak_total = 0
     low_avail = avail
     reason = None
@@ -136,11 +147,11 @@ def main():
         # killpg fails with EPERM on macOS if only zombies are left, so also kill one by one
         for _ in range(40):
             try:
-                os.killpg(pgid, signal.SIGKILL)
+                os.killpg(sid, signal.SIGKILL)
             except (ProcessLookupError, PermissionError):
                 pass
             leader_done = proc.poll() is not None  # also reaps the leader, which is a zombie until then
-            alive = [pid for pid in group_pids(pgid) if footprint(pid) > 0 and not (leader_done and pid == proc.pid)]
+            alive = [pid for pid in session_pids(sid) if footprint(pid) > 0 and not (leader_done and pid == proc.pid)]
             for pid in alive:
                 try:
                     os.kill(pid, signal.SIGKILL)
@@ -149,7 +160,7 @@ def main():
             if not alive:
                 return
             time.sleep(0.05)
-        print(f"memguard: WARNING, processes of group {pgid} are still alive: {alive}", file=sys.stderr)
+        print(f"memguard: WARNING, processes of session {sid} are still alive: {alive}", file=sys.stderr)
 
     def on_signal(signum, frame):
         kill_group()
@@ -160,7 +171,7 @@ def main():
     try:
         last_avail = 0.0
         while proc.poll() is None:
-            sizes = [footprint(pid) for pid in group_pids(pgid)]
+            sizes = [footprint(pid) for pid in session_pids(sid)]
             biggest, total = max(sizes, default=0), sum(sizes)
             peak_proc, peak_total = max(peak_proc, biggest), max(peak_total, total)
             now = time.monotonic()
@@ -170,7 +181,7 @@ def main():
             if biggest > args.per_proc_mb * mb:
                 reason = f"one process used {biggest / mb:.0f} MB, limit {args.per_proc_mb:.0f} MB"
             elif total > args.total_mb * mb:
-                reason = f"the group used {total / mb:.0f} MB, limit {args.total_mb:.0f} MB"
+                reason = f"the session used {total / mb:.0f} MB, limit {args.total_mb:.0f} MB"
             elif low_avail < args.min_avail_mb * mb / 2:
                 reason = f"the system has only {low_avail / mb:.0f} MB available"
             elif now - start > args.timeout:
@@ -181,7 +192,7 @@ def main():
                 break
             time.sleep(args.interval)
     finally:
-        kill_group()  # no process of the group outlives the guard
+        kill_group()  # no process of the session outlives the guard
     status = 99 if reason else proc.returncode
     summary = {
         "command": command[:6],
