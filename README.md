@@ -14,6 +14,7 @@ MINUIT finds the parameters that fit data best, and their uncertainties. This re
 | learn how MINUIT works | [How it works](https://christophdeil.com/minuit-checks/learn/) |
 | know which code has what | [Implementations](https://christophdeil.com/minuit-checks/implementations/) |
 | see what lmfit and Sherpa do differently, and what to learn from them | [lmfit and Sherpa](notes/lmfit-sherpa.md) |
+| see why SciPy and MINUIT report different errors for the same fit | [A fitting tutorial from 2012](notes/old-fitting-tutorial/README.md) |
 | see which memory errors the sanitizers and a code audit found in Minuit2 | [Memory errors](notes/memory-sweep/README.md) |
 | know what was tried and did not work | [Experiments](notes/experiments.md) |
 | test a change to Minuit2 | [Validation](validation/README.md) |
