@@ -43,6 +43,7 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 | `migrad-stuck-at-limit` (R81) | Accept 72 of 192,263 fits that become invalid |
 | SciPy | Which of the nine prepared patches next (P1, P2 and P5 to P11), and whether fixes in bundled code go to their own projects first |
 | iminuit | What a bin with events and a prediction of exactly 0 should cost (I145). Is the number of wheels a reason for nanobind (I147)? |
+| iminuit, stacked pull requests | A pull request on top of another one needs both branches in the main repository, not in a fork. Push topic branches there? |
 
 ## Checks that are not done
 
