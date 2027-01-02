@@ -1,0 +1,87 @@
+diff --git a/math/minuit2/src/FumiliBuilder.cxx b/math/minuit2/src/FumiliBuilder.cxx
+--- a/math/minuit2/src/FumiliBuilder.cxx
++++ b/math/minuit2/src/FumiliBuilder.cxx
+@@ -434,6 +434,15 @@
+            else {
+              // we keep old point
+              print.Debug("Trust region reject new point and repeat since rho is smaller than eta");
++
++             // If the step changes the function by not more than its rounding errors, smaller steps do not help. This
++             // happens at the minimum if errors of the derivatives keep the edm above the tolerance. The checks after
++             // the loop decide whether the edm is small enough.
++             if (result.size() > 1 && std::fabs(p.Fval() - s0.Fval()) <= 10. * prec.Eps() * std::fabs(s0.Fval())) {
++                print.Debug("Stop, the function does not change; Edm", edm);
++                break;
++             }
++
+              p = MinimumParameters(s0.Vec(), s0.Fval());
+            }
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -1111,6 +1111,64 @@
+    EXPECT_EQ(migrad.NumOfCalls(), fcn.calls);
+ }
+ 
++TEST(Minuit2, FumiliStopsIfFunctionDoesNotChange)
++{
++   using namespace ROOT::Minuit2;
++
++   // Least squares for a line and data on a parabola, with data errors that are much too small, so that the cost is
++   // large at the minimum. The derivatives have errors that change from point to point, as finite differences do. The
++   // edm then stays above the tolerance at the minimum.
++   class LineFCN final : public FumiliFCNBase {
++   public:
++      LineFCN() : FumiliFCNBase(2) {}
++      double operator()(const std::vector<double> &p) const override
++      {
++         double sum = 0.;
++         for (int i = -10; i <= 10; ++i)
++            sum += Residual(i, p) * Residual(i, p);
++         return sum;
++      }
++      double Up() const override { return 1.; }
++      void EvaluateAll(const std::vector<double> &p) override
++      {
++         InitAndReset(2);
++         SetFCNValue((*this)(p));
++         for (int i = -10; i <= 10; ++i) {
++            ++fCount;
++            const double derivative[] = {(1. + 1.e-5 * std::sin(fCount)) / fError,
++                                         i * (1. + 1.e-5 * std::cos(fCount)) / fError};
++            for (int j = 0; j < 2; ++j) {
++               Gradient()[j] += 2. * Residual(i, p) * derivative[j];
++               for (int k = 0; k <= j; ++k)
++                  Hessian()[k + j * (j + 1) / 2] += 2. * derivative[j] * derivative[k];
++            }
++         }
++      }
++
++   private:
++      double Residual(int i, const std::vector<double> &p) const
++      {
++         return (p[0] + p[1] * i - (3. + 0.5 * i + 0.1 * i * i)) / fError;
++      }
++      double fError = 1.e-4;
++      int fCount = 0;
++   };
++
++   for (unsigned int strategy : {0, 1}) {
++      SCOPED_TRACE("strategy " + std::to_string(strategy));
++      LineFCN fcn;
++      FumiliMinimizer minimizer;
++      const auto minimum =
++         minimizer.Minimize(fcn, {{1., 1.}, std::vector<double>(2, 0.1)}, MnStrategy{strategy}, 1000, 0.1);
++      EXPECT_TRUE(minimum.IsValid());
++      EXPECT_FALSE(minimum.HasReachedCallLimit());
++      EXPECT_LT(minimum.NFcn(), 200);
++      // the mean of i * i is 110 / 3
++      EXPECT_NEAR(minimum.UserState().Value(0), 3. + 11. / 3., 1.e-4);
++      EXPECT_NEAR(minimum.UserState().Value(1), 0.5, 1.e-4);
++   }
++}
++
+ TEST(Minuit2, ScanCountsFunctionCalls)
+ {
+    using namespace ROOT::Minuit2;

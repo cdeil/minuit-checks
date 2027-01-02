@@ -3720,6 +3720,25 @@
      "to": "contributions/root-queue.md#fumili-degenerate-parameters"
     }
    ]
+  },
+  {
+   "id": "R87",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "fumili-degenerate-valid",
+   "what": "FUMILI reaches the minimum and then runs to the call limit, if numerical derivatives keep the estimated distance just above the goal: its trust region repeats a rejected step. With an exit for steps that change the function only by rounding errors, and the fix for degenerate parameters, 31 of 40 scattering fits of FitBenchmarking are valid in place of 22. 1,200 ordinary fits do not change.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-stop"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-stop.patch"
+    }
+   ]
   }
  ]
 }

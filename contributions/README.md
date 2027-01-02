@@ -10,7 +10,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 24 | 14 |  | 3 |  | 1 |
 | [Open pull requests](#open-pull-requests) | 10 | 19 | 1 |  | 2 | 6 |
-| [Prepared](#prepared) | 23 | 6 |  |  | 9 |  |
+| [Prepared](#prepared) | 24 | 6 |  |  | 9 |  |
 | [Fixed and merged](#fixed-and-merged) | 22 | 99 | 12 |  |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 7 | 15 |  |  |  |  |
 
@@ -132,6 +132,7 @@ Tested here and not filed yet.
 | R63 | ROOT | A second fit with Minuit2Minimizer uses a deleted trace object and crashes, after a fit at print level 100. | `trace-object-lifetime` · [note](root-queue.md#trace-object-lifetime) · [patch](patches/root-trace-object-lifetime.patch) · [background](../notes/memory-sweep/README.md) |
 | R64 | ROOT | FUMILI at print level 3 or higher uses two destroyed temporaries and can crash. | `fumili-debug-temporaries` · [note](root-queue.md#fumili-debug-temporaries) · [patch](patches/root-fumili-debug-temporaries.patch) · [background](../notes/memory-sweep/README.md) |
 | R67 | ROOT | A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1. | `check-derivative-sizes` · [note](root-queue.md#check-derivative-sizes) · [patch](patches/root-check-derivative-sizes.patch) · [background](../notes/memory-sweep/README.md) |
+| R87 | ROOT | FUMILI reaches the minimum and then runs to the call limit, if numerical derivatives keep the estimated distance just above the goal: its trust region repeats a rejected step. With an exit for steps that change the function only by rounding errors, and the fix for degenerate parameters, 31 of 40 scattering fits of FitBenchmarking are valid in place of 22. 1,200 ordinary fits do not change. | `fumili-degenerate-valid` · [note](root-queue.md#fumili-stop) · [patch](patches/root-fumili-stop.patch) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
 | I140 | iminuit | Minuit.scipy does not report a reached call limit, and ignores ncall for lower-case method names and COBYQA. | `scipy-call-limit` · [note](../notes/scipy/wrapper/README.md) |
 | P5 | SciPy | leastsq and fsolve hand their own workspace to the user function: a kept array turns to garbage, and a reused output array gives the start point back as a success. | `minpack-copies` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/minpack-copies.patch) · [checklist](../notes/scipy/checklist/README.md) |

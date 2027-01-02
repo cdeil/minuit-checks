@@ -24,6 +24,7 @@ These came later and are not in the numbers below. They passed the standalone te
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
 | [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
+| [fumili-stop](#fumili-stop) | fits with a large cost and numerical derivatives, with or without degenerate parameters |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
 | [minos-user-strategy](#minos-user-strategy) | rare, strategy 2 |
@@ -173,7 +174,7 @@ A fit no longer changes the ROOT message level of other threads, each message is
 
 ## fumili-degenerate-parameters
 
-**FUMILI does not leave the start if two parameters are exactly degenerate**, for example a scale and a contrast that enter the model only as a product. MIGRAD and Levenberg-Marquardt solve such fits. Of the 40 scattering fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit), 28 with such a pair, FUMILI ends within 1 % of the best cost in 12, and in 35 with the patch. MIGRAD does in 34. These fits use numerical derivatives and the default tolerance. Valid are 8 before and 22 after: 13 more reach the minimum and then run to the call limit. Four of the valid fits are at another minimum, which MIGRAD confirms when started there.
+**FUMILI does not leave the start if two parameters are exactly degenerate**, for example a scale and a contrast that enter the model only as a product. MIGRAD and Levenberg-Marquardt solve such fits. Of the 40 scattering fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit), 28 with such a pair, FUMILI ends within 1 % of the best cost in 12, and in 35 with the patch. MIGRAD does in 34. These fits use numerical derivatives and the default tolerance. Valid are 8 before and 22 after, and 31 together with [fumili-stop](#fumili-stop). MIGRAD has 30. Four of the 22 are at another minimum, which MIGRAD confirms when started there.
 
 The Gauss-Newton matrix is singular. Its inversion fails, and the code goes on with the half-inverted matrix, which has an infinite element. Every step is rejected until the call limit. If rounding lets the inversion succeed, the result is meaningless, and a fit can stop early and be called valid. The patch detects a matrix that is singular within rounding errors, enlarges its diagonal by one part in a million, and marks the covariance as made positive definite.
 
@@ -197,6 +198,28 @@ On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. 
 The tests of ROOT with RooFit do not change: 724 of 725 pass on Linux with and without the patch. Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
 
 **Decision:** is "valid" with the status "made positive definite" enough, or should degenerate parameters get an own status or infinite errors? That would need new interface, in HESSE as well.
+
+## fumili-stop
+
+**FUMILI reaches the minimum and then runs to the call limit.** Its trust region has no exit for a function that cannot be improved any more. With numerical derivatives and a large cost the estimated distance to the minimum stays just above the goal. The next step changes the cost only by rounding errors and is rejected, the region shrinks, and the same step is tried again, in one real fit 129 times. The patch ends the loop if a rejected step changes the function by not more than 10 rounding errors. The existing checks then decide whether the fit is valid. The line search of FUMILI and MIGRAD have such an exit already.
+
+The 40 scattering fits of FitBenchmarking, numerical derivatives:
+
+| | Within 1 % of the best cost | Valid | At the call limit | Calls |
+|---|---:|---:|---:|---:|
+| FUMILI | 12 | 8 | 26 | 16,360 |
+| with this patch alone | 12 | 8 | 26 | 16,360 |
+| with [fumili-degenerate-parameters](#fumili-degenerate-parameters) | 35 | 22 | 14 | 12,589 |
+| with both | 35 | 31 | 5 | 12,075 |
+| MIGRAD | 34 | 30 | 10 | 21,402 |
+
+Nine fits become valid and none is lost. The five that stay at the limit have not converged: with 20,000 calls 36 are valid. The defect does not need degenerate parameters: of 300 ordinary fits with a cost of 5e7 and derivatives with an error of 1e-8, 286 are valid before and 300 after.
+
+**1,200 ordinary fits are the same in every bit** with exact derivatives and with errors of the derivatives up to 1e-7, on macOS and Linux. With errors of 1e-5, 24 differ: 4 become valid and 3 invalid at each strategy. A valid fit can now have a distance above the goal, by the existing rule for the machine limit that MIGRAD uses as well.
+
+Not checked: likelihoods, limits, a precision set by the user, and the tests of ROOT with RooFit.
+
+**Decision for later:** with derivatives that have an error of 1e-7 the errors make the matrix of degenerate parameters invertible, and 183 of 300 generated fits are valid. A higher threshold in `fumili-degenerate-parameters` (1e-12 in place of 7e-15) makes all 300 valid, but calls 20 of 220 nearly degenerate fits valid above the minimum, in place of 1. Left as it is.
 
 ## fumili-scaled-region
 

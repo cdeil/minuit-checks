@@ -56,7 +56,8 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 
 **FUMILI**
 
-- On real fits with numerical derivatives, 13 of 40 reach the minimum and then run to the call limit. The cause is being looked for.
+- On real fits with numerical derivatives, 13 of 40 ran to the call limit. Eight had converged and did not stop: [fumili-stop](root-queue.md#fumili-stop) repairs that. Five need more calls.
+- `Minuit.fumili` runs HESSE at the end, and HESSE fails for a parameter without influence on the data. Four scattering fits are invalid for this reason. Not looked into.
 - Not checked: limits on degenerate parameters, likelihoods, FUMILI through the fit classes of ROOT.
 
 **SciPy and lmfit** ([notes](../notes/scipy/README.md))
