@@ -3761,12 +3761,35 @@
    "state": "decision",
    "kind": "fix",
    "rank": 2,
-   "what": "With one lower limit at 0 and a start 1e-9 above it, MIGRAD returns 3e-6 for a minimum at 0.5 and calls it valid, with an estimated distance of 0.25 and an error of NaN. From 1e-12 it stays at the start; the queued change for fits stuck at a limit (R81) repairs that case, but not the one from 1e-9. With two limits both starts work.",
-   "need": "Found while reading about limits, not looked into yet. The same cause as R81, or a second one?",
+   "what": "With one lower limit at 0 and a start 1e-9 above it, MIGRAD returns 3e-6 for a minimum at 0.5 and calls it valid, with an error of NaN. Two causes: the fit never starts (R90), or rounding hides that the start is next to a maximum (R81). With both changes 905 of 18,360 such fits stay wrong, in place of 2,388.",
+   "need": "The rest has a start step of 1 % of a start that is very close to the limit. Should iminuit choose a larger first step there?",
    "evidence": [
     {
      "text": "example",
      "to": "notes/literature/one_sided_limit.py"
+    },
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#migrad-refused-seed"
+    }
+   ]
+  },
+  {
+   "id": "R90",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "one-sided-limit",
+   "what": "A MIGRAD fit that never starts, because the second derivative at the start is negative and the steps are tiny, is returned as a valid minimum with an error of NaN. The number shown as estimated distance is the function value. ROOT's own tests expect the error message for a Gaussian fit with an offset. Of 144,000 generated fits 2,614 never started; 2,029 of them are right with the patch, and no other fit changes.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#migrad-refused-seed"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-migrad-refused-seed.patch"
     }
    ]
   }

@@ -1,0 +1,175 @@
+diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
+index 4235951c84..469e613e2e 100644
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -133,7 +133,13 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+    double edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
+ 
+    if (edm < 0) {
+-      err = MinimumError(mat, MinimumError::MnNotPosDef);
++      // The line searches did not leave the region of negative second derivatives, for example because the steps are
++      // tiny. The Newton step would go uphill, and MIGRAD does not start with such a matrix. With the absolute values,
++      // the step goes downhill and keeps its length.
++      for (unsigned int i = 0; i < n; i++)
++         mat(i, i) = std::fabs(mat(i, i));
++      err = MinimumError(mat, MinimumError::MnMadePosDef);
++      edm = VariableMetricEDMEstimator().Estimate(dgrad, err);
+    }
+ 
+    return MinimumState(pa, err, dgrad, edm, fcn.NumOfCalls());
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..17062b7db4 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -84,7 +84,8 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+    if (edm < 0.) {
+       print.Error("Initial matrix not pos.def.");
+ 
+-      // assert(!seed.Error().IsPosDef());
++      // the search did not start, so this is not a minimum
++      min.Add(seed.State(), FunctionMinimum::MnAboveMaxEdm);
+       return min;
+    }
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..90175908dc 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -26,7 +26,12 @@
+ #include <Minuit2/MnPosDef.h>
+ #include <Minuit2/MnMachinePrecision.h>
+ #include <Minuit2/MinimumError.h>
++#include <Minuit2/MinimumSeed.h>
++#include <Minuit2/MinimumState.h>
++#include <Minuit2/MnFcn.h>
++#include <Minuit2/Numerical2PGradientCalculator.h>
+ #include <Minuit2/SimplexMinimizer.h>
++#include <Minuit2/VariableMetricBuilder.h>
+ #include <Minuit2/VariableMetricMinimizer.h>
+ 
+ #include <gtest/gtest.h>
+@@ -169,6 +174,90 @@ TEST(Minuit2, HesseFromStateWithGradientOnly)
+       EXPECT_NEAR(result.Error(i), min.UserState().Error(i), 1.e-6);
+ }
+ 
++// With tiny steps in a region of negative second derivatives, the line searches of the seed do not reach the region of
++// the minimum. MIGRAD refused to start then, and returned a valid minimum with an error of NaN.
++TEST(Minuit2, MigradStartsAtNegativeCurvature)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Fcn : FCNBase {
++      double minimum = 0.;
++      bool dip = false;
++      mutable int calls = 0;
++      double operator()(const std::vector<double> &p) const override
++      {
++         ++calls;
++         const double d = p[0] - minimum;
++         return dip ? 100. * (1. - std::exp(-0.5 * d * d)) : d * d;
++      }
++      double Up() const override { return 1.; }
++   } fcn;
++
++   enum Limit {
++      kLower,
++      kUpper,
++      kNone
++   };
++   for (Limit limit : {kLower, kUpper, kNone}) {
++      for (unsigned int strategy : {0, 1, 2}) {
++         SCOPED_TRACE(testing::Message() << "limit " << limit << ", strategy " << strategy);
++         MnUserParameterState state;
++         if (limit == kLower) {
++            fcn.minimum = 0.5;
++            state.Add("x", 1e-9, 1e-11);
++            state.SetLowerLimit(0, 0.);
++         } else if (limit == kUpper) {
++            fcn.minimum = -0.5;
++            state.Add("x", -1e-9, 1e-11);
++            state.SetUpperLimit(0, 0.);
++         } else {
++            fcn.minimum = 5.;
++            state.Add("x", 0., 1e-4);
++         }
++         fcn.dip = limit == kNone;
++         fcn.calls = 0;
++         const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy(strategy))();
++         EXPECT_TRUE(min.IsValid());
++         EXPECT_LT(min.Edm(), 0.002);
++         EXPECT_NEAR(min.Fval(), 0., 0.002);
++         EXPECT_NEAR(min.UserState().Value(0), fcn.minimum, 0.05);
++         EXPECT_GT(min.UserState().Error(0), 0.);
++         EXPECT_EQ(min.NFcn(), fcn.calls);
++      }
++   }
++}
++
++// A search that cannot start because its matrix is not positive definite has not found a minimum.
++TEST(Minuit2, MigradNotStartedIsInvalid)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Fcn : FCNBase {
++      double operator()(const std::vector<double> &p) const override { return 3. + p[0] * p[0]; }
++      double Up() const override { return 1.; }
++   } fcn;
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   const MnFcn mfcn{fcn, state.Trafo()};
++   const MnStrategy strategy(1);
++   const Numerical2PGradientCalculator gradient(mfcn, state.Trafo(), strategy);
++
++   MnAlgebraicVector x(1);
++   x(0) = 1.;
++   const MinimumParameters start(x, 4.);
++   MnAlgebraicSymMatrix matrix(1);
++   matrix(0, 0) = -1.;
++   const MinimumState first(start, MinimumError(matrix, MinimumError::MnNotPosDef), gradient(start), -2., 1);
++
++   const int printLevel = MnPrint::SetGlobalLevel(-1);
++   const FunctionMinimum min =
++      VariableMetricBuilder().Minimum(mfcn, gradient, MinimumSeed(first, state.Trafo()), strategy, 100, 0.1);
++   MnPrint::SetGlobalLevel(printLevel);
++   EXPECT_FALSE(min.IsValid());
++   EXPECT_TRUE(min.IsAboveMaxEdm());
++   EXPECT_EQ(min.Edm(), -2.); // this was the value of the function
++}
++
+ // Minuit2Minimizer::Hesse has to use the current error definition, as GetMinosError and Contour do. It can change
+ // after the minimization: the user sets a new one, or computes a contour at another level and sets it back.
+ TEST(Minuit2, MinimizerHesseUsesCurrentErrorDef)
+diff --git a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+index 63997ecc78..4963abc36d 100644
+--- a/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
++++ b/roofit/roofitcore/test/TestStatistics/testLikelihoodGradientJob.cxx
+@@ -139,10 +139,12 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1D)
+ 
+    // in the 1D Gaussian tests, we suppress the positive definiteness
+    // warnings coming from Minuit2 with offsetting; they are errors both
+-   // in serial RooFit and in the MultiProcess-enabled back-end
++   // in serial RooFit and in the MultiProcess-enabled back-end.
++   // They appear only for some of the seeds, since MIGRAD starts also
++   // where the second derivative is negative.
+    ROOT::TestSupport::CheckDiagsRAII checkDiag;
+    if (offsetting) {
+-      checkDiag.requiredDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
++      checkDiag.optionalDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
+    }
+ 
+    RooWorkspace w = RooWorkspace();
+@@ -567,10 +569,12 @@ TEST_P(LikelihoodGradientJobTest, Gaussian1DAlsoWithLikelihoodJob)
+ 
+    // in the 1D Gaussian tests, we suppress the positive definiteness
+    // warnings coming from Minuit2 with offsetting; they are errors both
+-   // in serial RooFit and in the MultiProcess-enabled back-end
++   // in serial RooFit and in the MultiProcess-enabled back-end.
++   // They appear only for some of the seeds, since MIGRAD starts also
++   // where the second derivative is negative.
+    ROOT::TestSupport::CheckDiagsRAII checkDiag;
+    if (offsetting) {
+-      checkDiag.requiredDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
++      checkDiag.optionalDiag(kError, "Minuit2", "VariableMetricBuilder Initial matrix not pos.def.");
+    }
+ 
+    RooWorkspace w = RooWorkspace();

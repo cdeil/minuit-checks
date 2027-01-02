@@ -24,6 +24,7 @@ These came later and are not in the numbers below. They passed the standalone te
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
 | [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
+| [migrad-refused-seed](#migrad-refused-seed) | a start where the function curves downwards and the start step is tiny, for example next to a single limit. ROOT's own tests expect the error message for a plain Gaussian fit with an offset |
 | [simplex-nan-guard](#simplex-nan-guard) | common for direct users of SIMPLEX with an undefined region. In iminuit only after a failed MIGRAD |
 | [fumili-stop](#fumili-stop) | fits with a large cost and numerical derivatives, with or without degenerate parameters |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
@@ -199,6 +200,31 @@ On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. 
 The tests of ROOT with RooFit do not change: 724 of 725 pass on Linux with and without the patch. Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
 
 **Decision:** is "valid" with the status "made positive definite" enough, or should degenerate parameters get an own status or infinite errors? That would need new interface, in HESSE as well.
+
+## migrad-refused-seed
+
+**A fit that never started is returned as a valid minimum.** With a lower limit at 0 and a start 1e-9 above it, MIGRAD returns 3e-6 for a minimum at 0.5, valid, with an error of NaN. At the start the second derivative is negative. Three line searches do not leave that region, because the steps are tiny. MIGRAD then refuses the matrix with the message "Initial matrix not pos.def." and returns the start of the search. Nothing sets the status, so it stays valid, and the number shown as estimated distance is the function value. No limit is needed: a dip from a flat start does the same. [Example](../notes/literature/one_sided_limit.py).
+
+The patch turns the matrix around, so that the first step goes downhill with the same length, and marks a fit that still does not start as not converged. It is 9 lines.
+
+144,000 generated fits with 1 to 4 parameters, Linux. Right: valid and at most 0.01 above the minimum. [Program](migrad-refused-seed/fits.cxx).
+
+| 36,000 fits each | Right before | After | Lost | Changed |
+|---|---:|---:|---:|---:|
+| One limit, starts down to 1e-16 from it | 33,352 | 33,732 | 0 | 614 |
+| Two limits | 32,623 | 32,954 | 0 | 418 |
+| No limits, one minimum | 35,997 | 35,997 | 0 | 0 |
+| No limits, two minima, start near the maximum between | 27,910 | 29,228 | 0 | 1,582 |
+
+The 2,614 changed fits are exactly those that never started. All were valid with an error of NaN. 2,029 are right now, 14 are invalid, and none ends higher than before. All other fits agree in every bit.
+
+- **ROOT's own tests know the message.** `testLikelihoodGradientJob` requires it for a Gaussian fit with an offset of the likelihood. With the patch the fit starts for two of three seeds, so the patch makes the message optional there. With that, 724 of 725 tests of ROOT with RooFit pass, as on the reference.
+- **The case next to a single limit has a second cause,** where rounding gives a positive second derivative and MIGRAD stops at once. [migrad-stuck-at-limit](#migrad-stuck-at-limit) repairs that one. Of 18,360 fits next to a single limit 2,388 are wrong on the reference, 1,694 with this patch, 1,663 with that one and 905 with both. All that stay wrong have a start step of 1 % of a start that is very close to the limit.
+- [negative-seed-edm](#negative-seed-edm) does not catch this case, because it tests the number that is shown, and that is the function value.
+- Two tests of [search-status](#search-status) use a function without a minimum that MIGRAD refused. It now runs to the call limit, so these tests have to change when both are in.
+- Tried and not taken: more line searches gain more (483 in place of 380 with one limit) and lose 4 right fits.
+
+Not checked: macOS, MINOS and contours after such fits, and FUMILI, which has the same return without a status.
 
 ## simplex-nan-guard
 
