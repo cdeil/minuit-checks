@@ -153,10 +153,11 @@ The 2,800 edge fits, macOS. Right minima at strategy 0 / 1 / 2, and in brackets 
 - The 11,967 artificial fits with infinity: 8,250 / 9,397 / 9,754 right, with the guard alone 8,221 / 9,397 / 9,751. Lost 263 / 276 / 155 in place of 287 / 277 / 156.
 - The unit tests pass on macOS and Linux, in Release and in Debug with AddressSanitizer: 34 tests. Each of the two new tests fails without its addition.
 
-- **None of 216,000 ordinary generated fits changes** (Linux), as with the guard alone.
+- **None of 216,000 ordinary generated fits changes** (Linux and macOS), as with the guard alone.
+- **The tests of ROOT with RooFit do not change:** 724 of 725 pass on Linux, as on the reference, and the four tests of the guard pass inside ROOT.
 - **The three Poisson fits of FitBenchmarking all run through in the tool as it is,** with iminuit built on the guard, the additions and [simplex-nan-guard](#simplex-nan-guard). The third one, whose cost returns 1.8e308, ends at 315.03 after 1,321 calls, not converged, for a best value of 315.01. Before, a NaN parameter stopped it at call 329.
 
-Open: the name and the place of the helper `IsUsableFcnValue` in `MnFcn.h`, which is a public header. Not run yet: the tests of ROOT with RooFit.
+Open: the name and the place of the helper `IsUsableFcnValue` in `MnFcn.h`, which is a public header. Not run: the additions together with the other queued changes.
 
 ## minos-linear-profile
 
@@ -260,7 +261,7 @@ The 2,614 changed fits are exactly those that never started. All were valid with
 - Two tests of [search-status](#search-status) use a function without a minimum that MIGRAD refused. It now runs to the call limit, so these tests have to change when both are in.
 - Tried and not taken: more line searches gain more (483 in place of 380 with one limit) and lose 4 right fits.
 
-The unit tests also pass on macOS, in Release and in Debug with AddressSanitizer, and both new tests fail there on the reference. Not checked: the 144,000 fits on macOS, MINOS and contours after such fits, and FUMILI, which has the same return without a status.
+The unit tests also pass on macOS, in Release and in Debug with AddressSanitizer, and both new tests fail there on the reference. None of 216,000 ordinary generated fits changes (macOS). Not checked: the 144,000 fits on macOS, MINOS and contours after such fits, and FUMILI, which has the same return without a status.
 
 ## simplex-nan-guard
 

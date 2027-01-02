@@ -80,7 +80,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 
 - The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`. These fits use neither FUMILI nor values that are not finite, and the final guard alone changes none of 216,000 of them. The run of all changes together was not repeated.
 - One test of `call-counts-limits` fails together with `migrad-nan-guard`. A first replacement was built and run and does not test the right path, see the [note](root-queue.md#migrad-nan-guard).
-- The two additions to `migrad-nan-guard` (huge values, gap in the domain) were not run on macOS with the 216,000 ordinary fits, and not together with the other queued changes.
+- The two additions to `migrad-nan-guard` (huge values, gap in the domain) and `migrad-refused-seed` were not run together with the other queued changes.
 - [Memory sweep](../notes/memory-sweep/README.md#not-done): Valgrind, and ThreadSanitizer with all changes.
 
 **FUMILI**
