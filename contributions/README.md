@@ -8,9 +8,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy |
 |---|---:|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 22 | 12 |  | 3 |  |
-| [Open pull requests](#open-pull-requests) | 10 | 14 | 1 |  |  |
-| [Prepared](#prepared) | 23 | 6 |  |  | 11 |
+| [Waiting for a decision](#waiting-for-a-decision) | 21 | 13 |  | 3 |  |
+| [Open pull requests](#open-pull-requests) | 12 | 14 | 1 |  |  |
+| [Prepared](#prepared) | 22 | 7 |  |  | 11 |
 | [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |  |
 | [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |
 
@@ -22,7 +22,6 @@ A person has to decide before this can go on.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. **Is a limit of 0.5 error definitions right for the steps? This changes most fit traces.** | `derivative-steps-large-fcn` · [note](root-queue.md#derivative-steps-large-fcn) · [patch](patches/root-derivative-steps-large-fcn.patch) |
 | R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
 | R80 | ROOT | HESSE uses steps that are too large if it does not follow MIGRAD, for example after Minuit.scipy or SIMPLEX: errors off by up to 39 % and called accurate. Two changed lines fix it, and no MIGRAD fit changes. **Functions with undeclared single-precision noise get worse. Factor 16 or 64? Carry the patch in iminuit before a ROOT release?** | `hesse-first-step` · [note](root-queue.md#hesse-first-step) · [patch](patches/root-hesse-first-step.patch) · [numbers](../notes/hesse-first-step/README.md) |
 | R81 | ROOT | MIGRAD reports a valid minimum at a limit although the function falls inwards. A fit that starts on a limit can stay there: a signal yield started at 0 stays at 0 in 15 % of realistic fits. **72 of 192,263 right fits become invalid, because they end lower and miss the EDM goal. Accept? File it first? RooFit has not been run.** | `migrad-stuck-at-limit` · [note](root-queue.md#migrad-stuck-at-limit) · [patch](patches/root-migrad-stuck-at-limit.patch) · [numbers](../notes/migrad-box/README.md) |
@@ -62,6 +61,7 @@ A person has to decide before this can go on.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | I135 | iminuit | A page in the documentation: which minimizer to use. Fifth step. | `docs-minimizers` · [note](../notes/fumili.md#the-changes-for-iminuit) |
+| I147 | iminuit | The bindings work with nanobind in place of pybind11: all tests pass, the module is a third smaller, and one stable-ABI wheel could serve Python 3.12 to 3.15. **We would not switch now: it fixes no reported problem and changes every binding file. Is the number of wheels a burden?** | [note](../notes/nanobind.md) |
 
 ## Open pull requests
 
@@ -69,7 +69,9 @@ Filed upstream, waiting for review.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| R78 | ROOT | Expressions of Minuit2's vectors and matrices copy every operand two or three times. With references a fit of a cheap function is 5 to 38 % faster and makes a third to two thirds fewer allocations, with identical results. | [#24895](https://github.com/root-project/root/pull/24895) · [note](root-queue.md#expression-operand-references) |
 | R62 | ROOT | MINOS and contours read past an array of three if a function value is exactly minimum + up. 4,832 of 4,917 such MINOS sides failed, now all are found. | [#24892](https://github.com/root-project/root/pull/24892) · [note](root-queue.md#minos-exact-hit) · [background](../notes/memory-sweep/README.md) |
+| R29 | ROOT | If the function has a large constant such as 1e10, HESSE reports an error of 9e-9 for an exact 0.2 and calls it valid. The steps of the numerical derivatives are now limited to a change of 0.5 error definitions. | [#24898](https://github.com/root-project/root/pull/24898) · [note](root-queue.md#derivative-steps-large-fcn) |
 | R28 | ROOT | MIGRAD can run forever, and the combined minimizer can read out of bounds. Both only with analytical second derivatives. | [#24888](https://github.com/root-project/root/pull/24888) · [reproducer](../notes/function-calls/endless-loop.py) |
 | R20 | ROOT | SIMPLEX loses memory in every step: 350 MB in one run with 200 parameters and 200,000 calls. | [#24879](https://github.com/root-project/root/pull/24879) |
 | I133 | iminuit | iminuit does not offer FUMILI, which needs 0.58 times the calls of MIGRAD in 620 fits, and 0.33 times without HESSE. Minuit.fumili() is ready. Third step. | [#1416](https://github.com/scikit-hep/iminuit/pull/1416) · [note](../notes/fumili.md) |
@@ -105,7 +107,6 @@ Tested here and not filed yet.
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
-| R78 | ROOT | Expressions of Minuit2's vectors and matrices copy every operand two or three times. With references the allocations halve and a fit of a cheap function is 4 to 37 % faster, with identical results. | `expression-operand-references` · [note](root-queue.md#expression-operand-references) · [patch](patches/root-expression-operand-references.patch) |
 | P1 | SciPy | L-BFGS-B, the default method with bounds, reports success at a point that is not a minimum: 18 of 1,000 convex problems in a box at a condition number of 1e3, none with the patch. | `lbfgsb-projection-descent` · [note](../notes/scipy/docs-coverage/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-projection-descent.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P2 | SciPy | L-BFGS-B reports success far from the minimum if the function returns infinity outside its domain: 11 of 20 likelihood fits, none with the patch. | `lbfgsb-nonfinite-line-search` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-nonfinite-line-search.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P3 | SciPy | SLSQP writes past its workspace and crashes with about 20 more equality constraints than variables. | `slsqp-workspace` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/slsqp-workspace.patch) · [checklist](../notes/scipy/checklist/README.md) |
@@ -118,6 +119,7 @@ Tested here and not filed yet.
 | R67 | ROOT | A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1. | `check-derivative-sizes` · [note](root-queue.md#check-derivative-sizes) · [patch](patches/root-check-derivative-sizes.patch) · [background](../notes/memory-sweep/README.md) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
 | I140 | iminuit | Minuit.scipy does not report a reached call limit, and ignores ncall for lower-case method names and COBYQA. | `scipy-call-limit` · [note](../notes/scipy/wrapper/README.md) |
+| I146 | iminuit | A fit object is never freed if its cost function refers back to it, for example as a method of a class that stores the Minuit object: 0 of 20 such models are freed, 20 of 20 with the fix. | `fcn-gc-cycle` · [note](../notes/nanobind.md#modernising-the-current-bindings) · [patch](patches/iminuit-fcn-gc-cycle.patch) |
 | P5 | SciPy | leastsq and fsolve hand their own workspace to the user function: a kept array turns to garbage, and a reused output array gives the start point back as a success. | `minpack-copies` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/minpack-copies.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P6 | SciPy | BFGS and CG step into NaN and stay there: 7 of 20 likelihood fits right, 20 with the patch. | `line-search-nonfinite` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/line-search-nonfinite.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | P7 | SciPy | SLSQP with bounds takes a wrong step if the gradient is above about 1e4 and reports success: likelihood fits with 1e7 events end far from the minimum. | `slsqp-ldp-scaling` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/slsqp-ldp-scaling.patch) · [checklist](../notes/scipy/checklist/README.md) |

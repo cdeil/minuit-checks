@@ -4,7 +4,7 @@ ROOT allows ten open pull requests per contributor, and ten are open. These chan
 
 | Order | Change | Commits | After |
 |---|---|---:|---|
-| 1 | [derivative-steps-large-fcn](#derivative-steps-large-fcn) | 1 | |
+| 1 | [derivative-steps-large-fcn](#derivative-steps-large-fcn), filed as [#24898](https://github.com/root-project/root/pull/24898) | 1 | |
 | 2 | [covariance-accuracy](#covariance-accuracy) | 2 | 1 |
 | 3 | [negative-seed-edm](#negative-seed-edm) | 1 | [#24877](https://github.com/root-project/root/pull/24877) |
 | 4 | [migrad-nan-guard](#migrad-nan-guard) | 1 | |
@@ -15,7 +15,7 @@ ROOT allows ten open pull requests per contributor, and ten are open. These chan
 | 9 | [message-output](#message-output) | 3 | |
 | 10 | [search-status](#search-status) | 4 | |
 
-With few free slots, file 1 and 4 first.
+With few free slots, file 4 next.
 
 These came later and are not in the numbers below. They passed the standalone tests on both systems. **The ROOT and RooFit tests were run only for the last two,** together and on Linux: all 725 have the same result as the reference. Each new test fails on the reference, or does not compile there.
 
@@ -47,6 +47,8 @@ The ten changes of the first table, with the ten open pull requests, on macOS ar
 Price: 35 / 62 minima are no longer valid. An [independent check](../validation/profile_levels.py) of fits that are valid in both builds finds 67 / 81 lost MINOS sides and 170 / 208 lost contours. None of the new sides is wrong, 26 / 24 of the new contours are.
 
 ## derivative-steps-large-fcn
+
+Filed as [#24898](https://github.com/root-project/root/pull/24898).
 
 **A large constant in the function gives wrong errors that look valid.** A likelihood of two counts plus 10¹⁰ has a HESSE error of 9 · 10⁻⁹. The exact one is 0.2. [Example](examples-errors.cxx).
 
@@ -268,6 +270,8 @@ The better answer is to allocate less: see [expression-operand-references](#expr
 **523 lines that no build can compile.** The fourth step of the [modernisation study](../notes/modernisation/README.md). `MnLineSearch` has a cubic and a Brent line search behind the macro `USE_OTHER_LS`. They include `Math/Minimizer1D.h`, which does not exist in ROOT. The patch only deletes: the unit tests and CTests pass and all 216,000 fits of the corpus are identical, on macOS arm64 and Linux x86-64.
 
 ## expression-operand-references
+
+Filed as [#24895](https://github.com/root-project/root/pull/24895). The numbers below are from 1 January; the pull request has a newer table, measured on the master of 2 January: 0.76 to 0.95 times the time for a quadratic function and 0.62 to 0.84 for a Rosenbrock function on macOS.
 
 **Expressions copy every operand.** An expression such as `a + 2. * b` is built from objects that each keep a copy of their vector or matrix, and are copied again into the enclosing expression. The patch keeps a reference: 27 lines in `MnMatrix.h` and a test for expressions that use their own target. It is independent of the storage of the matrix classes.
 
