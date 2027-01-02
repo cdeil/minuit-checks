@@ -53,11 +53,11 @@
           <tbody>
             <tr><th>MIGRAD, strategy 1</th><td>Quasi-Newton with numerical derivatives, limits by a transformation</td><td>C++ (Minuit2), Python through iminuit</td><td>83&nbsp;% / 92&nbsp;%</td><td>Never reports a right result as failed. Calls the function with NaN parameters in half of the fits that return NaN or infinity.</td></tr>
             <tr><th><a href="https://github.com/fides-dev/fides">fides</a></th><td>Trust region with limits, for general functions and for sums of squares. The closest newer counterpart of MIGRAD</td><td>Python</td><td>72&nbsp;% / 87&nbsp;%<br />sums of squares: 82&nbsp;% / 91&nbsp;%</td><td>Loses where parameters have very different sizes, because its matrix starts from the identity. Good with several parameters at a limit.</td></tr>
-            <tr><th><a href="https://github.com/numericalalgorithmsgroup/dfols">DFO-LS</a></th><td>Least squares without derivatives</td><td>Python, GPL-3</td><td>71&nbsp;% / 87&nbsp;%</td><td>A quarter to a third of the calls on published problems. Refuses limits that are close together. Raises a bare exception in 13 runs.</td></tr>
+            <tr><th><a href="https://github.com/numericalalgorithmsgroup/dfols">DFO-LS</a></th><td>Least squares without derivatives</td><td>Python, GPL-3</td><td>71&nbsp;% / 87&nbsp;%</td><td>A quarter to a third of the calls on published problems. Refuses limits that are close together. Raises an exception in 13 runs, when a residual is so large that its square overflows.</td></tr>
             <tr><th><a href="https://github.com/numericalalgorithmsgroup/pybobyqa">Py-BOBYQA</a></th><td>General functions without derivatives</td><td>Python, GPL-3</td><td>49&nbsp;% / 66&nbsp;%<br />parameters divided by their start: 81&nbsp;% / 92&nbsp;%</td><td>Fails on parameter units, not on the method. Slow: 0.7 ms of its own time for each call.</td></tr>
             <tr><th><a href="https://github.com/pdfo/pdfo">PDFO</a></th><td>Powell's methods without derivatives: BOBYQA, LINCOA, NEWUOA, UOBYQA</td><td>Fortran 77, Python interface</td><td>BOBYQA 61&nbsp;% / 74&nbsp;%<br />UOBYQA 79&nbsp;%, no limits</td><td>UOBYQA is the best newer general method, with 1.2 to 1.6 times the calls. They replace NaN by a large number and then often report a wrong success.</td></tr>
             <tr><th><a href="https://github.com/ceres-solver/ceres-solver">Ceres Solver</a></th><td>Least squares, Levenberg-Marquardt</td><td>C++, Python through <a href="https://github.com/cvg/pyceres">pyceres</a></td><td>81&nbsp;% / 78&nbsp;%</td><td>The fastest method here. Weak at limits: 9 of 24 fits with a parameter at a limit, where MIGRAD solves all 24.</td></tr>
-            <tr><th><a href="https://github.com/ralna/GALAHAD">GALAHAD</a></th><td>Least squares with limits (<code>bnls</code>), trust region with limits (<code>trb</code>)</td><td>Fortran, interfaces for C, Python, Julia</td><td><code>bnls</code> 87&nbsp;% / 90&nbsp;%<br /><code>trb</code> 53&nbsp;%, crashes with limits</td><td><code>bnls</code> almost never stops early, but calls 36&nbsp;% of its right results a failure and hung in 9 runs. <code>trb</code> crashed in 264 of 266 fits with limits.</td></tr>
+            <tr><th><a href="https://github.com/ralna/GALAHAD">GALAHAD</a></th><td>A large library for nonlinear optimization. We ran its least squares with limits (<code>bnls</code>)</td><td>Fortran, interfaces for C, Python, Julia</td><td><code>bnls</code> 87&nbsp;% / 90&nbsp;%</td><td>Almost never stops early, but calls 36&nbsp;% of its right results a failure. If the model returns NaN it asks for the same point without end (9 runs). Its trust region <code>trb</code> was run with an option that is not implemented yet, so we have no result for it.</td></tr>
             <tr><th>SciPy <code>least_squares</code>, <code>x_scale="jac"</code></th><td>Gauss-Newton with a trust region, for comparison</td><td>Python and Fortran</td><td>sums of squares: 86&nbsp;% / 95&nbsp;%</td><td>Still the best choice for sums of squares, with 0.29 times the calls of MIGRAD. MIGRAD solves 85&nbsp;% / 90&nbsp;% of the same fits.</td></tr>
           </tbody>
         </table>
@@ -67,8 +67,8 @@
         with a wider gap for least squares: MIGRAD solves 76&nbsp;% without limits, <code>least_squares</code>
         87&nbsp;%, GALAHAD <code>bnls</code> 83&nbsp;%, UOBYQA 80&nbsp;%, Ceres 79&nbsp;%, DFO-LS and fides
         78&nbsp;%. <a href="https://github.com/libprima/prima">PRIMA</a>, the corrected version of Powell's
-        methods, could not be run: its package on PyPI is a placeholder. The crash of GALAHAD and the
-        exception of DFO-LS are not reported to those projects yet.
+        methods, could not be run: its package on PyPI is a placeholder. The endless loop of GALAHAD <code>bnls</code>
+        and the exception of DFO-LS are reduced to short programs and not reported to those projects yet.
       </p>
 
       <div class="heading" id="ideas">

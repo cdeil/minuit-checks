@@ -10,7 +10,7 @@ State on 2 January 2027, evening. This page says what waits, for what, and what 
 | ROOT | 10 pull requests, the limit for a contributor | see below |
 | SciPy | 2 pull requests, 5 comments on other pull requests | all 58 checks pass on both |
 | FitBenchmarking | 3 pull requests, 3 issues | documentation and format checks pass, their tests have not run |
-| lmfit | 1 issue | the fix is a prepared branch. Their rules ask for an answer of a developer before a pull request |
+| lmfit | 1 issue (#1106) | the maintainer answered on 2 January that he will fix it himself. No pull request from us |
 
 **ROOT checks, read on 2 January.** No failed check comes from our changes, and no Minuit2, fit or RooFit test failed.
 
@@ -29,7 +29,6 @@ State on 2 January 2027, evening. This page says what waits, for what, and what 
 | a free place at ROOT | [the queue](root-queue.md): `migrad-nan-guard` first. Before `call-counts-limits` is filed, one of its tests has to change, see below |
 | ROOT #24877 | `negative-seed-edm` can follow |
 | FitBenchmarking #1869 | the analytic gradient for MINUIT could follow (F7), after the question of the tolerance is discussed with them |
-| an answer on lmfit #1106 | open the pull request from the prepared branch |
 
 ## Is the backlog ready?
 
@@ -41,7 +40,7 @@ Checked on 2 January 2027 against the main branches of that day.
 | iminuit | 6 branches | all 6 merge with today's `develop` | I105 waits for #1389 |
 | SciPy | 53 patches | 46 apply to today's main branch | 7 need a rebase: `copy-user-gradient`, `curve-fit-rank-warning`, `dogbox-scaled-cauchy`, `lbfgsb-nonfinite-line-search` (P2), `slsqp-gradient-layout`, `slsqp-ldp-scaling` (P7), and `slsqp-workspace`, which is filed |
 | FitBenchmarking | 1 local branch | | the analytic gradient sits on top of two open pull requests |
-| lmfit | 1 branch on the fork | ready | waits for an answer on the issue |
+| lmfit | 1 branch on the fork | not needed any more | the maintainer fixes #1106 himself. Four more [findings](../notes/scipy/least-squares/README.md#findings-in-lmfit) are not reported and have no patch |
 
 Every patch has a test that fails without it and a note with numbers. The texts for the pull requests are drafts outside this repository and are written when a change is filed.
 
@@ -69,7 +68,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 |---|---|
 | Trace the start next to a single limit (R89) | Done. A fit that never starts is returned as valid: fix prepared as [migrad-refused-seed](root-queue.md#migrad-refused-seed) (R90). With it and R81, 905 of 18,360 such fits stay wrong, in place of 2,388 |
 | FUMILI first, MIGRAD after it | Done, [not an improvement](../notes/fumili-then-migrad/README.md) (I154): 85.0 against 80.1 % solved, but 5 % of the fits that MIGRAD solves are lost. Do not build it into iminuit |
-| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PDFO, Ceres, GALAHAD) | Done, [result](../notes/modern-packages/README.md). None beats MIGRAD as a general method; `least_squares` with `x_scale="jac"` stays best for sums of squares. Defects seen in GALAHAD (crashes with limits, hangs) and DFO-LS (bare exception) are not reported to those projects |
+| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PDFO, Ceres, GALAHAD) | Done, [result](../notes/modern-packages/README.md). None beats MIGRAD as a general method; `least_squares` with `x_scale="jac"` stays best for sums of squares. Two defects, in GALAHAD `bnls` and in DFO-LS, are ready for a report |
 | Record the ratio of real to predicted decrease, to find fits that are valid and wrong | Done, [does not work](../notes/early-stops/README.md) (I155). The flag for a covariance that is not accurate does: two of three valid fits with it are wrong |
 | FUMILI after a MIGRAD that is valid and not accurate, kept only if it is valid and lower | Done, [passes its rule](../notes/fumili-after-migrad/README.md) (I156): 125 fits gained, none lost, 6 % more calls. Nearly all gains are published test problems with a narrow valley. A step along a direction that curves downwards gains 2 fits: such fits sit in a flat valley, not on a saddle |
 | Finish the repair of FUMILI | Two fixes prepared (R85, R87). The four fixes together gain 356 and lose 45 of 5,087 fits. 143 more results are valid and wrong, and these are [other minima](../notes/fumili-then-migrad/README.md#two-results-for-other-work) where FUMILI failed or ran to the call limit before, not early stops |
@@ -91,7 +90,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 
 **Newer packages** ([page](https://christophdeil.com/minuit-checks/newer-methods/), [note](../notes/modern-packages/README.md))
 
-- Two defects are worth a report, and each needs a short program that shows it first: GALAHAD `trb` crashes in 264 of 266 fits with limits (with a limited-memory BFGS matrix, so a mistake in our call has to be ruled out), and DFO-LS raises a bare `LinAlgError` in 13 runs. The Python environments were deleted; `env.sh` in the scratch folder of the task builds them again.
+- Two defects are reduced to short programs and ready for a report: GALAHAD `bnls` calls the residual function without end if it returns NaN ([program](../notes/modern-packages/galahad_bnls_nan.py)), and DFO-LS raises `LinAlgError` for a residual whose square overflows ([program](../notes/modern-packages/dfols_overflow.py)). The crash of GALAHAD `trb` was our mistake: we used a model that GALAHAD marks as not yet implemented.
 - Not run: PRIMA (no wheel), the 93 published problems with more than 24 parameters, and the options of the packages for hard cases.
 
 **SciPy and lmfit** ([notes](../notes/scipy/README.md))

@@ -27,12 +27,14 @@ The numbers of six rows of the first two tables were counted a second time from 
 
 All run from Python with a wheel, except PRIMA. SciPy's own COBYQA and `least_squares`, lmfit and MIGRAD were already in the benchmark.
 
-**Should the defects be reported?** Two are clear enough, and each needs a short program that shows it first. That is not done.
+**Correction, 2 January 2027, late evening: the crash of GALAHAD `trb` was our mistake.** The benchmark ran `trb` with `model = 5`, a limited-memory BFGS matrix, because its default needs exact second derivatives. GALAHAD's own [header](https://github.com/ralna/GALAHAD/blob/master/include/galahad_trb.h) marks models 5 and 6 as not yet implemented. On GALAHAD's own example they work without limits and end with a segmentation fault with limits ([program](galahad_trb_models.py)). So the rows for `trb` below say nothing about GALAHAD, and they are kept only so that the tables match the run. A fair run needs exact second derivatives or another model.
 
-- GALAHAD `trb` ends with a segmentation fault in 264 of 266 typical fits with limits. It ran with a limited-memory BFGS matrix, which is not its default, so a mistake in our call has to be ruled out.
-- DFO-LS raises a bare `LinAlgError` in 13 runs, where every other failure comes back as a status.
+**Which defects are worth a report?** Two were reduced to short programs:
 
-The hang of GALAHAD `bnls` (9 runs) and the file `ALIVE.d`, through which two GALAHAD programs in one folder stop each other, could go into the same report. That Ceres calls 15 of 24 fits at a limit converged, 0.01 to 0.11 above the minimum, is a result of this comparison and not a defect report.
+- **GALAHAD `bnls` calls the residual function without end if it returns NaN.** This is the "hang" of 9 runs. After a first step to a point where the model is not defined, `bnls.solve` asks for the same point again and again, more than a million times in 8 seconds, and the iteration limit does not stop it. [Program](galahad_bnls_nan.py): a published problem with 4 parameters, 100,000 calls in under a second. Without the NaN the same program stops at the iteration limit as it should.
+- **DFO-LS raises `LinAlgError: SVD did not converge`** where every other failure comes back as a status. The cause is a residual that is finite and huge, 1e162 in the [program](dfols_overflow.py) of 8 lines: its square overflows, and a matrix norm then fails. A residual of infinity is handled and gives a status.
+
+Not for a report: models 5 and 6 of `trb` (see above), and the file `ALIVE.d`, through which two GALAHAD programs in one folder stop each other and which an option turns off. That Ceres calls 15 of 24 fits at a limit converged, 0.01 to 0.11 above the minimum, is a result of this comparison and not a defect.
 
 ## Versions
 
@@ -71,13 +73,13 @@ All solvers run with default settings and the call limit 2000 + 1000 n. The harn
 | NEWUOA, UOBYQA | Powell's methods from PDFO | none needed | no |
 | Ceres | least squares, Levenberg-Marquardt | two-point Jacobian | yes |
 | GALAHAD bnls | least squares with regularization | two-point Jacobian | yes |
-| GALAHAD trb | trust region with limited-memory BFGS matrix | two-point, step 1e-8 | crashes |
+| GALAHAD trb | trust region with limited-memory BFGS matrix, **a model that GALAHAD marks as not yet implemented** | two-point, step 1e-8 | crashes |
 
 Settings that are not the default, because the default could not be used:
 
 - **DFO-LS and Py-BOBYQA** refuse limits that are closer than twice the initial radius. The radius was then set to half the smallest gap. This happened in 161 of 548 and 146 of 620 corpus fits. On the published problems it happened in at most 4 fits per set.
 - **Ceres and GALAHAD** stop after 50 and 100 iterations by default. Both got the common call limit as their iteration limit.
-- **GALAHAD trb** needs second derivatives by default, so it got its limited-memory BFGS matrix. **GALAHAD bnls** got the dense linear solvers from the example of the package.
+- **GALAHAD trb** needs second derivatives by default, so it got its limited-memory BFGS matrix. That was a mistake, see the correction above. **GALAHAD bnls** got the dense linear solvers from the example of the package.
 
 Each fit of a new package ran in its own process, so that a crash or an endless loop costs one fit.
 
@@ -195,7 +197,7 @@ Each fit was put into classes by its best known minimum: a parameter at a limit,
 - **Py-BOBYQA, BOBYQA, LINCOA, NEWUOA.** Better: two or more parameters at a limit in general functions. Worse: bad scaling, with 67 losses and 3 wins for BOBYQA on the corpus without limits.
 - **UOBYQA.** It keeps a full quadratic model, so it copes better with flat directions and bad scaling than the other three. It often finds another minimum than MIGRAD: 13 of its 24 corpus wins are fits where MIGRAD ended in a higher minimum, and 17 of its 38 losses are the reverse. It supports no limits.
 - **Ceres.** Better: flat problems and bad scaling in published least squares, and speed. It is the fastest method here. Worse: a minimum at a limit, and early stops, 13 % on the corpus.
-- **GALAHAD bnls.** Better: early stops almost never happen. Worse: 36 % of the corpus results are right but reported as a failure, and it can hang.
+- **GALAHAD bnls.** Better: early stops almost never happen. Worse: 36 % of the corpus results are right but reported as a failure, and it never returns if the model gives NaN.
 
 ### Is it the scaling? Parameters divided by their start values
 
@@ -262,10 +264,10 @@ No new package called the function with NaN parameters. Whether NaN was the reas
 
 ## Defects seen in the packages
 
-- **GALAHAD trb crashes** (segmentation fault) in 264 of the 266 corpus fits with limits and in 210 of the 238 published ones, and never without limits in these runs. This is with a limited-memory BFGS or SR1 matrix. The secant matrix of model 4 also crashed in a test without limits. Exact second derivatives, its default, were not tested.
-- **GALAHAD bnls** gave no answer in 4 corpus and 5 published runs, and was stopped after 55 or 35 seconds.
+- **GALAHAD trb** ended with a segmentation fault in 264 of the 266 corpus fits with limits and in 210 of the 238 published ones, and never without limits. This was with models 5 and 6, which GALAHAD marks as not yet implemented: our mistake, not a defect to report.
+- **GALAHAD bnls** gave no answer in 4 corpus and 5 published runs, and was stopped after 55 or 35 seconds. The cause: it calls the residual function without end at a point where it returns NaN ([program](galahad_bnls_nan.py)).
 - **GALAHAD** stops with status -82 if two programs run in the same folder, because both use the file `ALIVE.d`. `alive_unit = -1` avoids this.
-- **DFO-LS** raises a bare `LinAlgError` in 8 corpus and 5 published runs instead of returning a status.
+- **DFO-LS** raises a bare `LinAlgError` in 8 corpus and 5 published runs instead of returning a status. The cause: a finite residual so large that its square overflows ([program](dfols_overflow.py)).
 
 ## Better minima found
 
@@ -277,7 +279,6 @@ In five published problems a new solver found a lower value than all earlier run
 - PRIMA itself, Optimistix, GALAHAD nls, and GALAHAD trb with exact second derivatives.
 - Options meant for difficult cases: restarts and the noise mode of DFO-LS and Py-BOBYQA, `scaling_within_bounds`, other trust-region options of fides, robust or dogleg variants of Ceres.
 - Scaling by start values on the published problems.
-- The cause of the crashes and hangs of GALAHAD.
 - Only one machine and one platform.
 
 ## Conditions of the run
