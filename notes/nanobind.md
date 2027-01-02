@@ -30,5 +30,5 @@ Not run: Windows, musllinux, iOS, Pyodide, conda, cibuildwheel.
 
 An earlier check said that nothing is worth changing. That holds for C++ syntax and for the features of pybind11 3: C++20 and C++23 compile and pass, gain nothing and make the wheel larger (434 to 459 kB), and Minuit2 requires C++17. Two things came out of the new check:
 
-- **A memory leak.** If the cost function refers back to its `Minuit` object, for example as a method of a class that stores it, neither is ever freed: [0 of 20 such models](nanobind_leak.py) are freed, 20 of 20 with a [27-line fix](../contributions/patches/iminuit-fcn-gc-cycle.patch) that shows the functions to the garbage collector. No cost in speed.
+- **A memory leak.** If the cost function refers back to its `Minuit` object, for example as a method of a class that stores it, neither is ever freed: [0 of 20 such models](nanobind_leak.py) are freed, 20 of 20 with a 27-line fix ([iminuit#1419](https://github.com/scikit-hep/iminuit/pull/1419)) that shows the functions to the garbage collector. No cost in speed.
 - **Rare:** loading a pickle of protocol 0 or 1 ends Python. The default protocol is 5. Unpickling of the parameter state relies on the memory layout of a Minuit2 class, which only a constructor or setters in Minuit2 could replace.
