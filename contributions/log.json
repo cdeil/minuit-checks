@@ -3465,7 +3465,7 @@
    "kind": "fix",
    "rank": 1,
    "what": "FUMILI never leaves the start if two parameters are exactly degenerate, as a scale and a contrast that only enter as a product: 26 of 28 such scattering fits fail, MIGRAD and Levenberg-Marquardt solve them.",
-   "need": "Found before Minuit.fumili is merged (#1416). The cause is in Minuit2, after the matrix inversion fails. Fix it first, or merge and document it?",
+   "need": "A fix in Minuit2 is prepared (R85). Merge Minuit.fumili (#1416) and document this until the fix arrives, or wait for it?",
    "evidence": [
     {
      "text": "note",
@@ -3681,6 +3681,25 @@
     {
      "text": "note",
      "to": "notes/fitbenchmarking/README.md#the-setup-of-minuit"
+    }
+   ]
+  },
+  {
+   "id": "R85",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "fumili-degenerate-parameters",
+   "what": "FUMILI does not leave the start if two parameters are exactly degenerate: the matrix inversion fails and the code goes on with a matrix that has an infinite element. Of 300 generated fits 78 are right at strategy 0, and all 300 with the patch. 1,200 fits without degeneracy do not change in any bit.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-degenerate-parameters"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-fumili-degenerate-parameters.patch"
     }
    ]
   }

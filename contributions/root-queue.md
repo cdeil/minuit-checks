@@ -23,6 +23,7 @@ These came later and are not in the numbers below. They passed the standalone te
 |---|---|
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
+| [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
 | [minos-user-strategy](#minos-user-strategy) | rare, strategy 2 |
@@ -141,6 +142,33 @@ A fit no longer changes the ROOT message level of other threads, each message is
 ## fumili-nan-step
 
 **FUMILI repeats a step to a point with NaN until the call limit.** No comparison with NaN is true, so the trust region kept its size. Now it shrinks. Fits without NaN do not change.
+
+## fumili-degenerate-parameters
+
+**FUMILI does not leave the start if two parameters are exactly degenerate**, for example a scale and a contrast that enter the model only as a product. MIGRAD and Levenberg-Marquardt solve such fits. In [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit) 26 of 28 fits of this kind failed.
+
+The Gauss-Newton matrix is singular. Its inversion fails, and the code goes on with the half-inverted matrix, which has an infinite element. Every step is rejected until the call limit. If rounding lets the inversion succeed, the result is meaningless, and a fit can stop early and be called valid. The patch detects a matrix that is singular within rounding errors, enlarges its diagonal by one part in a million, and marks the covariance as made positive definite.
+
+300 generated fits of six models with degenerate parameters, exact derivatives, macOS. Right: valid and at most 0.01 above the lowest cost found. [Program](fumili-degenerate/bench.cxx).
+
+| Method, strategy | Right before | After | Calls before | After |
+|---|---:|---:|---:|---:|
+| FUMILI, 0 | 78 | 300 | 583 | 15 |
+| FUMILI, 1 | 141 | 300 | 547 | 64 |
+| FUMILI with line search, 0 | 179 | 300 | 24 | 18 |
+| FUMILI with line search, 1 | 277 | 300 | 96 | 68 |
+| MIGRAD, 1 | 271 | same | 188 | same |
+
+On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. Before the patch, 6 fits of each row were valid at a wrong place. **1,200 fits without degeneracy are the same in every bit**, with both methods and on both systems. A fit of the example takes 16 in place of 392 microseconds.
+
+- **The errors of the degenerate parameters have no meaning.** Their true error is infinite, FUMILI reports 0.18 at strategy 1. The errors of the other parameters and of the product are right. The only sign is the status "made positive definite" (`accurate` is false in iminuit). MIGRAD does the same.
+- **Derivatives must be accurate to about 1e-7.** With a relative error of 1e-7, 183 of 300 fits are valid, with 1e-5 the patch does not help.
+- **The option `trs` calls more of its wrong results valid**: 30 in place of 13 of 300 control fits at strategy 0, of which it solves 3. [fumili-scaled-region](#fumili-scaled-region) repairs that option, so file that one first or together.
+- Parameters that are degenerate only to 15 digits end where MIGRAD ends. Before, FUMILI found a cost lower by 0.6 with amplitudes of 650,000 that cancel.
+
+Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
+
+**Decision:** is "valid" with the status "made positive definite" enough, or should degenerate parameters get an own status or infinite errors? That would need new interface, in HESSE as well.
 
 ## fumili-scaled-region
 
