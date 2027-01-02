@@ -51,7 +51,9 @@ The log lists them under "Waiting for a decision". The ones that block other wor
 
 | What | Question |
 |---|---|
-| `migrad-nan-guard` (R32) | Accept that some fits are lost for the many that are gained? |
+| `migrad-nan-guard` (R32) with its two additions (R91, R92) | Accept that some fits are lost for the many that are gained? With the additions the losses are 35, 24 and 29 of 2,800 edge fits in place of 48, 25 and 58. File the three commits as one pull request? Where should the helper `IsUsableFcnValue` live? |
+| `migrad-refused-seed` (R90) | It changes a test of RooFit that expects the error message. File it with that change, or ask the RooFit developers first? |
+| A valid fit that is not accurate (I155, I156) | Say in the documentation that two of three such fits are wrong? Run FUMILI after such a fit inside `migrad()`, or only describe it? |
 | FUMILI with degenerate parameters (R85, I150) | Is "valid, made positive definite" enough, or do degenerate parameters need their own status? Merge `Minuit.fumili` before the fix is in Minuit2? |
 | `hesse-first-step` (R80) | Step factor 16 or 64 |
 | `migrad-stuck-at-limit` (R81) | Accept 72 of 192,263 fits that become invalid |
@@ -78,7 +80,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 
 - The numbers for all changes together (252,000 fits) were made before `migrad-nan-guard` covered infinity and before `fumili-degenerate-parameters`. These fits use neither FUMILI nor values that are not finite, and the final guard alone changes none of 216,000 of them. The run of all changes together was not repeated.
 - One test of `call-counts-limits` fails together with `migrad-nan-guard`. A first replacement was built and run and does not test the right path, see the [note](root-queue.md#migrad-nan-guard).
-- A function that returns a huge finite number as a penalty, such as 1.8e308, still leads MIGRAD to NaN parameters. One Poisson fit of FitBenchmarking is lost this way, also with both guards. No patch yet.
+- The two additions to `migrad-nan-guard` (huge values, gap in the domain) were not run on macOS with the 216,000 ordinary fits, and not together with the other queued changes.
 - [Memory sweep](../notes/memory-sweep/README.md#not-done): Valgrind, and ThreadSanitizer with all changes.
 
 **FUMILI**
