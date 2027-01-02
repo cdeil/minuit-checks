@@ -67,7 +67,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 |---|---|
 | Trace the start next to a single limit (R89) | Done. A fit that never starts is returned as valid: fix prepared as [migrad-refused-seed](root-queue.md#migrad-refused-seed) (R90). With it and R81, 905 of 18,360 such fits stay wrong, in place of 2,388 |
 | FUMILI first, MIGRAD after it | Done, [not an improvement](../notes/fumili-then-migrad/README.md) (I154): 85.0 against 80.1 % solved, but 5 % of the fits that MIGRAD solves are lost. Do not build it into iminuit |
-| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PRIMA) | Running |
+| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PDFO, Ceres, GALAHAD) | Done, [result](../notes/modern-packages/README.md). None beats MIGRAD as a general method; `least_squares` with `x_scale="jac"` stays best for sums of squares. Defects seen in GALAHAD (crashes with limits, hangs) and DFO-LS (bare exception) are not reported to those projects |
 | Record the ratio of real to predicted decrease, to find fits that are valid and wrong | Done, [does not work](../notes/early-stops/README.md) (I155). The flag for a covariance that is not accurate does: two of three valid fits with it are wrong |
 | FUMILI after a MIGRAD that is valid and not accurate, kept only if it ends lower | Next. Gauss-Newton ends lower in 287 to 314 of the 351 fits that MIGRAD stops early |
 | Finish the repair of FUMILI | Two fixes prepared (R85, R87). The four fixes together gain 356 and lose 45 of 5,087 fits. 143 more results are valid and wrong, and these are [other minima](../notes/fumili-then-migrad/README.md#two-results-for-other-work) where FUMILI failed or ran to the call limit before, not early stops |

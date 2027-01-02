@@ -1,0 +1,389 @@
+
+<!-- corpus: 75960 runs, 620 fits, reference lowered for 2 problems -->
+
+## Corpus, without limits: 354 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `least_squares` trf, `x_scale="jac"` | 270 -> 274 of 318; +18 / -14 |  |  | 89 -> 93 of 108; +7 / -3 | 99 -> 100 of 131; +13 / -12 | 28 -> 35 of 35; +7 / -0 | 125 -> 127 of 133; +3 / -1 |
+| L-BFGS-B | 294 -> 222 of 354; +13 / -85 |  |  | 89 -> 32 of 108; +2 / -59 | 103 -> 61 of 136; +6 / -48 | 28 -> 13 of 36; +2 / -17 | 145 -> 141 of 164; +5 / -9 |
+| fides-BFGS | 294 -> 256 of 354; +12 / -50 |  |  | 89 -> 59 of 108; +4 / -34 | 103 -> 78 of 136; +6 / -31 | 28 -> 18 of 36; +2 / -12 | 145 -> 144 of 164; +4 / -5 |
+| fides-SR1 | 294 -> 248 of 354; +10 / -56 |  |  | 89 -> 58 of 108; +5 / -36 | 103 -> 72 of 136; +5 / -36 | 28 -> 15 of 36; +1 / -14 | 145 -> 142 of 164; +3 / -6 |
+| fides-BFGS-rel | 294 -> 262 of 354; +18 / -50 |  |  | 89 -> 68 of 108; +10 / -31 | 103 -> 81 of 136; +9 / -31 | 28 -> 15 of 36; +1 / -14 | 145 -> 143 of 164; +4 / -6 |
+| Py-BOBYQA | 294 -> 173 of 354; +7 / -128 |  |  | 89 -> 9 of 108; +0 / -80 | 103 -> 39 of 136; +3 / -67 | 28 -> 9 of 36; +0 / -19 | 145 -> 124 of 164; +4 / -25 |
+| BOBYQA | 294 -> 215 of 354; +10 / -89 |  |  | 89 -> 25 of 108; +3 / -67 | 103 -> 55 of 136; +6 / -54 | 28 -> 11 of 36; +1 / -18 | 145 -> 138 of 164; +2 / -9 |
+| LINCOA | 294 -> 219 of 354; +11 / -86 |  |  | 89 -> 24 of 108; +1 / -66 | 103 -> 57 of 136; +6 / -52 | 28 -> 12 of 36; +1 / -17 | 145 -> 143 of 164; +4 / -6 |
+| NEWUOA | 294 -> 223 of 354; +12 / -83 |  |  | 89 -> 25 of 108; +2 / -66 | 103 -> 58 of 136; +7 / -52 | 28 -> 12 of 36; +1 / -17 | 145 -> 145 of 164; +4 / -4 |
+| UOBYQA | 294 -> 280 of 354; +24 / -38 |  |  | 89 -> 77 of 108; +12 / -24 | 103 -> 91 of 136; +12 / -24 | 28 -> 22 of 36; +1 / -7 | 145 -> 143 of 164; +5 / -7 |
+| galahad-trb | 294 -> 189 of 354; +6 / -111 |  |  | 89 -> 21 of 108; +0 / -68 | 103 -> 49 of 136; +4 / -58 | 28 -> 11 of 36; +1 / -18 | 145 -> 126 of 164; +2 / -21 |
+| fides-FX | 270 -> 262 of 318; +18 / -26 |  |  | 89 -> 80 of 108; +8 / -17 | 99 -> 94 of 131; +10 / -15 | 28 -> 23 of 35; +1 / -6 | 125 -> 124 of 133; +3 / -4 |
+| DFO-LS | 270 -> 225 of 318; +14 / -59 |  |  | 89 -> 56 of 108; +6 / -39 | 99 -> 76 of 131; +6 / -29 | 28 -> 21 of 35; +1 / -8 | 125 -> 118 of 133; +4 / -11 |
+| ceres | 270 -> 259 of 318; +12 / -23 |  |  | 89 -> 87 of 108; +5 / -7 | 99 -> 94 of 131; +8 / -13 | 28 -> 32 of 35; +4 / -0 | 125 -> 120 of 133; +2 / -7 |
+| ceres-qr | 270 -> 257 of 318; +12 / -25 |  |  | 89 -> 87 of 108; +5 / -7 | 99 -> 93 of 131; +8 / -14 | 28 -> 32 of 35; +4 / -0 | 125 -> 119 of 133; +2 / -8 |
+| ceres-tight | 270 -> 263 of 318; +13 / -20 |  |  | 89 -> 88 of 108; +5 / -6 | 99 -> 96 of 131; +9 / -12 | 28 -> 32 of 35; +4 / -0 | 125 -> 122 of 133; +2 / -5 |
+| galahad-bnls | 270 -> 278 of 318; +23 / -15 |  |  | 89 -> 89 of 108; +10 / -10 | 99 -> 103 of 131; +13 / -9 | 28 -> 30 of 35; +3 / -1 | 125 -> 129 of 133; +5 / -1 |
+
+What the loser did:
+- trf-scaled: wins, MIGRAD: {'other minimum': 4, 'failed, says so': 4, 'stopped early': 10}; losses, trf-scaled: {'other minimum': 11, 'stopped early': 3}
+    wins: [('combined-fit', 2), ('Bennett5', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('Hahn1', 1), ('MGH17', 1), ('MGH09', 1)]
+    losses: [('peak-and-step', 3), ('multifit', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('bard', 1), ('kowalik-osborne', 1), ('box-3d', 1), ('xray-chi2', 1)]
+- L-BFGS-B: wins, MIGRAD: {'other minimum': 6, 'failed, says so': 5, 'stopped early': 2}; losses, L-BFGS-B: {'stopped early': 65, 'other minimum': 8, 'failed, says so': 12}
+    wins: [('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('combined-fit', 1), ('three-gauss-2d', 1), ('beale', 1), ('jennrich-sampson', 1), ('variably-dimensioned', 1)]
+    losses: [('crystal-ball', 6), ('peaks-1-events-100000', 6), ('rene', 5), ('fit-bench-100000', 4), ('peaks-4-events-100000', 4), ('fitting-demo-likelihood', 3), ('combined-fit', 3), ('paul-4', 2)]
+- fides-BFGS: wins, MIGRAD: {'other minimum': 6, 'failed, says so': 4, 'stopped early': 2}; losses, fides-BFGS: {'stopped early': 28, 'other minimum': 7, 'failed, says so': 15}
+    wins: [('fit-bench-5000', 1), ('rene', 1), ('fitting-demo', 1), ('multifit', 1), ('three-gauss-2d', 1), ('MGH17', 1), ('beale', 1), ('variably-dimensioned', 1)]
+    losses: [('crystal-ball', 6), ('peaks-1-events-100000', 4), ('peaks-4-events-100000', 4), ('fitting-demo', 3), ('fit-bench-100000', 2), ('multifit', 2), ('Misra1a', 2), ('Lanczos3', 2)]
+- fides-SR1: wins, MIGRAD: {'other minimum': 6, 'failed, says so': 3, 'stopped early': 1}; losses, fides-SR1: {'stopped early': 37, 'other minimum': 5, 'failed, says so': 14}
+    wins: [('fit-bench-100000', 2), ('rene', 1), ('multifit', 1), ('three-gauss-2d', 1), ('variably-dimensioned', 1), ('two-decays', 1), ('xray-likelihood', 1), ('xray-chi2', 1)]
+    losses: [('peaks-1-events-100000', 6), ('crystal-ball', 6), ('peaks-4-events-100000', 4), ('fitting-demo', 3), ('fitting-demo-likelihood', 2), ('multifit', 2), ('Misra1a', 2), ('Lanczos3', 2)]
+- fides-BFGS-rel: wins, MIGRAD: {'other minimum': 11, 'failed, says so': 4, 'stopped early': 3}; losses, fides-BFGS-rel: {'stopped early': 25, 'other minimum': 9, 'failed, says so': 16}
+    wins: [('combined-fit', 2), ('xray-chi2', 2), ('peaks-4-events-100000', 2), ('fit-bench-5000', 1), ('rene', 1), ('fitting-demo', 1), ('fit-bench-100000', 1), ('multifit', 1)]
+    losses: [('crystal-ball', 6), ('fit-bench-100000', 3), ('fit-bench-5000', 2), ('multifit', 2), ('Misra1a', 2), ('Lanczos3', 2), ('Misra1b', 2), ('Kirby2', 2)]
+- Py-BOBYQA: wins, MIGRAD: {'stopped early': 2, 'other minimum': 4, 'failed, says so': 1}; losses, Py-BOBYQA: {'failed, says so': 87, 'stopped early': 30, 'other minimum': 11}
+    wins: [('fitting-demo', 2), ('Eckerle4', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('variably-dimensioned', 1), ('peaks-1-events-300', 1)]
+    losses: [('paul-4', 7), ('peaks-1-events-100000', 6), ('rene', 6), ('crystal-ball', 6), ('beta-model-2d', 6), ('unbinned-100000', 6), ('fit-bench-5000', 5), ('fit-bench-100000', 5)]
+- BOBYQA: wins, MIGRAD: {'stopped early': 2, 'other minimum': 2, 'failed, says so': 6}; losses, BOBYQA: {'stopped early': 36, 'failed, says so': 44, 'other minimum': 9}
+    wins: [('xray-likelihood', 3), ('Eckerle4', 1), ('fitting-demo', 1), ('multifit', 1), ('jennrich-sampson', 1), ('variably-dimensioned', 1), ('two-decays', 1), ('peaks-1-events-300', 1)]
+    losses: [('paul-4', 7), ('peaks-1-events-100000', 6), ('crystal-ball', 6), ('rene', 5), ('fit-bench-100000', 5), ('peaks-4-events-100000', 4), ('combined-fit', 3), ('peak-and-step', 3)]
+- LINCOA: wins, MIGRAD: {'stopped early': 2, 'other minimum': 5, 'failed, says so': 4}; losses, LINCOA: {'stopped early': 28, 'failed, says so': 41, 'other minimum': 17}
+    wins: [('fitting-demo', 2), ('Eckerle4', 1), ('multifit', 1), ('three-gauss-2d', 1), ('beale', 1), ('jennrich-sampson', 1), ('variably-dimensioned', 1), ('two-decays', 1)]
+    losses: [('paul-4', 6), ('peaks-1-events-100000', 6), ('crystal-ball', 6), ('rene', 5), ('fit-bench-100000', 5), ('peaks-4-events-100000', 4), ('fit-bench-5000', 3), ('peak-and-step', 3)]
+- NEWUOA: wins, MIGRAD: {'stopped early': 2, 'other minimum': 4, 'failed, says so': 6}; losses, NEWUOA: {'stopped early': 29, 'failed, says so': 45, 'other minimum': 9}
+    wins: [('fitting-demo', 2), ('xray-likelihood', 2), ('Eckerle4', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('beale', 1), ('jennrich-sampson', 1), ('variably-dimensioned', 1)]
+    losses: [('paul-4', 7), ('peaks-1-events-100000', 6), ('crystal-ball', 6), ('rene', 5), ('fit-bench-100000', 5), ('combined-fit', 4), ('peaks-4-events-100000', 4), ('peak-and-step', 3)]
+- UOBYQA: wins, MIGRAD: {'stopped early': 6, 'other minimum': 13, 'failed, says so': 5}; losses, UOBYQA: {'stopped early': 17, 'other minimum': 17, 'failed, says so': 4}
+    wins: [('xray-likelihood', 3), ('fitting-demo', 2), ('fit-bench-100000', 2), ('combined-fit', 2), ('three-gauss-2d', 2), ('xray-chi2', 2), ('peaks-4-events-100000', 2), ('Eckerle4', 1)]
+    losses: [('crystal-ball', 5), ('fitting-demo-likelihood', 4), ('peaks-4-events-300', 3), ('fitting-demo', 2), ('fit-bench-100000', 2), ('multifit', 2), ('Misra1a', 2), ('Misra1b', 2)]
+- galahad-trb: wins, MIGRAD: {'stopped early': 1, 'other minimum': 3, 'failed, says so': 2}; losses, galahad-trb: {'stopped early': 14, 'failed, says so': 77, 'other minimum': 20}
+    wins: [('Eckerle4', 1), ('fitting-demo', 1), ('multifit', 1), ('three-gauss-2d', 1), ('freudenstein-roth', 1), ('two-decays', 1)]
+    losses: [('fit-bench-5000', 6), ('crystal-ball', 6), ('unbinned-gauss-1d', 6), ('unbinned-100000', 6), ('peaks-1-events-100000', 5), ('rene', 5), ('fit-bench-100000', 5), ('combined-fit', 5)]
+- fides-FX: wins, MIGRAD: {'other minimum': 8, 'failed, says so': 7, 'stopped early': 3}; losses, fides-FX: {'stopped early': 15, 'other minimum': 11}
+    wins: [('xray-likelihood', 3), ('Lanczos1', 2), ('fit-bench-5000', 1), ('rene', 1), ('fitting-demo', 1), ('multifit', 1), ('combined-fit', 1), ('three-gauss-2d', 1)]
+    losses: [('fit-bench-5000', 3), ('fitting-demo', 2), ('multifit', 2), ('crystal-ball', 2), ('Nelson', 2), ('Roszman1', 2), ('meyer', 2), ('peak-and-step', 2)]
+- DFO-LS: wins, MIGRAD: {'stopped early': 2, 'other minimum': 8, 'failed, says so': 4}; losses, DFO-LS: {'stopped early': 5, 'failed, says so': 43, 'other minimum': 11}
+    wins: [('fitting-demo', 2), ('fit-bench-100000', 2), ('xray-likelihood', 2), ('xray-chi2', 2), ('Eckerle4', 1), ('multifit', 1), ('three-gauss-2d', 1), ('variably-dimensioned', 1)]
+    losses: [('crystal-ball', 6), ('combined-fit', 5), ('peaks-4-events-300', 4), ('paul-4', 2), ('rene', 2), ('fitting-demo', 2), ('fitting-demo-likelihood', 2), ('fit-bench-5000', 2)]
+- ceres: wins, MIGRAD: {'other minimum': 2, 'failed, says so': 4, 'stopped early': 6}; losses, ceres: {'stopped early': 10, 'other minimum': 12, 'failed, says so': 1}
+    wins: [('Bennett5', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('combined-fit', 1), ('Hahn1', 1), ('MGH09', 1), ('beale', 1)]
+    losses: [('peaks-4-events-300', 4), ('peak-and-step', 3), ('multifit', 2), ('peaks-4-events-100000', 2), ('rene', 1), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('crystal-ball', 1)]
+- ceres-qr: wins, MIGRAD: {'other minimum': 2, 'failed, says so': 4, 'stopped early': 6}; losses, ceres-qr: {'stopped early': 12, 'other minimum': 12, 'failed, says so': 1}
+    wins: [('Bennett5', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('combined-fit', 1), ('Hahn1', 1), ('MGH09', 1), ('beale', 1)]
+    losses: [('peaks-4-events-300', 4), ('multifit', 3), ('peak-and-step', 3), ('brown-dennis', 2), ('peaks-4-events-100000', 2), ('rene', 1), ('fitting-demo', 1), ('fitting-demo-likelihood', 1)]
+- ceres-tight: wins, MIGRAD: {'stopped early': 7, 'other minimum': 2, 'failed, says so': 4}; losses, ceres-tight: {'other minimum': 15, 'stopped early': 4, 'failed, says so': 1}
+    wins: [('Bennett5', 2), ('Eckerle4', 1), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('multifit', 1), ('combined-fit', 1), ('Hahn1', 1), ('MGH09', 1)]
+    losses: [('peak-and-step', 3), ('multifit', 2), ('peaks-4-events-300', 2), ('peaks-4-events-100000', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('crystal-ball', 1), ('langaus', 1)]
+- galahad-bnls: wins, MIGRAD: {'stopped early': 6, 'other minimum': 9, 'failed, says so': 8}; losses, galahad-bnls: {'failed, says so': 12, 'other minimum': 3}
+    wins: [('fitting-demo-likelihood', 2), ('fit-bench-100000', 2), ('combined-fit', 2), ('Lanczos1', 2), ('xray-likelihood', 2), ('Eckerle4', 1), ('rene', 1), ('fitting-demo', 1)]
+    losses: [('crystal-ball', 4), ('peak-and-step', 2), ('rene', 1), ('fitting-demo', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('multifit', 1), ('three-gauss-2d', 1)]
+
+## Corpus, with limits: 266 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `least_squares` trf, `x_scale="jac"` | 208 -> 218 of 230; +13 / -3 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 78 of 78; +9 / -0 | 56 -> 61 of 70; +7 / -2 | 7 -> 7 of 7; +0 / -0 | 86 -> 87 of 90; +2 / -1 |
+| L-BFGS-B | 244 -> 215 of 266; +5 / -34 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 44 of 78; +4 / -29 | 60 -> 44 of 74; +0 / -16 | 7 -> 7 of 7; +0 / -0 | 118 -> 116 of 122; +1 / -3 |
+| fides-BFGS | 244 -> 232 of 266; +7 / -19 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 61 of 78; +7 / -15 | 60 -> 54 of 74; +3 / -9 | 7 -> 7 of 7; +0 / -0 | 118 -> 116 of 122; +0 / -2 |
+| fides-SR1 | 244 -> 231 of 266; +7 / -20 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 62 of 78; +7 / -14 | 60 -> 55 of 74; +3 / -8 | 7 -> 6 of 7; +0 / -1 | 118 -> 115 of 122; +0 / -3 |
+| fides-BFGS-rel | 244 -> 244 of 266; +8 / -8 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 74 of 78; +8 / -3 | 60 -> 61 of 74; +4 / -3 | 7 -> 7 of 7; +0 / -0 | 118 -> 115 of 122; +0 / -3 |
+| Py-BOBYQA | 244 -> 176 of 266; +3 / -71 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 17 of 78; +2 / -54 | 60 -> 27 of 74; +1 / -34 | 7 -> 7 of 7; +0 / -0 | 118 -> 107 of 122; +1 / -12 |
+| BOBYQA | 244 -> 196 of 266; +5 / -53 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 29 of 78; +4 / -44 | 60 -> 29 of 74; +1 / -32 | 7 -> 7 of 7; +0 / -0 | 118 -> 113 of 122; +1 / -6 |
+| LINCOA | 244 -> 197 of 266; +4 / -51 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 27 of 78; +2 / -44 | 60 -> 31 of 74; +0 / -29 | 7 -> 7 of 7; +0 / -0 | 118 -> 115 of 122; +2 / -5 |
+| galahad-trb | 244 -> 0 of 266; +0 / -244 | 24 -> 0 of 24; +0 / -24 |  | 69 -> 0 of 78; +0 / -69 | 60 -> 0 of 74; +0 / -60 | 7 -> 0 of 7; +0 / -7 | 118 -> 0 of 122; +0 / -118 |
+| fides-FX | 208 -> 210 of 230; +9 / -7 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 74 of 78; +8 / -3 | 56 -> 57 of 70; +5 / -4 | 7 -> 7 of 7; +0 / -0 | 86 -> 85 of 90; +0 / -1 |
+| DFO-LS | 208 -> 200 of 230; +13 / -21 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 67 of 78; +7 / -9 | 56 -> 52 of 70; +6 / -10 | 7 -> 7 of 7; +0 / -0 | 86 -> 83 of 90; +3 / -6 |
+| ceres | 208 -> 180 of 230; +6 / -34 | 24 -> 9 of 24; +0 / -15 |  | 69 -> 66 of 78; +4 / -7 | 56 -> 49 of 70; +2 / -9 | 7 -> 6 of 7; +0 / -1 | 86 -> 81 of 90; +1 / -6 |
+| ceres-qr | 208 -> 180 of 230; +6 / -34 | 24 -> 9 of 24; +0 / -15 |  | 69 -> 66 of 78; +4 / -7 | 56 -> 49 of 70; +2 / -9 | 7 -> 6 of 7; +0 / -1 | 86 -> 81 of 90; +1 / -6 |
+| ceres-tight | 208 -> 182 of 230; +6 / -32 | 24 -> 9 of 24; +0 / -15 |  | 69 -> 66 of 78; +4 / -7 | 56 -> 49 of 70; +2 / -9 | 7 -> 6 of 7; +0 / -1 | 86 -> 83 of 90; +1 / -4 |
+| galahad-bnls | 208 -> 206 of 230; +10 / -12 | 24 -> 24 of 24; +0 / -0 |  | 69 -> 71 of 78; +7 / -5 | 56 -> 51 of 70; +4 / -9 | 7 -> 7 of 7; +0 / -0 | 86 -> 86 of 90; +2 / -2 |
+
+What the loser did:
+- trf-scaled: wins, MIGRAD: {'stopped early': 7, 'other minimum': 5, 'failed, says so': 1}; losses, trf-scaled: {'other minimum': 2, 'stopped early': 1}
+    wins: [('xray-chi2', 3), ('fit-bench-100000', 2), ('rene', 1), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('fit-bench-5000', 1), ('three-gauss-2d', 1), ('sum-of-8-gauss', 1)]
+    losses: [('peak-and-step', 2), ('peaks-4-events-300', 1)]
+- L-BFGS-B: wins, MIGRAD: {'other minimum': 3, 'stopped early': 2}; losses, L-BFGS-B: {'stopped early': 30, 'other minimum': 4}
+    wins: [('xray-chi2', 3), ('fitting-demo', 1), ('xray-likelihood', 1)]
+    losses: [('crystal-ball', 6), ('peaks-1-events-100000', 6), ('peaks-4-events-100000', 5), ('rene', 4), ('fit-bench-100000', 3), ('combined-fit', 3), ('peak-and-step', 2), ('xray-likelihood', 2)]
+- fides-BFGS: wins, MIGRAD: {'stopped early': 5, 'other minimum': 2}; losses, fides-BFGS: {'stopped early': 14, 'other minimum': 5}
+    wins: [('xray-chi2', 3), ('rene', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('xray-likelihood', 1)]
+    losses: [('crystal-ball', 6), ('peaks-4-events-100000', 5), ('peaks-1-events-100000', 3), ('peak-and-step', 2), ('peaks-4-events-300', 2), ('fit-bench-100000', 1)]
+- fides-SR1: wins, MIGRAD: {'stopped early': 5, 'other minimum': 2}; losses, fides-SR1: {'stopped early': 17, 'other minimum': 1, 'failed, says so': 2}
+    wins: [('xray-chi2', 3), ('rene', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('xray-likelihood', 1)]
+    losses: [('crystal-ball', 6), ('peaks-4-events-100000', 5), ('peaks-1-events-100000', 3), ('peak-and-step', 2), ('peaks-4-events-300', 2), ('fitting-demo', 1), ('two-decays', 1)]
+- fides-BFGS-rel: wins, MIGRAD: {'stopped early': 5, 'other minimum': 3}; losses, fides-BFGS-rel: {'other minimum': 5, 'stopped early': 3}
+    wins: [('xray-chi2', 3), ('rene', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('xray-likelihood', 1), ('peaks-4-events-100000', 1)]
+    losses: [('crystal-ball', 2), ('peak-and-step', 2), ('peaks-4-events-300', 2), ('fit-bench-100000', 1), ('template-8', 1)]
+- Py-BOBYQA: wins, MIGRAD: {'other minimum': 1, 'stopped early': 2}; losses, Py-BOBYQA: {'failed, says so': 60, 'stopped early': 8, 'other minimum': 3}
+    wins: [('fitting-demo', 1), ('fit-bench-5000', 1), ('xray-likelihood', 1)]
+    losses: [('paul-4', 7), ('combined-fit', 7), ('crystal-ball', 6), ('rene', 6), ('peaks-1-events-100000', 6), ('fit-bench-5000', 5), ('fit-bench-100000', 5), ('three-gauss-2d', 5)]
+- BOBYQA: wins, MIGRAD: {'other minimum': 2, 'stopped early': 3}; losses, BOBYQA: {'failed, says so': 33, 'stopped early': 12, 'other minimum': 8}
+    wins: [('xray-chi2', 2), ('fitting-demo', 1), ('fit-bench-5000', 1), ('xray-likelihood', 1)]
+    losses: [('paul-4', 7), ('crystal-ball', 6), ('combined-fit', 6), ('peaks-1-events-100000', 6), ('rene', 5), ('fit-bench-100000', 5), ('peaks-4-events-100000', 5), ('decaying-sine', 4)]
+- LINCOA: wins, MIGRAD: {'other minimum': 2, 'stopped early': 2}; losses, LINCOA: {'failed, says so': 36, 'stopped early': 8, 'other minimum': 7}
+    wins: [('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('xray-likelihood', 1), ('xray-chi2', 1)]
+    losses: [('paul-4', 7), ('crystal-ball', 6), ('peaks-1-events-100000', 6), ('rene', 5), ('fit-bench-100000', 5), ('peaks-4-events-100000', 5), ('fit-bench-5000', 3), ('combined-fit', 3)]
+- galahad-trb: wins, MIGRAD: {}; losses, galahad-trb: {'failed, says so': 243, 'other minimum': 1}
+    wins: []
+    losses: [('fitting-demo', 7), ('paul-1', 7), ('paul-2', 7), ('paul-3', 7), ('paul-4', 7), ('combined-fit', 7), ('decaying-sine', 7), ('two-decays', 7)]
+- fides-FX: wins, MIGRAD: {'stopped early': 6, 'other minimum': 3}; losses, fides-FX: {'other minimum': 3, 'stopped early': 4}
+    wins: [('xray-chi2', 3), ('rene', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('three-gauss-2d', 1), ('xray-likelihood', 1), ('peaks-4-events-100000', 1)]
+    losses: [('peak-and-step', 2), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('fit-bench-100000', 1), ('crystal-ball', 1), ('xray-likelihood', 1)]
+- DFO-LS: wins, MIGRAD: {'other minimum': 7, 'stopped early': 5, 'failed, says so': 1}; losses, DFO-LS: {'failed, says so': 13, 'other minimum': 8}
+    wins: [('xray-chi2', 3), ('fitting-demo-likelihood', 2), ('multifit', 1), ('rene', 1), ('fitting-demo', 1), ('fit-bench-100000', 1), ('three-gauss-2d', 1), ('sum-of-8-gauss', 1)]
+    losses: [('peaks-4-events-300', 5), ('fitting-demo', 3), ('combined-fit', 3), ('crystal-ball', 3), ('fitting-demo-likelihood', 2), ('peak-and-step', 2), ('rene', 1), ('fit-bench-100000', 1)]
+- ceres: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 4, 'stopped early': 1}; losses, ceres: {'stopped early': 33, 'other minimum': 1}
+    wins: [('xray-chi2', 3), ('fitting-demo-likelihood', 1), ('multifit', 1), ('peaks-4-events-100000', 1)]
+    losses: [('zero-yield-0', 6), ('peaks-4-events-300', 5), ('zero-yield-1', 5), ('peak-and-step', 3), ('xray-likelihood', 3), ('peaks-4-events-100000', 3), ('zero-yield-2', 2), ('zero-yield-3', 2)]
+- ceres-qr: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 4, 'stopped early': 1}; losses, ceres-qr: {'stopped early': 34}
+    wins: [('xray-chi2', 3), ('fitting-demo-likelihood', 1), ('multifit', 1), ('peaks-4-events-100000', 1)]
+    losses: [('zero-yield-0', 6), ('peaks-4-events-300', 5), ('zero-yield-1', 5), ('peak-and-step', 3), ('xray-likelihood', 3), ('peaks-4-events-100000', 3), ('zero-yield-2', 2), ('zero-yield-3', 2)]
+- ceres-tight: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 4, 'stopped early': 1}; losses, ceres-tight: {'stopped early': 31, 'other minimum': 1}
+    wins: [('xray-chi2', 3), ('fitting-demo-likelihood', 1), ('multifit', 1), ('peaks-4-events-100000', 1)]
+    losses: [('zero-yield-0', 6), ('zero-yield-1', 5), ('peak-and-step', 3), ('xray-likelihood', 3), ('peaks-4-events-300', 3), ('peaks-4-events-100000', 3), ('zero-yield-2', 2), ('zero-yield-3', 2)]
+- galahad-bnls: wins, MIGRAD: {'stopped early': 5, 'other minimum': 4, 'failed, says so': 1}; losses, galahad-bnls: {'other minimum': 8, 'failed, says so': 4}
+    wins: [('xray-chi2', 3), ('rene', 1), ('fitting-demo', 1), ('fitting-demo-likelihood', 1), ('fit-bench-100000', 1), ('three-gauss-2d', 1), ('xray-likelihood', 1), ('peaks-4-events-100000', 1)]
+    losses: [('fitting-demo-likelihood', 2), ('peak-and-step', 2), ('fitting-demo', 1), ('rene', 1), ('fit-bench-5000', 1), ('fit-bench-100000', 1), ('three-gauss-2d', 1), ('xray-likelihood', 1)]
+
+<!-- collections: 27718 runs, 994 fits, reference lowered for 9 problems -->
+
+<!-- general: 8272 runs, 452 fits, reference lowered for 13 problems -->
+
+## Published, least squares, without limits: 392 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `least_squares` trf, `x_scale="jac"` | 296 -> 342 of 392; +54 / -8 |  |  | 57 -> 68 of 94; +14 / -3 | 207 -> 249 of 292; +50 / -8 | 86 -> 128 of 150; +44 / -2 | 65 -> 66 of 73; +1 / -0 |
+| L-BFGS-B | 296 -> 251 of 392; +15 / -60 |  |  | 57 -> 13 of 94; +2 / -46 | 207 -> 171 of 292; +12 / -48 | 86 -> 72 of 150; +9 / -23 | 65 -> 63 of 73; +1 / -3 |
+| fides-BFGS | 296 -> 286 of 392; +38 / -48 |  |  | 57 -> 30 of 94; +7 / -34 | 207 -> 202 of 292; +35 / -40 | 86 -> 95 of 150; +29 / -20 | 65 -> 62 of 73; +1 / -4 |
+| fides-SR1 | 296 -> 273 of 392; +36 / -59 |  |  | 57 -> 26 of 94; +5 / -36 | 207 -> 191 of 292; +34 / -50 | 86 -> 81 of 150; +28 / -33 | 65 -> 61 of 73; +0 / -4 |
+| fides-BFGS-rel | 296 -> 265 of 392; +17 / -48 |  |  | 57 -> 29 of 94; +5 / -33 | 207 -> 182 of 292; +14 / -39 | 86 -> 74 of 150; +10 / -22 | 65 -> 62 of 73; +1 / -4 |
+| Py-BOBYQA | 296 -> 212 of 392; +12 / -96 |  |  | 57 -> 4 of 94; +0 / -53 | 207 -> 144 of 292; +10 / -73 | 86 -> 43 of 150; +5 / -48 | 65 -> 59 of 73; +2 / -8 |
+| BOBYQA | 296 -> 239 of 392; +23 / -80 |  |  | 57 -> 6 of 94; +2 / -53 | 207 -> 162 of 292; +19 / -64 | 86 -> 60 of 150; +13 / -39 | 65 -> 63 of 73; +2 / -4 |
+| LINCOA | 296 -> 235 of 392; +19 / -80 |  |  | 57 -> 8 of 94; +2 / -51 | 207 -> 157 of 292; +16 / -66 | 86 -> 60 of 150; +10 / -36 | 65 -> 63 of 73; +1 / -3 |
+| NEWUOA | 296 -> 242 of 392; +21 / -75 |  |  | 57 -> 8 of 94; +2 / -51 | 207 -> 162 of 292; +18 / -63 | 86 -> 62 of 150; +12 / -36 | 65 -> 65 of 73; +1 / -1 |
+| UOBYQA | 296 -> 313 of 392; +51 / -34 |  |  | 57 -> 40 of 94; +9 / -26 | 207 -> 225 of 292; +46 / -28 | 86 -> 114 of 150; +38 / -10 | 65 -> 65 of 73; +2 / -2 |
+| galahad-trb | 296 -> 196 of 392; +12 / -112 |  |  | 57 -> 14 of 94; +2 / -45 | 207 -> 119 of 292; +8 / -96 | 86 -> 50 of 150; +5 / -41 | 65 -> 57 of 73; +2 / -10 |
+| fides-FX | 296 -> 306 of 392; +41 / -31 |  |  | 57 -> 42 of 94; +9 / -24 | 207 -> 215 of 292; +38 / -30 | 86 -> 103 of 150; +34 / -17 | 65 -> 66 of 73; +1 / -0 |
+| DFO-LS | 296 -> 306 of 392; +49 / -39 |  |  | 57 -> 42 of 94; +12 / -27 | 207 -> 223 of 292; +45 / -29 | 86 -> 110 of 150; +35 / -11 | 65 -> 63 of 73; +2 / -4 |
+| ceres | 296 -> 308 of 392; +47 / -35 |  |  | 57 -> 64 of 94; +13 / -6 | 207 -> 231 of 292; +43 / -19 | 86 -> 119 of 150; +39 / -6 | 65 -> 50 of 73; +1 / -16 |
+| ceres-qr | 296 -> 308 of 392; +47 / -35 |  |  | 57 -> 64 of 94; +13 / -6 | 207 -> 231 of 292; +43 / -19 | 86 -> 119 of 150; +39 / -6 | 65 -> 50 of 73; +1 / -16 |
+| ceres-tight | 296 -> 307 of 392; +50 / -39 |  |  | 57 -> 66 of 94; +15 / -6 | 207 -> 230 of 292; +46 / -23 | 86 -> 119 of 150; +41 / -8 | 65 -> 50 of 73; +1 / -16 |
+| galahad-bnls | 296 -> 326 of 392; +49 / -19 |  |  | 57 -> 57 of 94; +12 / -12 | 207 -> 236 of 292; +45 / -16 | 86 -> 118 of 150; +39 / -7 | 65 -> 66 of 73; +1 / -0 |
+
+What the loser did:
+- trf-scaled: wins, MIGRAD: {'other minimum': 17, 'stopped early': 35, 'failed, says so': 2}; losses, trf-scaled: {'failed, says so': 3, 'other minimum': 5}
+    wins: [('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('MGH09LS', 2), ('MGH17LS', 2)]
+    losses: [('OSCIGRAD-10', 2), ('bard-3-far', 2), ('POWELLSQLS', 1), ('EVS14188-90_Gaussian_peaks_1', 1), ('WISH17701_peak1', 1), ('EVS14188-90_Gaussian_peaks_2', 1)]
+- L-BFGS-B: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 9, 'stopped early': 5}; losses, L-BFGS-B: {'stopped early': 46, 'other minimum': 4, 'failed, says so': 10}
+    wins: [('CYCLIC3LS-12', 2), ('ERRINROS-10', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('BEALE', 1), ('ELATVIDU', 1), ('ENGVAL2', 1), ('LANCZOS3LS', 1)]
+    losses: [('BENNETT5LS', 2), ('DEVGLA2', 2), ('GAUSS1LS', 2), ('GAUSS2LS', 2), ('GAUSS3LS', 2), ('MGH10LS', 2), ('MISRA1ALS', 2), ('MISRA1BLS', 2)]
+- fides-BFGS: wins, MIGRAD: {'other minimum': 11, 'stopped early': 25, 'failed, says so': 2}; losses, fides-BFGS: {'failed, says so': 23, 'stopped early': 18, 'other minimum': 7}
+    wins: [('WATSON-12', 2), ('Muon_67068_coadd_67108_long', 2), ('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('LANCZOS2LS', 2), ('PALMER6C', 2), ('PALMER1C', 2)]
+    losses: [('MISRA1ALS', 2), ('BENNETT5LS', 2), ('BOXBODLS', 2), ('MGH10LS', 2), ('MISRA1BLS', 2), ('MISRA1CLS', 2), ('MISRA1DLS', 2), ('NELSONLS', 2)]
+- fides-SR1: wins, MIGRAD: {'other minimum': 10, 'stopped early': 25, 'failed, says so': 1}; losses, fides-SR1: {'stopped early': 28, 'failed, says so': 27, 'other minimum': 4}
+    wins: [('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('PALMER6C', 2), ('PALMER1C', 2), ('PALMER1D', 2), ('PALMER2C', 2)]
+    losses: [('MISRA1ALS', 2), ('BENNETT5LS', 2), ('BOXBODLS', 2), ('BROWNBS', 2), ('EXTROSNB-10', 2), ('MGH10LS', 2), ('MISRA1BLS', 2), ('MISRA1DLS', 2)]
+- fides-BFGS-rel: wins, MIGRAD: {'other minimum': 9, 'failed, says so': 2, 'stopped early': 6}; losses, fides-BFGS-rel: {'stopped early': 21, 'failed, says so': 21, 'other minimum': 6}
+    wins: [('Muon_67068_coadd_67108_long', 2), ('CYCLIC3LS-12', 2), ('ERRINROS-10', 2), ('LANCZOS2LS', 2), ('POWERSUM-10', 1), ('BEALE', 1), ('BIGGS6', 1), ('ELATVIDU', 1)]
+    losses: [('MISRA1ALS', 2), ('BENNETT5LS', 2), ('BOXBODLS', 2), ('MGH10LS', 2), ('MISRA1BLS', 2), ('MISRA1DLS', 2), ('NELSONLS', 2), ('POWELLBSLS', 2)]
+- Py-BOBYQA: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 6, 'stopped early': 5}; losses, Py-BOBYQA: {'failed, says so': 66, 'other minimum': 6, 'stopped early': 24}
+    wins: [('PALMER1D', 2), ('BEALE', 1), ('BIGGS6', 1), ('ECKERLE4LS', 1), ('ELATVIDU', 1), ('ENGVAL2', 1), ('LSC2LS', 1), ('MUONSINELS', 1)]
+    losses: [('GAUSS2LS', 2), ('MISRA1ALS', 2), ('watson-12-far', 2), ('BENNETT5LS', 2), ('BOXBODLS', 2), ('COOLHANSLS', 2), ('ERRINRSM-10', 2), ('EXTROSNB-10', 2)]
+- BOBYQA: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 14, 'stopped early': 8}; losses, BOBYQA: {'stopped early': 46, 'failed, says so': 29, 'other minimum': 5}
+    wins: [('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('BEALE', 1), ('BIGGS6', 1)]
+    losses: [('GAUSS2LS', 2), ('MISRA1ALS', 2), ('BENNETT5LS', 2), ('COOLHANSLS', 2), ('ERRINRSM-10', 2), ('GAUSS1LS', 2), ('GAUSS3LS', 2), ('GROWTHLS', 2)]
+- LINCOA: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 11, 'stopped early': 7}; losses, LINCOA: {'failed, says so': 30, 'stopped early': 40, 'other minimum': 10}
+    wins: [('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('LANCZOS2LS', 2), ('BEALE', 1), ('BIGGS6', 1), ('ECKERLE4LS', 1), ('ELATVIDU', 1)]
+    losses: [('GAUSS2LS', 2), ('MISRA1ALS', 2), ('BENNETT5LS', 2), ('DEVGLA2', 2), ('ERRINRSM-10', 2), ('GAUSS1LS', 2), ('GAUSS3LS', 2), ('HATFLDD', 2)]
+- NEWUOA: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 14, 'stopped early': 6}; losses, NEWUOA: {'failed, says so': 31, 'stopped early': 38, 'other minimum': 6}
+    wins: [('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('NONDIA-10', 2), ('BEALE', 1)]
+    losses: [('GAUSS2LS', 2), ('MISRA1ALS', 2), ('BENNETT5LS', 2), ('DEVGLA2', 2), ('ERRINRSM-10', 2), ('GAUSS1LS', 2), ('GAUSS3LS', 2), ('HATFLDFLS', 2)]
+- UOBYQA: wins, MIGRAD: {'other minimum': 21, 'stopped early': 28, 'failed, says so': 2}; losses, UOBYQA: {'stopped early': 23, 'other minimum': 7, 'failed, says so': 4}
+    wins: [('WATSON-12', 2), ('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('MGH09LS', 2), ('MGH17SLS', 2), ('NONDIA-10', 2), ('PALMER6C', 2)]
+    losses: [('MISRA1ALS', 2), ('HATFLDFLS', 2), ('MGH10LS', 2), ('MISRA1BLS', 2), ('MISRA1CLS', 2), ('MISRA1DLS', 2), ('NELSONLS', 2), ('SBRYBND-10', 2)]
+- galahad-trb: wins, MIGRAD: {'failed, says so': 1, 'other minimum': 8, 'stopped early': 3}; losses, galahad-trb: {'failed, says so': 87, 'stopped early': 8, 'other minimum': 17}
+    wins: [('CYCLIC3LS-12', 2), ('ERRINROS-10', 2), ('BEALE', 1), ('BIGGS6', 1), ('ECKERLE4LS', 1), ('ELATVIDU', 1), ('NONDIA-10', 1), ('TRIGON2-10', 1)]
+    losses: [('GAUSS2LS', 2), ('HEART8LS', 2), ('MISRA1ALS', 2), ('ARGTRIGLS-10', 2), ('BENNETT5LS', 2), ('BROYDNBDLS-10', 2), ('DANIWOODLS', 2), ('DENSCHNC', 2)]
+- fides-FX: wins, MIGRAD: {'stopped early': 28, 'failed, says so': 2, 'other minimum': 11}; losses, fides-FX: {'stopped early': 19, 'failed, says so': 9, 'other minimum': 3}
+    wins: [('WATSON-12', 2), ('Muon_67068_coadd_67108_long', 2), ('CYCLIC3LS-12', 2), ('ERRINROS-10', 2), ('LANCZOS2LS', 2), ('PALMER6C', 2), ('PALMER1C', 2), ('PALMER1D', 2)]
+    losses: [('MISRA1ALS', 2), ('watson-12-far', 2), ('BENNETT5LS', 2), ('MGH10LS', 2), ('MISRA1BLS', 2), ('NELSONLS', 2), ('POWELLBSLS', 2), ('SBRYBND-10', 2)]
+- DFO-LS: wins, MIGRAD: {'other minimum': 17, 'stopped early': 26, 'failed, says so': 6}; losses, DFO-LS: {'failed, says so': 22, 'other minimum': 4, 'stopped early': 13}
+    wins: [('WATSON-12', 2), ('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('PALMER6C', 2)]
+    losses: [('GAUSS2LS', 2), ('MISRA1ALS', 2), ('BENNETT5LS', 2), ('BOXBODLS', 2), ('DEVGLA2', 2), ('GAUSS1LS', 2), ('GAUSS3LS', 2), ('MGH10LS', 2)]
+- ceres: wins, MIGRAD: {'stopped early': 32, 'other minimum': 12, 'failed, says so': 3}; losses, ceres: {'stopped early': 20, 'other minimum': 11, 'failed, says so': 4}
+    wins: [('WATSON-12', 2), ('CYCLIC3LS-12', 2), ('FBRAIN3LS', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('MGH09LS', 2)]
+    losses: [('bdqrtic-8', 2), ('BOXBODLS', 2), ('DEVGLA2', 2), ('MGH10SLS', 2), ('PENALTY1-10', 2), ('PENALTY2-10', 2), ('POWELLSQLS', 2), ('POWER-10', 2)]
+- ceres-qr: wins, MIGRAD: {'stopped early': 32, 'other minimum': 12, 'failed, says so': 3}; losses, ceres-qr: {'stopped early': 19, 'other minimum': 11, 'failed, says so': 5}
+    wins: [('WATSON-12', 2), ('CYCLIC3LS-12', 2), ('FBRAIN3LS', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2), ('MGH09LS', 2)]
+    losses: [('bdqrtic-8', 2), ('BOXBODLS', 2), ('DEVGLA2', 2), ('MGH10SLS', 2), ('PENALTY1-10', 2), ('PENALTY2-10', 2), ('POWELLSQLS', 2), ('POWER-10', 2)]
+- ceres-tight: wins, MIGRAD: {'stopped early': 34, 'failed, says so': 4, 'other minimum': 12}; losses, ceres-tight: {'failed, says so': 22, 'other minimum': 13, 'stopped early': 4}
+    wins: [('WATSON-12', 2), ('Muon_67068_coadd_67108_long', 2), ('CYCLIC3LS-12', 2), ('FBRAIN3LS', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2)]
+    losses: [('bdqrtic-8', 2), ('BOXBODLS', 2), ('DEVGLA2', 2), ('MGH10SLS', 2), ('OSCIGRAD-10', 2), ('PENALTY1-10', 2), ('PENALTY2-10', 2), ('POWELLSQLS', 2)]
+- galahad-bnls: wins, MIGRAD: {'other minimum': 14, 'stopped early': 33, 'failed, says so': 2}; losses, galahad-bnls: {'failed, says so': 16, 'other minimum': 2, 'stopped early': 1}
+    wins: [('WATSON-12', 2), ('CYCLIC3LS-12', 2), ('ENGVAL2', 2), ('ERRINROS-10', 2), ('HEART6LS', 2), ('LANCZOS1LS', 2), ('LANCZOS2LS', 2), ('LANCZOS3LS', 2)]
+    losses: [('BENNETT5LS', 2), ('DEVGLA1', 2), ('MGH10LS', 2), ('EVS14188-90_Gaussian_peaks_1', 2), ('DEVGLA2', 1), ('HATFLDD', 1), ('HATFLDE', 1), ('HAHN1LS', 1)]
+
+## Published, least squares, with limits: 122 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `least_squares` trf, `x_scale="jac"` | 70 -> 95 of 122; +28 / -3 | 6 -> 8 of 9; +2 / -0 | 9 -> 12 of 14; +3 / -0 | 11 -> 20 of 24; +9 / -0 | 57 -> 75 of 94; +21 / -3 | 28 -> 49 of 58; +22 / -1 | 3 -> 7 of 12; +4 / -0 |
+| L-BFGS-B | 70 -> 70 of 122; +10 / -10 | 6 -> 6 of 9; +0 / -0 | 9 -> 11 of 14; +3 / -1 | 11 -> 9 of 24; +1 / -3 | 57 -> 57 of 94; +8 / -8 | 28 -> 30 of 58; +7 / -5 | 3 -> 1 of 12; +0 / -2 |
+| fides-BFGS | 70 -> 78 of 122; +16 / -8 | 6 -> 6 of 9; +0 / -0 | 9 -> 10 of 14; +2 / -1 | 11 -> 17 of 24; +7 / -1 | 57 -> 63 of 94; +14 / -8 | 28 -> 40 of 58; +15 / -3 | 3 -> 3 of 12; +0 / -0 |
+| fides-SR1 | 70 -> 74 of 122; +13 / -9 | 6 -> 6 of 9; +0 / -0 | 9 -> 11 of 14; +3 / -1 | 11 -> 13 of 24; +5 / -3 | 57 -> 58 of 94; +10 / -9 | 28 -> 34 of 58; +12 / -6 | 3 -> 4 of 12; +1 / -0 |
+| fides-BFGS-rel | 70 -> 70 of 122; +10 / -10 | 6 -> 6 of 9; +0 / -0 | 9 -> 10 of 14; +2 / -1 | 11 -> 8 of 24; +1 / -4 | 57 -> 55 of 94; +8 / -10 | 28 -> 31 of 58; +9 / -6 | 3 -> 3 of 12; +0 / -0 |
+| Py-BOBYQA | 70 -> 49 of 122; +9 / -30 | 6 -> 5 of 9; +1 / -2 | 9 -> 9 of 14; +3 / -3 | 11 -> 6 of 24; +1 / -6 | 57 -> 32 of 94; +4 / -29 | 28 -> 14 of 58; +6 / -20 | 3 -> 3 of 12; +0 / -0 |
+| BOBYQA | 70 -> 62 of 122; +12 / -20 | 6 -> 6 of 9; +2 / -2 | 9 -> 11 of 14; +4 / -2 | 11 -> 7 of 24; +2 / -6 | 57 -> 42 of 94; +5 / -20 | 28 -> 21 of 58; +8 / -15 | 3 -> 4 of 12; +1 / -0 |
+| LINCOA | 70 -> 62 of 122; +11 / -19 | 6 -> 4 of 9; +0 / -2 | 9 -> 11 of 14; +5 / -3 | 11 -> 5 of 24; +0 / -6 | 57 -> 43 of 94; +5 / -19 | 28 -> 22 of 58; +8 / -14 | 3 -> 3 of 12; +0 / -0 |
+| galahad-trb | 70 -> 0 of 122; +0 / -70 | 6 -> 0 of 9; +0 / -6 | 9 -> 0 of 14; +0 / -9 | 11 -> 0 of 24; +0 / -11 | 57 -> 0 of 94; +0 / -57 | 28 -> 0 of 58; +0 / -28 | 3 -> 0 of 12; +0 / -3 |
+| fides-FX | 70 -> 91 of 122; +27 / -6 | 6 -> 8 of 9; +2 / -0 | 9 -> 12 of 14; +3 / -0 | 11 -> 19 of 24; +10 / -2 | 57 -> 73 of 94; +21 / -5 | 28 -> 49 of 58; +24 / -3 | 3 -> 4 of 12; +2 / -1 |
+| DFO-LS | 70 -> 91 of 122; +27 / -6 | 6 -> 8 of 9; +2 / -0 | 9 -> 14 of 14; +5 / -0 | 11 -> 18 of 24; +8 / -1 | 57 -> 68 of 94; +17 / -6 | 28 -> 45 of 58; +20 / -3 | 3 -> 7 of 12; +4 / -0 |
+| ceres | 70 -> 77 of 122; +19 / -12 | 6 -> 2 of 9; +0 / -4 | 9 -> 8 of 14; +3 / -4 | 11 -> 16 of 24; +7 / -2 | 57 -> 64 of 94; +15 / -8 | 28 -> 38 of 58; +15 / -5 | 3 -> 5 of 12; +2 / -0 |
+| ceres-qr | 70 -> 77 of 122; +19 / -12 | 6 -> 2 of 9; +0 / -4 | 9 -> 8 of 14; +3 / -4 | 11 -> 16 of 24; +7 / -2 | 57 -> 64 of 94; +15 / -8 | 28 -> 38 of 58; +15 / -5 | 3 -> 5 of 12; +2 / -0 |
+| ceres-tight | 70 -> 79 of 122; +21 / -12 | 6 -> 2 of 9; +0 / -4 | 9 -> 8 of 14; +3 / -4 | 11 -> 16 of 24; +7 / -2 | 57 -> 64 of 94; +15 / -8 | 28 -> 38 of 58; +15 / -5 | 3 -> 7 of 12; +4 / -0 |
+| galahad-bnls | 70 -> 92 of 122; +25 / -3 | 6 -> 8 of 9; +2 / -0 | 9 -> 12 of 14; +3 / -0 | 11 -> 20 of 24; +9 / -0 | 57 -> 71 of 94; +17 / -3 | 28 -> 46 of 58; +19 / -1 | 3 -> 7 of 12; +4 / -0 |
+
+What the loser did:
+- trf-scaled: wins, MIGRAD: {'stopped early': 24, 'other minimum': 1, 'failed, says so': 3}; losses, trf-scaled: {'other minimum': 2, 'stopped early': 1}
+    wins: [('KOEBHELB', 2), ('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('PALMER5B', 2)]
+    losses: [('LEVYMONT8', 1), ('LEVYMONT10', 1), ('PFIT2LS', 1)]
+- L-BFGS-B: wins, MIGRAD: {'other minimum': 3, 'stopped early': 6, 'failed, says so': 1}; losses, L-BFGS-B: {'other minimum': 5, 'stopped early': 4, 'failed, says so': 1}
+    wins: [('LINVERSE-19', 2), ('PFIT1LS', 2), ('LEVYMONT5', 1), ('LEVYMONT6', 1), ('NONSCOMP-10', 1), ('PFIT2LS', 1), ('PFIT3LS', 1), ('SCOND1LS-12', 1)]
+    losses: [('JUDGEB', 2), ('PALMER6E', 2), ('HS25', 1), ('LEVYMONT8', 1), ('LEVYMONT10', 1), ('PALMER2A', 1), ('PFIT2LS', 1), ('POWERSUMB-10', 1)]
+- fides-BFGS: wins, MIGRAD: {'stopped early': 15, 'failed, says so': 1}; losses, fides-BFGS: {'stopped early': 4, 'other minimum': 4}
+    wins: [('LINVERSE-19', 2), ('PALMER2E', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('PFIT1LS', 2), ('PFIT3LS', 2), ('PFIT4LS', 2), ('PFIT2LS', 1)]
+    losses: [('PRICE3B-2', 2), ('HS25', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('NONSCOMP-10', 1), ('PALMER8E', 1), ('SANTALS', 1)]
+- fides-SR1: wins, MIGRAD: {'other minimum': 2, 'stopped early': 11}; losses, fides-SR1: {'stopped early': 2, 'other minimum': 5, 'failed, says so': 2}
+    wins: [('LINVERSE-19', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('PALMER5B', 2), ('CHEBYQAD-10', 1), ('NONSCOMP-10', 1), ('PALMER2E', 1), ('PFIT1LS', 1)]
+    losses: [('PALMER6A', 2), ('PALMER8E', 2), ('HS25', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('POWERSUMB-10', 1), ('SANTALS', 1)]
+- fides-BFGS-rel: wins, MIGRAD: {'stopped early': 9, 'failed, says so': 1}; losses, fides-BFGS-rel: {'stopped early': 5, 'failed, says so': 3, 'other minimum': 2}
+    wins: [('LINVERSE-19', 2), ('PFIT1LS', 2), ('PFIT3LS', 2), ('PFIT4LS', 2), ('PFIT2LS', 1), ('SCOND1LS-12', 1)]
+    losses: [('PALMER6E', 2), ('PALMER8E', 2), ('PRICE3B-2', 2), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('NONSCOMP-10', 1), ('SANTALS', 1)]
+- Py-BOBYQA: wins, MIGRAD: {'other minimum': 2, 'stopped early': 7}; losses, Py-BOBYQA: {'failed, says so': 15, 'other minimum': 4, 'stopped early': 11}
+    wins: [('DEVGLA2B', 2), ('PALMER4', 2), ('HS25', 1), ('LINVERSE-19', 1), ('PALMER3', 1), ('PFIT1LS', 1), ('PFIT3LS', 1)]
+    losses: [('FBRAIN2LS', 2), ('PALMER1A', 2), ('PALMER2A', 2), ('PALMER2B', 2), ('PALMER3A', 2), ('PALMER4A', 2), ('PALMER6A', 2), ('PALMER6E', 2)]
+- BOBYQA: wins, MIGRAD: {'other minimum': 3, 'stopped early': 9}; losses, BOBYQA: {'failed, says so': 16, 'other minimum': 4}
+    wins: [('DEVGLA2B', 2), ('LINVERSE-19', 2), ('PALMER3', 2), ('PALMER4', 2), ('CHEBYQAD-10', 1), ('HS25', 1), ('PFIT3LS', 1), ('PFIT4LS', 1)]
+    losses: [('FBRAIN2LS', 2), ('PALMER1A', 2), ('PALMER2A', 2), ('PALMER3A', 2), ('PALMER6A', 2), ('PALMER6E', 2), ('PALMER8A', 2), ('POWERSUMB-10', 2)]
+- LINCOA: wins, MIGRAD: {'other minimum': 3, 'stopped early': 8}; losses, LINCOA: {'failed, says so': 16, 'other minimum': 3}
+    wins: [('DEVGLA2B', 2), ('LINVERSE-19', 2), ('PALMER4', 2), ('HS25', 1), ('NONSCOMP-10', 1), ('PFIT1LS', 1), ('PFIT3LS', 1), ('PFIT4LS', 1)]
+    losses: [('FBRAIN2LS', 2), ('PALMER1A', 2), ('PALMER2A', 2), ('PALMER3A', 2), ('PALMER6A', 2), ('PALMER6E', 2), ('POWERSUMB-10', 2), ('LEVYMONT10', 1)]
+- galahad-trb: wins, MIGRAD: {}; losses, galahad-trb: {'failed, says so': 69, 'stopped early': 1}
+    wins: []
+    losses: [('PALMER1B', 2), ('EXP2B', 2), ('FBRAIN2LS', 2), ('GENROSEB-10', 2), ('HATFLDA', 2), ('HATFLDB', 2), ('HS1', 2), ('HS2', 2)]
+- fides-FX: wins, MIGRAD: {'failed, says so': 4, 'stopped early': 22, 'other minimum': 1}; losses, fides-FX: {'other minimum': 5, 'stopped early': 1}
+    wins: [('SPECAN-9', 2), ('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3', 2), ('PALMER3E', 2), ('PALMER4', 2), ('PALMER4E', 2)]
+    losses: [('CHEBYQAD-10', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PALMER6E', 1), ('PALMER8E', 1), ('SANTALS', 1)]
+- DFO-LS: wins, MIGRAD: {'failed, says so': 2, 'other minimum': 4, 'stopped early': 21}; losses, DFO-LS: {'other minimum': 2, 'failed, says so': 3, 'stopped early': 1}
+    wins: [('SPECAN-9', 2), ('DEVGLA2B', 2), ('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3', 2), ('PALMER3E', 2), ('PALMER4', 2)]
+    losses: [('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PALMER2A', 1), ('PALMER3A', 1), ('PALMER6A', 1), ('SCOND1LS-12', 1)]
+- ceres: wins, MIGRAD: {'failed, says so': 2, 'stopped early': 16, 'other minimum': 1}; losses, ceres: {'other minimum': 3, 'failed, says so': 1, 'stopped early': 8}
+    wins: [('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('SPECAN-9', 1), ('HS25', 1), ('KOEBHELB', 1)]
+    losses: [('FBRAIN2LS', 2), ('GENROSEB-10', 2), ('HATFLDB', 2), ('POWERSUMB-10', 2), ('HS25', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PFIT2LS', 1)]
+- ceres-qr: wins, MIGRAD: {'failed, says so': 2, 'stopped early': 16, 'other minimum': 1}; losses, ceres-qr: {'other minimum': 3, 'failed, says so': 1, 'stopped early': 8}
+    wins: [('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('SPECAN-9', 1), ('HS25', 1), ('KOEBHELB', 1)]
+    losses: [('FBRAIN2LS', 2), ('GENROSEB-10', 2), ('HATFLDB', 2), ('POWERSUMB-10', 2), ('HS25', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PFIT2LS', 1)]
+- ceres-tight: wins, MIGRAD: {'failed, says so': 3, 'stopped early': 17, 'other minimum': 1}; losses, ceres-tight: {'failed, says so': 2, 'other minimum': 4, 'stopped early': 6}
+    wins: [('SPECAN-9', 2), ('KOEBHELB', 2), ('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3E', 2), ('PALMER4E', 2), ('HS25', 1)]
+    losses: [('FBRAIN2LS', 2), ('GENROSEB-10', 2), ('HATFLDB', 2), ('POWERSUMB-10', 2), ('HS25', 1), ('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PFIT2LS', 1)]
+- galahad-bnls: wins, MIGRAD: {'failed, says so': 3, 'stopped early': 21, 'other minimum': 1}; losses, galahad-bnls: {'failed, says so': 3}
+    wins: [('SPECAN-9', 2), ('KOEBHELB', 2), ('LINVERSE-19', 2), ('PALMER1E', 2), ('PALMER2E', 2), ('PALMER3', 2), ('PALMER3E', 2), ('PALMER4', 2)]
+    losses: [('LEVYMONT10', 1), ('LEVYMONT8', 1), ('PFIT2LS', 1)]
+
+## Published, general, without limits: 98 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| L-BFGS-B | 73 -> 72 of 98; +8 / -9 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 15 of 30; +3 / -6 | 23 -> 19 of 28; +0 / -4 | 36 -> 40 of 48; +5 / -1 |
+| fides-BFGS | 73 -> 70 of 98; +7 / -10 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 13 of 30; +3 / -8 | 23 -> 20 of 28; +0 / -3 | 36 -> 40 of 48; +4 / -0 |
+| fides-SR1 | 73 -> 67 of 98; +6 / -12 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 10 of 30; +2 / -10 | 23 -> 18 of 28; +0 / -5 | 36 -> 40 of 48; +4 / -0 |
+| fides-BFGS-rel | 73 -> 69 of 98; +5 / -9 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 13 of 30; +2 / -7 | 23 -> 20 of 28; +0 / -3 | 36 -> 39 of 48; +3 / -0 |
+| Py-BOBYQA | 73 -> 63 of 98; +7 / -17 |  |  | 10 -> 2 of 12; +0 / -8 | 18 -> 14 of 30; +4 / -8 | 23 -> 14 of 28; +0 / -9 | 36 -> 38 of 48; +3 / -1 |
+| BOBYQA | 73 -> 73 of 98; +7 / -7 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 16 of 30; +3 / -5 | 23 -> 21 of 28; +0 / -2 | 36 -> 40 of 48; +4 / -0 |
+| LINCOA | 73 -> 75 of 98; +9 / -7 |  |  | 10 -> 5 of 12; +0 / -5 | 18 -> 18 of 30; +4 / -4 | 23 -> 21 of 28; +0 / -2 | 36 -> 40 of 48; +5 / -1 |
+| NEWUOA | 73 -> 75 of 98; +9 / -7 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 18 of 30; +5 / -5 | 23 -> 21 of 28; +0 / -2 | 36 -> 40 of 48; +4 / -0 |
+| UOBYQA | 73 -> 80 of 98; +10 / -3 |  |  | 10 -> 8 of 12; +0 / -2 | 18 -> 20 of 30; +4 / -2 | 23 -> 22 of 28; +0 / -1 | 36 -> 42 of 48; +6 / -0 |
+| galahad-trb | 73 -> 69 of 98; +7 / -11 |  |  | 10 -> 4 of 12; +0 / -6 | 18 -> 12 of 30; +2 / -8 | 23 -> 20 of 28; +0 / -3 | 36 -> 40 of 48; +5 / -1 |
+
+What the loser did:
+- L-BFGS-B: wins, MIGRAD: {'other minimum': 4, 'stopped early': 4}; losses, L-BFGS-B: {'stopped early': 6, 'failed, says so': 2, 'other minimum': 1}
+    wins: [('ROSENBRTU', 2), ('CURLY10-10', 1), ('FLETBV3M-10', 1), ('FLETCBV3-10', 1), ('GENHUMPS-10', 1), ('HUMPS', 1), ('SENSORS-10', 1)]
+    losses: [('STREG', 2), ('DJTL', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('NONCVXUN-10', 1)]
+- fides-BFGS: wins, MIGRAD: {'other minimum': 2, 'stopped early': 5}; losses, fides-BFGS: {'stopped early': 5, 'failed, says so': 4, 'other minimum': 1}
+    wins: [('GENHUMPS-10', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1), ('HUMPS', 1), ('MARATOSB', 1)]
+    losses: [('STREG', 2), ('LOGHAIRY', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('DJTL', 1), ('SENSORS-10', 1)]
+- fides-SR1: wins, MIGRAD: {'other minimum': 3, 'stopped early': 3}; losses, fides-SR1: {'stopped early': 8, 'failed, says so': 3, 'other minimum': 1}
+    wins: [('ROSENBRTU', 2), ('TOINTGSS-10', 2), ('CURLY10-10', 1), ('HUMPS', 1)]
+    losses: [('STREG', 2), ('YFITU', 2), ('LOGHAIRY', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('DJTL', 1), ('SENSORS-10', 1)]
+- fides-BFGS-rel: wins, MIGRAD: {'other minimum': 1, 'stopped early': 4}; losses, fides-BFGS-rel: {'stopped early': 5, 'failed, says so': 4}
+    wins: [('GENHUMPS-10', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1)]
+    losses: [('STREG', 2), ('LOGHAIRY', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('DJTL', 1)]
+- Py-BOBYQA: wins, MIGRAD: {'other minimum': 3, 'stopped early': 4}; losses, Py-BOBYQA: {'stopped early': 7, 'failed, says so': 8, 'other minimum': 2}
+    wins: [('ROSENBRTU', 2), ('CURLY10-10', 1), ('GENHUMPS-10', 1), ('HUMPS', 1), ('MARATOSB', 1), ('SENSORS-10', 1)]
+    losses: [('STREG', 2), ('CRAGGLVY-22', 2), ('DJTL', 2), ('NONDQUAR-10', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('VAREIGVL-20', 2), ('YFITU', 1)]
+- BOBYQA: wins, MIGRAD: {'other minimum': 2, 'stopped early': 5}; losses, BOBYQA: {'failed, says so': 3, 'stopped early': 3, 'other minimum': 1}
+    wins: [('GENHUMPS-10', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1), ('FLETCBV3-10', 1), ('HUMPS', 1)]
+    losses: [('STREG', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('SENSORS-10', 1)]
+- LINCOA: wins, MIGRAD: {'other minimum': 4, 'stopped early': 5}; losses, LINCOA: {'failed, says so': 2, 'other minimum': 2, 'stopped early': 3}
+    wins: [('GENHUMPS-10', 2), ('MARATOSB', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1), ('FLETCHBV-10', 1), ('HUMPS', 1)]
+    losses: [('STREG', 2), ('SCOSINE-10', 2), ('NONCVXUN-10', 1), ('SENSORS-10', 1), ('SSCOSINE-10', 1)]
+- NEWUOA: wins, MIGRAD: {'other minimum': 4, 'stopped early': 5}; losses, NEWUOA: {'failed, says so': 3, 'stopped early': 3, 'other minimum': 1}
+    wins: [('GENHUMPS-10', 2), ('MARATOSB', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1), ('HUMPS', 1), ('SENSORS-10', 1)]
+    losses: [('STREG', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('SENSORS-10', 1)]
+- UOBYQA: wins, MIGRAD: {'other minimum': 5, 'stopped early': 5}; losses, UOBYQA: {'other minimum': 1, 'stopped early': 2}
+    wins: [('GENHUMPS-10', 2), ('MARATOSB', 2), ('ROSENBRTU', 2), ('TOINTGSS-10', 2), ('CURLY10-10', 1), ('HUMPS', 1)]
+    losses: [('SCOSINE-10', 2), ('CRAGGLVY-22', 1)]
+- galahad-trb: wins, MIGRAD: {'other minimum': 2, 'stopped early': 5}; losses, galahad-trb: {'stopped early': 3, 'failed, says so': 8}
+    wins: [('GENHUMPS-10', 2), ('ROSENBRTU', 2), ('CURLY10-10', 1), ('FLETBV3M-10', 1), ('HUMPS', 1)]
+    losses: [('STREG', 2), ('LOGHAIRY', 2), ('SCOSINE-10', 2), ('SSCOSINE-10', 2), ('COSINE-10', 1), ('DJTL', 1), ('SENSORS-10', 1)]
+
+## Published, general, with limits: 116 fits
+
+Entries: solved by MIGRAD -> solved by the other, of the fits of this class | wins / losses
+
+| Method | all | 1 parameter at a limit | 2 or more at a limit | scaling >= 1e3 | far start >= 100 | flat: condition >= 1e4 or no curvature | none of these |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| L-BFGS-B | 90 -> 104 of 116; +19 / -5 | 21 -> 19 of 22; +0 / -2 | 48 -> 59 of 66; +14 / -3 | 2 -> 5 of 6; +3 / -0 | 31 -> 36 of 42; +8 / -3 | 36 -> 38 of 49; +7 / -5 | 15 -> 20 of 21; +5 / -0 |
+| fides-BFGS | 90 -> 99 of 116; +15 / -6 | 21 -> 20 of 22; +0 / -1 | 48 -> 52 of 66; +9 / -5 | 2 -> 2 of 6; +0 / -0 | 31 -> 33 of 42; +5 / -3 | 36 -> 35 of 49; +5 / -6 | 15 -> 21 of 21; +6 / -0 |
+| fides-SR1 | 90 -> 94 of 116; +12 / -8 | 21 -> 20 of 22; +0 / -1 | 48 -> 50 of 66; +8 / -6 | 2 -> 2 of 6; +0 / -0 | 31 -> 30 of 42; +5 / -6 | 36 -> 32 of 49; +4 / -8 | 15 -> 19 of 21; +4 / -0 |
+| fides-BFGS-rel | 90 -> 97 of 116; +14 / -7 | 21 -> 20 of 22; +0 / -1 | 48 -> 51 of 66; +9 / -6 | 2 -> 2 of 6; +0 / -0 | 31 -> 33 of 42; +5 / -3 | 36 -> 34 of 49; +5 / -7 | 15 -> 20 of 21; +5 / -0 |
+| Py-BOBYQA | 90 -> 93 of 116; +14 / -11 | 21 -> 18 of 22; +0 / -3 | 48 -> 51 of 66; +10 / -7 | 2 -> 3 of 6; +1 / -0 | 31 -> 28 of 42; +4 / -7 | 36 -> 30 of 49; +5 / -11 | 15 -> 19 of 21; +4 / -0 |
+| BOBYQA | 90 -> 103 of 116; +20 / -7 | 21 -> 18 of 22; +0 / -3 | 48 -> 58 of 66; +14 / -4 | 2 -> 5 of 6; +3 / -0 | 31 -> 35 of 42; +7 / -3 | 36 -> 39 of 49; +10 / -7 | 15 -> 20 of 21; +5 / -0 |
+| LINCOA | 90 -> 99 of 116; +17 / -8 | 21 -> 19 of 22; +0 / -2 | 48 -> 53 of 66; +11 / -6 | 2 -> 3 of 6; +1 / -0 | 31 -> 31 of 42; +4 / -4 | 36 -> 34 of 49; +6 / -8 | 15 -> 20 of 21; +5 / -0 |
+| galahad-trb | 90 -> 19 of 116; +1 / -72 | 21 -> 4 of 22; +0 / -17 | 48 -> 15 of 66; +1 / -34 | 2 -> 1 of 6; +1 / -2 | 31 -> 10 of 42; +0 / -21 | 36 -> 9 of 49; +1 / -28 | 15 -> 0 of 21; +0 / -15 |
+
+What the loser did:
+- L-BFGS-B: wins, MIGRAD: {'failed, says so': 7, 'stopped early': 6, 'other minimum': 6}; losses, L-BFGS-B: {'stopped early': 4, 'other minimum': 1}
+    wins: [('ALLINIT', 2), ('DGOSPEC', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('JNLBRNG2-50', 2), ('NOBNDTOR-36', 2), ('TORSIONC-36', 2), ('EXPLIN-10', 1)]
+    losses: [('POWELLBC-20', 2), ('CHARDIS02-20', 1), ('EG1', 1), ('MAXLIKA', 1)]
+- fides-BFGS: wins, MIGRAD: {'stopped early': 6, 'failed, says so': 3, 'other minimum': 6}; losses, fides-BFGS: {'other minimum': 2, 'stopped early': 2, 'failed, says so': 2}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('CHARDIS02-20', 1), ('DGOSPEC', 1), ('EXPLIN-10', 1), ('EXPQUAD-10', 1)]
+    losses: [('TORSION5-36', 2), ('TORSIONE-36', 2), ('CHARDIS02-20', 1), ('EG1', 1)]
+- fides-SR1: wins, MIGRAD: {'stopped early': 5, 'failed, says so': 2, 'other minimum': 5}; losses, fides-SR1: {'stopped early': 5, 'other minimum': 3}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('DGOSPEC', 1), ('EXPLIN-10', 1), ('EXPQUAD-10', 1), ('JNLBRNGA-50', 1)]
+    losses: [('POWELLBC-20', 2), ('TORSION5-36', 2), ('TORSIONE-36', 2), ('YFIT', 1), ('EG1', 1)]
+- fides-BFGS-rel: wins, MIGRAD: {'stopped early': 6, 'failed, says so': 2, 'other minimum': 6}; losses, fides-BFGS-rel: {'other minimum': 3, 'stopped early': 2, 'failed, says so': 2}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('CHARDIS02-20', 1), ('DGOSPEC', 1), ('EXPLIN-10', 1), ('EXPQUAD-10', 1)]
+    losses: [('TORSION5-36', 2), ('TORSIONE-36', 2), ('CHARDIS02-20', 1), ('EG1', 1), ('HADAMALS-25', 1)]
+- Py-BOBYQA: wins, MIGRAD: {'stopped early': 4, 'failed, says so': 5, 'other minimum': 5}; losses, Py-BOBYQA: {'stopped early': 3, 'failed, says so': 5, 'other minimum': 3}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('NOBNDTOR-36', 2), ('S368-10', 2), ('EXPLIN2-10', 1), ('EXPQUAD-10', 1), ('HIMMELP1', 1), ('HS38', 1)]
+    losses: [('MAXLIKA', 2), ('POWELLBC-20', 2), ('YFIT', 1), ('CHARDIS02-20', 1), ('EG1', 1), ('EXPQUAD-10', 1), ('HADAMALS-25', 1), ('TORSION5-36', 1)]
+- BOBYQA: wins, MIGRAD: {'stopped early': 6, 'failed, says so': 7, 'other minimum': 7}; losses, BOBYQA: {'other minimum': 5, 'failed, says so': 2}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('NOBNDTOR-36', 2), ('TORSIONC-36', 2), ('SINEALI-10', 1), ('CHARDIS02-20', 1)]
+    losses: [('HADAMALS-25', 2), ('MAXLIKA', 2), ('POWELLBC-20', 2), ('EG1', 1)]
+- LINCOA: wins, MIGRAD: {'stopped early': 6, 'failed, says so': 5, 'other minimum': 6}; losses, LINCOA: {'other minimum': 4, 'failed, says so': 4}
+    wins: [('JNLBRNG2-50', 2), ('ALLINIT', 2), ('EXPLIN2-10', 2), ('HIMMELP1', 2), ('NOBNDTOR-36', 2), ('SINEALI-10', 1), ('CHARDIS02-20', 1), ('DGOSPEC', 1)]
+    losses: [('MAXLIKA', 2), ('CHARDIS02-20', 1), ('EXPLIN-10', 1), ('HADAMALS-25', 1), ('POWELLBC-20', 1), ('TORSION5-36', 1), ('TORSIONE-36', 1)]
+- galahad-trb: wins, MIGRAD: {'failed, says so': 1}; losses, galahad-trb: {'failed, says so': 72}
+    wins: [('TORSIONC-36', 1)]
+    losses: [('HART6', 2), ('TORSIONB-36', 2), ('PSPDOC', 2), ('YFIT', 2), ('BRANIN', 2), ('CAMEL6', 2), ('CHARDIS0-20', 2), ('CHENHARK-10', 2)]
+memguard: exit 0; peak 348.5 MB per process, 348.5 MB in all; 2.0 s; lowest available 25733 MB

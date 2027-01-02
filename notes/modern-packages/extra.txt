@@ -1,0 +1,110 @@
+
+<!-- corpus: 75960 runs, 620 fits, reference lowered for 2 problems -->
+
+Divided by start values: solved free / limits / scaling >= 1e3 / calls
+
+| Method | no limits | with limits | scaling >= 1e3 | calls | stopped early |
+|---|---:|---:|---:|---:|---:|
+| MIGRAD, strategy 1 | 294 of 354 | 244 of 266 | 158 of 186 | 1 | 3 % |
+| L-BFGS-B | 222 of 354 | 215 of 266 | 76 of 186 | 1.4 | 20 % |
+| L-BFGS-B, divided by start | 279 of 354 | 235 of 266 | 145 of 186 | 1.2 | 6 % |
+| COBYQA | 220 of 354 | 201 of 266 | 58 of 186 | 2.6 | 10 % |
+| COBYQA, divided by start | 277 of 354 | 238 of 266 | 148 of 186 | 1.7 | 2 % |
+| fides-BFGS | 256 of 354 | 232 of 266 | 120 of 186 | 1.5 | 10 % |
+| fides-BFGS, divided by start | 276 of 354 | 247 of 266 | 149 of 186 | 1.6 | 5 % |
+| fides-SR1 | 248 of 354 | 231 of 266 | 120 of 186 | 1.2 | 12 % |
+| fides-SR1, divided by start | 276 of 354 | 248 of 266 | 149 of 186 | 0.87 | 5 % |
+| Py-BOBYQA | 173 of 354 | 176 of 266 | 26 of 186 | 2.8 | 7 % |
+| Py-BOBYQA, divided by start | 285 of 354 | 245 of 266 | 159 of 186 | 2 | 2 % |
+| BOBYQA | 215 of 354 | 196 of 266 | 54 of 186 | 2.8 | 10 % |
+| BOBYQA, divided by start | 279 of 354 | 244 of 266 | 148 of 186 | 1.9 | 2 % |
+| LINCOA | 219 of 354 | 197 of 266 | 51 of 186 | 2.7 | 7 % |
+| LINCOA, divided by start | 279 of 354 | 238 of 266 | 150 of 186 | 1.9 | 3 % |
+| DFO-LS | 225 of 318 | 200 of 230 | 123 of 186 | 0.7 | 2 % |
+| DFO-LS, divided by start | 264 of 318 | 206 of 230 | 158 of 186 | 0.42 | 1 % |
+
+Time, CPU, no process per fit, every 4th fit: median ms, ms in the solver per call, geometric mean relative to MIGRAD
+
+| Method | fits | MIGRAD ms | ms | relative | us in the solver per call |
+|---|---:|---:|---:|---:|---:|
+| migrad1 (time) | 139 | 2.4 | 2.4 | 1 | 2 |
+| L-BFGS-B (time) | 113 | 2.2 | 5.7 | 2.5 | 13 |
+| trf-scaled (time) | 118 | 2.2 | 1.6 | 0.76 | 26 |
+| fides-BFGS (time) | 122 | 2.2 | 27 | 10 | 95 |
+| fides-SR1 (time) | 121 | 2.2 | 19 | 7.5 | 91 |
+| Py-BOBYQA (time) | 85 | 1.9 | 244 | 137 | 694 |
+| fides-FX (time) | 111 | 2.1 | 12 | 5.2 | 86 |
+| DFO-LS (time) | 101 | 1.9 | 31 | 15 | 277 |
+| ceres (time) | 105 | 2.1 | 1.2 | 0.58 | 15 |
+| ceres-qr (time) | 105 | 2.1 | 1 | 0.5 | 12 |
+| galahad-bnls (time) | 42 | 1.9 | 3.8 | 4.9 | 30 |
+| migrad1 (timepdfo) | 139 | 2.7 | 2.7 | 1 | 2 |
+| BOBYQA (timepdfo) | 104 | 2.5 | 37 | 15 | 79 |
+| LINCOA (timepdfo) | 102 | 2.4 | 36 | 15 | 90 |
+| NEWUOA (timepdfo) | 69 | 2.4 | 32 | 13 | 112 |
+| UOBYQA (timepdfo) | 79 | 2.5 | 29 | 12 | 144 |
+
+Ended by the clock, not by the number of calls: corpus; published numerical; analytical
+- migrad1 {('collections', False): 6, ('collections', True): 4}
+- L-BFGS-B {('collections', False): 7, ('collections', True): 4}
+- trf-scaled {('collections', False): 3, ('collections', True): 2}
+- fides-BFGS {('collections', False): 9, ('collections', True): 4}
+- fides-SR1 {('collections', False): 8, ('collections', True): 3}
+- fides-BFGS-rel {('collections', False): 8}
+- Py-BOBYQA {('corpus', False): 52, ('collections', False): 111, ('general', False): 16}
+- BOBYQA {('collections', False): 14, ('general', False): 2}
+- LINCOA {('collections', False): 15, ('general', False): 2}
+- NEWUOA {('collections', False): 12}
+- UOBYQA {('collections', False): 8}
+- galahad-trb {('collections', False): 12}
+- fides-FX {('collections', False): 4, ('collections', True): 2}
+- DFO-LS {('collections', False): 4}
+- ceres {('collections', False): 2}
+- ceres-qr {('collections', False): 2}
+- ceres-tight {('collections', False): 1}
+- galahad-bnls {('collections', False): 8}
+
+Errors: median, 90 %
+
+**Errors**: largest deviation from the reference in a fit, median and 90 % quantile, fits that are solved
+
+| Method | median | 90 % | fits |
+|---|---:|---:|---:|
+| MIGRAD, strategy 0 | 2.7 % | 27 % | 486 |
+| MIGRAD, strategy 1 | 0.069 % | 8.6 % | 511 |
+| MIGRAD, strategy 2 | 0.063 % | 5.3 % | 505 |
+| SIMPLEX, then MIGRAD | 0.079 % | 8.8 % | 522 |
+| BFGS | 59 % | factor 2.1 | 241 |
+| L-BFGS-B | factor 20 | factor 781 | 417 |
+| `least_squares` lm | 1.4 % | 15 % | 259 |
+| `least_squares` trf | 2.2 % | 15 % | 447 |
+| `least_squares` trf, `x_scale="jac"` | 2.2 % | 15 % | 462 |
+| `least_squares` dogbox | 2.2 % | 15 % | 426 |
+| lmfit | 2.2 % | 15 % | 444 |
+| fides-BFGS | 8.1 % | factor 6.2 | 468 |
+| fides-SR1 | 9.4 % | factor 2 | 459 |
+| fides-BFGS-rel | 4.4 % | 62 % | 486 |
+| fides-FX | 2.3 % | 19 % | 446 |
+| DFO-LS | 2.5 % | 20 % | 400 |
+| migrad1-312 | 0.069 % | 8.6 % | 511 |
+| `Minuit.scipy`, strategy 0: BFGS | 59 % | factor 2.1 | 241 |
+| `Minuit.scipy`, strategy 0: L-BFGS-B | factor 23 | factor 700 | 415 |
+| `Minuit.scipy`, strategy 0: SLSQP | factor 2.5 | factor 21 | 372 |
+| `Minuit.scipy`, strategy 0: trust-constr | factor 2.7 | factor 37 | 481 |
+| `Minuit.scipy`, strategy 0: CG | factor 2 | factor 32 | 174 |
+| `Minuit.scipy`, strategy 0: TNC | factor 3.3 | factor 103 | 242 |
+| `Minuit.scipy`, strategy 0: Nelder-Mead | factor 2.6 | factor 27 | 480 |
+| `Minuit.scipy`, strategy 0: Powell | factor 2.7 | factor 37 | 343 |
+| `Minuit.scipy`, strategy 0: COBYQA | 100 % | factor 17 | 367 |
+| `Minuit.scipy`, strategy 0: COBYLA | factor 3 | factor 15 | 97 |
+| `Minuit.scipy`, strategy 1: BFGS | 0.43 % | 41 % | 241 |
+| `Minuit.scipy`, strategy 1: L-BFGS-B | 1.6 % | 87 % | 415 |
+| `Minuit.scipy`, strategy 1: SLSQP | 0.59 % | 33 % | 372 |
+| `Minuit.scipy`, strategy 1: trust-constr | 0.66 % | 48 % | 481 |
+| `Minuit.scipy`, strategy 1: CG | 0.52 % | 36 % | 174 |
+| `Minuit.scipy`, strategy 1: TNC | 0.44 % | 29 % | 242 |
+| `Minuit.scipy`, strategy 1: Nelder-Mead | 0.77 % | 56 % | 480 |
+| `Minuit.scipy`, strategy 1: Powell | 0.51 % | 24 % | 343 |
+| `Minuit.scipy`, strategy 1: COBYQA | 0.74 % | 59 % | 368 |
+| `Minuit.scipy`, strategy 1: COBYLA | 0.23 % | 1.7 % | 97 |
+memguard: exit 0; peak 345.6 MB per process, 345.6 MB in all; 2.4 s; lowest available 25575 MB
