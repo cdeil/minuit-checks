@@ -355,9 +355,9 @@
    "state": "decision",
    "kind": "fix",
    "rank": 1,
-   "what": "MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095.",
+   "what": "MIGRAD cannot step back from a point where the function is NaN or infinite, and goes on with NaN as parameters. With the change 9,397 of 11,967 artificial fits work at strategy 1, before 4,095 with NaN and 9,008 with infinity, and no fit is called with NaN parameters. Of 2,800 fits of models with an edge 2,665 work, before 1,327 and 2,394.",
    "branch": "migrad-nan-guard",
-   "need": "192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?",
+   "need": "At strategy 1, 197 and 277 of the fits that worked are lost. At strategy 0, 571 more fits that return NaN end valid at a wrong point. Accept? One test of the queued call counts needs a change.",
    "evidence": [
     {
      "text": "note",
@@ -3480,25 +3480,20 @@
   {
    "id": "R82",
    "repo": "root-project/root",
-   "state": "prepared",
+   "state": "declined",
    "kind": "fix",
    "rank": 2,
-   "what": "If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters. A fit recovers with 548 calls, 159 with the patch, or is lost if the model raises an error for NaN. Of 2,800 fits with an edge 2,394 are right at strategy 1, with the patch 2,665, and none is called with NaN.",
+   "what": "If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters: 548 calls in place of 159 in an example, and a lost fit if the model raises an error for NaN. Now part of R32, as one change for NaN and infinity.",
    "evidence": [
     {
      "text": "note",
-     "to": "contributions/root-queue.md#migrad-infinity-guard"
-    },
-    {
-     "text": "patch",
-     "to": "contributions/patches/root-migrad-infinity-guard.patch"
+     "to": "contributions/root-queue.md#migrad-nan-guard"
     },
     {
      "text": "example",
      "to": "notes/fitbenchmarking/inf_cost.py"
     }
-   ],
-   "branch": "migrad-infinity-guard"
+   ]
   },
   {
    "id": "I151",

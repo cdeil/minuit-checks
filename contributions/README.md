@@ -10,9 +10,9 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 |---|---:|---:|---:|---:|---:|---:|
 | [Waiting for a decision](#waiting-for-a-decision) | 23 | 14 |  | 3 |  | 1 |
 | [Open pull requests](#open-pull-requests) | 12 | 16 | 1 |  | 2 | 5 |
-| [Prepared](#prepared) | 24 | 9 |  |  | 9 | 1 |
+| [Prepared](#prepared) | 23 | 9 |  |  | 9 | 1 |
 | [Fixed and merged](#fixed-and-merged) | 20 | 99 | 12 |  |  |  |
-| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |  |
+| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 7 | 15 |  |  |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
 
@@ -22,7 +22,7 @@ A person has to decide before this can go on.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
-| R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN. With the change 9,193 of 11,967 such fits work, before 4,095. **192 of the fits that worked are lost, and at strategy 0 547 more end valid at a wrong point. Accept?** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
+| R32 | ROOT | MIGRAD cannot step back from a point where the function is NaN or infinite, and goes on with NaN as parameters. With the change 9,397 of 11,967 artificial fits work at strategy 1, before 4,095 with NaN and 9,008 with infinity, and no fit is called with NaN parameters. Of 2,800 fits of models with an edge 2,665 work, before 1,327 and 2,394. **At strategy 1, 197 and 277 of the fits that worked are lost. At strategy 0, 571 more fits that return NaN end valid at a wrong point. Accept? One test of the queued call counts needs a change.** | `migrad-nan-guard` · [note](root-queue.md#migrad-nan-guard) · [patch](patches/root-migrad-nan-guard.patch) |
 | R80 | ROOT | HESSE uses steps that are too large if it does not follow MIGRAD, for example after Minuit.scipy or SIMPLEX: errors off by up to 39 % and called accurate. Two changed lines fix it, and no MIGRAD fit changes. **Functions with undeclared single-precision noise get worse. Factor 16 or 64? Carry the patch in iminuit before a ROOT release? No test of ROOT with RooFit changes.** | `hesse-first-step` · [note](root-queue.md#hesse-first-step) · [patch](patches/root-hesse-first-step.patch) · [numbers](../notes/hesse-first-step/README.md) |
 | R81 | ROOT | MIGRAD reports a valid minimum at a limit although the function falls inwards. A fit that starts on a limit can stay there: a signal yield started at 0 stays at 0 in 15 % of realistic fits. **72 of 192,263 right fits become invalid, because they end lower and miss the EDM goal. Accept? File it first? No test of ROOT with RooFit changes.** | `migrad-stuck-at-limit` · [note](root-queue.md#migrad-stuck-at-limit) · [patch](patches/root-migrad-stuck-at-limit.patch) · [numbers](../notes/migrad-box/README.md) |
 | I108 | iminuit | After a failed HESSE all errors are 0, also those of parameters that are well measured. **NaN in iminuit, an estimate in Minuit2, or both?** | `nan-error-without-covariance` · [note](iminuit-prepared.md#nan-error-without-covariance) |
@@ -129,7 +129,6 @@ Tested here and not filed yet.
 | R63 | ROOT | A second fit with Minuit2Minimizer uses a deleted trace object and crashes, after a fit at print level 100. | `trace-object-lifetime` · [note](root-queue.md#trace-object-lifetime) · [patch](patches/root-trace-object-lifetime.patch) · [background](../notes/memory-sweep/README.md) |
 | R64 | ROOT | FUMILI at print level 3 or higher uses two destroyed temporaries and can crash. | `fumili-debug-temporaries` · [note](root-queue.md#fumili-debug-temporaries) · [patch](patches/root-fumili-debug-temporaries.patch) · [background](../notes/memory-sweep/README.md) |
 | R67 | ROOT | A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1. | `check-derivative-sizes` · [note](root-queue.md#check-derivative-sizes) · [patch](patches/root-check-derivative-sizes.patch) · [background](../notes/memory-sweep/README.md) |
-| R82 | ROOT | If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters. A fit recovers with 548 calls, 159 with the patch, or is lost if the model raises an error for NaN. Of 2,800 fits with an edge 2,394 are right at strategy 1, with the patch 2,665, and none is called with NaN. | `migrad-infinity-guard` · [note](root-queue.md#migrad-infinity-guard) · [patch](patches/root-migrad-infinity-guard.patch) · [example](../notes/fitbenchmarking/inf_cost.py) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
 | I140 | iminuit | Minuit.scipy does not report a reached call limit, and ignores ncall for lower-case method names and COBYQA. | `scipy-call-limit` · [note](../notes/scipy/wrapper/README.md) |
 | P5 | SciPy | leastsq and fsolve hand their own workspace to the user function: a kept array turns to garbage, and a reused output array gives the start point back as a success. | `minpack-copies` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/minpack-copies.patch) · [checklist](../notes/scipy/checklist/README.md) |
@@ -317,6 +316,7 @@ Dropped or waiting, for the reason given.
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|
+| R82 | ROOT | If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters: 548 calls in place of 159 in an example, and a lost fit if the model raises an error for NaN. Now part of R32, as one change for NaN and infinity. | [note](root-queue.md#migrad-nan-guard) · [example](../notes/fitbenchmarking/inf_cost.py) |
 | I114 | iminuit | Give Minuit2 infinity instead of NaN. The step back in Minuit2 (R32) finds more minima with fewer calls. | [why](../notes/experiments.md#nan) |
 | I116 | iminuit | Reset the HESSE step after a SciPy fit. It gains 216 fits and loses 186. | [why](../notes/experiments.md#scipy) |
 | R50 | ROOT | Retry MIGRAD or MINOS at the limit of the machine precision. It accepts points 50 error definitions above the minimum. | [why](../notes/experiments.md#machine-limit) |

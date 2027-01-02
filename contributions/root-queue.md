@@ -23,7 +23,6 @@ These came later and are not in the numbers below. They passed the standalone te
 |---|---|
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
-| [migrad-infinity-guard](#migrad-infinity-guard) | models with an undefined region and no limits, if the function returns infinity there. On top of `migrad-nan-guard` |
 | [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
@@ -78,47 +77,37 @@ Of 516 second fits at strategy 0, 28 had wrong errors flagged accurate before an
 
 ## migrad-nan-guard
 
-**MIGRAD cannot step back from NaN.** x − 5 log(x) from 100 always fails, because the first step goes to a negative x. With the patch the line search shortens the step until the function is defined.
+**MIGRAD cannot step back from a point where the function is NaN or infinite.** It goes on with NaN as parameters. x − 5 log(x) from 100 always fails, because the first step goes to a negative x. Many people return infinity where a model is not defined. Such a fit often recovers with more calls, 548 in place of 159 in this [example](../notes/fitbenchmarking/inf_cost.py). It is lost if the model raises an error for NaN: all three Poisson fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit).
 
-11,967 fits of functions with an edge, a hole or undefined points, macOS:
+Two places make the NaN. The line search evaluates the full step first and interpolates with the result, also if it is NaN, or infinity minus infinity. And the numerical gradient uses a point outside of the domain, so the second derivative and the next step are not finite. With the patch the line search shortens the step until the function is defined. The gradient measures again with a tenth of the step. A start on the edge uses the difference to the side where the function is defined. A start outside gives an invalid fit with its own message. NaN, infinity and minus infinity now give the same fits, and **no fit below is called with NaN parameters**.
 
-| Strategy | Right minimum before | After | Lost | New but wrong |
-|---:|---:|---:|---:|---:|
-| 0 | 2,465 | 7,482 | 0 | 547 |
-| 1 | 4,095 | 9,193 | 192 | 8 |
-| 2 | 4,112 | 9,594 | 125 | 7 |
+2,800 fits of seven models with an edge: Poisson peaks, a decay, a line, square root, logarithm and a fraction. macOS; Linux agrees within one fit. [Program](migrad-nan-guard/edges.cxx).
 
-Functions without NaN do not change. **In Minuit2 or in the wrapper?** A wrapper could pass infinity instead of NaN. At strategy 1 this finds 9,008 minima with 6.65 million calls and calls 246 wrong points valid. The patch finds 9,193 with 5.02 million calls and 11 wrong ones. So Minuit2 is the right place.
+| Strategy | Right before, function returns infinity | Returns NaN | After, both | Lost, infinity | Lost, NaN | Calls with NaN parameters before, infinity | After |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 2,236 | 1,050 | 2,535 | 48 | 0 | 100,644 | 0 |
+| 1 | 2,394 | 1,327 | 2,665 | 25 | 3 | 99,032 | 0 |
+| 2 | 2,461 | 994 | 2,568 | 58 | 0 | 77,488 | 0 |
 
-**Decision:** accept the 192 lost fits, and the 547 wrong ones at strategy 0?
+Valid at a wrong point at strategy 0 / 1 / 2: 42 / 8 / 9 before with infinity, 53 / 9 / 7 after. At strategy 1 all of them are other minima.
 
-## migrad-infinity-guard
+11,967 artificial fits: walls next to the minimum, holes, and random undefined points.
 
-**If the function returns infinity outside of its domain, MIGRAD calls it with NaN parameters.** Many people return infinity for a negative rate. A fit often recovers, with more calls. It is lost if the model raises an error for NaN: all three Poisson fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit). [Example](../notes/fitbenchmarking/inf_cost.py): 548 calls before, 159 after.
+| Strategy | Right before, infinity | NaN | After, both | Lost, infinity | Lost, NaN | Valid but wrong before, infinity | NaN | After |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 8,281 | 2,465 | 8,221 | 287 | 1 | 1,269 | 659 | 1,228 |
+| 1 | 9,008 | 4,095 | 9,397 | 277 | 197 | 246 | 3 | 13 |
+| 2 | 9,410 | 4,112 | 9,751 | 156 | 126 | 29 | 4 | 11 |
 
-Two places make the NaN. The line search of `migrad-nan-guard` tests for NaN only, so infinity passes, and the parabola through the points computes infinity minus infinity. And the numerical gradient uses a point outside of the domain: the second derivative is infinite or NaN, and so is the next step. The patch is on top of `migrad-nan-guard`. The line search now treats every value that is not finite alike. The gradient measures again with a tenth of the step if a point is outside. A start on the edge uses the difference to the side where the function is defined. A start outside gives an invalid fit with its own message.
+**2,400 ordinary fits are the same in every bit** at strategies 0 and 1. At strategy 2 one of three fits whose function overflows by itself is lost. A fit with an edge takes 76 in place of 95 microseconds, an ordinary fit the same time.
 
-2,800 fits of seven models with an edge: Poisson peaks, a decay, a line, square root, logarithm and a fraction. macOS; Linux agrees within one fit. [Program](migrad-infinity/edges.cxx).
+**In Minuit2 or in the wrapper?** A wrapper could pass infinity instead of NaN. That is the column "before, infinity": at strategy 1 it finds 9,008 minima with 6.65 million calls and calls 246 wrong points valid. The patch finds 9,397 with 4.89 million calls and 13 wrong ones. So Minuit2 is the right place.
 
-| Outside | Strategy | Build | Right | Lost | Gained | Valid but wrong | Calls | With NaN parameters |
-|---|---:|---|---:|---:|---:|---:|---:|---:|
-| infinity | 0 | reference | 2,236 | | | 42 | 434,919 | 100,644 |
-| infinity | 0 | this patch | 2,535 | 48 | 347 | 53 | 338,894 | 0 |
-| infinity | 1 | reference | 2,394 | | | 8 | 518,342 | 99,032 |
-| infinity | 1 | this patch | 2,665 | 25 | 296 | 9 | 412,113 | 0 |
-| infinity | 2 | reference | 2,461 | | | 9 | 625,337 | 77,488 |
-| infinity | 2 | this patch | 2,568 | 58 | 165 | 7 | 535,396 | 0 |
-| NaN | 1 | reference | 1,327 | | | 7 | 287,390 | 39,942 |
-| NaN | 1 | `migrad-nan-guard` | 2,363 | 2 | 1,038 | 9 | 365,245 | 11,345 |
-| NaN | 1 | this patch | 2,665 | 3 | 1,341 | 9 | 412,113 | 0 |
+- Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked.
+- **One test of [call-counts-limits](#call-counts-limits) fails with this patch.** It provokes an invalid covariance with a gradient of NaN and expects more than one call. Those calls had NaN parameters and are gone. The test needs another way to get an invalid covariance. So of the 66 tests of all changes together, 65 pass.
+- The numbers of all changes together, above, were made with the first version of this patch, which only covered NaN in the line search.
 
-With infinity, `migrad-nan-guard` alone changes nothing. With this patch infinity, NaN and minus infinity give the same fits. **2,400 ordinary fits are the same in every bit** at strategies 0 and 1. At strategy 2 one of three fits whose function overflows by itself is lost. A fit with an edge takes 76 in place of 95 microseconds, an ordinary fit the same time.
-
-On the artificial set of the note above (11,967 fits, walls next to the minimum, holes, random undefined points) with infinity: 8,281 right before and 8,221 after at strategy 0, 9,008 and 9,397 at strategy 1, 9,410 and 9,751 at strategy 2. **Strategy 0 gets worse there by 60 fits**, with 287 lost and 227 gained.
-
-Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked, and not the ROOT and RooFit tests.
-
-**Decision:** file it as one change with `migrad-nan-guard`? It rewrites the lines that patch adds, and that patch alone leaves 449 of 2,800 fits with NaN parameters, because of the gradient. Together they are about 90 source lines in place of 20.
+**Decision:** accept the lost fits? On the artificial set at strategy 0, fits that return infinity lose 60 right minima in all, and of those that return NaN 571 more end valid at a wrong point.
 
 ## minos-linear-profile
 
