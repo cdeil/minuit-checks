@@ -290,6 +290,8 @@ Allocations in 200 MIGRAD fits with 10 parameters: 140,802 before, 68,602 after.
 
 ## hesse-first-step
 
+ROOT with RooFit on Linux, 2027-01-02: all 725 tests have the same result as the reference (one test of HistFactory fails in both), and the new test passes in the full build.
+
 **HESSE uses steps that are too large if it does not follow MIGRAD.** Found through `Minuit.scipy`: after a Nelder-Mead fit of the Rosenbrock function the error is 1.386 for an exact 1.000, and the covariance is called accurate. HESSE aims at steps 32 times those of MIGRAD's gradient, and for a function with a large constant at about one standard deviation. The one-sided formula for the mixed derivatives is not accurate there. After MIGRAD this stays hidden, because HESSE starts with the small step of the gradient and stops at once.
 
 The patch changes two lines: the step is two times that of the gradient, and a first step that is too large shrinks by up to 1000 per cycle. 0 of 216,000 MIGRAD fits change. Of 87,544 fits through SciPy, 16,862 more have right errors and 40 fewer, with one call less per fit. A second `hesse()` after MIGRAD changes in 8 % of cases: 1,088 more are right within 2 % and 1 fewer.
@@ -300,10 +302,12 @@ The patch changes two lines: the step is two times that of the gradient, and a f
 
 ## migrad-stuck-at-limit
 
+ROOT with RooFit on Linux, 2027-01-02: all 725 tests have the same result as the reference (one test of HistFactory fails in both), and the new test passes in the full build.
+
 **MIGRAD reports a valid minimum at a limit although the function falls inwards.** The smallest example: `10 (y - 2 - 0.9 (x - 1))² + (x - 1)²` with `x >= 0` and a start at (0, 0) ends at x = 0 with a value of 1, valid and accurate, with an EDM of 6e-19. The minimum is 0 at (1, 2). In internal coordinates the gradient is zero at a limit, and so is the EDM. The second derivative there is negative, which MIGRAD has already computed and does not use.
 
 The patch looks, before a fit is accepted, for limited parameters with a negative second derivative and tries one or two steps inwards. If the function falls by more than the EDM goal, MIGRAD continues from there.
 
 On 2,000 convex problems in a box at a condition number of 1e3, valid fits that are more than 1e-3 above the known minimum go from 24 to 0, with 1.4 % more calls. In 18,000 realistic fits (yields, a peak on a background, a fraction, exponentials), 685 valid fits were stuck, 651 of them with a parameter that started on its limit; 6 remain. The standard corpus of 216,000 fits without limits is identical in every bit. With limits added to it, 174 wrong fits become right, and 72 of 192,263 right ones become invalid: they end lower, but cannot reach the EDM goal. [Mechanism, tables and scripts](../notes/migrad-box/README.md).
 
-**Decision:** accept the few fits that change from valid and slightly too high to invalid and lower? File it before the rest of the queue? ROOT with RooFit has not been run.
+**Decision:** accept the few fits that change from valid and slightly too high to invalid and lower? File it before the rest of the queue?

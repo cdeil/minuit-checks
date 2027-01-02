@@ -3021,7 +3021,7 @@
    "rank": 1,
    "branch": "hesse-first-step",
    "what": "HESSE uses steps that are too large if it does not follow MIGRAD, for example after Minuit.scipy or SIMPLEX: errors off by up to 39 % and called accurate. Two changed lines fix it, and no MIGRAD fit changes.",
-   "need": "Functions with undeclared single-precision noise get worse. Factor 16 or 64? Carry the patch in iminuit before a ROOT release?",
+   "need": "Functions with undeclared single-precision noise get worse. Factor 16 or 64? Carry the patch in iminuit before a ROOT release? No test of ROOT with RooFit changes.",
    "evidence": [
     {
      "text": "note",
@@ -3375,7 +3375,7 @@
    "rank": 1,
    "branch": "migrad-stuck-at-limit",
    "what": "MIGRAD reports a valid minimum at a limit although the function falls inwards. A fit that starts on a limit can stay there: a signal yield started at 0 stays at 0 in 15 % of realistic fits.",
-   "need": "72 of 192,263 right fits become invalid, because they end lower and miss the EDM goal. Accept? File it first? RooFit has not been run.",
+   "need": "72 of 192,263 right fits become invalid, because they end lower and miss the EDM goal. Accept? File it first? No test of ROOT with RooFit changes.",
    "evidence": [
     {
      "text": "note",

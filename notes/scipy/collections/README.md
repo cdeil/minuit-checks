@@ -62,7 +62,7 @@ Ceres and GSL test with the NIST and Moré-Garbow-Hillstrom problems.
 
 We found no comparison for RooFit, zfit, pyhf, Gammapy, 3ML or XSPEC.
 
-**FitBenchmarking runs MINUIT with a handicap.** Its controller sets the first step to 10 % of the start value, and to 1e-12 if the start value is zero *or negative*. On its own neutron and muon data, each with such a start value:
+**FitBenchmarking gives MINUIT a first step of 1e-12 for some parameters.** Its controller sets the first step to 10 % of the start value, and to 1e-12 if the start value is zero *or negative*. This hurts where start values are zero. On its own neutron and muon data, where each fit has such a start value (models rewritten in NumPy, run with iminuit directly):
 
 | First steps | Fits | At the lowest minimum | Calls, median |
 |---|---:|---:|---:|
@@ -70,7 +70,11 @@ We found no comparison for RooFit, zfit, pyhf, Gammapy, 3ML or XSPEC.
 | FitBenchmarking | 17 | 7 | 260 |
 | 10 % of the absolute value, 0.1 for zero | 17 | 13 | 226 |
 
-Reproduce with [fitbenchmarking_steps.py](fitbenchmarking_steps.py).
+Reproduce with [fitbenchmarking_steps.py](fitbenchmarking_steps.py). Per problem: [fitbenchmarking_per_problem.py](fitbenchmarking_per_problem.py). Five of the nine WISH peaks end at a χ² up to 7 times higher.
+
+A [small example](fitbenchmarking_example.py), a peak on a background that starts at zero, reaches the same minimum in 634 calls with this rule and in 180 with a step of 0.1.
+
+**It does not hurt on NIST.** Run in FitBenchmarking itself (commit 67bbc42, 50 fits, MIGRAD) with three versions of the controller, the current rule is at the lowest χ² of the three in 48 fits, 10 % of the absolute value in 46, and the default of iminuit in 45. Only one of these fits has a start value that is zero or negative.
 
 ## How to show results
 
