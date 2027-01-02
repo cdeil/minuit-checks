@@ -3043,6 +3043,334 @@
      "to": "notes/hesse-first-step/README.md"
     }
    ]
+  },
+  {
+   "id": "P1",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "lbfgsb-projection-descent",
+   "what": "L-BFGS-B, the default method with bounds, reports success at a point that is not a minimum: 18 of 1,000 convex problems in a box at a condition number of 1e3, none with the patch.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/docs-coverage/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/lbfgsb-projection-descent.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "lbfgsb-nonfinite-line-search",
+   "what": "L-BFGS-B reports success far from the minimum if the function returns infinity outside its domain: 11 of 20 likelihood fits, none with the patch.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/minimize/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/lbfgsb-nonfinite-line-search.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "slsqp-workspace",
+   "what": "SLSQP writes past its workspace and crashes with about 20 more equality constraints than variables.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/compiled-code/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/slsqp-workspace.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 1,
+   "branch": "curve-fit-pcov-scale",
+   "what": "curve_fit with bounds returns errors that are too small by many orders of magnitude if parameter scales differ by about 1e13 or more, without a warning.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/least-squares/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/curve-fit-pcov-scale.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "minpack-copies",
+   "what": "leastsq and fsolve hand their own workspace to the user function: a kept array turns to garbage, and a reused output array gives the start point back as a success.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/compiled-code/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/minpack-copies.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "line-search-nonfinite",
+   "what": "BFGS and CG step into NaN and stay there: 7 of 20 likelihood fits right, 20 with the patch.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/minimize/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/line-search-nonfinite.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P7",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "slsqp-ldp-scaling",
+   "what": "SLSQP with bounds takes a wrong step if the gradient is above about 1e4 and reports success: likelihood fits with 1e7 events end far from the minimum.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/core-methods/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/slsqp-ldp-scaling.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P8",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "lbfgsb-hess-inv-order",
+   "what": "hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/minimize/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P9",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "dogbox-blocked-step",
+   "what": "least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/least-squares/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/dogbox-blocked-step.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "powell-bounds-scale",
+   "what": "Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/core-methods/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/powell-bounds-scale.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "P11",
+   "repo": "scipy/scipy",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "doc-finite-diff-rel-step",
+   "what": "The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/docs-coverage/README.md"
+    },
+    {
+     "text": "patch",
+     "to": "notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch"
+    },
+    {
+     "text": "checklist",
+     "to": "notes/scipy/checklist/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I140",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "scipy-call-limit",
+   "what": "Minuit.scipy does not report a reached call limit, and ignores ncall for lower-case method names and COBYQA.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/wrapper/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I141",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "scipy-user-hessian",
+   "what": "A Hessian given to a SciPy method that ignores it gives errors up to 24 times too large, called accurate; a singular Hessian loses the fit.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/wrapper/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I142",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "scipy-limit-margin",
+   "what": "Minuit.scipy raises an exception for narrow limits, and does not reach a large one-sided limit.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/wrapper/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I143",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "scipy-constraint-jac",
+   "what": "jac and hess of a constraint are called with the wrong arguments in Minuit.scipy.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/wrapper/README.md"
+    }
+   ]
+  },
+  {
+   "id": "I144",
+   "repo": "scikit-hep/iminuit",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 3,
+   "branch": "scipy-step-errors",
+   "what": "With strategy 0 the step sizes grow by 1.41 with each call of Minuit.scipy for least squares.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "notes/scipy/wrapper/README.md"
+    }
+   ]
   }
  ]
 }

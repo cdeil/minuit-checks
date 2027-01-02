@@ -22,6 +22,7 @@ names = {
     "scikit-hep/iminuit": "iminuit",
     "machine-made/minuit2-rs": "minuit2-rs",
     "gammapy/gammapy": "Gammapy",
+    "scipy/scipy": "SciPy",
 }
 states = [
     ("decision", "Waiting for a decision", "A person has to decide before this can go on."),
@@ -64,7 +65,7 @@ def markdown():
         "Every change to ROOT Minuit2, iminuit and related projects that came out of this work, with one row each. "
         "The [Issues page](https://christophdeil.com/minuit-checks/issues/) shows the same list.",
         "",
-        "The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy. "
+        "The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy, **P** SciPy. "
         "Once a pull request is filed, it holds the patch, and the row here links to it.",
         "",
         "| State | " + " | ".join(names.values()) + " |",

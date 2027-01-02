@@ -4,15 +4,15 @@
 
 Every change to ROOT Minuit2, iminuit and related projects that came out of this work, with one row each. The [Issues page](https://christophdeil.com/minuit-checks/issues/) shows the same list.
 
-The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy. Once a pull request is filed, it holds the patch, and the row here links to it.
+The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gammapy, **P** SciPy. Once a pull request is filed, it holds the patch, and the row here links to it.
 
-| State | ROOT | iminuit | minuit2-rs | Gammapy |
-|---|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 21 | 11 |  | 3 |
-| [Open pull requests](#open-pull-requests) | 10 | 14 | 1 |  |
-| [Prepared](#prepared) | 23 | 1 |  |  |
-| [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |
-| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |
+| State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy |
+|---|---:|---:|---:|---:|---:|
+| [Waiting for a decision](#waiting-for-a-decision) | 21 | 11 |  | 3 |  |
+| [Open pull requests](#open-pull-requests) | 10 | 14 | 1 |  |  |
+| [Prepared](#prepared) | 23 | 6 |  |  | 11 |
+| [Fixed and merged](#fixed-and-merged) | 20 | 98 | 12 |  |  |
+| [Not pursued, replaced or on hold](#not-pursued-replaced-or-on-hold) | 6 | 15 |  |  |  |
 
 Details of the prepared changes: [ROOT](root-queue.md), [iminuit](iminuit-prepared.md). To change a row, edit [log.json](log.json) and run `python3 contributions/build.py`.
 
@@ -104,6 +104,10 @@ Tested here and not filed yet.
 |---|---|---|---|
 | R56 | ROOT | FUMILI does not converge if a parameter ends at its limit, for example a yield at zero: 3 of 50 fits are valid, with the fix all 50. | `fumili-limit-curvature` · [note](root-queue.md#fumili-limit-curvature) · [patch](patches/root-fumili-limit-curvature.patch) · [background](../notes/fumili.md) |
 | R78 | ROOT | Expressions of Minuit2's vectors and matrices copy every operand two or three times. With references the allocations halve and a fit of a cheap function is 4 to 37 % faster, with identical results. | `expression-operand-references` · [note](root-queue.md#expression-operand-references) · [patch](patches/root-expression-operand-references.patch) |
+| P1 | SciPy | L-BFGS-B, the default method with bounds, reports success at a point that is not a minimum: 18 of 1,000 convex problems in a box at a condition number of 1e3, none with the patch. | `lbfgsb-projection-descent` · [note](../notes/scipy/docs-coverage/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-projection-descent.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P2 | SciPy | L-BFGS-B reports success far from the minimum if the function returns infinity outside its domain: 11 of 20 likelihood fits, none with the patch. | `lbfgsb-nonfinite-line-search` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-nonfinite-line-search.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P3 | SciPy | SLSQP writes past its workspace and crashes with about 20 more equality constraints than variables. | `slsqp-workspace` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/slsqp-workspace.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P4 | SciPy | curve_fit with bounds returns errors that are too small by many orders of magnitude if parameter scales differ by about 1e13 or more, without a warning. | `curve-fit-pcov-scale` · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/curve-fit-pcov-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | R30 | ROOT | A second fit can call the errors of the first one accurate although they are wrong (0.87 for an exact 2.29). | `covariance-accuracy` · [note](root-queue.md#covariance-accuracy) · [patch](patches/root-covariance-accuracy.patch) |
 | R31 | ROOT | For 5 − x² the start point is returned as a valid minimum, without a fit. File after R18 is merged. | `negative-seed-edm` · [note](root-queue.md#negative-seed-edm) · [patch](patches/root-negative-seed-edm.patch) |
 | R60 | ROOT | Minuit2 prints run times from a destructor. If printing fails there, the program ends. This is the cause of I129. | `timing-messages` · [note](root-queue.md#timing-messages) · [patch](patches/root-timing-messages.patch) · [background](../notes/messages/README.md#from-minuit2-to-python) |
@@ -111,6 +115,13 @@ Tested here and not filed yet.
 | R64 | ROOT | FUMILI at print level 3 or higher uses two destroyed temporaries and can crash. | `fumili-debug-temporaries` · [note](root-queue.md#fumili-debug-temporaries) · [patch](patches/root-fumili-debug-temporaries.patch) · [background](../notes/memory-sweep/README.md) |
 | R67 | ROOT | A gradient or Hessian of the wrong length from the user is read past its end. A fit was valid with error 26.8 in place of 1. | `check-derivative-sizes` · [note](root-queue.md#check-derivative-sizes) · [patch](patches/root-check-derivative-sizes.patch) · [background](../notes/memory-sweep/README.md) |
 | I105 | iminuit | BinnedNLL fits with 1e11 events or more are invalid. File after #1389 is merged. | `multinomial-deviance-small` · [note](iminuit-prepared.md#multinomial-deviance-small) · [patch](patches/iminuit-multinomial-deviance-small.patch) |
+| I140 | iminuit | Minuit.scipy does not report a reached call limit, and ignores ncall for lower-case method names and COBYQA. | `scipy-call-limit` · [note](../notes/scipy/wrapper/README.md) |
+| P5 | SciPy | leastsq and fsolve hand their own workspace to the user function: a kept array turns to garbage, and a reused output array gives the start point back as a success. | `minpack-copies` · [note](../notes/scipy/compiled-code/README.md) · [patch](../notes/scipy/checklist/patches/minpack-copies.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P6 | SciPy | BFGS and CG step into NaN and stay there: 7 of 20 likelihood fits right, 20 with the patch. | `line-search-nonfinite` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/line-search-nonfinite.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P7 | SciPy | SLSQP with bounds takes a wrong step if the gradient is above about 1e4 and reports success: likelihood fits with 1e7 events end far from the minimum. | `slsqp-ldp-scaling` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/slsqp-ldp-scaling.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P8 | SciPy | hess_inv of L-BFGS-B uses its updates in the wrong order after more than maxcor iterations: 177 of 200 fits. | `lbfgsb-hess-inv-order` · [note](../notes/scipy/minimize/README.md) · [patch](../notes/scipy/checklist/patches/lbfgsb-hess-inv-order.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P9 | SciPy | least_squares with dogbox reports success at a point that is not a minimum in 1 to 2 % of problems with limits, none of 24,000 with the patch. | `dogbox-blocked-step` · [note](../notes/scipy/least-squares/README.md) · [patch](../notes/scipy/checklist/patches/dogbox-blocked-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
+| P10 | SciPy | Powell with bounds fails for parameters of size 1e-5 or smaller: 174 of 200 wrong. | `powell-bounds-scale` · [note](../notes/scipy/core-methods/README.md) · [patch](../notes/scipy/checklist/patches/powell-bounds-scale.patch) · [checklist](../notes/scipy/checklist/README.md) |
 | R33 | ROOT | MINOS fails if the function rises exactly linearly to the target. | `minos-linear-profile` · [note](root-queue.md#minos-linear-profile) · [patch](patches/root-minos-linear-profile.patch) |
 | R35 | ROOT | The last wrong call counts, the call limit of the combined minimizer, a safe counter with OpenMP, and documentation. | `call-counts-limits` · [note](root-queue.md#call-counts-limits) · [patch](patches/root-call-counts-limits.patch) |
 | R57 | ROOT | FUMILI repeats the same step until the call limit if the function is NaN there. | `fumili-nan-step` · [note](root-queue.md#fumili-nan-step) · [patch](patches/root-fumili-nan-step.patch) |
@@ -125,6 +136,11 @@ Tested here and not filed yet.
 | R74 | ROOT | SetHessianFunction after SetFCN with an own class writes outside the object, because the cast is not checked. | `checked-fcn-cast` · [note](root-queue.md#checked-fcn-cast) · [patch](patches/root-checked-fcn-cast.patch) · [background](../notes/memory-sweep/README.md) |
 | R75 | ROOT | FUMILI with an FCN of the wrong type says "try to use default minimizer" and then crashes. | `fumili-wrong-fcn` · [note](root-queue.md#fumili-wrong-fcn) · [patch](patches/root-fumili-wrong-fcn.patch) · [background](../notes/memory-sweep/README.md) |
 | R79 | ROOT | Invert of a matrix with a zero on the diagonal returns NaN and reports success. | `ports-invert-zero-diagonal` · [note](root-queue.md#ports-invert-zero-diagonal) · [patch](patches/root-ports-invert-zero-diagonal.patch) |
+| I141 | iminuit | A Hessian given to a SciPy method that ignores it gives errors up to 24 times too large, called accurate; a singular Hessian loses the fit. | `scipy-user-hessian` · [note](../notes/scipy/wrapper/README.md) |
+| I142 | iminuit | Minuit.scipy raises an exception for narrow limits, and does not reach a large one-sided limit. | `scipy-limit-margin` · [note](../notes/scipy/wrapper/README.md) |
+| I143 | iminuit | jac and hess of a constraint are called with the wrong arguments in Minuit.scipy. | `scipy-constraint-jac` · [note](../notes/scipy/wrapper/README.md) |
+| I144 | iminuit | With strategy 0 the step sizes grow by 1.41 with each call of Minuit.scipy for least squares. | `scipy-step-errors` · [note](../notes/scipy/wrapper/README.md) |
+| P11 | SciPy | The formula for finite_diff_rel_step is wrong on five pages of the documentation: for a value of 1e-3 the step is 1,000 times smaller than stated. | `doc-finite-diff-rel-step` · [note](../notes/scipy/docs-coverage/README.md) · [patch](../notes/scipy/checklist/patches/doc-finite-diff-rel-step.patch) · [checklist](../notes/scipy/checklist/README.md) |
 
 | ID | Project | What goes wrong for a user, or what changes | Link |
 |---|---|---|---|

@@ -65,7 +65,7 @@ Reproducers: [findings.py](findings.py).
 - 5: the start is moved by 1e-10, and the first trust region becomes as small (`_lsq/trf.py` line 236).
 - 8: `_lsq/dogbox.py`, the step along the gradient is not scaled.
 
-**Patches** in [patches](patches), each with tests that fail without it: 1, 3, 4 (a warning), 5, 8, 9. After the patch for 1, none of 24,000 fits with limits stopped at a wrong point. The patched Python files were tested inside the 2.0.0rc1 package with the two test files for least squares. SciPy was not built from source.
+**Patches** in [the checklist folder](../checklist/patches) (`dogbox-blocked-step`, `curve-fit-pcov-scale`, `curve-fit-rank-warning`, `trf-zero-start`, `dogbox-scaled-cauchy`, `lsq-callback-result`) and, for lmfit, in [patches](patches), each with tests that fail without it: 1, 3, 4 (a warning), 5, 8, 9. After the patch for 1, none of 24,000 fits with limits stopped at a wrong point. The patched Python files were tested inside the 2.0.0rc1 package with the two test files for least squares. SciPy was not built from source.
 
 ### Do the methods do what they should?
 
