@@ -3480,21 +3480,25 @@
   {
    "id": "R82",
    "repo": "root-project/root",
-   "state": "decision",
+   "state": "prepared",
    "kind": "fix",
    "rank": 2,
-   "what": "If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters. A fit recovers with 548 in place of 294 calls, or is lost if the model raises an error for NaN: all 3 Poisson fits of FitBenchmarking.",
-   "need": "No patch yet. Extend the NaN guard of the line search (migrad-nan-guard) to infinity and to the derivative steps?",
+   "what": "If the function returns infinity outside the range of the model, MIGRAD calls it with NaN parameters. A fit recovers with 548 calls, 159 with the patch, or is lost if the model raises an error for NaN. Of 2,800 fits with an edge 2,394 are right at strategy 1, with the patch 2,665, and none is called with NaN.",
    "evidence": [
     {
      "text": "note",
-     "to": "notes/fitbenchmarking/README.md#minuit"
+     "to": "contributions/root-queue.md#migrad-infinity-guard"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-migrad-infinity-guard.patch"
     },
     {
      "text": "example",
      "to": "notes/fitbenchmarking/inf_cost.py"
     }
-   ]
+   ],
+   "branch": "migrad-infinity-guard"
   },
   {
    "id": "I151",
@@ -3691,7 +3695,7 @@
    "kind": "fix",
    "rank": 1,
    "branch": "fumili-degenerate-parameters",
-   "what": "FUMILI does not leave the start if two parameters are exactly degenerate: the matrix inversion fails and the code goes on with a matrix that has an infinite element. Of 300 generated fits 78 are right at strategy 0, and all 300 with the patch. 1,200 fits without degeneracy do not change in any bit.",
+   "what": "FUMILI does not leave the start if two parameters are exactly degenerate: the matrix inversion fails and the code goes on with a matrix that has an infinite element. Of 300 generated fits 78 are right at strategy 0, and all 300 with the patch. 1,200 fits without degeneracy do not change in any bit. The 40 scattering fits of FitBenchmarking: 12 within 1 % of the best cost before, 35 after.",
    "evidence": [
     {
      "text": "note",

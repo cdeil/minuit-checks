@@ -1,0 +1,262 @@
+diff --git a/math/minuit2/src/MnHesse.cxx b/math/minuit2/src/MnHesse.cxx
+index d4c9971019..d44e96f484 100644
+--- a/math/minuit2/src/MnHesse.cxx
++++ b/math/minuit2/src/MnHesse.cxx
+@@ -250,6 +250,9 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+ 
+             print.Debug("cycle", icyc, "mul", multpy, "\tsag =", sag, "d =", d);
+ 
++            // outside of the domain of the function
++            if (!std::isfinite(sag))
++               break;
+             //  Now as F77 Minuit - check that sag is not zero
+             if (sag != 0)
+                goto L30; // break
+@@ -263,12 +266,16 @@ MinimumState ComputeNumerical(const MnFcn &mfcn, const MinimumState &st, const M
+             }
+             d *= 10.;
+          }
++         if (!std::isfinite(sag) && icyc + 1 < strat.HessianNCycles()) {
++            d = std::max(0.1 * d, dmin);
++            continue;
++         }
+ 
+       L26:
+          // get parameter name for i
+          // (need separate scope for avoiding compl error when declaring name)
+-         print.Warn("2nd derivative zero for parameter", trafo.Name(trafo.ExtOfInt(i)),
+-                    "; MnHesse fails and will return diagonal matrix");
++         print.Warn(std::isfinite(sag) ? "2nd derivative zero for parameter" : "2nd derivative undefined for parameter",
++                    trafo.Name(trafo.ExtOfInt(i)), "; MnHesse fails and will return diagonal matrix");
+ 
+          for (unsigned int j = 0; j < n; j++) {
+             double tmp = g2(j) < prec.Eps2() ? 1. : 1. / g2(j);
+diff --git a/math/minuit2/src/MnLineSearch.cxx b/math/minuit2/src/MnLineSearch.cxx
+index 61bccd1702..d36b26bfb0 100644
+--- a/math/minuit2/src/MnLineSearch.cxx
++++ b/math/minuit2/src/MnLineSearch.cxx
+@@ -84,21 +84,24 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+    slamin *= prec.Eps2();
+ 
+    double f0 = st.Fval();
++   // Without a value and a slope at the start, for example outside of the domain of the function, there is no search.
++   if (!std::isfinite(f0) || !std::isfinite(gdel))
++      return {0., f0};
+    double f1 = fcnCaller(st.Vec() + step);
+    niter++;
+ 
+    // The step can leave the domain of the function, and the interpolation below needs a number. Shorten the step until
+    // the function is defined, and search along the shorter one.
+    double cut = 1.;
+-   while (std::isnan(f1) && niter < maxiter) {
++   while (!std::isfinite(f1) && niter < maxiter) {
+       cut *= 0.25;
+       f1 = fcnCaller(st.Vec() + cut * step);
+       niter++;
+    }
+-   if (std::isnan(f1))
++   if (!std::isfinite(f1))
+       return {0., f0};
+    if (cut < 1.) {
+-      print.Debug("The function is NaN after the full step, search along", cut, "of it");
++      print.Debug("The function is not finite after the full step, search along", cut, "of it");
+       const MnPoint p = (*this)(fcn, st, cut * step, cut * gdel, prec);
+       return {cut * p.X(), p.Y()};
+    }
+@@ -191,7 +194,7 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+       f2 = fcnCaller(st.Vec() + slam * step);
+ 
+       niter++; // do as in Minuit (count all func evalu)
+-      if (std::isnan(f2))
++      if (!std::isfinite(f2))
+          return {xvmin, fvmin};
+ 
+ #ifdef TRY_OPPOSITE_DIR
+@@ -283,7 +286,7 @@ MnPoint MnLineSearch::operator()(const MnFcn &fcn, const MinimumParameters &st,
+          //       MnAlgebraicVector tmp = step;
+          //       tmp *= slam;
+          f3 = fcnCaller(st.Vec() + slam * step);
+-         if (std::isnan(f3))
++         if (!std::isfinite(f3))
+             return {xvmin, fvmin};
+          print.Trace("f3", f3, "f3-p(2-0).Y()", f3 - p2.Y(), f3 - p1.Y(), f3 - p0.Y());
+          // if latest point worse than all three previous, cut step
+diff --git a/math/minuit2/src/NegativeG2LineSearch.cxx b/math/minuit2/src/NegativeG2LineSearch.cxx
+index 4235951c84..dcd1427dc1 100644
+--- a/math/minuit2/src/NegativeG2LineSearch.cxx
++++ b/math/minuit2/src/NegativeG2LineSearch.cxx
+@@ -115,7 +115,8 @@ MinimumState NegativeG2LineSearch::operator()(const MnFcn &fcn, const MinimumSta
+             print.Debug("New result after Line search - iter", iter, "param", i, pa.Vec()(i), "step", step(i), "new grad2",
+                         dgrad.G2()(i), "new grad", dgrad.Vec()(i));
+ 
+-            iterate = true;
++            // stop at a point where a derivative is not defined
++            iterate = !std::isnan(inner_product(dgrad.Grad(), dgrad.Grad()));
+             break;
+          }
+       }
+diff --git a/math/minuit2/src/Numerical2PGradientCalculator.cxx b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+index 48f1a1ec3d..d7840f66b2 100644
+--- a/math/minuit2/src/Numerical2PGradientCalculator.cxx
++++ b/math/minuit2/src/Numerical2PGradientCalculator.cxx
+@@ -23,9 +23,11 @@
+ #include <omp.h>
+ #endif
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cassert>
+ #include <iomanip>
++#include <limits>
+ 
+ namespace ROOT {
+ 
+@@ -35,9 +37,36 @@ FunctionGradient Numerical2PGradientCalculator::operator()(const MinimumParamete
+ {
+    // calculate gradient using Initial gradient calculator and from MinimumParameters object
+ 
+-   FunctionGradient gra = calculateInitialGradient(par, fTransformation, fFcn.ErrorDef());
++   const FunctionGradient initial = calculateInitialGradient(par, fTransformation, fFcn.ErrorDef());
++   const FunctionGradient gra = (*this)(par, initial);
+ 
+-   return (*this)(par, gra);
++   // A start at the edge of the domain of the function has no derivative, and no earlier point to return to. Take the
++   // difference to the side where the function is defined. It gives the direction that leads inside. The second
++   // derivative is not known. Choose it so that the first step is not longer than the step size of the parameter.
++   MnAlgebraicVector grd = gra.Grad();
++   MnAlgebraicVector g2 = gra.G2();
++   MnAlgebraicVector gstep = gra.Gstep();
++   MnAlgebraicVector x = par.Vec();
++   MnFcnCaller mfcnCaller{fFcn};
++   for (unsigned int i = 0; i < x.size(); i++) {
++      // the step size is not finite if the error of the parameter is not
++      if (!std::isnan(grd(i)) || !std::isfinite(initial.Gstep()(i)))
++         continue;
++      const double xtf = x(i);
++      for (double step : {initial.Gstep()(i), -initial.Gstep()(i)}) {
++         x(i) = xtf + step;
++         const double df = mfcnCaller(x) - par.Fval();
++         x(i) = xtf;
++         if (std::isfinite(df)) {
++            grd(i) = df / step;
++            g2(i) = std::max(g2(i), std::fabs(grd(i)) * initial.G2()(i) / initial.Grad()(i));
++            gstep(i) = std::fabs(step);
++            break;
++         }
++      }
++   }
++
++   return FunctionGradient(grd, g2, gstep);
+ }
+ 
+ FunctionGradient Numerical2PGradientCalculator::
+@@ -58,6 +87,10 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+    double fcnmin = par.Fval();
+    //   std::cout<<"fval: "<<fcnmin<<std::endl;
+ 
++   if (!std::isfinite(fcnmin))
++      return FunctionGradient(std::numeric_limits<double>::quiet_NaN() * Gradient.Grad(), Gradient.G2(),
++                              Gradient.Gstep());
++
+    double eps2 = trafo.Precision().Eps2();
+    double eps = trafo.Precision().Eps();
+ 
+@@ -114,8 +147,12 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+       double xtf = x(i);
+       double epspri = eps2 + std::fabs(grd(i) * eps2);
+       double stepb4 = 0.;
++      bool undefined = false;
+       for (unsigned int j = 0; j < ncycle; j++) {
+          double optstp = std::sqrt(dfmin / (std::fabs(g2(i)) + epspri));
++         // after a step to a point where the function is not defined, take a tenth of it
++         if (undefined)
++            optstp = 0.;
+          double step = std::max(optstp, std::fabs(0.1 * gstep(i)));
+          //       std::cout<<"step: "<<step;
+          if (trafo.Parameter(trafo.ExtOfInt(i)).HasLimits()) {
+@@ -146,6 +183,13 @@ operator()(const MinimumParameters &par, const FunctionGradient &Gradient) const
+          double fs2 = mfcnCaller(x);
+          x(i) = xtf;
+ 
++         // no derivative without a value on both sides; keep the last second derivative
++         undefined = !std::isfinite(fs1) || !std::isfinite(fs2);
++         if (undefined) {
++            grd(i) = std::numeric_limits<double>::quiet_NaN();
++            continue;
++         }
++
+          double grdb4 = grd(i);
+          grd(i) = 0.5 * (fs1 - fs2) / step;
+          g2(i) = (fs1 + fs2 - 2. * fcnmin) / step / step;
+diff --git a/math/minuit2/src/VariableMetricBuilder.cxx b/math/minuit2/src/VariableMetricBuilder.cxx
+index 38c299756f..e9c0ac111d 100644
+--- a/math/minuit2/src/VariableMetricBuilder.cxx
++++ b/math/minuit2/src/VariableMetricBuilder.cxx
+@@ -81,6 +81,12 @@ FunctionMinimum VariableMetricBuilder::Minimum(const MnFcn &fcn, const GradientC
+       return min;
+    }
+ 
++   if (!std::isfinite(seed.Fval())) {
++      print.Error("The function is not defined at the start.");
++      min.Add(seed.State(), FunctionMinimum::MnAboveMaxEdm);
++      return min;
++   }
++
+    if (edm < 0.) {
+       print.Error("Initial matrix not pos.def.");
+ 
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index fb6fd521a0..fad3a04549 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -909,6 +909,50 @@ TEST(Minuit2, MigradStepsBackFromNaN)
+    }
+ }
+ 
++// A function that is undefined for negative parameters, and says so with infinity or NaN. The first step from 100 goes
++// there, and so does one side of each derivative at 0. Neither may lead to a call with parameters that are not finite.
++TEST(Minuit2, MigradAtEdgeOfDomain)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Edge : FCNBase {
++      double outside = 0.;
++      mutable int nonFiniteParameters = 0;
++      double Up() const override { return 0.5; }
++      double operator()(const std::vector<double> &signals) const override
++      {
++         double sum = 0.;
++         for (double signal : signals) {
++            nonFiniteParameters += !std::isfinite(signal);
++            sum += signal >= 0. ? signal - 5. * std::log(signal + 1.) : outside;
++         }
++         return sum;
++      }
++   } fcn;
++
++   const double inf = std::numeric_limits<double>::infinity();
++   for (double outside : {inf, -inf, std::numeric_limits<double>::quiet_NaN()}) {
++      fcn.outside = outside;
++      for (unsigned int n : {1u, 3u}) {
++         for (unsigned int strategy : {0u, 1u, 2u}) {
++            for (double start : {0., 100., -1.}) {
++               SCOPED_TRACE(testing::Message() << "outside " << outside << ", " << n << " parameters, strategy "
++                                               << strategy << ", start " << start);
++               MnUserParameterState state;
++               for (unsigned int i = 0; i < n; ++i)
++                  state.Add("signal" + std::to_string(i), start, 1.);
++               fcn.nonFiniteParameters = 0;
++               const FunctionMinimum min = MnMigrad(fcn, state, MnStrategy{strategy})();
++               EXPECT_EQ(fcn.nonFiniteParameters, 0);
++               EXPECT_EQ(min.IsValid(), start >= 0.);
++               for (unsigned int i = 0; min.IsValid() && i < n; ++i)
++                  EXPECT_NEAR(min.UserState().Value(i), 4., 0.05);
++            }
++         }
++      }
++   }
++}
++
+ TEST(Minuit2, MigradNearOneSidedLimit)
+ {
+    using namespace ROOT::Minuit2;

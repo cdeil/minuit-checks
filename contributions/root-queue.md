@@ -23,6 +23,7 @@ These came later and are not in the numbers below. They passed the standalone te
 |---|---|
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
+| [migrad-infinity-guard](#migrad-infinity-guard) | models with an undefined region and no limits, if the function returns infinity there. On top of `migrad-nan-guard` |
 | [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
@@ -91,6 +92,34 @@ Functions without NaN do not change. **In Minuit2 or in the wrapper?** A wrapper
 
 **Decision:** accept the 192 lost fits, and the 547 wrong ones at strategy 0?
 
+## migrad-infinity-guard
+
+**If the function returns infinity outside of its domain, MIGRAD calls it with NaN parameters.** Many people return infinity for a negative rate. A fit often recovers, with more calls. It is lost if the model raises an error for NaN: all three Poisson fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit). [Example](../notes/fitbenchmarking/inf_cost.py): 548 calls before, 159 after.
+
+Two places make the NaN. The line search of `migrad-nan-guard` tests for NaN only, so infinity passes, and the parabola through the points computes infinity minus infinity. And the numerical gradient uses a point outside of the domain: the second derivative is infinite or NaN, and so is the next step. The patch is on top of `migrad-nan-guard`. The line search now treats every value that is not finite alike. The gradient measures again with a tenth of the step if a point is outside. A start on the edge uses the difference to the side where the function is defined. A start outside gives an invalid fit with its own message.
+
+2,800 fits of seven models with an edge: Poisson peaks, a decay, a line, square root, logarithm and a fraction. macOS; Linux agrees within one fit. [Program](migrad-infinity/edges.cxx).
+
+| Outside | Strategy | Build | Right | Lost | Gained | Valid but wrong | Calls | With NaN parameters |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| infinity | 0 | reference | 2,236 | | | 42 | 434,919 | 100,644 |
+| infinity | 0 | this patch | 2,535 | 48 | 347 | 53 | 338,894 | 0 |
+| infinity | 1 | reference | 2,394 | | | 8 | 518,342 | 99,032 |
+| infinity | 1 | this patch | 2,665 | 25 | 296 | 9 | 412,113 | 0 |
+| infinity | 2 | reference | 2,461 | | | 9 | 625,337 | 77,488 |
+| infinity | 2 | this patch | 2,568 | 58 | 165 | 7 | 535,396 | 0 |
+| NaN | 1 | reference | 1,327 | | | 7 | 287,390 | 39,942 |
+| NaN | 1 | `migrad-nan-guard` | 2,363 | 2 | 1,038 | 9 | 365,245 | 11,345 |
+| NaN | 1 | this patch | 2,665 | 3 | 1,341 | 9 | 412,113 | 0 |
+
+With infinity, `migrad-nan-guard` alone changes nothing. With this patch infinity, NaN and minus infinity give the same fits. **2,400 ordinary fits are the same in every bit** at strategies 0 and 1. At strategy 2 one of three fits whose function overflows by itself is lost. A fit with an edge takes 76 in place of 95 microseconds, an ordinary fit the same time.
+
+On the artificial set of the note above (11,967 fits, walls next to the minimum, holes, random undefined points) with infinity: 8,281 right before and 8,221 after at strategy 0, 9,008 and 9,397 at strategy 1, 9,410 and 9,751 at strategy 2. **Strategy 0 gets worse there by 60 fits**, with 287 lost and 227 gained.
+
+Not covered: very large finite values such as 1e308 still overflow in the gradient. SIMPLEX, MINOS and contours were not checked, and not the ROOT and RooFit tests.
+
+**Decision:** file it as one change with `migrad-nan-guard`? It rewrites the lines that patch adds, and that patch alone leaves 449 of 2,800 fits with NaN parameters, because of the gradient. Together they are about 90 source lines in place of 20.
+
 ## minos-linear-profile
 
 **MINOS fails if the function rises in a straight line and the last point is exactly on the target.** The parabola through the points then has no curvature, and the code divides by it. Of 252,000 fits 26 / 18 records change, all of them errors or contours that were invalid before.
@@ -145,7 +174,7 @@ A fit no longer changes the ROOT message level of other threads, each message is
 
 ## fumili-degenerate-parameters
 
-**FUMILI does not leave the start if two parameters are exactly degenerate**, for example a scale and a contrast that enter the model only as a product. MIGRAD and Levenberg-Marquardt solve such fits. In [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit) 26 of 28 fits of this kind failed.
+**FUMILI does not leave the start if two parameters are exactly degenerate**, for example a scale and a contrast that enter the model only as a product. MIGRAD and Levenberg-Marquardt solve such fits. Of the 40 scattering fits of [FitBenchmarking](../notes/fitbenchmarking/README.md#minuit), 28 with such a pair, FUMILI ends within 1 % of the best cost in 12, and in 35 with the patch. MIGRAD does in 34. These fits use numerical derivatives and the default tolerance. Valid are 8 before and 22 after: 13 more reach the minimum and then run to the call limit. Four of the valid fits are at another minimum, which MIGRAD confirms when started there.
 
 The Gauss-Newton matrix is singular. Its inversion fails, and the code goes on with the half-inverted matrix, which has an infinite element. Every step is rejected until the call limit. If rounding lets the inversion succeed, the result is meaningless, and a fit can stop early and be called valid. The patch detects a matrix that is singular within rounding errors, enlarges its diagonal by one part in a million, and marks the covariance as made positive definite.
 
