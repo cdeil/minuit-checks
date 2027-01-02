@@ -11,6 +11,8 @@ State on 2 January 2027, evening. This page says what waits, for what, and what 
 | SciPy | 2 pull requests, 5 comments on other pull requests | all 58 checks pass on both |
 | FitBenchmarking | 3 pull requests, 3 issues | documentation and format checks pass, their tests have not run |
 | lmfit | 1 issue (#1106) | the maintainer answered on 2 January that he will fix it himself. No pull request from us |
+| GALAHAD | 1 issue ([#886](https://github.com/ralna/GALAHAD/issues/886)) | `bnls` calls the residual function without end if it returns NaN |
+| DFO-LS | 1 issue ([#42](https://github.com/numericalalgorithmsgroup/dfols/issues/42)) | `LinAlgError` for a residual whose square overflows |
 
 **ROOT checks, read on 2 January.** No failed check comes from our changes, and no Minuit2, fit or RooFit test failed.
 
@@ -68,7 +70,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 |---|---|
 | Trace the start next to a single limit (R89) | Done. A fit that never starts is returned as valid: fix prepared as [migrad-refused-seed](root-queue.md#migrad-refused-seed) (R90). With it and R81, 905 of 18,360 such fits stay wrong, in place of 2,388 |
 | FUMILI first, MIGRAD after it | Done, [not an improvement](../notes/fumili-then-migrad/README.md) (I154): 85.0 against 80.1 % solved, but 5 % of the fits that MIGRAD solves are lost. Do not build it into iminuit |
-| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PDFO, Ceres, GALAHAD) | Done, [result](../notes/modern-packages/README.md). None beats MIGRAD as a general method; `least_squares` with `x_scale="jac"` stays best for sums of squares. Two defects, in GALAHAD `bnls` and in DFO-LS, are ready for a report |
+| Newer packages in our benchmark (fides, DFO-LS, Py-BOBYQA, PDFO, Ceres, GALAHAD) | Done, [result](../notes/modern-packages/README.md). None beats MIGRAD as a general method; `least_squares` with `x_scale="jac"` stays best for sums of squares. Two defects are reported: GALAHAD #886 and DFO-LS #42 |
 | Record the ratio of real to predicted decrease, to find fits that are valid and wrong | Done, [does not work](../notes/early-stops/README.md) (I155). The flag for a covariance that is not accurate does: two of three valid fits with it are wrong |
 | FUMILI after a MIGRAD that is valid and not accurate, kept only if it is valid and lower | Done, [passes its rule](../notes/fumili-after-migrad/README.md) (I156): 125 fits gained, none lost, 6 % more calls. Nearly all gains are published test problems with a narrow valley. A step along a direction that curves downwards gains 2 fits: such fits sit in a flat valley, not on a saddle |
 | Finish the repair of FUMILI | Two fixes prepared (R85, R87). The four fixes together gain 356 and lose 45 of 5,087 fits. 143 more results are valid and wrong, and these are [other minima](../notes/fumili-then-migrad/README.md#two-results-for-other-work) where FUMILI failed or ran to the call limit before, not early stops |
@@ -90,7 +92,7 @@ A [survey](../notes/literature/README.md#seventeen-experiments-ranked-by-expecte
 
 **Newer packages** ([page](https://christophdeil.com/minuit-checks/newer-methods/), [note](../notes/modern-packages/README.md))
 
-- Two defects are reduced to short programs and ready for a report: GALAHAD `bnls` calls the residual function without end if it returns NaN ([program](../notes/modern-packages/galahad_bnls_nan.py)), and DFO-LS raises `LinAlgError` for a residual whose square overflows ([program](../notes/modern-packages/dfols_overflow.py)). The crash of GALAHAD `trb` was our mistake: we used a model that GALAHAD marks as not yet implemented.
+- Two defects were reported on 2 January: GALAHAD [#886](https://github.com/ralna/GALAHAD/issues/886) ([program](../notes/modern-packages/galahad_bnls_nan.py)) and DFO-LS [#42](https://github.com/numericalalgorithmsgroup/dfols/issues/42) ([program](../notes/modern-packages/dfols_overflow.py)). The crash of GALAHAD `trb` was our mistake: we used a model that GALAHAD marks as not yet implemented.
 - Not run: PRIMA (no wheel), the 93 published problems with more than 24 parameters, and the options of the packages for hard cases.
 
 **SciPy and lmfit** ([notes](../notes/scipy/README.md))
