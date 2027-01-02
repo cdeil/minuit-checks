@@ -1,6 +1,6 @@
 # Memory errors and undefined behaviour in the compiled code of scipy.optimize
 
-A sweep with sanitizers, random inputs, static analysis, leak tests and reading, on 2027-01-02. Reference: [SciPy main 9f70ac696](https://github.com/scipy/scipy/tree/9f70ac696), started on `v2.0.0rc2`. The same method as for [Minuit2](../memory-sweep/README.md). HiGHS is not part of it.
+A sweep with sanitizers, random inputs, static analysis, leak tests and reading, on 2027-01-02. Reference: [SciPy main 9f70ac696](https://github.com/scipy/scipy/tree/9f70ac696), started on `v2.0.0rc2`. The same method as for [Minuit2](../../memory-sweep/README.md). HiGHS is not part of it.
 
 **Ordinary use is clean.** The test suite of `scipy.optimize` (3,641 tests) runs without a report from AddressSanitizer in both trees, and 54,000 random problems gave only what is listed below.
 

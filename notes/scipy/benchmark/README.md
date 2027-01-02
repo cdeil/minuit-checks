@@ -29,7 +29,7 @@ We ran MIGRAD, SIMPLEX, 15 methods of `scipy.optimize.minimize`, the three metho
 
 ## 620 fits from 87 problems
 
-From ROOT, NIST, MINPACK, lmfit, Sherpa and particle physics ([problems](../fumili/README.md)), 2 to 24 parameters, near to far starts, no gradient given. Calls and time are geometric means relative to MIGRAD with strategy 1, for the fits that both solve. Linux x86-64.
+From ROOT, NIST, MINPACK, lmfit, Sherpa and particle physics ([problems](../../fumili.md)), 2 to 24 parameters, near to far starts, no gradient given. Calls and time are geometric means relative to MIGRAD with strategy 1, for the fits that both solve. Linux x86-64.
 
 - **Solved**: less than 0.01 above the best known minimum, where 1 is the change for one standard error.
 - **Stopped early**: success reported, but a strict fit from there finds a lower value.
@@ -68,7 +68,7 @@ The order of the methods does not depend on the tolerance: [details](details.md#
 
 ## Published test problems
 
-The fits above were collected for work on MINUIT. As a check we ran the problems of [CUTEst, Moré and Wild, and FitBenchmarking](../scipy-collections/README.md) with up to 24 parameters, from the published start and from one start moved by up to 20 %. Entries: solved / success reported but wrong / calls relative to MIGRAD.
+The fits above were collected for work on MINUIT. As a check we ran the problems of [CUTEst, Moré and Wild, and FitBenchmarking](../collections/README.md) with up to 24 parameters, from the published start and from one start moved by up to 20 %. Entries: solved / success reported but wrong / calls relative to MIGRAD.
 
 **No gradient given**
 
@@ -200,7 +200,7 @@ All tables are in [details.md](details.md).
 
 ## How to run it
 
-The published problems need `testsets.py` and `references.json` next to the scripts, and `TESTSETS_DATA` set, see [scipy-collections](../scipy-collections/HANDOVER.md). The [problem corpus](../fumili/README.md) has to be in the folder `corpus`: `corpus.py`, `run.py`, `references.json`, `root-data.json`, and `nist.py` and `nist.json` from [fit-cases](../../fit-cases).
+The published problems need `testsets.py` and `references.json` next to the scripts, and `TESTSETS_DATA` set, see [scipy-collections](../collections/HANDOVER.md). The [problem corpus](../../fumili.md) has to be in the folder `corpus`: `corpus.py`, `run.py`, `references.json`, `root-data.json`, and `nist.py` and `nist.json` from [fit-cases](../../../fit-cases).
 
 ```sh
 export PYTHONPATH=.:corpus OMP_NUM_THREADS=1
