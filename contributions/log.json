@@ -582,16 +582,12 @@
    "state": "decision",
    "kind": "fix",
    "rank": 3,
-   "what": "The line search returns its start if the function value there is exactly 0, and SIMPLEX can call the function with NaN on a flat function or after a value of infinity. One of the three Poisson fits of FitBenchmarking is still lost this way with the guard for MIGRAD (R32), because iminuit runs SIMPLEX after a failed MIGRAD.",
-   "need": "File it? Not in the queue yet. The guard of R32 does not cover SIMPLEX.",
+   "what": "The line search returns its start if the function value there is exactly 0. A second part, SIMPLEX on a flat function, is now in R88.",
+   "need": "File the line search part? Not in the queue yet.",
    "evidence": [
     {
      "text": "evidence and patch",
      "to": "https://github.com/cdeil/minuit-checks/tree/8275e11/patches/audit-2026-12-31/solvers"
-    },
-    {
-     "text": "note",
-     "to": "contributions/root-queue.md#migrad-nan-guard"
     }
    ]
   },
@@ -3737,6 +3733,25 @@
     {
      "text": "patch",
      "to": "contributions/patches/root-fumili-stop.patch"
+    }
+   ]
+  },
+  {
+   "id": "R88",
+   "repo": "root-project/root",
+   "state": "prepared",
+   "kind": "fix",
+   "rank": 2,
+   "branch": "simplex-nan-guard",
+   "what": "SIMPLEX calls the function with NaN parameters after a value of infinity or NaN, and can return a valid minimum at the start if a vertex is NaN. Of 7,000 fits with an edge that return NaN, 1,353 are right and 2,776 with the patch, with no call with NaN parameters in place of 482,207. 8,000 ordinary fits do not change.",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#simplex-nan-guard"
+    },
+    {
+     "text": "patch",
+     "to": "contributions/patches/root-simplex-nan-guard.patch"
     }
    ]
   }

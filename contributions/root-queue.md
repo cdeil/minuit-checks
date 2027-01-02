@@ -24,6 +24,7 @@ These came later and are not in the numbers below. They passed the standalone te
 | [fumili-limit-curvature](#fumili-limit-curvature) | everyday for users of FUMILI. Needed before iminuit can offer it |
 | [fumili-nan-step](#fumili-nan-step) | rare |
 | [fumili-degenerate-parameters](#fumili-degenerate-parameters) | models with redundant parameters, as a scale and a contrast in small-angle scattering. Before iminuit offers FUMILI |
+| [simplex-nan-guard](#simplex-nan-guard) | common for direct users of SIMPLEX with an undefined region. In iminuit only after a failed MIGRAD |
 | [fumili-stop](#fumili-stop) | fits with a large cost and numerical derivatives, with or without degenerate parameters |
 | [fumili-scaled-region](#fumili-scaled-region) | only with a special option |
 | [strategy-storage-level](#strategy-storage-level) | rare, hundreds of parameters |
@@ -100,7 +101,7 @@ The three Poisson fits of FitBenchmarking, run again in the tool with iminuit bu
 | Simulated, 4 parameters | 163.394 | 163.395, valid | 262 |
 | Simulated, 6 parameters | 315.011 | 315.003, not converged | 1,988 |
 
-This is with all digits of the parameters. As the tool rounds them, the first two work, and the third is still stopped by a NaN parameter at call 329. That NaN comes from SIMPLEX, which iminuit runs after a failed MIGRAD, and which this patch does not change (R45 in the log).
+This is with all digits of the parameters. As the tool rounds them, the first two work, and the third is still stopped by a NaN parameter at call 329. That NaN comes from SIMPLEX, which iminuit runs after a failed MIGRAD. With [simplex-nan-guard](#simplex-nan-guard) it is gone, and the fit stops at call 938 instead: the tool returns the largest finite number, 1.8e308, as a penalty, and neither guard treats that as undefined.
 
 11,967 artificial fits: walls next to the minimum, holes, and random undefined points.
 
@@ -198,6 +199,26 @@ On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. 
 The tests of ROOT with RooFit do not change: 724 of 725 pass on Linux with and without the patch. Not checked: limits on degenerate parameters, likelihoods, and FUMILI through the fit classes of ROOT.
 
 **Decision:** is "valid" with the status "made positive definite" enough, or should degenerate parameters get an own status or infinite errors? That would need new interface, in HESSE as well.
+
+## simplex-nan-guard
+
+**SIMPLEX calls the function with NaN parameters after a value of infinity or NaN.** It puts a parabola through three points. If one value is infinite, the position of its minimum is NaN, both tests of that number are false, and the next point is NaN. A NaN at a vertex is never the worst point and is never replaced, so SIMPLEX can return a valid minimum at the start. The patch counts a value that is not finite as infinity, keeps the reflected or expanded point if there is no parabola, and replaces an infinite start step. iminuit runs SIMPLEX after a failed MIGRAD.
+
+7,000 fits of seven models with an edge, SIMPLEX alone, Linux. Right: valid and within 0.1 of the best minimum. [Program](simplex-nan-guard/edges-simplex.cxx).
+
+| Function returns | Right before | After | Calls before | After | Calls with NaN parameters before | After |
+|---|---:|---:|---:|---:|---:|---:|
+| infinity | 2,776 | 2,776 | 817,867 | 811,692 | 6,197 | 0 |
+| NaN | 1,353 | 2,776 | 2,008,236 | 811,692 | 482,207 | 0 |
+
+With infinity, 1,859 of the 7,000 fits had a call with NaN before. A model that raises an error for NaN loses them. **8,000 ordinary fits are the same in every bit**, and the tests of ROOT with RooFit do not change: 724 of 725 pass with and without the patch.
+
+In the order that iminuit uses, MIGRAD, then SIMPLEX and MIGRAD, with [migrad-nan-guard](#migrad-nan-guard) in both builds: 6,710 of 7,000 fits that return infinity are right before and after, and the calls with NaN parameters go from 1,045 to 0. For a model that raises an error for NaN this is 6,710 in place of 6,639 right fits.
+
+- SIMPLEX says little about the distance to the minimum: 3,823 of the 7,000 fits are valid and wrong, before and after, and 3,850 of the 8,000 ordinary ones.
+- With NaN more fits end valid at a wrong point, 3,823 in place of 2,423. They are the same ones as with infinity.
+- It replaces the older change for flat functions (part of R45 in the log), which has the same condition and does not help with NaN.
+- Not covered: a start in a corner where several first points are outside can stay stuck, as before. Not run: macOS, MINOS and contours.
 
 ## fumili-stop
 

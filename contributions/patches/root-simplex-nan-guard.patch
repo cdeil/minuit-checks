@@ -1,0 +1,191 @@
+diff --git a/math/minuit2/src/SimplexBuilder.cxx b/math/minuit2/src/SimplexBuilder.cxx
+index 1e5163adc7..4eb29cc829 100644
+--- a/math/minuit2/src/SimplexBuilder.cxx
++++ b/math/minuit2/src/SimplexBuilder.cxx
+@@ -15,6 +15,10 @@
+ #include "Minuit2/MinimumState.h"
+ #include "Minuit2/MnPrint.h"
+ 
++#include <algorithm>
++#include <cmath>
++#include <limits>
++
+ namespace ROOT {
+ 
+ namespace Minuit2 {
+@@ -59,21 +63,28 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+    // change proposed by david sachs (fnal)
+    const double rho2 = 1. + alpha * gamma;
+ 
++   // A function often returns NaN or infinity where it is not defined. Rank such a point below all others.
++   auto worstIfUndefined = [](double y) { return std::isfinite(y) ? y : std::numeric_limits<double>::infinity(); };
++   auto evaluate = [&](const MnAlgebraicVector &p) { return worstIfUndefined(mfcnCaller(p)); };
++
+    std::vector<std::pair<double, MnAlgebraicVector>> simpl;
+    simpl.reserve(n + 1);
+-   simpl.emplace_back(seed.Fval(), x);
++   simpl.emplace_back(worstIfUndefined(seed.Fval()), x);
+ 
+    unsigned int jl = 0;
+    unsigned int jh = 0;
+-   double amin = seed.Fval();
+-   double aming = seed.Fval();
++   double amin = simpl[0].first;
++   double aming = amin;
+ 
+    for (unsigned int i = 0; i < n; i++) {
+       double dmin = 8. * prec.Eps2() * (std::abs(x(i)) + prec.Eps2());
+       if (step(i) < dmin)
+          step(i) = dmin;
++      // the error of a parameter is infinite after SIMPLEX on a flat function
++      if (!std::isfinite(step(i)))
++         step(i) = 0.1 * std::max(std::abs(x(i)), 1.);
+       x(i) += step(i);
+-      double tmp = mfcnCaller(x);
++      double tmp = evaluate(x);
+       if (tmp < amin) {
+          amin = tmp;
+          jl = i + 1;
+@@ -125,7 +136,7 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+       }
+ 
+       MnAlgebraicVector pstar = (1. + alpha) * pbar - alpha * simplex(jh).second;
+-      const double ystar = mfcnCaller(pstar);
++      const double ystar = evaluate(pstar);
+ 
+       print.Debug("pbar", pbar, "pstar", pstar, "f(pstar)", ystar);
+ 
+@@ -136,7 +147,7 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+                continue;
+          }
+          MnAlgebraicVector pstst = beta * simplex(jh).second + (1. - beta) * pbar;
+-         double ystst = mfcnCaller(pstst);
++         double ystst = evaluate(pstst);
+ 
+          print.Debug("Reduced simplex pstst", pstst, "f(pstst)", ystst);
+ 
+@@ -147,14 +158,15 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+       }
+ 
+       MnAlgebraicVector pstst = gamma * pstar + (1. - gamma) * pbar;
+-      double ystst = mfcnCaller(pstst);
++      double ystst = evaluate(pstst);
+ 
+       print.Debug("pstst", pstst, "f(pstst)", ystst);
+ 
+       const double y1 = (ystar - simplex(jh).first) * rho2;
+       const double y2 = (ystst - simplex(jh).first) * rho1;
+       double rho = 0.5 * (rho2 * y1 - rho1 * y2) / (y1 - y2);
+-      if (rho < rhomin) {
++      // There is no parabola, and rho is NaN, if one of the values is infinite or if all three are equal.
++      if (!(rho >= rhomin)) {
+          if (ystst < simplex(jl).first)
+             simplex.Update(ystst, pstst);
+          else
+@@ -164,7 +176,7 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+       if (rho > rhomax)
+          rho = rhomax;
+       MnAlgebraicVector prho = rho * pbar + (1. - rho) * simplex(jh).second;
+-      double yrho = mfcnCaller(prho);
++      double yrho = evaluate(prho);
+ 
+       print.Debug("prho", prho, "f(prho)", yrho);
+ 
+@@ -185,7 +197,7 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+       }
+       if (ystar > simplex(jh).first) {
+          pstst = beta * simplex(jh).second + (1. - beta) * pbar;
+-         ystst = mfcnCaller(pstst);
++         ystst = evaluate(pstst);
+          if (ystst > simplex(jh).first)
+             break;
+          simplex.Update(ystst, pstst);
+@@ -205,7 +217,7 @@ FunctionMinimum SimplexBuilder::Minimum(const MnFcn &mfcn, const GradientCalcula
+          continue;
+       pbar += (wg * simplex(i).second);
+    }
+-   double ybar = mfcnCaller(pbar);
++   double ybar = evaluate(pbar);
+    if (ybar < amin)
+       simplex.Update(ybar, pbar);
+    else {
+diff --git a/math/minuit2/test/testMinuit2.cxx b/math/minuit2/test/testMinuit2.cxx
+index 4e1a72f5fd..fbf8cecfc1 100644
+--- a/math/minuit2/test/testMinuit2.cxx
++++ b/math/minuit2/test/testMinuit2.cxx
+@@ -516,6 +516,75 @@ private:
+    // clang-format on
+ };
+ 
++// A parabola that is defined between two edges only, and says so with infinity or NaN. At the start, a vertex of the
++// simplex is outside. Later the expansion is, or the parabola through three points has an infinite value.
++TEST(Minuit2, SimplexAtEdgeOfDomain)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Edge : FCNBase {
++      double outside = 0.;
++      mutable int nonFiniteParameters = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         double sum = 0.;
++         for (double xi : x) {
++            nonFiniteParameters += !std::isfinite(xi);
++            sum += xi >= -0.1 && xi <= 5. ? xi * xi : outside;
++         }
++         return sum;
++      }
++   } fcn;
++
++   const double inf = std::numeric_limits<double>::infinity();
++   for (double outside : {inf, -inf, std::numeric_limits<double>::quiet_NaN()}) {
++      fcn.outside = outside;
++      for (unsigned int n : {1u, 2u}) {
++         // from 4.5 the first vertices are outside, from 3.5 they are inside, 5.5 is outside itself
++         for (double start : {3.5, 4.5, 5.5}) {
++            SCOPED_TRACE(testing::Message() << "outside " << outside << ", " << n << " parameters, start " << start);
++            MnUserParameterState state;
++            for (unsigned int i = 0; i < n; ++i)
++               state.Add("x" + std::to_string(i), start, 1.);
++            fcn.nonFiniteParameters = 0;
++            const FunctionMinimum min = MnSimplex(fcn, state)(0, 0.01);
++            EXPECT_EQ(fcn.nonFiniteParameters, 0);
++            EXPECT_EQ(min.IsValid(), start <= 5.);
++            if (min.IsValid()) {
++               EXPECT_LT(min.Fval(), 0.1);
++            }
++         }
++      }
++   }
++}
++
++// Three equal values define no parabola either. The errors are infinite then, also as a start of the next minimization.
++TEST(Minuit2, SimplexOfFlatFunction)
++{
++   using namespace ROOT::Minuit2;
++
++   struct Flat : FCNBase {
++      mutable int nonFiniteParameters = 0;
++      double Up() const override { return 1.; }
++      double operator()(const std::vector<double> &x) const override
++      {
++         nonFiniteParameters += !std::isfinite(x[0]);
++         return 3.;
++      }
++   } fcn;
++
++   MnUserParameterState state;
++   state.Add("x", 1., 0.1);
++   for (int i = 0; i < 2; ++i) {
++      const FunctionMinimum min = MnSimplex(fcn, state)();
++      EXPECT_TRUE(min.IsValid());
++      EXPECT_EQ(min.Fval(), 3.);
++      EXPECT_EQ(fcn.nonFiniteParameters, 0);
++      state = min.UserState();
++   }
++}
++
+ // When a parameter has limits, the internal<->external parameter transformation
+ // q -> x(q) is non-linear, so the Hessian and G2 (second derivatives) in
+ // internal coordinates carry an extra diagonal term beyond (dx/dq)^2 H_ext:
