@@ -218,7 +218,7 @@ The patch turns the matrix around, so that the first step goes downhill with the
 
 The 2,614 changed fits are exactly those that never started. All were valid with an error of NaN. 2,029 are right now, 14 are invalid, and none ends higher than before. All other fits agree in every bit.
 
-- **ROOT's own tests know the message.** `testLikelihoodGradientJob` requires it for a Gaussian fit with an offset of the likelihood. With the patch the fit starts for two of three seeds, so the patch makes the message optional there. With that, 724 of 725 tests of ROOT with RooFit pass, as on the reference.
+- **ROOT's own tests know the message.** `testLikelihoodGradientJob` requires it for a Gaussian fit with an offset of the likelihood. With the patch these fits start, in all 12 cases of the test, so the patch makes the message optional there. With that, 724 of 725 tests of ROOT with RooFit pass, as on the reference.
 - **The case next to a single limit has a second cause,** where rounding gives a positive second derivative and MIGRAD stops at once. [migrad-stuck-at-limit](#migrad-stuck-at-limit) repairs that one. Of 18,360 fits next to a single limit 2,388 are wrong on the reference, 1,694 with this patch, 1,663 with that one and 905 with both. All that stay wrong have a start step of 1 % of a start that is very close to the limit.
 - [negative-seed-edm](#negative-seed-edm) does not catch this case, because it tests the number that is shown, and that is the function value.
 - Two tests of [search-status](#search-status) use a function without a minimum that MIGRAD refused. It now runs to the call limit, so these tests have to change when both are in.
