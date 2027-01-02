@@ -3705,6 +3705,21 @@
      "to": "contributions/patches/root-fumili-degenerate-parameters.patch"
     }
    ]
+  },
+  {
+   "id": "R86",
+   "repo": "root-project/root",
+   "state": "decision",
+   "kind": "fix",
+   "rank": 3,
+   "what": "For two exactly degenerate parameters MIGRAD at strategy 0 calls its covariance accurate and reports an error of 0.72, where the true error is infinite. At strategy 1 and 2 it marks the matrix as made positive definite.",
+   "need": "A lead from the work on FUMILI, not looked into. Does the accuracy flag need a check for a singular matrix?",
+   "evidence": [
+    {
+     "text": "note",
+     "to": "contributions/root-queue.md#fumili-degenerate-parameters"
+    }
+   ]
   }
  ]
 }

@@ -189,7 +189,7 @@ The Gauss-Newton matrix is singular. Its inversion fails, and the code goes on w
 
 On Linux x86-64 the valid fits go from 79, 143, 182 and 283 to 300 in each row. Before the patch, 6 fits of each row were valid at a wrong place. **1,200 fits without degeneracy are the same in every bit**, with both methods and on both systems. A fit of the example takes 16 in place of 392 microseconds.
 
-- **The errors of the degenerate parameters have no meaning.** Their true error is infinite, FUMILI reports 0.18 at strategy 1. The errors of the other parameters and of the product are right. The only sign is the status "made positive definite" (`accurate` is false in iminuit). MIGRAD does the same.
+- **The errors of the degenerate parameters have no meaning.** Their true error is infinite, FUMILI reports 0.18 at strategy 1. The errors of the other parameters and of the product are right. The only sign is the status "made positive definite" (`accurate` is false in iminuit). MIGRAD does the same at strategy 1 and 2. At strategy 0 it calls its covariance accurate, with an error of 0.72 (R86 in the log).
 - **Derivatives must be accurate to about 1e-7.** With a relative error of 1e-7, 183 of 300 fits are valid, with 1e-5 the patch does not help.
 - **The option `trs` calls more of its wrong results valid**: 30 in place of 13 of 300 control fits at strategy 0, of which it solves 3. [fumili-scaled-region](#fumili-scaled-region) repairs that option, so file that one first or together.
 - Parameters that are degenerate only to 15 digits end where MIGRAD ends. Before, FUMILI found a cost lower by 0.6 with amplitudes of 650,000 that cancel.

@@ -8,7 +8,7 @@ The ID never changes. **R** is ROOT, **I** iminuit, **S** minuit2-rs, **G** Gamm
 
 | State | ROOT | iminuit | minuit2-rs | Gammapy | SciPy | FitBenchmarking |
 |---|---:|---:|---:|---:|---:|---:|
-| [Waiting for a decision](#waiting-for-a-decision) | 23 | 14 |  | 3 |  | 1 |
+| [Waiting for a decision](#waiting-for-a-decision) | 24 | 14 |  | 3 |  | 1 |
 | [Open pull requests](#open-pull-requests) | 10 | 19 | 1 |  | 2 | 6 |
 | [Prepared](#prepared) | 23 | 6 |  |  | 9 |  |
 | [Fixed and merged](#fixed-and-merged) | 22 | 99 | 12 |  |  |  |
@@ -56,6 +56,7 @@ A person has to decide before this can go on.
 | R76 | ROOT | The vectors and matrices of Minuit2 manage their memory by hand, which had a leak and has a double free if an allocation fails. With std::vector storage both are gone: 137 lines added, 429 removed, identical fits. For a trivial function it costs nothing on macOS and 2 to 8 % on Linux, because the memory comes through operator new. Together with R78 it is faster than today. **Propose it after #24879 and R78?** | `matrix-vector-storage` · [note](root-queue.md#matrix-vector-storage) · [patch](patches/root-matrix-vector-storage.patch) · [background](../notes/modernisation/README.md) |
 | R83 | ROOT | MIGRAD learns the second derivatives step by step, so in a narrow valley it stops up to 2e-4 above a minimum that Levenberg-Marquardt reaches: 9 of 217 least-squares fits of FitBenchmarking. For a sum of squares it could start from the Gauss-Newton matrix. **An idea, not tested. Try it?** | [note](../notes/fitbenchmarking/README.md#minuit) |
 | R84 | ROOT | The first MIGRAD step has no limit on its length. In NIST Rat43 one parameter goes from 10 to -76 within 36 calls, onto a plateau from which the fit cannot return. **One fit of 225, and a limit can lose other fits. Probably not worth it.** | [note](../notes/fitbenchmarking/README.md#minuit) |
+| R86 | ROOT | For two exactly degenerate parameters MIGRAD at strategy 0 calls its covariance accurate and reports an error of 0.72, where the true error is infinite. At strategy 1 and 2 it marks the matrix as made positive definite. **A lead from the work on FUMILI, not looked into. Does the accuracy flag need a check for a singular matrix?** | [note](root-queue.md#fumili-degenerate-parameters) |
 | I111 | iminuit | You cannot see how often the function returned NaN. **Add a counter, and under which name? The prototype has to be adapted to I127 first.** | `count-nan-evaluations` · [note](iminuit-prepared.md#count-nan-evaluations) · [patch](https://github.com/cdeil/minuit-checks/blob/6b2c091/contributions/patches/iminuit-count-nan-evaluations.patch) |
 | I124 | iminuit | A limit in a string annotation is ignored if it uses a name from the module of the user. Eight changed lines with the standard library fix it. **File it, or leave the feature as it is?** | `annotations-eval-str` · [note](iminuit-prepared.md#annotations-eval-str) · [patch](patches/iminuit-annotations-eval-str.patch) · [background](../notes/iminuit-and-minuit2/README.md) |
 | I138 | iminuit | Get the messages of one fit as a list, for a bug report or a test: with capture_messages("INFO") as messages. **Now, or only when somebody asks?** | `minuit2-message-capture` · [note](iminuit-prepared.md#minuit2-message-capture) · [background](../notes/messages/README.md#proposal-for-iminuit) |
