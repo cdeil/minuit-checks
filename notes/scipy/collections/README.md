@@ -74,7 +74,7 @@ Reproduce with [fitbenchmarking_steps.py](fitbenchmarking_steps.py). Per problem
 
 A [small example](fitbenchmarking_example.py), a peak on a background that starts at zero, reaches the same minimum in 634 calls with this rule and in 180 with a step of 0.1.
 
-**It does not hurt on NIST.** Run in FitBenchmarking itself (commit 67bbc42, 50 fits, MIGRAD) with three versions of the controller, the current rule is at the lowest χ² of the three in 48 fits, 10 % of the absolute value in 46, and the default of iminuit in 45. Only one of these fits has a start value that is zero or negative.
+**It does not hurt on NIST.** Run in FitBenchmarking itself (commit 67bbc42, 50 fits, MIGRAD) with three versions of the controller, the current rule is at the lowest χ² of the three in 48 fits, 10 % of the absolute value in 46, and the default of iminuit in 45. Ten of these fits have a negative start value, and none starts at zero.
 
 ## How to show results
 
